@@ -2,12 +2,16 @@ use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
+use saola_permission::{PermissionSubject, SubjectId};
 
+/// Core authentication identity (`users` table).
+/// Profile details live in `modules::profile::UserProfile`, privacy/settings in
+/// `modules::profile::UserPreference`, and live online presence in `modules::presence`.
 #[model]
 #[derive(Authenticatable)]
 pub struct User {
     pub id: i64,
-    pub name: String,
+    pub username: String,
     pub email: String,
     pub email_verified_at: Option<Timestamp>,
     #[serde(skip)]
@@ -18,13 +22,31 @@ pub struct User {
     pub updated_at: Timestamp,
 }
 
+impl PermissionSubject for User {
+    fn permission_subject_id(&self) -> SubjectId {
+        SubjectId::Int(self.id)
+    }
+
+    fn permission_subject_type(&self) -> &'static str {
+        "App\\Modules\\User\\Models\\User"
+    }
+}
+
 #[factory(User)]
 pub struct UserFactory;
 
 impl UserFactory {
     fn definition(fake: &mut Faker) -> impl IntoCreate<User> {
+        let username: String = fake
+            .unique()
+            .user_name()
+            .to_ascii_lowercase()
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '.')
+            .take(30)
+            .collect();
         create!(User {
-            name: fake.name(),
+            username: username,
             email: fake.unique().email(),
             email_verified_at: laravel::now(),
             password: "password",

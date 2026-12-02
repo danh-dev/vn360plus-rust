@@ -1,0 +1,75 @@
+pub mod block_service;
+pub mod handlers;
+pub mod models;
+pub mod service;
+
+use laravel::auth::Authenticate;
+use laravel::http::middleware::Throttle;
+use saola_kit::context::ContextRoutes;
+use saola_kit::module::SaolaModule;
+use saola_kit::tokens::SanctumGuard;
+
+use crate::models::User;
+
+pub use block_service::BlockService;
+pub use models::{
+    FriendCircle, FriendItemDto, FriendsOverviewDto, Friendship, MemberSummaryDto,
+    PendingRequestDto, RelationshipStatusDto, UserBlock,
+};
+pub use service::FriendService;
+
+/// Social graph module handling `/api/friends/*` (friendships, blocks, friend circles).
+#[derive(Debug, Clone, Default)]
+pub struct FriendsModule;
+
+impl SaolaModule for FriendsModule {
+    fn name(&self) -> &'static str {
+        "friends"
+    }
+
+    fn priority(&self) -> i32 {
+        3
+    }
+
+    fn routes(&self, ctx: &mut ContextRoutes<'_>) {
+        if !ctx.is("api") {
+            return;
+        }
+
+        ctx.module("friends", "/friends", |m| {
+            m.group(Authenticate::via::<SanctumGuard<User>>(), |auth| {
+                auth.get("/", handlers::index)
+                    .middleware(Throttle::per_minute(120).bucket("friends-index"))
+                    .name("index");
+
+                auth.post("/requests/{id}/accept", handlers::accept)
+                    .middleware(Throttle::per_minute(60).bucket("friends-accept"))
+                    .name("accept");
+
+                auth.delete("/{id}", handlers::remove)
+                    .middleware(Throttle::per_minute(60).bucket("friends-remove"))
+                    .name("remove");
+
+                auth.get("/{username}/status", handlers::status)
+                    .middleware(Throttle::per_minute(120).bucket("friends-status"))
+                    .name("status");
+
+                auth.post("/{username}/request", handlers::request_friend)
+                    .middleware(Throttle::per_minute(60).bucket("friends-request"))
+                    .name("request");
+
+                auth.post("/{username}/block", handlers::block)
+                    .middleware(Throttle::per_minute(60).bucket("friends-block"))
+                    .name("block");
+
+                auth.delete("/{username}/block", handlers::unblock)
+                    .middleware(Throttle::per_minute(60).bucket("friends-unblock"))
+                    .name("unblock");
+
+                auth.put("/{username}/circle", handlers::circle)
+                    .middleware(Throttle::per_minute(60).bucket("friends-circle"))
+                    .name("circle");
+            });
+        });
+    }
+}
