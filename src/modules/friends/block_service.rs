@@ -3,6 +3,8 @@ use std::collections::{BTreeSet, HashMap};
 use laravel::db::{self, col, values};
 use laravel::validation::InvalidInput;
 
+use super::lock_pair;
+
 /// Sổ đen (`user_blocks`) và phân nhóm bạn bè (`friend_circles`).
 #[derive(Debug, Clone, Default)]
 pub struct BlockService;
@@ -21,28 +23,17 @@ impl BlockService {
                 .into());
         }
 
-        db::transaction(async move |_tx| {
-            let already_blocked = db::table("user_blocks")
-                .filter(col("blocker_id").eq(me_id) & col("blocked_id").eq(other_id))
-                .exists()
+        db::transaction(async move |tx| {
+            lock_pair(tx, me_id, other_id).await?;
+            let now = laravel::now();
+            db::table("user_blocks")
+                .insert_or_ignore(values! {
+                    blocker_id: me_id,
+                    blocked_id: other_id,
+                    created_at: &now,
+                    updated_at: &now,
+                })
                 .await?;
-
-            if !already_blocked {
-                let now = laravel::now();
-                if let Err(err) = db::table("user_blocks")
-                    .insert(values! {
-                        blocker_id: me_id,
-                        blocked_id: other_id,
-                        created_at: &now,
-                        updated_at: &now,
-                    })
-                    .await
-                {
-                    if !db::is_unique_violation(&err) {
-                        return Err(err);
-                    }
-                }
-            }
 
             db::table("friendships")
                 .filter(
@@ -66,11 +57,15 @@ impl BlockService {
     }
 
     pub async fn unblock(&self, me_id: i64, other_id: i64) -> laravel::Result<()> {
-        db::table("user_blocks")
-            .filter(col("blocker_id").eq(me_id) & col("blocked_id").eq(other_id))
-            .delete()
-            .await?;
-        Ok(())
+        db::transaction(async move |tx| {
+            lock_pair(tx, me_id, other_id).await?;
+            db::table("user_blocks")
+                .filter(col("blocker_id").eq(me_id) & col("blocked_id").eq(other_id))
+                .delete()
+                .await?;
+            Ok(())
+        })
+        .await
     }
 
     pub async fn has_blocked(&self, blocker_id: i64, blocked_id: i64) -> laravel::Result<bool> {
@@ -128,7 +123,7 @@ impl BlockService {
             .await
     }
 
-    pub async fn set_circle(
+    pub(super) async fn set_circle(
         &self,
         me_id: i64,
         friend_id: i64,
@@ -150,30 +145,19 @@ impl BlockService {
         }
 
         let now = laravel::now();
-        let exists = db::table("friend_circles")
-            .filter(col("user_id").eq(me_id) & col("friend_id").eq(friend_id))
-            .exists()
-            .await?;
-
-        if exists {
-            db::table("friend_circles")
-                .filter(col("user_id").eq(me_id) & col("friend_id").eq(friend_id))
-                .update(values! {
-                    circle: value,
-                    updated_at: &now,
-                })
-                .await?;
-        } else {
-            db::table("friend_circles")
-                .insert(values! {
+        db::table("friend_circles")
+            .upsert(
+                values! {
                     user_id: me_id,
                     friend_id: friend_id,
                     circle: value,
                     created_at: &now,
                     updated_at: &now,
-                })
-                .await?;
-        }
+                },
+                ["user_id", "friend_id"],
+                ["circle", "updated_at"],
+            )
+            .await?;
 
         Ok(Some(value.to_owned()))
     }

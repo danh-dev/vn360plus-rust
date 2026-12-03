@@ -10,14 +10,17 @@ publish = false
 name = "app"
 
 [dependencies]
-laravel-rust = { version = "0.1", features = ["database-postgres", "redis", "sqs", "reverb"] }
-saola-kit = { path = "../saola-kit", default-features = false, features = ["context", "envelope", "i18n", "masks", "module", "repository", "tokens", "database-postgres"] }
+laravel-rust = { version = "=0.1.4", default-features = false, features = ["minijinja", "database-postgres", "redis", "sqs", "reverb"] }
+saola-admin = { path = "../saola-admin", features = ["database-postgres"] }
+saola-kit = { path = "../saola-kit", default-features = false, features = ["context", "envelope", "i18n", "masks", "module", "repository", "smtp", "tokens", "view", "database-postgres"] }
 saola-permission = { path = "../saola-permission", features = ["database-postgres"] }
+ammonia = "4"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp"] }
 sha2 = "0.11"
 hex = "0.4"
 getrandom = "0.4"
 mimalloc = "0.1"
+regex = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"

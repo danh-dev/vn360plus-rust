@@ -1,19 +1,26 @@
+pub mod admin;
 pub mod auth;
+pub mod blast;
+pub mod blog;
 pub mod chat;
+pub mod community;
 pub mod friends;
+pub mod media;
 pub mod presence;
 pub mod profile;
 
 use saola_kit::SaolaServiceProvider;
 
 /// Registers all modular domains into [`SaolaServiceProvider`].
-///
-/// New modules (such as `blog`, `media`, `blast`, `community`) only need
-/// to be declared here and added to the provider.
 pub fn register(provider: SaolaServiceProvider) -> SaolaServiceProvider {
     provider
+        .with_module(admin::AdminModule)
         .with_module(auth::AuthModule)
+        .with_module(blast::BlastModule)
+        .with_module(blog::BlogModule)
         .with_module(chat::ChatModule)
+        .with_module(community::CommunityModule)
         .with_module(friends::FriendsModule)
+        .with_module(media::MediaModule)
         .with_module(profile::ProfileModule)
 }

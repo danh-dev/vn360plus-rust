@@ -1,3 +1,4 @@
+use laravel::db::FromRow;
 use laravel::model::model;
 use laravel::time::{Timestamp, civil};
 use serde::Serialize;
@@ -38,6 +39,75 @@ pub struct UserPreference {
     pub settings: Option<Value>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+}
+
+#[model(table = "user_lists")]
+pub struct UserList {
+    pub id: i64,
+    pub user_id: i64,
+    #[column("type")]
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub title: String,
+    pub items: Value,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}
+
+#[model(table = "testimonials")]
+pub struct Testimonial {
+    pub id: i64,
+    pub subject_id: i64,
+    pub author_id: i64,
+    pub content: String,
+    pub approved_at: Option<Timestamp>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}
+
+/// `profile_visits` has no `created_at`/`updated_at`, so it is read as a plain row.
+#[derive(Debug, Clone, FromRow)]
+pub struct ProfileVisit {
+    pub id: i64,
+    pub profile_user_id: i64,
+    pub visitor_id: i64,
+    pub visited_at: Timestamp,
+}
+
+/// Compact member card shared by friends, testimonials and visitors.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct MemberSummaryDto {
+    pub id: i64,
+    pub username: String,
+    pub display_name: String,
+    pub avatar_url: String,
+    pub tagline: String,
+    pub profile_url: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct UserListDto {
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub title: String,
+    pub items: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct TestimonialDto {
+    pub id: i64,
+    pub content: String,
+    pub approved: bool,
+    pub approved_at: Option<String>,
+    pub created_at: String,
+    pub author: MemberSummaryDto,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct VisitorDto {
+    #[serde(flatten)]
+    pub member: MemberSummaryDto,
+    pub visited_at: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]

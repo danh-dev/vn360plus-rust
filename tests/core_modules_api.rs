@@ -4,6 +4,7 @@ use std::io::Cursor;
 use app::models::User;
 use app::modules::auth::TOKENABLE_TYPE;
 use app::modules::chat::ChatMessage;
+use app::modules::friends::Friendship;
 use image::{DynamicImage, ImageFormat, RgbImage};
 use laravel::db;
 use laravel::http::client::Attachment;
@@ -350,6 +351,22 @@ async fn manages_friendships_circles_and_enforces_blocks_across_friends_and_chat
         .assert_json_path("data.status", "pending");
     let friendship_id = req_res.json()["data"]["id"].as_i64().unwrap();
 
+    let reversed = app
+        .scope(async || {
+            db::transaction(async |_| {
+                create!(Friendship {
+                    requester_id: binh_id,
+                    addressee_id: an_id,
+                    status: Friendship::STATUS_PENDING,
+                })
+                .await
+            })
+            .await
+        })
+        .await
+        .expect_err("PostgreSQL must reject a reversed pair");
+    assert!(db::is_unique_violation(&reversed));
+
     // Status reflects perspective
     app.get("/api/friends/binh_social/status")
         .header("authorization", &format!("Bearer {an_token}"))
@@ -478,6 +495,15 @@ async fn manages_friendships_circles_and_enforces_blocks_across_friends_and_chat
         .header("authorization", &format!("Bearer {binh_token}"))
         .await
         .assert_created()
+        .assert_json_path("data.status", "accepted")
+        .assert_json_path("data.id", new_friendship_id)
+        .assert_json_path("data.requester_id", an_id);
+
+    app.post("/api/friends/binh_social/request")
+        .header("authorization", &format!("Bearer {an_token}"))
+        .await
+        .assert_created()
+        .assert_json_path("data.id", new_friendship_id)
         .assert_json_path("data.status", "accepted");
 
     // Removing friendship cleans up friendships & circles

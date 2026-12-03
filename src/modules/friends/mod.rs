@@ -2,8 +2,10 @@ pub mod block_service;
 pub mod handlers;
 pub mod models;
 pub mod service;
+pub mod web_handlers;
 
 use laravel::auth::Authenticate;
+use laravel::db::AnyTransaction;
 use laravel::http::middleware::Throttle;
 use saola_kit::context::ContextRoutes;
 use saola_kit::module::SaolaModule;
@@ -32,6 +34,15 @@ impl SaolaModule for FriendsModule {
     }
 
     fn routes(&self, ctx: &mut ContextRoutes<'_>) {
+        if ctx.is("web") {
+            ctx.module("friends", "/", |web| {
+                web.group(Authenticate, |auth| {
+                    auth.get("/ban-be", web_handlers::index).name("index");
+                });
+            });
+            return;
+        }
+
         if !ctx.is("api") {
             return;
         }
@@ -72,4 +83,18 @@ impl SaolaModule for FriendsModule {
             });
         });
     }
+}
+
+async fn lock_pair(tx: &mut AnyTransaction<'_>, a: i64, b: i64) -> laravel::Result<()> {
+    // A pair can have no rows yet. All relationship writers take the same transaction lock.
+    tx.query(
+        "SELECT pg_advisory_xact_lock(
+             hashtextextended('vn360plus:friends:' || $1::bigint::text || ':' || $2::bigint::text, 0)
+         )",
+    )
+    .bind(a.min(b))
+    .bind(a.max(b))
+    .statement()
+    .await?;
+    Ok(())
 }

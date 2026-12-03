@@ -2,6 +2,8 @@ use laravel::model::model;
 use laravel::time::Timestamp;
 use serde::Serialize;
 
+pub use crate::modules::profile::MemberSummaryDto;
+
 #[model(table = "friendships")]
 pub struct Friendship {
     pub id: i64,
@@ -35,16 +37,6 @@ pub struct FriendCircle {
     pub circle: String,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct MemberSummaryDto {
-    pub id: i64,
-    pub username: String,
-    pub display_name: String,
-    pub avatar_url: String,
-    pub tagline: String,
-    pub profile_url: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

@@ -10,6 +10,7 @@ use saola_permission::PermissionManager;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
+use super::google::{GooglePendingSignup, PROVIDER_GOOGLE};
 use crate::models::User;
 use crate::modules::presence::PresenceService;
 use crate::modules::profile::ProfileService;
@@ -89,6 +90,7 @@ pub const RESERVED_USERNAMES: &[&str] = &[
     "up",
     "user",
     "users",
+    "tim-kiem",
     "tin-nhan",
     "viet-bai",
     "yeu-thich",
@@ -157,15 +159,14 @@ impl AuthService {
         Ok(clean)
     }
 
-    pub async fn register(
+    pub async fn create_account(
         &self,
         username: &str,
         email: &str,
         password: &str,
         display_name: Option<&str>,
-        device: &str,
-        origin: &str,
-    ) -> laravel::Result<(NewAccessToken, Value)> {
+        email_verified_at: Option<laravel::time::Timestamp>,
+    ) -> laravel::Result<User> {
         let clean_username = Self::validate_username(username)?;
         let clean_email = Self::validate_email(email)?;
 
@@ -201,11 +202,11 @@ impl AuthService {
         let hashed_for_tx = hashed.clone();
         let display_for_tx = clean_display.clone();
 
-        let user = db::transaction(async move |_tx| {
+        db::transaction(async move |_tx| {
             let user = create!(User {
                 username: username_for_tx,
                 email: email_for_tx,
-                email_verified_at: None::<laravel::time::Timestamp>,
+                email_verified_at: email_verified_at,
                 password: hashed_for_tx,
             })
             .await?;
@@ -232,7 +233,21 @@ impl AuthService {
 
             Ok(user)
         })
-        .await?;
+        .await
+    }
+
+    pub async fn register(
+        &self,
+        username: &str,
+        email: &str,
+        password: &str,
+        display_name: Option<&str>,
+        device: &str,
+        origin: &str,
+    ) -> laravel::Result<(NewAccessToken, Value)> {
+        let user = self
+            .create_account(username, email, password, display_name, None)
+            .await?;
 
         let expires_at = laravel::now().plus(90.days()).timestamp();
         let issued =
@@ -245,14 +260,12 @@ impl AuthService {
         Ok((issued, me))
     }
 
-    pub async fn login(
+    pub async fn verify_credentials(
         &self,
         login: &str,
         password: &str,
-        device: &str,
         ip: &str,
-        origin: &str,
-    ) -> laravel::Result<(NewAccessToken, Value)> {
+    ) -> laravel::Result<User> {
         let normalized = login.trim().to_ascii_lowercase();
         let throttle_hash = hex::encode(Sha256::digest(format!("{normalized}|{ip}").as_bytes()));
         let key = format!("auth-login:{throttle_hash}");
@@ -287,6 +300,18 @@ impl AuthService {
         };
 
         rate_limit::clear(&key).await?;
+        Ok(user)
+    }
+
+    pub async fn login(
+        &self,
+        login: &str,
+        password: &str,
+        device: &str,
+        ip: &str,
+        origin: &str,
+    ) -> laravel::Result<(NewAccessToken, Value)> {
+        let user = self.verify_credentials(login, password, ip).await?;
 
         TokenStore::revoke_by_name(TOKENABLE_TYPE, user.id, device).await?;
 
@@ -299,6 +324,211 @@ impl AuthService {
         let me = self.me_payload(&user, origin).await?;
 
         Ok((issued, me))
+    }
+
+    pub fn suggest_username(email: &str) -> String {
+        let local = email
+            .trim()
+            .split_once('@')
+            .map_or(email, |(left, _)| left)
+            .to_ascii_lowercase();
+
+        let mut cleaned = String::with_capacity(local.len());
+        let mut prev_dot = false;
+        for ch in local.chars() {
+            if ch.is_ascii_lowercase() || ch.is_ascii_digit() || ch == '_' {
+                cleaned.push(ch);
+                prev_dot = false;
+            } else if ch == '.' && !prev_dot {
+                cleaned.push('.');
+                prev_dot = true;
+            }
+        }
+        let trimmed = cleaned.trim_matches('.').to_owned();
+        let mut candidate: String = trimmed.chars().take(30).collect();
+        candidate = candidate.trim_matches('.').to_owned();
+
+        if candidate.len() < 3 {
+            candidate = if candidate.is_empty() {
+                "member".to_owned()
+            } else {
+                format!("member_{candidate}")
+            };
+        }
+        if RESERVED_USERNAMES.contains(&candidate.as_str()) {
+            let suffix = "_user";
+            let max_prefix = 30usize.saturating_sub(suffix.len());
+            let prefix: String = candidate.chars().take(max_prefix).collect();
+            candidate = format!("{}{suffix}", prefix.trim_end_matches('.'));
+        }
+        candidate
+    }
+
+    pub async fn find_user_by_identity(
+        &self,
+        provider: &str,
+        provider_id: &str,
+    ) -> laravel::Result<Option<User>> {
+        let user_id: Option<i64> = db::table("user_identities")
+            .filter(col("provider").eq(provider) & col("provider_id").eq(provider_id))
+            .value("user_id")
+            .await?;
+
+        let Some(uid) = user_id else {
+            return Ok(None);
+        };
+        User::find(uid).await
+    }
+
+    pub async fn linked_providers(&self, user_id: i64) -> laravel::Result<Vec<String>> {
+        db::table("user_identities")
+            .filter(col("user_id").eq(user_id))
+            .order_by(col("provider").asc())
+            .pluck::<String>("provider")
+            .await
+    }
+
+    pub async fn has_identity(&self, user_id: i64, provider: &str) -> laravel::Result<bool> {
+        db::table("user_identities")
+            .filter(col("user_id").eq(user_id) & col("provider").eq(provider))
+            .exists()
+            .await
+    }
+
+    pub async fn link_identity(
+        &self,
+        user_id: i64,
+        provider: &str,
+        provider_id: &str,
+        email: Option<&str>,
+    ) -> laravel::Result<()> {
+        let existing_owner: Option<i64> = db::table("user_identities")
+            .filter(col("provider").eq(provider) & col("provider_id").eq(provider_id))
+            .value("user_id")
+            .await?;
+
+        if let Some(owner_id) = existing_owner {
+            if owner_id != user_id {
+                return Err(fail(
+                    "google",
+                    "Tài khoản Google này đã liên kết với một tài khoản khác.",
+                ));
+            }
+            return Ok(());
+        }
+
+        let now = laravel::now();
+        db::table("user_identities")
+            .insert(values! {
+                user_id: user_id,
+                provider: provider,
+                provider_id: provider_id,
+                email: email,
+                created_at: &now,
+                updated_at: &now,
+            })
+            .await?;
+
+        Ok(())
+    }
+
+    pub async fn register_from_google(
+        &self,
+        google: &GooglePendingSignup,
+        username: &str,
+        password: &str,
+        display_name: Option<&str>,
+    ) -> laravel::Result<User> {
+        let clean_username = Self::validate_username(username)?;
+        let clean_email = Self::validate_email(&google.email)?;
+
+        if password.len() < 6 {
+            return Err(fail("password", "Mật khẩu phải có ít nhất 6 ký tự."));
+        }
+
+        if User::query()
+            .filter(col("username").eq(&clean_username))
+            .exists()
+            .await?
+        {
+            return Err(fail("username", "Tên đăng nhập đã tồn tại."));
+        }
+
+        if User::query()
+            .filter(col("email").eq(&clean_email))
+            .exists()
+            .await?
+        {
+            return Err(fail("email", "Email đã được sử dụng."));
+        }
+
+        if db::table("user_identities")
+            .filter(col("provider").eq(PROVIDER_GOOGLE) & col("provider_id").eq(&google.sub))
+            .exists()
+            .await?
+        {
+            return Err(fail(
+                "google",
+                "Tài khoản Google này đã liên kết với một tài khoản khác.",
+            ));
+        }
+
+        let hashed = hash::make(password).await?;
+        let fallback_name = if google.name.trim().is_empty() {
+            clean_username.as_str()
+        } else {
+            google.name.trim()
+        };
+        let clean_display = display_name
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or(fallback_name)
+            .to_owned();
+
+        let sub = google.sub.clone();
+        db::transaction(async move |_tx| {
+            let now = laravel::now();
+            let user = create!(User {
+                username: clean_username,
+                email: clean_email.clone(),
+                email_verified_at: Some(now.clone()),
+                password: hashed,
+            })
+            .await?;
+
+            db::table("user_profiles")
+                .insert(values! {
+                    user_id: user.id,
+                    display_name: &clean_display,
+                    created_at: &now,
+                    updated_at: &now,
+                })
+                .await?;
+
+            db::table("user_preferences")
+                .insert(values! {
+                    user_id: user.id,
+                    show_online: true,
+                    locale: "vi",
+                    created_at: &now,
+                    updated_at: &now,
+                })
+                .await?;
+
+            db::table("user_identities")
+                .insert(values! {
+                    user_id: user.id,
+                    provider: PROVIDER_GOOGLE,
+                    provider_id: &sub,
+                    email: Some(clean_email.as_str()),
+                    created_at: &now,
+                    updated_at: &now,
+                })
+                .await?;
+
+            Ok(user)
+        })
+        .await
     }
 
     pub async fn logout(&self, user_id: i64, current_token_id: Option<i64>) -> laravel::Result<()> {
@@ -366,6 +596,7 @@ impl AuthService {
             .map(|r| r.name)
             .collect();
         let permissions: Vec<String> = mgr.granted_scopes(user).await?.into_iter().collect();
+        let providers = self.linked_providers(user.id).await?;
 
         Ok(json!({
             "id": user.id,
@@ -383,6 +614,7 @@ impl AuthService {
                 "notices_seen_at": prefs.as_ref().and_then(|p| p.notices_seen_at).map(|ts| ts.to_string()),
                 "settings": prefs.as_ref().and_then(|p| p.settings.clone()),
             },
+            "providers": providers,
             "roles": roles,
             "permissions": permissions,
             "created_at": user.created_at.to_string(),

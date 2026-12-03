@@ -1,13 +1,15 @@
 use laravel::auth::Authenticate;
 use laravel::broadcast::Channels;
 use laravel::foundation::ApplicationBuilder;
-use laravel::{Application, inertia, model};
+use laravel::{Application, model};
+use saola_admin::settings::SettingsStore;
 use saola_kit::SaolaServiceProvider;
 use saola_kit::context::{ContextSpec, ContextTarget};
 use saola_kit::tokens::SanctumGuard;
 use saola_permission::PermissionServiceProvider;
 
-use crate::http::middleware::{HandleInertiaRequests, example_middleware};
+use crate::config::settings;
+use crate::http::middleware::example_middleware;
 use crate::models::User;
 use crate::modules;
 use crate::routes;
@@ -32,7 +34,11 @@ pub fn configure() -> ApplicationBuilder {
                     .with_prefix("/api")
                     .with_target(ContextTarget::Api)
                     .with_priority(10),
-            ),
+            )
+            .with_share("app.name", |_| {
+                Ok(Some(serde_json::json!(laravel::config().app.name.clone())))
+            })
+            .with_minijinja_helpers(),
     );
 
     Application::configure()
@@ -40,9 +46,16 @@ pub fn configure() -> ApplicationBuilder {
         .with_schema(laravel::db::schema!("database/schema"))
         .with_providers(move |providers| {
             providers.add(provider);
-            providers.add(PermissionServiceProvider::new());
+            providers.add(
+                PermissionServiceProvider::new()
+                    .with_registry(modules::admin::permission_registry()),
+            );
         })
         .with_services(|app| {
+            app.instance(settings::registry().expect("valid VN360Plus settings schema"));
+            app.instance(SettingsStore::new(["vi", "en"], "vi").expect("valid content locales"));
+            app.instance(modules::admin::settings_authorizer());
+            app.instance(modules::admin::subject_resolver());
             let guard = SanctumGuard::<User>::new(|id| async move { User::find(id).await })
                 .with_tokenable_type("App\\Modules\\User\\Models\\User")
                 .with_tokenable_type("User");
@@ -67,8 +80,7 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_middleware(|middleware, _| {
             middleware.web(|web| {
-                web.append(inertia::middleware(HandleInertiaRequests))
-                    .append(example_middleware);
+                web.append(example_middleware);
             });
         })
 }

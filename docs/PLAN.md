@@ -1,6 +1,6 @@
 # vn360plus-rust: kế hoạch port vn360plus sang Laravel Rust
 
-Ngày 02/12/2026. Nguồn: `../vn360plus` (Laravel 13 + Saola). Thay lamson.ai làm dự án đầu tiên chuyển sang Rust, vì nhỏ hơn nhiều. Kế hoạch cho các thư viện `rust-*` nằm ở [`saola-ecosystem/docs/RUST_LIBRARIES_PLAN_2026-12-02.md`](../docs/RUST_LIBRARIES_PLAN_2026-12-02.md); file này chỉ nói về dự án.
+Ngày 02/12/2026. Nguồn: `../vn360plus` (Laravel 13 + Saola). Thay lamson.ai làm dự án đầu tiên chuyển sang Rust, vì nhỏ hơn nhiều. Kế hoạch cho các thư viện `rust-*` nằm ở [`saola-ecosystem/docs/RUST_LIBRARIES_PLAN_2026-12-02.md`](../../docs/RUST_LIBRARIES_PLAN_2026-12-02.md); file này chỉ nói về dự án.
 
 Nền: **Laravel Rust** (beta 0.x, Axum + Tokio, cần Rust ≥ 1.99; máy này có cargo 1.100.1. `laravel new --rust` có thật nhưng thuộc **Laravel CLI mới** (`curl -fsSL https://laravel.com/install.sh | sh`, đặt `laravel` ở `~/.laravel/bin`); máy này chỉ có installer PHP 5.25.3 (Herd) nên không có cờ `--rust`. Skeleton công khai ở `github.com/laravel/rust` (không phải `rust-skeleton`): đã clone nguyên bản vào đây, kèm `AGENTS.md`, `CLAUDE.md`, `.agents/skills/` (7 skill cho AI)). Chưa đọc docs views/container/routing/packages của Laravel Rust, phải đọc trước khi bắt tay (xem G0).
 
@@ -22,7 +22,7 @@ Nền: **Laravel Rust** (beta 0.x, Axum + Tokio, cần Rust ≥ 1.99; máy này 
 4. **Phong bì JSON `{data,view?,auth?}`**, id/marker hydration, header `X-Saola-Language` → client Saola (JS) dùng nguyên.
 5. Mật khẩu bcrypt trong `users` đăng nhập được.
 
-Không bảo toàn được: session đang ở bảng `sessions` dạng PHP serialize, job đang nằm trong bảng `jobs` dạng PHP serialize. → Cắt chuyển khi hàng đợi rỗng; người dùng đăng nhập lại một lần (chấp nhận được, ghi trong thông báo cắt chuyển).
+Phiên, cache và hàng đợi tách theo runtime. Các job PHP được xử lý hết bằng worker PHP trước khi bàn giao. Người dùng đăng nhập web lại một lần khi chuyển sang Rust. Việc giữ token Buzz! được kiểm thử riêng với dữ liệu Sanctum cũ.
 
 ## 3. Ánh xạ Laravel → Laravel Rust
 
@@ -45,14 +45,14 @@ Không bảo toàn được: session đang ở bảng `sessions` dạng PHP seri
 
 ## 4. Lộ trình
 
-Chiến lược **strangler**: Rust đứng trước, route nào đã port tự xử lý, còn lại proxy về PHP; chung Postgres; session/cache chuyển sang kho dùng chung trước khi chạy song song. Mỗi giai đoạn kết thúc bằng kiểm thử so sánh với bản PHP.
+Chiến lược **strangler**: chuyển route theo nhóm nghiệp vụ và giữ một bên ghi có thẩm quyền cho từng nhóm tại mỗi thời điểm. PHP và Rust dùng database riêng trên PostgreSQL, mỗi bên có session, cache, queue và sổ migration riêng. Trước khi chuyển route ghi, diễn tập nạp dữ liệu vào Rust và đối chiếu với PHP. Xem [ranh giới dữ liệu và bản đồ nhập](SCHEMA_NORMALIZATION_NOTES.md#6-ranh-giới-dữ-liệu-khi-chạy-song-song).
 
 - **G0 – chuẩn bị**: dựng khung tay (đã xong 02/12, mục 9); đọc docs views/container/routing/packages/queues; chạy thử `laravel migrate` trên Postgres; xác minh những điểm chưa chắc: token Sanctum, transport SMTP, i18n, đăng ký hàm/filter Jinja. Dựng proxy dự phòng và môi trường song song (cổng ≥ 8020, theo quy ước nhánh riêng).
 - **G1 – lát cắt API, không cần compiler**: module **Chat** (497 dòng): đăng nhập token, bạn bè, tin nhắn, BUZZ, đã đọc, Reverb. Lý do chọn đầu tiên: chỉ JSON, đã có đặc tả, có app Buzz! thật để thử, và kiểm chứng DB, auth, broadcast, test của Laravel Rust mà chưa đụng `.sao`. Cần: `saola-kit` tối thiểu (context, envelope, repository, Mask).
-- **G2 – danh tính**: Auth, User, Profile, `saola-permission`, Google login, ảnh tải lên (`Images`). Cần session Rust đọc/ghi chung được với PHP.
+- **G2 – danh tính**: Auth, User, Profile, `saola-permission`, Google login, ảnh tải lên (`Images`). Phiên web do runtime đang giữ route đăng nhập quản lý. Khi đổi runtime, mở phiên mới.
 - **G3 – giao diện công khai**: Blog, BlogPortal (5,1k, lớn nhất: portal 5 mẫu, theme, `CssAstSanitizer`, BlockEditor JSON AST), Comments, Visitors, Reviews. Theo mô hình Saola riêng nên **không còn phụ thuộc emitter Jinja/Blade**: dùng output JS của compiler hiện có (PHP, lúc build) và SSR sidecar Node cho SEO blog công khai. Phụ thuộc mới: server SSR Node + entry SSR (client/builder).
 - **G4 – xã hội**: Friends, Groups, Blast, Lists, Home, Downloads, PWA, admin settings (`saola-admin` Settings tối thiểu).
-- **G5 – cắt chuyển**: chạy song song hai tuần với lưu lượng thật theo tỉ lệ, so đầu ra; cắt hẳn khi hàng đợi rỗng; giữ PHP ở chế độ chỉ-đọc một thời gian để rollback.
+- **G5 – cắt chuyển**: đối chiếu luồng đọc trên dữ liệu đã nạp, dừng ghi PHP theo nhóm, chạy lần đồng bộ cuối và đổi tuyến ghi sang Rust. Bản PHP chỉ đọc sau khi bàn giao. Nếu Rust đã ghi dữ liệu mới, muốn quay về PHP phải đối soát và chuyển lại các ghi đó trước khi mở lại quyền ghi.
 
 ## 5. Kiểm thử
 
@@ -106,3 +106,31 @@ Còn thiếu so với skeleton: `build.rs` + `database/migrations` (migration bi
 **Cài lại đúng tài liệu (02/12):** xóa bản dựng trước, chạy `laravel new vn360plus --rust` (Laravel CLI 0.3.0) rồi chép nguyên kết quả vào repo, giữ `docs/`. Không chỉnh tay gì; `.env` giữ mặc định (`DATABASE_URL=…/laravel`, `APP_NAME=Laravel`), đổi sang `vn360plus` khi dựng Postgres.
 
 **Postgres cho G0 (02/12):** dùng `saolabs-postgres` chung (127.0.0.1:5433). Role `vn360plus` + DB `vn360plus` là dev DB của bản PHP (đã có lược đồ đầy đủ) nên Rust KHÔNG dùng; Rust có role `vn360plus_rust` (createdb, vì test tạo DB tạm) và hai DB `vn360plus_rust`, `vn360plus_rust_testing`. Mật khẩu chỉ nằm ở `.env`/`.env.testing` (gitignore). `laravel migrate` chạy 3 migration (users, cache, jobs); `cargo test` xanh 2/2. Khi tới strangler (chạy chung DB với PHP) sẽ cần quyết định riêng về bảng `migrations`/`users`.
+
+## 10. Trạng thái triển khai ngày 03/12/2026
+
+- **G1**: API chat cho Buzz! đã có đăng nhập và thu hồi token theo thiết bị, danh sách bạn, tin nhắn, BUZZ, âm thanh, ảnh, đã đọc và ký kênh riêng. Kiểm thử trên PostgreSQL xác nhận các hợp đồng này qua HTTP. Việc kết nối WebSocket thật với Buzz! và đối chiếu đầy đủ với PHP vẫn thuộc cổng tích hợp.
+- **G2**: API danh tính, hồ sơ, trạng thái online, bạn bè và quyền đã được ghép vào ứng dụng; **đã hoàn thành thêm phiên web** (`/dang-nhap`, `/dang-ky`, `/dang-xuat`, `/cai-dat/mat-khau`) và **Google OAuth 2.0** (`/auth/google`, `/auth/google/callback`, `/dang-ky-google`) ghi vào `user_identities` (kiểm state constant-time, không tự động nối tài khoản chưa xác minh email). Migration 000007 bổ sung danh sách yêu thích, lời chứng thực và lượt ghé thăm. Danh sách và lời chứng thực ghi theo khóa duy nhất. Lượt ghé được giới hạn một lần mỗi cặp người dùng trong 10 phút tại PostgreSQL.
+- **G3–G4**: đã gỡ bỏ skeleton Inertia/React và thay bằng vỏ MiniJinja Saola (`app.html`, `window.APP_CONFIGS`, `#saola-initial-envelope`, `/_saola/context/{context}`) nối `@saolabs/client` (`resources/js/app.ts`) với `PageResponse` (`saola::render`). Toàn bộ 9 bounded context backend đã hoàn thiện (`000001`–`000015`): cụm **`blog`** (cả `Blog` và `BlogPortal` với `CssAstSanitizer` `@scope`, `/{username}/theme.css`, 5 preset + hoàn tác, tối đa 10 `custom_rich` module, `favorite_blogs`, `blog_daily_stats`, `blog_reports`, khởi tạo blog lười khi vào `/{username}`), **`media`** (`media_albums`, `media_assets`, `media_comments`), **`blast`** (`blasts`, `blast_replies`) và **`community`** (`interest_groups`, `group_members`, `group_topics`, `group_replies`, `reviews`, `community_picks`, trang chủ cộng đồng & tìm kiếm). Lớp giao diện Saola SPA (`resources/js/views/*` + `resources/css/app.css`, 19 view) và tuyến lai HTML/JSON đã nối cho trang chủ/cộng đồng (`/`, `/cong-dong`, `/tim-kiem`), đăng nhập/đăng ký (`/dang-nhap`, `/dang-ky`, `/dang-ky-google`), trang thành viên (`/viet-bai`, `/cai-dat`, `/cai-dat-blog`, `/ban-be`), Portal 360° (`/{username}`), bài viết (`/{username}/blog*`, gồm bình luận), lưu bút (`/{username}/guestbook`), album ảnh (`/{username}/album*`), nhóm sở thích (`/nhom*`) và đánh giá (`/danh-gia`). Phần quản trị (`/api/admin/{settings,roles,permissions,subjects/*,blog-reports,community-picks}`) bảo vệ bởi `SanctumGuard`, `api` ability và `saola-permission`. Giao diện quản trị, trình soạn thảo BlockEditor đầy đủ, compiler `.sao` và SSR sidecar còn ở giai đoạn hoàn thiện tiếp theo.
+- **G5**: lược đồ Rust hiện đã chuẩn hóa và khác lược đồ PHP. Bản đồ nhập đã được ghi trong ghi chú chuẩn hóa. Cần chạy đối chiếu trên hai database riêng trước khi bàn giao lưu lượng ghi. Các migration mới đã được chạy qua fixture PostgreSQL riêng khi test. DB phát triển và production cần một lượt triển khai riêng.
+
+Cargo ghim Laravel Rust 0.1.4. Checkout ứng dụng cần các repo `saola-kit`, `saola-permission` và `saola-admin` cùng cấp để giải quyết các path dependency. Workflow CI từ skeleton hiện chỉ checkout repo ứng dụng. Khi phát hành cần checkout đủ các repo cùng phiên bản hoặc chuyển sang git dependency ghim commit.
+
+### SMTP trên staging
+
+`vn360plus-rust` đã bật feature `smtp` của `saola-kit`. Cấu hình mẫu giữ
+`MAIL_MAILER=log` cho môi trường phát triển. Trên staging, đặt `MAIL_MAILER=smtp`,
+`MAIL_HOST` và `MAIL_FROM_ADDRESS`. Chọn `MAIL_SCHEME=smtp` với cổng 587 cho
+STARTTLS hoặc `MAIL_SCHEME=smtps` với cổng 465 cho TLS trực tiếp, theo cấu hình
+relay. Cấp `MAIL_USERNAME` và `MAIL_PASSWORD` qua hệ thống quản lý bí mật của
+môi trường nếu relay yêu cầu xác thực.
+
+Từ thư mục chạy ứng dụng trên staging, gửi một thư đến hộp thư kiểm thử đã chỉ định:
+
+```sh
+./vn360plus mail:smoke qa@example.test
+```
+
+Thay `qa@example.test` bằng địa chỉ kiểm thử của môi trường. Lệnh trả mã lỗi
+nếu mailer mặc định chưa là SMTP hoặc relay từ chối. Khi relay chấp nhận, kiểm
+tra thư thực tế trong hộp thư để xác nhận bàn giao đầu cuối.

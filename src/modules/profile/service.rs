@@ -9,7 +9,9 @@ use crate::models::User;
 use crate::modules::presence::PresenceService;
 use crate::support::images;
 
-use super::models::{MyProfileDto, PreferencesDto, PublicProfileDto, UserPreference, UserProfile};
+use super::models::{
+    MemberSummaryDto, MyProfileDto, PreferencesDto, PublicProfileDto, UserPreference, UserProfile,
+};
 
 #[derive(Debug, Clone, Default)]
 pub struct ProfileUpdateData {
@@ -86,6 +88,43 @@ impl ProfileService {
         profile
             .and_then(|p| p.tagline.clone())
             .unwrap_or_default()
+    }
+
+    pub fn member_summary(
+        user: &User,
+        profile: Option<&UserProfile>,
+        origin: &str,
+    ) -> MemberSummaryDto {
+        let base = origin.trim_end_matches('/');
+        MemberSummaryDto {
+            id: user.id,
+            username: user.username.clone(),
+            display_name: Self::display_name(profile, &user.username),
+            avatar_url: Self::full_avatar_url(profile, origin),
+            tagline: Self::tagline(profile),
+            profile_url: format!("{base}/{}", user.username),
+        }
+    }
+
+    /// Batch-loads member cards (users + profiles) in two queries.
+    pub async fn members_map(
+        &self,
+        user_ids: &[i64],
+        origin: &str,
+    ) -> laravel::Result<HashMap<i64, MemberSummaryDto>> {
+        if user_ids.is_empty() {
+            return Ok(HashMap::new());
+        }
+        let users = User::query()
+            .filter(col("id").is_in(user_ids.to_vec()))
+            .get()
+            .await?;
+        let profiles = self.profiles_map(user_ids).await?;
+
+        Ok(users
+            .iter()
+            .map(|u| (u.id, Self::member_summary(u, profiles.get(&u.id), origin)))
+            .collect())
     }
 
     pub async fn upsert_basic(

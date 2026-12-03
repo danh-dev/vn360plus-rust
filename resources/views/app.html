@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ saola_locale | default('vi') }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600|instrument-serif:400,400i">
-
-        {{ vite_react_refresh() }}
-        {{ vite("resources/js/app.tsx", "resources/js/pages/" ~ page.component ~ ".tsx") }}
-        {{ inertia_head }}
+        <title>{{ saola_title | default('VN360Plus') }}</title>
+        {{ vite("resources/css/app.css", "resources/js/app.ts") }}
     </head>
-    <body class="antialiased">
-        {{ inertia }}
+    <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+        <div id="app-root"></div>
+        <script>
+            window.APP_CONFIGS = {{ saola_boot_json | safe }};
+        </script>
+        <script id="saola-initial-envelope" type="application/json">{{ saola_envelope_json | safe }}</script>
     </body>
 </html>

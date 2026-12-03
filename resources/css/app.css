@@ -12,3 +12,71 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
 }
+
+.y360-shell {
+    min-height: 100vh;
+    background-color: #f3f6fb;
+}
+
+.platform-shell,
+.platform-protected-island {
+    position: relative;
+    z-index: 60;
+}
+
+#blog-canvas {
+    --blog-bg-color: #ffffff;
+    --blog-bg-image: none;
+    --blog-bg-attachment: scroll;
+    --module-surface-bg: #ffffff;
+    --module-backdrop-blur: 0px;
+    --module-title-color: #ede4f7;
+    --module-title-text-color: #4c1d95;
+    --blog-text-color: #1f2937;
+    --blog-link-color: #1d4ed8;
+    --blog-border-color: #cbd5e1;
+    --blog-font-family: Tahoma, Verdana, 'Segoe UI', Arial, sans-serif;
+    --blog-cursor: auto;
+    background-color: var(--blog-bg-color);
+    background-image: var(--blog-bg-image);
+    background-attachment: var(--blog-bg-attachment);
+    color: var(--blog-text-color);
+    font-family: var(--blog-font-family);
+    cursor: var(--blog-cursor);
+}
+
+#blog-canvas a {
+    color: var(--blog-link-color);
+}
+
+.ycntmod {
+    background: var(--module-surface-bg);
+    backdrop-filter: blur(var(--module-backdrop-blur));
+    border: 1px solid var(--blog-border-color);
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.ycntmod-hd {
+    background: var(--module-title-color);
+    color: var(--module-title-text-color);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.y360-prose p {
+    margin-bottom: 0.75rem;
+    line-height: 1.7;
+}
+
+.y360-prose a {
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+.y360-prose img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.375rem;
+}

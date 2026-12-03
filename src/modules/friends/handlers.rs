@@ -118,11 +118,7 @@ pub async fn circle(
     ensure_api_actor()?;
     let service = FriendService::new();
     let target = service.find_user_by_username(&username).await?;
-    if !service.are_friends(user.id, target.id).await? {
-        return Err(laravel::abort(404));
-    }
-
-    let circle = BlockService::new()
+    let circle = service
         .set_circle(user.id, target.id, input.circle.as_deref())
         .await?;
 

@@ -1,4 +1,6 @@
+mod blog;
 mod inspire;
+mod smtp;
 
 use laravel::schedule::{self, Schedule};
 

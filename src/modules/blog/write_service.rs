@@ -1,0 +1,557 @@
+use std::collections::BTreeSet;
+
+use laravel::db::{self, col, values};
+use laravel::time::Timestamp;
+use laravel::validation::InvalidInput;
+use serde_json::Value;
+
+use crate::models::User;
+use crate::modules::auth::RESERVED_USERNAMES;
+use crate::modules::profile::ProfileService;
+use crate::support::html;
+
+use super::models::{Blog, Folder, PostDetail, Tag};
+use super::service;
+
+const VALID_VISIBILITIES: [&str; 5] = ["public", "friends", "family", "close", "private"];
+
+#[derive(Debug, Clone)]
+pub struct CreatePostData {
+    pub title: String,
+    pub content_html: String,
+    pub content_blocks: Option<Value>,
+    pub folder_id: Option<i64>,
+    pub quoted_post_id: Option<i64>,
+    pub visibility: String,
+    pub mood: Option<String>,
+    pub allow_comments: bool,
+    pub is_highlighted: bool,
+    pub published_at: Option<Timestamp>,
+    pub tags: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct UpdatePostData {
+    pub title: String,
+    pub content_html: String,
+    pub content_blocks: Option<Value>,
+    pub folder_id: Option<Option<i64>>,
+    pub visibility: String,
+    pub mood: Option<String>,
+    pub allow_comments: bool,
+    pub is_highlighted: Option<bool>,
+    pub published_at: Option<Timestamp>,
+    pub tags: Option<String>,
+}
+
+fn fail(field: &str, message: impl Into<String>) -> laravel::Error {
+    InvalidInput::new().with(field, message).into()
+}
+
+pub async fn ensure_blog_for_user(user: &User) -> laravel::Result<Blog> {
+    if let Some(blog) = Blog::query().filter(Blog::user_id.eq(user.id)).first().await? {
+        return Ok(blog);
+    }
+
+    let profile = ProfileService::new().find_profile(user.id).await?;
+    let title: String = ProfileService::display_name(profile.as_ref(), &user.username)
+        .chars()
+        .take(120)
+        .collect();
+    let slug = user.username.clone();
+    let now = laravel::now();
+
+    let id = db::table("blogs")
+        .insert_get_id(
+            values! {
+                user_id: user.id,
+                slug: slug.as_str(),
+                title: title.as_str(),
+                subtitle: None::<&str>,
+                posts_per_page: 10_i32,
+                pageview_count: 0_i64,
+                created_at: &now,
+                updated_at: &now,
+            },
+            "id",
+        )
+        .await?;
+
+    Blog::find_or_fail(id).await
+}
+
+pub async fn update_blog(
+    user: &User,
+    title: &str,
+    subtitle: Option<&str>,
+    posts_per_page: Option<i32>,
+    slug: Option<&str>,
+) -> laravel::Result<Blog> {
+    let blog = ensure_blog_for_user(user).await?;
+
+    let clean_title = title.trim();
+    if clean_title.is_empty() || clean_title.chars().count() > 120 {
+        return Err(fail("title", "Tiêu đề blog phải từ 1 đến 120 ký tự."));
+    }
+
+    let clean_subtitle = subtitle
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|s| s.chars().take(255).collect::<String>());
+
+    let per_page = posts_per_page.unwrap_or(blog.posts_per_page);
+    if !(1..=100).contains(&per_page) {
+        return Err(fail("posts_per_page", "Số bài mỗi trang phải từ 1 đến 100."));
+    }
+
+    let next_slug = match slug.map(str::trim).filter(|s| !s.is_empty()) {
+        Some(raw) => {
+            let candidate = raw.to_ascii_lowercase();
+            if candidate.len() < 3
+                || candidate.len() > 64
+                || !candidate
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'_')
+                || RESERVED_USERNAMES.contains(&candidate.as_str())
+            {
+                return Err(fail("slug", "Đường dẫn blog không hợp lệ hoặc thuộc hệ thống."));
+            }
+            let taken = Blog::query()
+                .filter(col("slug").eq(&candidate) & col("id").ne(blog.id))
+                .exists()
+                .await?;
+            if taken {
+                return Err(fail("slug", "Đường dẫn blog này đã được sử dụng."));
+            }
+            candidate
+        }
+        None => blog.slug.clone(),
+    };
+
+    let now = laravel::now();
+    db::table("blogs")
+        .filter(col("id").eq(blog.id))
+        .update(values! {
+            title: clean_title,
+            subtitle: clean_subtitle.as_deref(),
+            posts_per_page: per_page,
+            slug: next_slug.as_str(),
+            updated_at: &now,
+        })
+        .await?;
+
+    Blog::find_or_fail(blog.id).await
+}
+
+// ---------------------------------------------------------------------------
+// Folders
+// ---------------------------------------------------------------------------
+
+pub async fn list_folders(blog_id: i64) -> laravel::Result<Vec<Folder>> {
+    db::table("folders")
+        .filter(col("blog_id").eq(blog_id))
+        .order_by(col("sort_order").asc())
+        .order_by(col("id").asc())
+        .get::<Folder>()
+        .await
+}
+
+pub async fn create_folder(
+    blog_id: i64,
+    name: &str,
+    description: Option<&str>,
+    sort_order: Option<i32>,
+) -> laravel::Result<Folder> {
+    let clean_name = name.trim();
+    if clean_name.is_empty() || clean_name.chars().count() > 80 {
+        return Err(fail("name", "Tên thư mục phải từ 1 đến 80 ký tự."));
+    }
+    let clean_desc = description
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|s| s.chars().take(255).collect::<String>());
+
+    let base_slug = html::slugify(clean_name, 88, "thu-muc");
+    let slug = unique_folder_slug(blog_id, &base_slug, None).await?;
+    let now = laravel::now();
+
+    let id = db::table("folders")
+        .insert_get_id(
+            values! {
+                blog_id: blog_id,
+                name: clean_name,
+                slug: slug.as_str(),
+                description: clean_desc.as_deref(),
+                sort_order: sort_order.unwrap_or(0),
+                created_at: &now,
+                updated_at: &now,
+            },
+            "id",
+        )
+        .await?;
+
+    db::table("folders")
+        .filter(col("id").eq(id))
+        .first::<Folder>()
+        .await?
+        .ok_or_else(|| laravel::Error::msg("Inserted folder could not be loaded"))
+}
+
+pub async fn update_folder(
+    blog_id: i64,
+    folder_id: i64,
+    name: &str,
+    description: Option<&str>,
+    sort_order: Option<i32>,
+) -> laravel::Result<Folder> {
+    let existing = db::table("folders")
+        .filter(col("id").eq(folder_id) & col("blog_id").eq(blog_id))
+        .first::<Folder>()
+        .await?
+        .ok_or_else(|| laravel::abort(404))?;
+
+    let clean_name = name.trim();
+    if clean_name.is_empty() || clean_name.chars().count() > 80 {
+        return Err(fail("name", "Tên thư mục phải từ 1 đến 80 ký tự."));
+    }
+    let clean_desc = description
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|s| s.chars().take(255).collect::<String>());
+
+    let base_slug = html::slugify(clean_name, 88, "thu-muc");
+    let slug = unique_folder_slug(blog_id, &base_slug, Some(folder_id)).await?;
+    let now = laravel::now();
+
+    db::table("folders")
+        .filter(col("id").eq(folder_id) & col("blog_id").eq(blog_id))
+        .update(values! {
+            name: clean_name,
+            slug: slug.as_str(),
+            description: clean_desc.as_deref(),
+            sort_order: sort_order.unwrap_or(existing.sort_order),
+            updated_at: &now,
+        })
+        .await?;
+
+    db::table("folders")
+        .filter(col("id").eq(folder_id))
+        .first::<Folder>()
+        .await?
+        .ok_or_else(|| laravel::Error::msg("Updated folder could not be loaded"))
+}
+
+pub async fn delete_folder(blog_id: i64, folder_id: i64) -> laravel::Result<()> {
+    let deleted = db::table("folders")
+        .filter(col("id").eq(folder_id) & col("blog_id").eq(blog_id))
+        .delete()
+        .await?;
+    if deleted == 0 {
+        return Err(laravel::abort(404));
+    }
+    Ok(())
+}
+
+async fn unique_folder_slug(
+    blog_id: i64,
+    base_slug: &str,
+    exclude_id: Option<i64>,
+) -> laravel::Result<String> {
+    let mut suffix = 1usize;
+    loop {
+        let candidate = if suffix == 1 {
+            base_slug.to_owned()
+        } else {
+            let tail = format!("-{suffix}");
+            let prefix_max = 96usize.saturating_sub(tail.len());
+            format!("{}{tail}", base_slug.chars().take(prefix_max).collect::<String>())
+        };
+
+        let mut q = db::table("folders")
+            .filter(col("blog_id").eq(blog_id) & col("slug").eq(&candidate));
+        if let Some(id) = exclude_id {
+            q = q.filter(col("id").ne(id));
+        }
+        if !q.exists().await? {
+            return Ok(candidate);
+        }
+        suffix += 1;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Posts
+// ---------------------------------------------------------------------------
+
+pub async fn create_post(
+    author: &User,
+    input: CreatePostData,
+) -> laravel::Result<(Blog, PostDetail, Vec<Tag>)> {
+    let blog = ensure_blog_for_user(author).await?;
+    let clean_title = validate_title(&input.title)?;
+    let visibility = validate_visibility(&input.visibility)?;
+    let folder_id = resolve_owned_folder_id(blog.id, input.folder_id).await?;
+
+    if let Some(quoted_id) = input.quoted_post_id
+        && service::visible_post_by_id(quoted_id, Some(author.id))
+            .await
+            .is_err()
+    {
+        return Err(fail("quoted_post_id", "Bài viết trích dẫn không tồn tại hoặc không khả dụng."));
+    }
+
+    let clean_html = html::sanitize_post_html(&input.content_html);
+    let excerpt = html::excerpt(&clean_html, 220);
+    let slug = html::slugify(clean_title, 200, "bai-viet");
+    let mood = input
+        .mood
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|s| s.chars().take(40).collect::<String>());
+    let published_at = input
+        .published_at
+        .unwrap_or_else(|| laravel::now().timestamp());
+    let content_blocks = input.content_blocks.clone();
+    let tags_raw = input.tags.clone();
+
+    let blog_id = blog.id;
+    let author_id = author.id;
+    let title_owned = clean_title.to_owned();
+
+    let post_id = db::transaction(async move |_tx| {
+        let now = laravel::now();
+        let id = db::table("posts")
+            .insert_get_id(
+                values! {
+                    blog_id: blog_id,
+                    author_id: author_id,
+                    folder_id: folder_id,
+                    quoted_post_id: input.quoted_post_id,
+                    title: title_owned.as_str(),
+                    slug: slug.as_str(),
+                    content_html: clean_html.as_str(),
+                    content_blocks: content_blocks.as_ref(),
+                    excerpt: excerpt.as_str(),
+                    visibility: visibility,
+                    mood: mood.as_deref(),
+                    allow_comments: input.allow_comments,
+                    is_highlighted: input.is_highlighted,
+                    view_count: 0_i64,
+                    published_at: &published_at,
+                    created_at: &now,
+                    updated_at: &now,
+                },
+                "id",
+            )
+            .await?;
+
+        if let Some(raw_tags) = tags_raw.as_deref() {
+            sync_post_tags(id, raw_tags).await?;
+        }
+        Ok(id)
+    })
+    .await?;
+
+    let post = db::table("posts")
+        .filter(col("id").eq(post_id))
+        .first::<PostDetail>()
+        .await?
+        .ok_or_else(|| laravel::Error::msg("Inserted post could not be loaded"))?;
+    let tags = service::load_post_tags(post.id).await?;
+
+    Ok((blog, post, tags))
+}
+
+pub async fn update_post(
+    actor: &User,
+    post_id: i64,
+    input: UpdatePostData,
+) -> laravel::Result<(Blog, PostDetail, Vec<Tag>)> {
+    let existing = db::table("posts")
+        .filter(col("id").eq(post_id) & col("deleted_at").is_null())
+        .first::<PostDetail>()
+        .await?
+        .ok_or_else(|| laravel::abort(404))?;
+
+    let blog = Blog::find(existing.blog_id)
+        .await?
+        .ok_or_else(|| laravel::abort(404))?;
+    if blog.user_id != actor.id {
+        return Err(laravel::abort(403));
+    }
+
+    let clean_title = validate_title(&input.title)?;
+    let visibility = validate_visibility(&input.visibility)?;
+    let folder_id = match input.folder_id {
+        Some(next_folder) => resolve_owned_folder_id(blog.id, next_folder).await?,
+        None => existing.folder_id,
+    };
+
+    let clean_html = html::sanitize_post_html(&input.content_html);
+    let excerpt = html::excerpt(&clean_html, 220);
+    let slug = html::slugify(clean_title, 200, "bai-viet");
+    let mood = input
+        .mood
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|s| s.chars().take(40).collect::<String>());
+    let published_at = input
+        .published_at
+        .or(existing.published_at)
+        .unwrap_or_else(|| laravel::now().timestamp());
+    let is_highlighted = input.is_highlighted.unwrap_or(existing.is_highlighted);
+    let content_blocks = input.content_blocks.or(existing.content_blocks);
+    let tags_raw = input.tags.clone();
+    let title_owned = clean_title.to_owned();
+
+    db::transaction(async move |_tx| {
+        let now = laravel::now();
+        db::table("posts")
+            .filter(col("id").eq(post_id))
+            .update(values! {
+                folder_id: folder_id,
+                title: title_owned.as_str(),
+                slug: slug.as_str(),
+                content_html: clean_html.as_str(),
+                content_blocks: content_blocks.as_ref(),
+                excerpt: excerpt.as_str(),
+                visibility: visibility,
+                mood: mood.as_deref(),
+                allow_comments: input.allow_comments,
+                is_highlighted: is_highlighted,
+                published_at: &published_at,
+                updated_at: &now,
+            })
+            .await?;
+
+        if let Some(raw_tags) = tags_raw.as_deref() {
+            sync_post_tags(post_id, raw_tags).await?;
+        }
+        Ok(())
+    })
+    .await?;
+
+    let post = db::table("posts")
+        .filter(col("id").eq(post_id))
+        .first::<PostDetail>()
+        .await?
+        .ok_or_else(|| laravel::Error::msg("Updated post could not be loaded"))?;
+    let tags = service::load_post_tags(post.id).await?;
+
+    Ok((blog, post, tags))
+}
+
+pub async fn delete_post(actor: &User, post_id: i64) -> laravel::Result<()> {
+    let existing = db::table("posts")
+        .filter(col("id").eq(post_id) & col("deleted_at").is_null())
+        .first::<PostDetail>()
+        .await?
+        .ok_or_else(|| laravel::abort(404))?;
+
+    let blog = Blog::find(existing.blog_id)
+        .await?
+        .ok_or_else(|| laravel::abort(404))?;
+    if blog.user_id != actor.id {
+        return Err(laravel::abort(403));
+    }
+
+    let now = laravel::now();
+    db::table("posts")
+        .filter(col("id").eq(post_id))
+        .update(values! {
+            deleted_at: &now,
+            updated_at: &now,
+        })
+        .await?;
+    Ok(())
+}
+
+async fn resolve_owned_folder_id(
+    blog_id: i64,
+    folder_id: Option<i64>,
+) -> laravel::Result<Option<i64>> {
+    let Some(fid) = folder_id else {
+        return Ok(None);
+    };
+    let exists = db::table("folders")
+        .filter(col("id").eq(fid) & col("blog_id").eq(blog_id))
+        .exists()
+        .await?;
+    if !exists {
+        return Err(fail("folder_id", "Thư mục không tồn tại hoặc không thuộc blog này."));
+    }
+    Ok(Some(fid))
+}
+
+async fn sync_post_tags(post_id: i64, raw_tags: &str) -> laravel::Result<()> {
+    let mut seen_slugs = BTreeSet::new();
+    let mut tag_ids = Vec::new();
+
+    for raw in raw_tags.split(',').map(str::trim).filter(|s| !s.is_empty()) {
+        if tag_ids.len() >= 10 {
+            break;
+        }
+        let name: String = raw.chars().take(50).collect();
+        let slug = html::slugify(&name, 60, "");
+        if slug.is_empty() || !seen_slugs.insert(slug.clone()) {
+            continue;
+        }
+
+        let tag_id = if let Some(existing_id) = db::table("tags")
+            .filter(col("slug").eq(&slug))
+            .value::<i64>("id")
+            .await?
+        {
+            existing_id
+        } else {
+            let now = laravel::now();
+            db::table("tags")
+                .insert_or_ignore(values! {
+                    name: name.as_str(),
+                    slug: slug.as_str(),
+                    created_at: &now,
+                    updated_at: &now,
+                })
+                .await?;
+            db::table("tags")
+                .filter(col("slug").eq(&slug))
+                .value::<i64>("id")
+                .await?
+                .ok_or_else(|| laravel::Error::msg("Failed to resolve created tag"))?
+        };
+        tag_ids.push(tag_id);
+    }
+
+    db::table("post_tag")
+        .filter(col("post_id").eq(post_id))
+        .delete()
+        .await?;
+
+    if !tag_ids.is_empty() {
+        let rows: Vec<_> = tag_ids
+            .into_iter()
+            .map(|tag_id| values! { post_id: post_id, tag_id: tag_id })
+            .collect();
+        db::table("post_tag").insert_or_ignore(rows).await?;
+    }
+
+    Ok(())
+}
+
+fn validate_title(raw: &str) -> laravel::Result<&str> {
+    let clean = raw.trim();
+    if clean.is_empty() || clean.chars().count() > 200 {
+        return Err(fail("title", "Tiêu đề bài viết phải từ 1 đến 200 ký tự."));
+    }
+    Ok(clean)
+}
+
+fn validate_visibility(raw: &str) -> laravel::Result<&'static str> {
+    let clean = raw.trim().to_ascii_lowercase();
+    VALID_VISIBILITIES
+        .into_iter()
+        .find(|&v| v == clean)
+        .ok_or_else(|| fail("visibility", "Phạm vi hiển thị không hợp lệ."))
+}
