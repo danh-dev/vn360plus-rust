@@ -70,3 +70,39 @@ async fn kho_giao_dien_xem_thu_mau_va_css_nhap(app: Application) -> laravel::Res
     assert!(!app.get("/kg_chu/theme.css").await.text().contains("#123456"));
     Ok(())
 }
+
+#[laravel::test]
+async fn hop_thoai_doi_giao_dien_co_mau_o_chon_mau_va_css(app: Application) -> laravel::Result<()> {
+    let chu = register(&app, "te_chu").await;
+    let khach = register(&app, "te_khach").await;
+
+    // chỉ chủ blog nhận dữ liệu hộp thoại
+    let nguoi_la = app.get("/te_chu").with_cookies_from(&khach).header("x-saola-client", "2").await;
+    assert_eq!(nguoi_la.json()["data"]["themeEditor"], serde_json::json!({}));
+    let env = app.get("/te_chu").with_cookies_from(&chu).header("x-saola-client", "2").await;
+    let te = env.json()["data"]["themeEditor"].clone();
+    assert_eq!(te["themes"].as_array().unwrap().len(), 10);
+    assert_eq!(te["current"], "classic");
+    let hien_tai: Vec<_> = te["themes"].as_array().unwrap().iter().filter(|t| t["current"] == true).collect();
+    assert_eq!(hien_tai.len(), 1);
+    let colors = te["colors"].as_array().unwrap();
+    assert!(!colors.is_empty() && colors.iter().all(|c| c["value"].as_str().unwrap().len() == 7 && c["value"].as_str().unwrap().starts_with('#')));
+
+    // trang HTML vẽ sẵn các mẫu và ô chọn màu
+    let html = app.get("/te_chu").with_cookies_from(&chu).header("accept", "text/html").await;
+    assert!(html.text().contains("Hồng Pastel") && html.text().contains("type=\"color\""));
+    assert!(!app.get("/te_chu").header("accept", "text/html").await.text().contains("Hồng Pastel"));
+
+    // lưu màu + CSS từ hộp thoại "Tự chỉnh": dữ liệu hộp thoại phản ánh lại
+    app.put("/cai-dat-blog/theme").with_cookies_from(&chu).form([("base_preset_id", "classic"), ("blog_link_color", "#ff00aa"), ("raw_custom_css", ".x{color:#123456}")]).await.assert_redirect();
+    let sau = app.get("/te_chu").with_cookies_from(&chu).header("x-saola-client", "2").await;
+    let te2 = sau.json()["data"]["themeEditor"].clone();
+    assert!(te2["colors"].as_array().unwrap().iter().any(|c| c["name"] == "blog_link_color" && c["value"] == "#ff00aa"));
+    assert_eq!(te2["css"], ".x{color:#123456}");
+
+    // "Xem trước CSS" của hộp thoại gửi ô raw_custom_css tới kho giao diện
+    let thu = app.post("/kho-giao-dien/xem-thu").with_cookies_from(&chu).form([("raw_custom_css", "body{color:#654321}")]).await;
+    thu.assert_redirect();
+    assert!(thu.header("location").unwrap().contains("theme=draft"));
+    Ok(())
+}

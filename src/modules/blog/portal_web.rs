@@ -295,10 +295,7 @@ pub async fn home(
     if let Some(preview) = super::gallery::previewing(query.mode.as_deref(), query.theme.as_deref(), request.session().ok()) {
         super::gallery::apply_to_page(&mut data, &preview, blog);
     }
-    data.insert(
-        "themeEditor".into(),
-        json!({ "themes": [], "colors": [], "css": snapshot.theme.raw_custom_css, "current": snapshot.theme.base_preset_id }),
-    );
+    data.insert("themeEditor".into(), if is_owner { theme_editor(&snapshot.theme) } else { json!({}) });
     let _ = s;
 
     saola::render_hybrid_page(&request, "web", "web.modules.profile.show", &blog.title, Value::Object(data), user.as_ref()).await
@@ -499,4 +496,47 @@ pub async fn testimonial_delete(
     crate::modules::profile::testimonials::TestimonialService::new().delete(user.id, id).await?;
     session.flash("status", "Đã xóa lời giới thiệu.");
     Ok(Redirect::back().into_response())
+}
+
+fn is_hex(v: &str) -> bool {
+    v.len() == 7 && v.starts_with('#') && v[1..].chars().all(|c| c.is_ascii_hexdigit())
+}
+
+/// Dữ liệu cho hộp thoại đổi giao diện của chủ blog: các mẫu có sẵn (màu nền/tiêu đề/liên kết để vẽ ô xem nhanh), các ô chọn màu và CSS tự tạo.
+/// Ô chọn màu chỉ nhận `#rrggbb`: màu kiểu khác không đưa ra để khỏi bị ghi đè thành đen.
+fn theme_editor(theme: &super::models::BlogThemeDto) -> Value {
+    let pick = |tokens: &serde_json::Map<String, Value>, key: &str, fallback: &str| -> String {
+        tokens.get(key).and_then(Value::as_str).filter(|v| is_hex(v)).unwrap_or(fallback).to_owned()
+    };
+    let themes: Vec<Value> = portal_service::built_in_presets()
+        .iter()
+        .map(|p| {
+            let tokens = p["tokens"].as_object().cloned().unwrap_or_default();
+            json!({
+                "key": p["id"], "label": p["label"], "locked": false, "current": p["id"] == json!(theme.base_preset_id),
+                "bg": pick(&tokens, "blog_bg_color", "#eeeeee"), "head": pick(&tokens, "module_title_color", "#cccccc"), "link": pick(&tokens, "blog_link_color", "#1d4ed8"),
+            })
+        })
+        .collect();
+
+    let mut tokens = portal_service::default_tokens_for_theme(&theme.base_preset_id);
+    if let Value::Object(custom) = &theme.design_tokens {
+        tokens.extend(custom.clone());
+    }
+    let colors: Vec<Value> = [
+        ("blog_bg_color", "Nền trang"),
+        ("module_title_color", "Nền tiêu đề khung"),
+        ("module_title_text_color", "Chữ tiêu đề khung"),
+        ("blog_text_color", "Chữ nội dung"),
+        ("blog_link_color", "Liên kết"),
+        ("blog_border_color", "Viền khung"),
+    ]
+    .iter()
+    .filter_map(|(name, label)| {
+        let value = tokens.get(*name)?.as_str().filter(|v| is_hex(v))?;
+        Some(json!({ "name": name, "label": label, "value": value }))
+    })
+    .collect();
+
+    json!({ "current": theme.base_preset_id, "themes": themes, "colors": colors, "css": theme.raw_custom_css })
 }
