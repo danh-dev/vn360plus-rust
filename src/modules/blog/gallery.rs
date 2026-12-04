@@ -169,3 +169,76 @@ pub async fn preview_draft(Authenticated(user): Authenticated<User>, session: Se
     let stamp = laravel::now().timestamp();
     Ok(Redirect::to(format!("/{slug}?{}&t={stamp}", query(DRAFT))).into_response())
 }
+
+// ---------------------------------------------------------------------------
+// Hướng dẫn thiết kế blog (tài liệu .md → HTML)
+// ---------------------------------------------------------------------------
+
+const GUIDE_MD: &str = include_str!("../../../resources/docs/huong-dan-css.md");
+
+fn safe_link(url: &str) -> bool {
+    let u = url.trim().to_ascii_lowercase();
+    u.starts_with('/') || u.starts_with('#') || u.starts_with("http://") || u.starts_with("https://") || u.starts_with("mailto:")
+}
+
+/// Markdown → HTML: HTML thô bị loại, liên kết lạ (`javascript:`…) bị vô hiệu, mỗi đoạn mã có nút Sao chép riêng
+/// (khối chữ minh họa cú pháp không cần nút; CSS và lời nhắn cho AI thì có).
+fn guide_html() -> &'static str {
+    use pulldown_cmark::{CodeBlockKind, Event, Options, Parser, Tag, TagEnd, html};
+    use std::sync::OnceLock;
+    static HTML: OnceLock<String> = OnceLock::new();
+    HTML.get_or_init(|| {
+        let mut events: Vec<Event> = Vec::new();
+        let mut code: Option<(String, String)> = None;
+        let mut n = 0;
+        for event in Parser::new_ext(GUIDE_MD, Options::ENABLE_TABLES) {
+            match event {
+                Event::Html(_) | Event::InlineHtml(_) => {}
+                Event::Start(Tag::CodeBlock(kind)) => {
+                    let lang = match kind {
+                        CodeBlockKind::Fenced(l) => l.to_string(),
+                        CodeBlockKind::Indented => String::new(),
+                    };
+                    code = Some((lang, String::new()));
+                }
+                Event::Text(t) if code.is_some() => code.as_mut().unwrap().1.push_str(&t),
+                Event::End(TagEnd::CodeBlock) => {
+                    let (lang, body) = code.take().unwrap_or_default();
+                    let esc = crate::http::viewmodel::text_html(&body);
+                    let class = if lang.is_empty() { String::new() } else { format!(" class=\"language-{lang}\"") };
+                    if lang == "text" && !body.contains("Đọc tài liệu") {
+                        events.push(Event::Html(format!("<pre><code{class}>{esc}</code></pre>\n").into()));
+                    } else {
+                        n += 1;
+                        events.push(Event::Html(
+                            format!("<div class=\"y360-code-block\"><button type=\"button\" class=\"y360-btn y360-btn-secondary\" data-copy=\"#doan-{n}\">Sao chép</button><pre><code id=\"doan-{n}\"{class}>{esc}</code></pre></div>\n").into(),
+                        ));
+                    }
+                }
+                Event::Start(Tag::Link { link_type, dest_url, title, id }) if !safe_link(&dest_url) => {
+                    events.push(Event::Start(Tag::Link { link_type, dest_url: "#".into(), title, id }));
+                }
+                Event::Start(Tag::Image { link_type, dest_url, title, id }) if !safe_link(&dest_url) => {
+                    events.push(Event::Start(Tag::Image { link_type, dest_url: "#".into(), title, id }));
+                }
+                other => events.push(other),
+            }
+        }
+        let mut out = String::new();
+        html::push_html(&mut out, events.into_iter());
+        out
+    })
+}
+
+pub async fn css_guide(auth: Auth<User>, request: Request) -> laravel::Result<Response> {
+    let user = auth.user().await?;
+    saola::render_hybrid_page(&request, "web", "web.modules.blog-portal.css-guide", "Hướng dẫn thiết kế blog", json!({ "guideHtml": guide_html() }), user.as_ref()).await
+}
+
+pub async fn css_guide_download() -> Response {
+    (laravel::http::StatusCode::OK, GUIDE_MD)
+        .into_response()
+        .with_header("content-type", "text/markdown; charset=utf-8")
+        .with_header("content-disposition", "attachment; filename=\"huong-dan-css-blog.md\"")
+        .with_header("x-content-type-options", "nosniff")
+}

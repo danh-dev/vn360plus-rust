@@ -55,6 +55,8 @@ impl SaolaModule for BlogModule {
                     auth.get("/cai-dat-blog/export", studio_web::export).name("export");
                 });
                 blog.get("/kho-giao-dien", gallery::show).name("gallery");
+                blog.get("/huong-dan-css", gallery::css_guide).name("css-guide");
+                blog.get("/huong-dan-css/tai-ve", gallery::css_guide_download).name("css-guide.download");
                 blog.group(Authenticate, |auth| {
                     auth.post("/kho-giao-dien/xem-thu", gallery::preview_draft)
                         .middleware(Throttle::per_minute(30).bucket("web-gallery-preview"))
