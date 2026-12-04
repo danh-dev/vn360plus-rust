@@ -1,10 +1,11 @@
-use laravel::auth::Auth;
+use laravel::auth::{Auth, Authenticated};
 use laravel::http::Query;
 use laravel::prelude::*;
 use laravel::routing::Params;
+use laravel::http::Redirect;
 use serde_json::json;
 
-use crate::http::saola;
+use crate::http::{saola, viewmodel};
 use crate::models::User;
 
 use super::{groups, home, reviews};
@@ -96,11 +97,7 @@ pub async fn groups_index(
         "web",
         "web.modules.groups.index",
         "Nhóm sở thích",
-        json!({
-            "query": q,
-            "groups": all_groups,
-            "my_groups": my_groups,
-        }),
+        viewmodel::groups_index(&q, &json!(all_groups), &json!(my_groups)),
         user.as_ref(),
     )
     .await
@@ -120,7 +117,7 @@ pub async fn groups_show(
         "web",
         "web.modules.groups.show",
         &title,
-        detail,
+        viewmodel::groups_show(&json!(detail)),
         user.as_ref(),
     )
     .await
@@ -140,7 +137,7 @@ pub async fn groups_topic(
         "web",
         "web.modules.groups.topic",
         &title,
-        detail,
+        viewmodel::groups_topic(&json!(detail)),
         user.as_ref(),
     )
     .await
@@ -165,13 +162,154 @@ pub async fn reviews_index(
         "web",
         "web.modules.reviews.index",
         "Đánh giá cộng đồng",
-        json!({
-            "active_kind": query.loai.unwrap_or_default(),
-            "author_filter": query.cua.unwrap_or_default(),
-            "kinds": kinds,
-            "reviews": rows,
-        }),
+        viewmodel::reviews_index(&query.loai.unwrap_or_default(), &json!(kinds), &json!(rows)),
         user.as_ref(),
     )
     .await
+}
+
+// ---------------------------------------------------------------------------
+// Thao tác ghi từ form web. Theo cách của Laravel Rust: input được validate (hỏng → quay lại form kèm lỗi + dữ liệu cũ, do framework),
+// service trả lỗi nghiệp vụ bằng `fail(trường, thông báo)` (cũng quay lại form), thành công → redirect kèm flash `status`.
+// ---------------------------------------------------------------------------
+
+#[laravel::input]
+#[serde(default)]
+#[validate(anyone)]
+#[derive(Default)]
+pub struct WebTopicInput {
+    #[validate(required, max_length(160))]
+    pub title: String,
+    #[validate(required, max_length(5000))]
+    pub content: String,
+}
+
+#[laravel::input]
+#[serde(default)]
+#[validate(anyone)]
+#[derive(Default)]
+pub struct WebReplyInput {
+    #[validate(required, max_length(2000))]
+    pub content: String,
+}
+
+#[laravel::input]
+#[serde(default)]
+#[validate(anyone)]
+#[derive(Default)]
+pub struct WebReviewInput {
+    #[validate(required, max_length(16))]
+    pub kind: String,
+    #[validate(required, max_length(160))]
+    pub title: String,
+    pub rating: i16,
+    #[validate(required, max_length(2000))]
+    pub content: String,
+}
+
+fn done(session: &Session, message: &str, to: &str) -> laravel::Result<Response> {
+    session.flash("status", message);
+    Ok(Redirect::to(to).into_response())
+}
+
+pub async fn group_create(
+    Authenticated(user): Authenticated<User>,
+    session: Session,
+    request: Request,
+) -> laravel::Result<Response> {
+    let input = request.validate::<super::handlers::CreateGroupInput>().await?;
+    let card = groups::create_group(&user, &input.name, input.description.as_deref()).await?;
+    done(&session, "Đã lập nhóm.", &card.url)
+}
+
+pub async fn group_join(
+    Authenticated(user): Authenticated<User>,
+    Params(slug): Params<String>,
+    session: Session,
+) -> laravel::Result<Response> {
+    groups::join_group(&slug, &user).await?;
+    done(&session, "Đã vào nhóm.", &format!("/nhom/{slug}"))
+}
+
+pub async fn group_leave(
+    Authenticated(user): Authenticated<User>,
+    Params(slug): Params<String>,
+    session: Session,
+) -> laravel::Result<Response> {
+    groups::leave_group(&slug, &user).await?;
+    done(&session, "Đã rời nhóm.", &format!("/nhom/{slug}"))
+}
+
+pub async fn group_delete(
+    Authenticated(user): Authenticated<User>,
+    Params(slug): Params<String>,
+    session: Session,
+) -> laravel::Result<Response> {
+    groups::delete_group(&slug, &user).await?;
+    done(&session, "Đã giải tán nhóm.", "/nhom")
+}
+
+pub async fn topic_create(
+    Authenticated(user): Authenticated<User>,
+    Params(slug): Params<String>,
+    session: Session,
+    request: Request,
+) -> laravel::Result<Response> {
+    let origin = request.origin();
+    let input = request.validate::<WebTopicInput>().await?;
+    let topic = groups::create_topic(&slug, &user, &input.title, &input.content, &origin).await?;
+    done(&session, "Đã đăng chủ đề.", &topic.url)
+}
+
+pub async fn topic_reply(
+    Authenticated(user): Authenticated<User>,
+    Params((slug, id)): Params<(String, i64)>,
+    session: Session,
+    request: Request,
+) -> laravel::Result<Response> {
+    let origin = request.origin();
+    let input = request.validate::<WebReplyInput>().await?;
+    groups::reply_topic(&slug, id, &user, &input.content, &origin).await?;
+    done(&session, "Đã gửi trả lời.", &format!("/nhom/{slug}/chu-de/{id}"))
+}
+
+pub async fn topic_delete(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<i64>,
+    session: Session,
+) -> laravel::Result<Response> {
+    groups::delete_topic(id, &user).await?;
+    session.flash("status", "Đã xóa chủ đề.");
+    Ok(Redirect::back().into_response())
+}
+
+pub async fn reply_delete(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<i64>,
+    session: Session,
+) -> laravel::Result<Response> {
+    groups::delete_reply(id, &user).await?;
+    session.flash("status", "Đã xóa trả lời.");
+    Ok(Redirect::back().into_response())
+}
+
+pub async fn review_create(
+    Authenticated(user): Authenticated<User>,
+    session: Session,
+    request: Request,
+) -> laravel::Result<Response> {
+    let origin = request.origin();
+    let input = request.validate::<WebReviewInput>().await?;
+    reviews::create_review(&user, &input.kind, &input.title, input.rating, &input.content, &origin).await?;
+    done(&session, "Đã đăng đánh giá.", "/danh-gia")
+}
+
+pub async fn review_delete(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<i64>,
+    session: Session,
+) -> laravel::Result<Response> {
+    reviews::delete_review(id, &user).await?;
+    session.flash("status", "Đã xóa đánh giá.");
+    Ok(Redirect::back().into_response())
 }

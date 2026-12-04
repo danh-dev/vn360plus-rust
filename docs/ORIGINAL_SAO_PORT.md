@@ -10,8 +10,20 @@ Trạng thái trên nhánh `feat/original-sao` (04/12/2026).
 - Dữ liệu dùng chung mọi trang (`saola::with_shared`): `authUser`, `csrfToken`, `flashNotice`, `pageTheme`; `__site` (mặc định) vào SSR và `systemData`.
 - Handler đăng nhập/đăng ký/Google đã trả `@vars` đúng tên view gốc.
 
+## Nguyên tắc (04/12)
+Đúng **chức năng và cách vận hành**, theo cách của Laravel Rust, không bắt chước cơ chế PHP:
+- Handler → service → `Redirect` + flash `status`; form HTML dùng `_method` (PUT/DELETE) đúng như framework hỗ trợ.
+- Validate hỏng / lỗi nghiệp vụ (`fail(trường, thông báo)`) → framework redirect lại kèm `errors` + `_old_input` trong session; `saola::with_shared` đọc ra `formErrors`, `old*` cho view gốc.
+- Giờ lưu UTC, hiển thị đổi bằng `in_tz("Asia/Ho_Chi_Minh")` (Laravel không có múi giờ toàn ứng dụng); nội dung người dùng thoát HTML trước khi vào `{!! !!}` (`http::viewmodel`).
+
+## Module đã xong (kiểm bằng test hành vi `tests/web_community.rs`, `tests/web_forms.rs`)
+- **auth**: đăng nhập sai quay lại form với lỗi + giữ tên đăng nhập, lỗi hiện một lần.
+- **nhóm**: lập/vào/rời/giải tán, đăng chủ đề, trả lời, xóa chủ đề/trả lời; flash; thoát HTML.
+- **đánh giá**: đăng/xóa, lọc theo loại, lỗi validate quay lại form.
+- **bạn bè**: chấp nhận/từ chối/rút lại, xếp nhóm, chặn/bỏ chặn. Sửa lỗi DTO: `PendingRequestDto.id` bị `member.id` ghi đè khi dẹt JSON → thêm `friendship_id`.
+
 ## Còn lại (chặn việc bật SSR đủ cho mọi trang)
 1. **View-model**: mỗi handler phải trả đúng `@vars` và đúng dạng phần tử mà view gốc đọc (vd nhóm: `members`, `owner_url`, `avatar`, `time_label`, `content_html`, `can_delete`; PHP controller dựng sẵn các trường này). SemiStrict của MiniJinja báo lỗi khi thiếu khoá → trang rơi về CSR (`data-server-rendered="false"`). Trang đã kiểm: `/nhom` lỗi vì thiếu `g['members']`.
-2. **Form/route web**: view gốc post tới route web của PHP (`/nhom/{slug}/tham-gia`, `/nhom-chu-de/{id}` DELETE, `/viet-bai`, `/cai-dat`, …). Bản Rust mới có GET cho cộng đồng/album, còn thao tác ghi nằm ở `/api/*`.
+2. **Form/route web** (đã xong cho nhóm/đánh giá/bạn bè; còn blog, hồ sơ, album, chat…): view gốc post tới route web của PHP (`/nhom/{slug}/tham-gia`, `/nhom-chu-de/{id}` DELETE, `/viet-bai`, `/cai-dat`, …). Bản Rust mới có GET cho cộng đồng/album, còn thao tác ghi nằm ở `/api/*`.
 3. `__site` đọc từ SettingsStore (nhóm general/branding/seo/contact/company chưa đăng ký ở Rust).
 4. Trang chưa có route Rust: chat, album-manage, gallery, photo, css-guide, forgot/reset, notices, about/privacy/terms/downloads/download-app, users/profile, blast/show, profile/show.

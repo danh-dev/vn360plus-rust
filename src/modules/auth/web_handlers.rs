@@ -84,8 +84,8 @@ pub async fn show_login(
         // @vars của view gốc `auth/login`: flashNotice/csrfToken/authUser do saola::with_shared cấp
         json!({
             "googleLogin": GoogleOAuthService::enabled(),
+            // lỗi đăng nhập Google (callback) nằm ở session `google_error`; lỗi validate form do with_shared cấp
             "formErrors": session.get::<String>("google_error").into_iter().collect::<Vec<_>>(),
-            "oldLogin": "",
         }),
         None,
     )
@@ -121,7 +121,6 @@ pub async fn login(auth: Auth<User>, request: Request) -> laravel::Result<Respon
 
 pub async fn show_register(
     auth: Auth<User>,
-    session: Session,
     request: Request,
 ) -> laravel::Result<Response> {
     if auth.user().await?.is_some() {
@@ -135,10 +134,6 @@ pub async fn show_register(
         "Đăng ký",
         json!({
             "googleLogin": GoogleOAuthService::enabled(),
-            "formErrors": Vec::<String>::new(),
-            "oldName": "",
-            "oldUsername": "",
-            "oldEmail": "",
         }),
         None,
     )
@@ -364,7 +359,6 @@ pub async fn show_google_signup(
             "googleEmail": pending.email,
             "oldName": pending.name,
             "oldUsername": suggested_username,
-            "formErrors": Vec::<String>::new(),
         }),
         None,
     )

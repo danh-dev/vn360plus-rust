@@ -349,9 +349,9 @@ impl FriendService {
                     member,
                 });
             } else if f.addressee_id == me.id {
-                incoming.push(PendingRequestDto { id: f.id, member });
+                incoming.push(PendingRequestDto { id: f.id, friendship_id: f.id, member });
             } else {
-                outgoing.push(PendingRequestDto { id: f.id, member });
+                outgoing.push(PendingRequestDto { id: f.id, friendship_id: f.id, member });
             }
         }
 

@@ -38,6 +38,11 @@ impl SaolaModule for FriendsModule {
             ctx.module("friends", "/", |web| {
                 web.group(Authenticate, |auth| {
                     auth.get("/ban-be", web_handlers::index).name("index");
+                    auth.post("/ban-be/{id}/chap-nhan", web_handlers::accept).name("accept");
+                    auth.delete("/ban-be/{id}", web_handlers::remove).name("remove");
+                    auth.put("/ban-be/{username}/nhom", web_handlers::circle).name("circle");
+                    auth.post("/ban-be/{username}/chan", web_handlers::block).name("block");
+                    auth.delete("/ban-be/{username}/chan", web_handlers::unblock).name("unblock");
                 });
             });
             return;

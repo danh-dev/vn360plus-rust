@@ -196,8 +196,8 @@ async fn google_oauth_signup_auto_link_unverified_guard_and_account_linking() ->
             .await
             .assert_ok()
             .assert_json_path("view", "web.modules.auth.google")
-            .assert_json_path("data.google_email", "an.nguyen@example.com")
-            .assert_json_path("data.suggested_username", "an.nguyen");
+            .assert_json_path("data.googleEmail", "an.nguyen@example.com")
+            .assert_json_path("data.oldUsername", "an.nguyen");
 
         let complete = app
             .post("/dang-ky-google")

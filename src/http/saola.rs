@@ -56,14 +56,41 @@ fn with_shared<T: Serialize>(request: &Request, data: T, user: Option<&User>) ->
         None => json!({}),
     };
     let notice = session.and_then(|s| s.get::<String>("status")).unwrap_or_default();
+    // Cách của Laravel Rust: validate hỏng ở form web → `Redirect::back().with_errors(..).with_input_map(..)`; lỗi nằm trong session `errors`
+    // (`{ "<form>": { "<trường>": ["thông báo"] } }`), dữ liệu cũ ở `_old_input`. View gốc đọc `formErrors: string[]` và `old*`.
+    let form_errors: Vec<String> = session
+        .and_then(|s| s.get::<Value>("errors"))
+        .and_then(|forms| {
+            let mut out = Vec::new();
+            for fields in forms.as_object()?.values() {
+                for messages in fields.as_object()?.values() {
+                    out.extend(messages.as_array()?.iter().filter_map(|m| m.as_str().map(str::to_owned)));
+                }
+            }
+            Some(out)
+        })
+        .unwrap_or_default();
+    let old = |key: &str| Value::String(session.and_then(|s| s.old::<String>(key)).unwrap_or_default());
     let shared = [
+        ("formErrors", json!(form_errors)),
+        ("oldLogin", old("login")),
+        ("oldName", old("display_name")),
+        ("oldUsername", old("username")),
+        ("oldEmail", old("email")),
         ("authUser", auth_user),
         ("csrfToken", Value::String(session.map(|s| s.token()).unwrap_or_default())),
         ("flashNotice", Value::String(notice)),
         ("pageTheme", Value::String("classic".to_owned())),
     ];
     for (key, value) in shared {
-        map.entry(key).or_insert(value);
+        match (key, map.get_mut(key)) {
+            // lỗi riêng của trang (vd Google) cộng với lỗi validate của form
+            ("formErrors", Some(Value::Array(own))) => own.extend(value.as_array().cloned().unwrap_or_default()),
+            (_, Some(_)) => {}
+            (_, None) => {
+                map.insert(key.to_owned(), value);
+            }
+        }
     }
     Value::Object(map)
 }
@@ -149,7 +176,7 @@ pub async fn render_page<T: Serialize>(
 
 /// Tiền tố tên view của một context: `web` → `__layout__ = web.layouts.`, `__module__ = web.modules.`… Server (Jinja ở resources/views/<context>) và
 /// client (registry) dùng chung một tên view.
-fn system_prefixes(context: &str) -> [(&'static str, String); 5] {
+fn system_prefixes(context: &str) -> [(&'static str, String); 7] {
     let p = |dir: &str| format!("{context}.{dir}.");
     [
         ("__layout__", p("layouts")),
@@ -157,6 +184,9 @@ fn system_prefixes(context: &str) -> [(&'static str, String); 5] {
         ("__component__", p("components")),
         ("__partial__", p("partials")),
         ("__page__", p("pages")),
+        ("__template__", p("templates")),
+        // gốc của context: `@include(__base__ + 'components.x')`
+        ("__base__", format!("{context}.")),
     ]
 }
 

@@ -51,6 +51,9 @@ pub struct FriendItemDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct PendingRequestDto {
     pub id: i64,
+    /// Id của lời mời (bản ghi kết bạn). `id` ở trên bị `member.id` (cùng khoá sau khi dẹt) ghi đè trong JSON, nên client cần trường này
+    /// để chấp nhận/từ chối/rút lại lời mời.
+    pub friendship_id: i64,
     #[serde(flatten)]
     pub member: MemberSummaryDto,
 }

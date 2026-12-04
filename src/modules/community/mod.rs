@@ -39,6 +39,18 @@ impl SaolaModule for CommunityModule {
                     .name("groups.topic");
                 web.get("/danh-gia", web_handlers::reviews_index)
                     .name("reviews.index");
+
+                // Thao tác ghi từ form của view gốc (form HTML chỉ có GET/POST: `_method` biến thành PUT/DELETE)
+                web.post("/nhom", web_handlers::group_create).name("groups.create");
+                web.post("/nhom/{slug}/tham-gia", web_handlers::group_join).name("groups.join");
+                web.delete("/nhom/{slug}/tham-gia", web_handlers::group_leave).name("groups.leave");
+                web.delete("/nhom/{slug}", web_handlers::group_delete).name("groups.delete");
+                web.post("/nhom/{slug}/chu-de", web_handlers::topic_create).name("topics.create");
+                web.post("/nhom/{slug}/chu-de/{id}/tra-loi", web_handlers::topic_reply).name("topics.reply");
+                web.delete("/nhom-chu-de/{id}", web_handlers::topic_delete).name("topics.delete");
+                web.delete("/nhom-tra-loi/{id}", web_handlers::reply_delete).name("replies.delete");
+                web.post("/danh-gia", web_handlers::review_create).name("reviews.create");
+                web.delete("/danh-gia/{id}", web_handlers::review_delete).name("reviews.delete");
             });
             return;
         }
