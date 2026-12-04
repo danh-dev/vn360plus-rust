@@ -3,9 +3,9 @@ use laravel::db::AnyTransaction;
 pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("interest_groups", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("owner_id")
+                .foreign_uuid("owner_id")
                 .references("users")
                 .cascade_on_delete();
             table.string("slug").length(90).unique();
@@ -17,13 +17,13 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("group_members", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("group_id")
+                .foreign_uuid("group_id")
                 .references("interest_groups")
                 .cascade_on_delete();
             table
-                .foreign_id("user_id")
+                .foreign_uuid("user_id")
                 .references("users")
                 .cascade_on_delete();
             table.timestamps();
@@ -33,13 +33,13 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("group_topics", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("group_id")
+                .foreign_uuid("group_id")
                 .references("interest_groups")
                 .cascade_on_delete();
             table
-                .foreign_id("author_id")
+                .foreign_uuid("author_id")
                 .references("users")
                 .cascade_on_delete();
             table.string("title").length(160);
@@ -53,13 +53,13 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("group_replies", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("topic_id")
+                .foreign_uuid("topic_id")
                 .references("group_topics")
                 .cascade_on_delete();
             table
-                .foreign_id("author_id")
+                .foreign_uuid("author_id")
                 .references("users")
                 .cascade_on_delete();
             table.string("body").length(2000);
@@ -71,9 +71,9 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("reviews", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("author_id")
+                .foreign_uuid("author_id")
                 .references("users")
                 .cascade_on_delete();
             table.string("kind").length(16);
@@ -98,9 +98,9 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("community_picks", |table| {
-            table.id();
+            table.uuid("id").primary();
             table.string("kind").length(16);
-            table.big_integer("user_id").nullable();
+            table.uuid("user_id").nullable();
             table.string("title").length(160).nullable();
             table.string("body").length(600).nullable();
             table.string("url").length(500).nullable();

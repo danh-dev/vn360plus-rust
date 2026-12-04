@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use std::collections::HashSet;
 
 use laravel::db::{self, col, values};
@@ -16,7 +17,7 @@ fn fail(field: &str, message: impl Into<String>) -> laravel::Error {
 
 pub async fn list_entries(
     username: &str,
-    viewer: Option<i64>,
+    viewer: Option<Uuid>,
     origin: &str,
 ) -> laravel::Result<Vec<GuestbookEntryDto>> {
     let (blog, owner) = service::resolve_blog(username).await?;
@@ -29,7 +30,7 @@ pub async fn list_entries(
         return Err(laravel::abort(404));
     }
 
-    let hidden: HashSet<i64> = match viewer {
+    let hidden: HashSet<Uuid> = match viewer {
         Some(viewer_id) => blocks.hidden_ids(viewer_id).await?.into_iter().collect(),
         None => HashSet::new(),
     };
@@ -51,7 +52,7 @@ pub async fn list_entries(
         })
         .collect();
 
-    let author_ids: Vec<i64> = visible.iter().map(|e| e.author_id).collect();
+    let author_ids: Vec<Uuid> = visible.iter().map(|e| e.author_id).collect();
     let members = ProfileService::new().members_map(&author_ids, origin).await?;
 
     Ok(visible
@@ -92,9 +93,11 @@ pub async fn add_entry(
     }
 
     let now = laravel::now();
-    let id = db::table("guestbook_entries")
-        .insert_get_id(
+    let id = laravel::str::uuid7();
+    db::table("guestbook_entries")
+        .insert(
             values! {
+            id: id,
                 blog_id: blog.id,
                 author_id: author.id,
                 body: clean_body,
@@ -102,7 +105,6 @@ pub async fn add_entry(
                 created_at: &now,
                 updated_at: &now,
             },
-            "id",
         )
         .await?;
 
@@ -125,7 +127,7 @@ pub async fn add_entry(
     })
 }
 
-pub async fn delete_entry(entry_id: i64, actor: &User) -> laravel::Result<()> {
+pub async fn delete_entry(entry_id: Uuid, actor: &User) -> laravel::Result<()> {
     let entry = db::table("guestbook_entries")
         .filter(col("id").eq(entry_id))
         .first::<GuestbookEntry>()

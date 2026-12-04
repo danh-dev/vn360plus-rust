@@ -31,7 +31,7 @@ async fn register_user(
     password: &str,
     display_name: &str,
     device: &str,
-) -> (String, i64) {
+) -> (String, String) {
     let res = app
         .post("/api/auth/register")
         .json(json!({
@@ -49,8 +49,9 @@ async fn register_user(
         .expect("token returned by /api/auth/register")
         .to_owned();
     let id = payload["data"]["user"]["id"]
-        .as_i64()
-        .expect("user id returned by /api/auth/register");
+        .as_str()
+        .expect("user id returned by /api/auth/register")
+        .to_owned();
     (token, id)
 }
 
@@ -98,7 +99,7 @@ async fn registers_logs_in_assigns_permissions_changes_password_and_logs_out(
         .assert_status(422);
 
     // Assign role + permission via PermissionManager and verify `/api/auth/me` exposes them
-    let user = app.scope(async || User::find_or_fail(user_id).await).await?;
+    let user = app.scope(async || User::find_or_fail(user_id.parse::<laravel::str::Uuid>().unwrap()).await).await?;
     let expected_scope_key = app
         .scope(async || {
             let mgr = laravel::resolve::<PermissionManager>().await?;
@@ -129,7 +130,7 @@ async fn registers_logs_in_assigns_permissions_changes_password_and_logs_out(
     // Chat-only token must be rejected with 403 on auth/profile/friends APIs
     let chat_token = app
         .scope(async || {
-            TokenStore::create_token(TOKENABLE_TYPE, user_id, "buzz", &["chat"], None).await
+            TokenStore::create_token(TOKENABLE_TYPE, user_id.parse().unwrap(), "buzz", &["chat"], None).await
         })
         .await?
         .plain_text_token;
@@ -349,14 +350,14 @@ async fn manages_friendships_circles_and_enforces_blocks_across_friends_and_chat
     req_res
         .assert_created()
         .assert_json_path("data.status", "pending");
-    let friendship_id = req_res.json()["data"]["id"].as_i64().unwrap();
+    let friendship_id = req_res.json()["data"]["id"].as_str().unwrap().to_owned();
 
     let reversed = app
         .scope(async || {
             db::transaction(async |_| {
                 create!(Friendship {
-                    requester_id: binh_id,
-                    addressee_id: an_id,
+                    requester_id: binh_id.parse::<laravel::str::Uuid>().unwrap(),
+                    addressee_id: an_id.parse::<laravel::str::Uuid>().unwrap(),
                     status: Friendship::STATUS_PENDING,
                 })
                 .await
@@ -425,8 +426,8 @@ async fn manages_friendships_circles_and_enforces_blocks_across_friends_and_chat
     // Seed a chat message while they are friends
     app.scope(async || {
         create!(ChatMessage {
-            sender_id: an_id,
-            recipient_id: binh_id,
+            sender_id: an_id.parse::<laravel::str::Uuid>().unwrap(),
+            recipient_id: binh_id.parse::<laravel::str::Uuid>().unwrap(),
             kind: ChatMessage::TEXT,
             body: "xin chào",
             client_id: None::<String>,
@@ -466,7 +467,7 @@ async fn manages_friendships_circles_and_enforces_blocks_across_friends_and_chat
     // Chat endpoints treat blocked pair as inaccessible (404)
     let an_chat = app
         .scope(async || {
-            TokenStore::create_token(TOKENABLE_TYPE, an_id, "chat", &["chat"], None).await
+            TokenStore::create_token(TOKENABLE_TYPE, an_id.parse::<laravel::str::Uuid>().unwrap(), "chat", &["chat"], None).await
         })
         .await?
         .plain_text_token;
@@ -488,7 +489,7 @@ async fn manages_friendships_circles_and_enforces_blocks_across_friends_and_chat
         .header("authorization", &format!("Bearer {an_token}"))
         .await;
     r1.assert_created().assert_json_path("data.status", "pending");
-    let new_friendship_id = r1.json()["data"]["id"].as_i64().unwrap();
+    let new_friendship_id = r1.json()["data"]["id"].as_str().unwrap().to_owned();
 
     // Mutual request auto-accepts
     app.post("/api/friends/an_social/request")
@@ -496,14 +497,14 @@ async fn manages_friendships_circles_and_enforces_blocks_across_friends_and_chat
         .await
         .assert_created()
         .assert_json_path("data.status", "accepted")
-        .assert_json_path("data.id", new_friendship_id)
-        .assert_json_path("data.requester_id", an_id);
+        .assert_json_path("data.id", new_friendship_id.clone())
+        .assert_json_path("data.requester_id", an_id.clone());
 
     app.post("/api/friends/binh_social/request")
         .header("authorization", &format!("Bearer {an_token}"))
         .await
         .assert_created()
-        .assert_json_path("data.id", new_friendship_id)
+        .assert_json_path("data.id", new_friendship_id.clone())
         .assert_json_path("data.status", "accepted");
 
     // Removing friendship cleans up friendships & circles

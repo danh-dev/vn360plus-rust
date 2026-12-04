@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use std::collections::BTreeMap;
 
 use laravel::db::{self, col, values};
@@ -47,7 +48,7 @@ impl ListService {
         Self
     }
 
-    async fn rows(&self, user_id: i64) -> laravel::Result<BTreeMap<String, UserList>> {
+    async fn rows(&self, user_id: Uuid) -> laravel::Result<BTreeMap<String, UserList>> {
         let rows = UserList::query()
             .filter(col("user_id").eq(user_id))
             .get()
@@ -56,7 +57,7 @@ impl ListService {
     }
 
     /// Non-empty lists, in the canonical type order.
-    pub async fn public_lists(&self, user_id: i64) -> laravel::Result<Vec<UserListDto>> {
+    pub async fn public_lists(&self, user_id: Uuid) -> laravel::Result<Vec<UserListDto>> {
         let rows = self.rows(user_id).await?;
         Ok(LIST_TYPES
             .iter()
@@ -71,7 +72,7 @@ impl ListService {
     }
 
     /// Every list type (empty ones with their default title), for the settings form.
-    pub async fn editable_lists(&self, user_id: i64) -> laravel::Result<Vec<UserListDto>> {
+    pub async fn editable_lists(&self, user_id: Uuid) -> laravel::Result<Vec<UserListDto>> {
         let rows = self.rows(user_id).await?;
         Ok(LIST_TYPES
             .iter()
@@ -92,7 +93,7 @@ impl ListService {
 
     /// Saves the given lists: `{ "books": { "title": "...", "items": ["..."] }, ... }`.
     /// Types left out are untouched; a type with no items is removed.
-    pub async fn save(&self, user_id: i64, raw: &Value) -> laravel::Result<Vec<UserListDto>> {
+    pub async fn save(&self, user_id: Uuid, raw: &Value) -> laravel::Result<Vec<UserListDto>> {
         let Some(map) = raw.as_object() else {
             return Err(fail("lists", "Danh sách phải là một object theo loại."));
         };

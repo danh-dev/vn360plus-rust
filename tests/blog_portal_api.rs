@@ -3,7 +3,7 @@ use laravel::testing::prelude::*;
 use saola_permission::{Operation, PermissionManager, RoleRef, RoutePermissionRegistry};
 use serde_json::json;
 
-async fn register_user(app: &Application, username: &str, email: &str) -> (String, i64) {
+async fn register_user(app: &Application, username: &str, email: &str) -> (String, String) {
     let res = app
         .post("/api/auth/register")
         .json(json!({
@@ -18,7 +18,7 @@ async fn register_user(app: &Application, username: &str, email: &str) -> (Strin
     let body = res.json();
     (
         body["data"]["token"].as_str().unwrap().to_owned(),
-        body["data"]["user"]["id"].as_i64().unwrap(),
+        body["data"]["user"]["id"].as_str().unwrap().to_owned(),
     )
 }
 
@@ -39,9 +39,7 @@ async fn theme_sanitization_and_theme_css_endpoint_serve_scoped_css(
         .assert_json_count_at("data.portal.modules", 22)
         .assert_json_path("data.portal.theme.base_preset_id", "classic");
 
-    let blog_id = portal_res.json()["data"]["portal"]["blog"]["id"]
-        .as_i64()
-        .unwrap();
+    let blog_id = portal_res.json()["data"]["portal"]["blog"]["id"].as_str().unwrap().to_owned();
 
     // 2. PUT /api/blog/theme sanitizes custom CSS + stores design tokens + emits warnings for blocked constructs
     let dirty_css = r#"
@@ -223,7 +221,7 @@ async fn favorites_daily_stats_and_blog_reports_with_admin_moderation(
         )
         .await?;
 
-        let admin_user = User::find_or_fail(admin_id).await?;
+        let admin_user = User::find_or_fail(admin_id.parse::<laravel::str::Uuid>().unwrap()).await?;
         mgr.assign_roles(&admin_user, &[RoleRef::from(&mod_role)])
             .await?;
         Ok::<_, laravel::Error>(())
@@ -257,9 +255,7 @@ async fn favorites_daily_stats_and_blog_reports_with_admin_moderation(
         .assert_created()
         .assert_json_path("data.target_username", "nha_van")
         .assert_json_path("data.note", "Blog hay mỗi sáng");
-    let target_blog_id = fav_res.json()["data"]["target_blog_id"]
-        .as_i64()
-        .unwrap();
+    let target_blog_id = fav_res.json()["data"]["target_blog_id"].as_str().unwrap().to_owned();
 
     // 3. Public portal view increments pageview_count and today_views, and exposes favorites + stats
     app.get("/api/blog/nha_van/portal")
@@ -312,7 +308,7 @@ async fn favorites_daily_stats_and_blog_reports_with_admin_moderation(
         .assert_created()
         .assert_json_path("data.status", "open")
         .assert_json_path("data.blog_slug", "nha_van");
-    let report_id = rep_res.json()["data"]["id"].as_i64().unwrap();
+    let report_id = rep_res.json()["data"]["id"].as_str().unwrap().to_owned();
 
     app.get("/api/admin/blog-reports")
         .header("authorization", &format!("Bearer {friend_token}"))
@@ -325,7 +321,7 @@ async fn favorites_daily_stats_and_blog_reports_with_admin_moderation(
         .await
         .assert_ok()
         .assert_json_count_at("data", 1)
-        .assert_json_path("data.0.id", report_id);
+        .assert_json_path("data.0.id", report_id.clone());
 
     app.put(&format!("/api/admin/blog-reports/{report_id}"))
         .header("authorization", &format!("Bearer {admin_token}"))

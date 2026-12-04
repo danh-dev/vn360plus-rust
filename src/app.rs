@@ -15,6 +15,8 @@ use crate::models::User;
 use crate::modules;
 use crate::routes;
 
+laravel::db::migrations!(fn migrations = "database/migrations");
+
 pub fn configure() -> ApplicationBuilder {
     let provider = modules::register(
         SaolaServiceProvider::new()
@@ -49,12 +51,13 @@ pub fn configure() -> ApplicationBuilder {
     Application::configure()
         // Mailer mặc định là `saola`: cách gửi (`.env` / SMTP / Log) theo Admin → Hệ thống → Cấu hình email.
         .with_config(|config, env| saola_kit::smtp::use_runtime_mailer(config, env))
-        .with_migrations(laravel::db::migrations!("database/migrations"))
+        .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
         .with_providers(move |providers| {
             providers.add(provider);
             providers.add(
                 PermissionServiceProvider::new()
+                    .with_subject_key_type(saola_permission::SubjectKeyType::Uuid)
                     .with_registry(modules::admin::permission_registry()),
             );
         })
@@ -63,7 +66,7 @@ pub fn configure() -> ApplicationBuilder {
             app.instance(SettingsStore::new(["vi", "en"], "vi").expect("valid content locales"));
             app.instance(modules::admin::settings_authorizer());
             app.instance(modules::admin::subject_resolver());
-            saola_kit::smtp::set_mail_mode_provider(modules::admin::mail::mode);
+            saola_kit::smtp::set_mail_mode_provider(modules::system::mail::mode);
             let guard = SanctumGuard::<User>::new(|id| async move { User::find(id).await })
                 .with_tokenable_type("App\\Modules\\User\\Models\\User")
                 .with_tokenable_type("User");

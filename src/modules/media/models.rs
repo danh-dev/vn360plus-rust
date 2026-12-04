@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::db;
 use laravel::model::model;
 use laravel::time::Timestamp;
@@ -7,8 +8,8 @@ use crate::modules::profile::MemberSummaryDto;
 
 #[model(table = "media_albums")]
 pub struct MediaAlbum {
-    pub id: i64,
-    pub blog_id: i64,
+    pub id: Uuid,
+    pub blog_id: Uuid,
     pub name: String,
     pub slug: String,
     pub category: Option<String>,
@@ -23,10 +24,10 @@ pub struct MediaAlbum {
 
 #[model(table = "media_assets")]
 pub struct MediaAsset {
-    pub id: i64,
-    pub user_id: i64,
-    pub blog_id: Option<i64>,
-    pub album_id: Option<i64>,
+    pub id: Uuid,
+    pub user_id: Uuid,
+    pub blog_id: Option<Uuid>,
+    pub album_id: Option<Uuid>,
     #[default]
     pub kind: String,
     #[default]
@@ -73,8 +74,8 @@ impl MediaAsset {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct MediaAlbumDto {
-    pub id: i64,
-    pub blog_id: i64,
+    pub id: Uuid,
+    pub blog_id: Uuid,
     pub name: String,
     pub slug: String,
     pub category: Option<String>,
@@ -88,10 +89,10 @@ pub struct MediaAlbumDto {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct MediaAssetDto {
-    pub id: i64,
-    pub user_id: i64,
-    pub blog_id: Option<i64>,
-    pub album_id: Option<i64>,
+    pub id: Uuid,
+    pub user_id: Uuid,
+    pub blog_id: Option<Uuid>,
+    pub album_id: Option<Uuid>,
     pub kind: String,
     pub original_name: String,
     pub mime_type: String,
@@ -106,9 +107,9 @@ pub struct MediaAssetDto {
 
 #[derive(Debug, Clone, db::FromRow)]
 pub struct MediaCommentRecord {
-    pub id: i64,
-    pub media_asset_id: i64,
-    pub author_id: i64,
+    pub id: Uuid,
+    pub media_asset_id: Uuid,
+    pub author_id: Uuid,
     pub body: String,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
@@ -116,9 +117,9 @@ pub struct MediaCommentRecord {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct MediaCommentDto {
-    pub id: i64,
-    pub media_asset_id: i64,
-    pub author_id: i64,
+    pub id: Uuid,
+    pub media_asset_id: Uuid,
+    pub author_id: Uuid,
     pub body: String,
     pub author: Option<MemberSummaryDto>,
     pub created_at: Timestamp,

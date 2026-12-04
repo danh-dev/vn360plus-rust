@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use std::io::Cursor;
 
 use image::{ImageFormat, ImageReader};
@@ -61,7 +62,7 @@ struct StoredBinary {
     sha256: String,
 }
 
-async fn store_cursor_bytes(user_id: i64, raw: &[u8]) -> laravel::Result<StoredBinary> {
+async fn store_cursor_bytes(user_id: Uuid, raw: &[u8]) -> laravel::Result<StoredBinary> {
     if raw.len() > MAX_CURSOR_BYTES {
         return Err(fail("file", "Ảnh con trỏ chuột tối đa 512 KB."));
     }
@@ -99,7 +100,7 @@ async fn store_cursor_bytes(user_id: i64, raw: &[u8]) -> laravel::Result<StoredB
     })
 }
 
-async fn store_audio_bytes(user_id: i64, raw: &[u8]) -> laravel::Result<StoredBinary> {
+async fn store_audio_bytes(user_id: Uuid, raw: &[u8]) -> laravel::Result<StoredBinary> {
     if raw.is_empty() || raw.len() > MAX_AUDIO_BYTES {
         return Err(fail("file", "Tệp âm thanh tối đa 15 MB."));
     }
@@ -133,7 +134,7 @@ pub async fn upload_asset(
     raw_bytes: &[u8],
     original_name: &str,
     kind: Option<&str>,
-    album_id: Option<i64>,
+    album_id: Option<Uuid>,
     caption: Option<&str>,
     origin: &str,
 ) -> laravel::Result<MediaAssetDto> {
@@ -209,9 +210,11 @@ pub async fn upload_asset(
     };
 
     let now = laravel::now();
+    let id = laravel::str::uuid7();
     let inserted = db::table("media_assets")
-        .insert_get_id(
+        .insert(
             values! {
+            id: id,
                 user_id: user.id,
                 blog_id: Some(blog.id),
                 album_id: album_id,
@@ -228,12 +231,11 @@ pub async fn upload_asset(
                 created_at: &now,
                 updated_at: &now,
             },
-            "id",
         )
         .await;
 
-    let id = match inserted {
-        Ok(id) => id,
+    match inserted {
+        Ok(_) => {}
         Err(err) => {
             let _ = laravel::storage::disk(MediaAsset::DISK)?
                 .delete(&stored.path)
@@ -248,7 +250,7 @@ pub async fn upload_asset(
 
 pub async fn list_owner_assets(
     user: &User,
-    album_id: Option<i64>,
+    album_id: Option<Uuid>,
     kind: Option<&str>,
     origin: &str,
 ) -> laravel::Result<Vec<MediaAssetDto>> {
@@ -265,7 +267,7 @@ pub async fn list_owner_assets(
     Ok(rows.into_iter().map(|row| row.to_dto(origin)).collect())
 }
 
-pub async fn visible_asset(asset_id: i64, viewer: Option<i64>) -> laravel::Result<(MediaAsset, bool)> {
+pub async fn visible_asset(asset_id: Uuid, viewer: Option<Uuid>) -> laravel::Result<(MediaAsset, bool)> {
     let asset = MediaAsset::find(asset_id)
         .await?
         .ok_or_else(|| laravel::abort(404))?;
@@ -304,9 +306,9 @@ pub async fn visible_asset(asset_id: i64, viewer: Option<i64>) -> laravel::Resul
 
 pub async fn update_asset(
     user: &User,
-    asset_id: i64,
+    asset_id: Uuid,
     caption: Option<Option<String>>,
-    album_id: Option<Option<i64>>,
+    album_id: Option<Option<Uuid>>,
     origin: &str,
 ) -> laravel::Result<MediaAssetDto> {
     let asset = MediaAsset::query()
@@ -371,7 +373,7 @@ pub async fn update_asset(
     Ok(updated.to_dto(origin))
 }
 
-pub async fn delete_asset(user: &User, asset_id: i64) -> laravel::Result<()> {
+pub async fn delete_asset(user: &User, asset_id: Uuid) -> laravel::Result<()> {
     let asset = MediaAsset::query()
         .filter(MediaAsset::id.eq(asset_id) & MediaAsset::user_id.eq(user.id))
         .first()
@@ -391,8 +393,8 @@ pub async fn delete_asset(user: &User, asset_id: i64) -> laravel::Result<()> {
 }
 
 pub async fn read_asset_bytes(
-    asset_id: i64,
-    viewer: Option<i64>,
+    asset_id: Uuid,
+    viewer: Option<Uuid>,
 ) -> laravel::Result<(MediaAsset, bool, Vec<u8>)> {
     let (asset, is_public) = visible_asset(asset_id, viewer).await?;
     let bytes = laravel::storage::disk(&asset.disk)?

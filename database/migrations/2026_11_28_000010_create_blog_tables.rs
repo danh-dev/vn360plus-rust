@@ -3,8 +3,8 @@ use laravel::db::AnyTransaction;
 pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("blogs", |table| {
-            table.id();
-            table.foreign_id("user_id").unique().references("users").cascade_on_delete();
+            table.uuid("id").primary();
+            table.foreign_uuid("user_id").unique().references("users").cascade_on_delete();
             table.string("slug").length(64).unique();
             table.string("title").length(120);
             table.string("subtitle").length(255).nullable();
@@ -16,8 +16,8 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("folders", |table| {
-            table.id();
-            table.foreign_id("blog_id").references("blogs").cascade_on_delete();
+            table.uuid("id").primary();
+            table.foreign_uuid("blog_id").references("blogs").cascade_on_delete();
             table.string("name").length(80);
             table.string("slug").length(96);
             table.string("description").length(255).nullable();
@@ -30,11 +30,11 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("posts", |table| {
-            table.id();
-            table.foreign_id("blog_id").references("blogs").cascade_on_delete();
-            table.foreign_id("author_id").references("users");
-            table.big_integer("folder_id").nullable();
-            table.big_integer("quoted_post_id").nullable();
+            table.uuid("id").primary();
+            table.foreign_uuid("blog_id").references("blogs").cascade_on_delete();
+            table.foreign_uuid("author_id").references("users");
+            table.uuid("folder_id").nullable();
+            table.uuid("quoted_post_id").nullable();
             table.string("title").length(200);
             table.string("slug").length(220);
             table.text("content_html");

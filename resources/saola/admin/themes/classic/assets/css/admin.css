@@ -501,3 +501,20 @@ body:has(.saola-admin) { margin: 0; }
 .sa-admin-notification-close:focus-visible {outline:2px solid currentColor;outline-offset:3px;}
 
 .sa-admin-media-toolbar .sa-admin-media-loading {flex-basis:100%;min-height:1.5em;padding:0;font-size:12px;}
+
+/* Hộp chi tiết bản ghi (Góp ý): bấm tiêu đề trong danh sách để đọc đầy đủ. */
+.saola-admin .sa-admin-link-button { display: inline; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--sa-admin-accent); font: inherit; text-align: left; cursor: pointer; }
+.saola-admin .sa-admin-link-button:hover { background: none; text-decoration: underline; }
+.sa-admin-modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.sa-admin-modal-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, .5); }
+.sa-admin-modal-card { position: relative; width: min(640px, 100%); max-height: 90vh; overflow: auto; border-radius: 10px; background: #fff; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); }
+.sa-admin-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--sa-admin-border); }
+.sa-admin-modal-head h2 { margin: 0; padding: 0; border: 0; font-size: 17px; }
+.sa-admin-modal-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin: 0; padding: 14px 18px; font-size: 13px; }
+.sa-admin-modal-meta dt { color: #64748b; font-size: 12px; }
+.sa-admin-modal-meta dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.sa-admin-modal-body { margin: 0 18px 14px; padding: 12px 14px; border: 1px solid var(--sa-admin-border); border-radius: 8px; background: #f8fafc; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.sa-admin-modal-error { margin: 0 18px 10px; color: #b91c1c; }
+.sa-admin-modal-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 16px; }
+.sa-admin-modal-status { padding: 6px 12px; border: 1px solid var(--sa-admin-border); border-radius: 6px; background: #fff; cursor: pointer; }
+.sa-admin-modal-status:disabled { opacity: .6; cursor: default; }

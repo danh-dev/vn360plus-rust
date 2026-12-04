@@ -1,7 +1,7 @@
 use laravel::testing::prelude::*;
 use serde_json::json;
 
-async fn register_user(app: &Application, username: &str, email: &str) -> (String, i64) {
+async fn register_user(app: &Application, username: &str, email: &str) -> (String, String) {
     let res = app
         .post("/api/auth/register")
         .json(json!({
@@ -16,7 +16,7 @@ async fn register_user(app: &Application, username: &str, email: &str) -> (Strin
     let body = res.json();
     (
         body["data"]["token"].as_str().unwrap().to_owned(),
-        body["data"]["user"]["id"].as_i64().unwrap(),
+        body["data"]["user"]["id"].as_str().unwrap().to_owned(),
     )
 }
 
@@ -26,7 +26,7 @@ async fn make_friends(app: &Application, token_a: &str, username_b: &str, token_
         .header("authorization", &format!("Bearer {token_a}"))
         .await;
     req.assert_created();
-    let friendship_id = req.json()["data"]["id"].as_i64().unwrap();
+    let friendship_id = req.json()["data"]["id"].as_str().unwrap().to_owned();
 
     app.post(&format!("/api/friends/requests/{friendship_id}/accept"))
         .header("authorization", &format!("Bearer {token_b}"))
@@ -102,7 +102,7 @@ async fn blast_crud_validation_options_and_friend_feed(app: Application) -> lara
     b1.assert_created()
         .assert_json_path("data.icon_symbol", "☕")
         .assert_json_path("data.mood_symbol", "💬");
-    let b1_id = b1.json()["data"]["id"].as_i64().unwrap();
+    let b1_id = b1.json()["data"]["id"].as_str().unwrap().to_owned();
 
     app.post("/api/blasts")
         .header("authorization", &format!("Bearer {friend_token}"))
@@ -125,7 +125,7 @@ async fn blast_crud_validation_options_and_friend_feed(app: Application) -> lara
         .await
         .assert_ok()
         .assert_json_count_at("data", 1)
-        .assert_json_path("data.0.id", b1_id);
+        .assert_json_path("data.0.id", b1_id.clone());
 
     app.get("/api/blasts/feed")
         .header("authorization", &format!("Bearer {owner_token}"))
@@ -169,7 +169,7 @@ async fn blast_replies_enforce_blocks_and_deletion_permissions(
         .json(json!({ "content": "Ai đi cà phê tối nay không?", "icon": "coffee" }))
         .await;
     blast_res.assert_created();
-    let blast_id = blast_res.json()["data"]["id"].as_i64().unwrap();
+    let blast_id = blast_res.json()["data"]["id"].as_str().unwrap().to_owned();
 
     // >300-char reply rejected -> 422
     app.post(&format!("/api/blasts/{blast_id}/replies"))
@@ -185,7 +185,7 @@ async fn blast_replies_enforce_blocks_and_deletion_permissions(
         .json(json!({ "body": "Cho mình một slot!" }))
         .await;
     r1.assert_created().assert_json_path("data.can_delete", true);
-    let r1_id = r1.json()["data"]["id"].as_i64().unwrap();
+    let r1_id = r1.json()["data"]["id"].as_str().unwrap().to_owned();
 
     let r2 = app
         .post(&format!("/api/blasts/{blast_id}/replies"))
@@ -193,7 +193,7 @@ async fn blast_replies_enforce_blocks_and_deletion_permissions(
         .json(json!({ "body": "Mấy giờ tập trung?" }))
         .await;
     r2.assert_created();
-    let r2_id = r2.json()["data"]["id"].as_i64().unwrap();
+    let r2_id = r2.json()["data"]["id"].as_str().unwrap().to_owned();
 
     // Friend A blocks Friend B -> Friend A only sees their own reply
     app.post("/api/friends/ban_hai/block")
@@ -206,7 +206,7 @@ async fn blast_replies_enforce_blocks_and_deletion_permissions(
         .await
         .assert_ok()
         .assert_json_count_at("data.replies", 1)
-        .assert_json_path("data.replies.0.id", r1_id);
+        .assert_json_path("data.replies.0.id", r1_id.clone());
 
     // Owner blocks Stranger -> Stranger gets 404 on blast detail, user blasts, and reply creation
     app.post("/api/friends/nguoi_la2/block")

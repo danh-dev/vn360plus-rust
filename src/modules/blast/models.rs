@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::db;
 use laravel::model::model;
 use laravel::time::Timestamp;
@@ -7,8 +8,8 @@ use crate::modules::profile::MemberSummaryDto;
 
 #[model(table = "blasts")]
 pub struct Blast {
-    pub id: i64,
-    pub user_id: i64,
+    pub id: Uuid,
+    pub user_id: Uuid,
     pub content: String,
     #[default]
     pub icon: String,
@@ -21,9 +22,9 @@ pub struct Blast {
 
 #[derive(Debug, Clone, db::FromRow)]
 pub struct BlastReplyRecord {
-    pub id: i64,
-    pub blast_id: i64,
-    pub author_id: i64,
+    pub id: Uuid,
+    pub blast_id: Uuid,
+    pub author_id: Uuid,
     pub body: String,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
@@ -38,8 +39,8 @@ pub struct BlastOptionDto {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct BlastDto {
-    pub id: i64,
-    pub user_id: i64,
+    pub id: Uuid,
+    pub user_id: Uuid,
     pub content: String,
     pub icon: String,
     pub icon_symbol: &'static str,
@@ -54,9 +55,9 @@ pub struct BlastDto {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct BlastReplyDto {
-    pub id: i64,
-    pub blast_id: i64,
-    pub author_id: i64,
+    pub id: Uuid,
+    pub blast_id: Uuid,
+    pub author_id: Uuid,
     pub body: String,
     pub author: Option<MemberSummaryDto>,
     pub can_delete: bool,

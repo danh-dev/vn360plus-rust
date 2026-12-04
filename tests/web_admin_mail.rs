@@ -21,7 +21,7 @@ async fn make_admin(username: &str) -> laravel::Result<()> {
         }
         mgr.grant_permissions(role.id, "admin", &module, &ops).await?;
     }
-    let id = laravel::db::table("users").select(("id",)).filter(laravel::db::col("username").eq(username)).first::<(i64,)>().await?.unwrap().0;
+    let id = laravel::db::table("users").select(("id",)).filter(laravel::db::col("username").eq(username)).first::<(laravel::str::Uuid,)>().await?.unwrap().0;
     mgr.assign_roles(&User::find_or_fail(id).await?, &[RoleRef::from(&role)]).await?;
     Ok(())
 }
@@ -40,7 +40,7 @@ async fn cau_hinh_email(app: Application) -> laravel::Result<()> {
     let revision = data["document"]["revision"].as_i64().unwrap();
 
     // chế độ mặc định = .env; thư thử không dùng được khi .env không phải SMTP
-    assert!(matches!(app.scope(async || Ok::<_, laravel::Error>(app::modules::admin::mail::mode().await)).await?, MailMode::Env));
+    assert!(matches!(app.scope(async || Ok::<_, laravel::Error>(app::modules::system::mail::mode().await)).await?, MailMode::Env));
     let test = |who: &TestResponse| app.post("/admin/settings/mail/test").with_cookies_from(who).json(json!({ "recipient": "a@example.com" }));
     test(&admin).await.assert_status(422);
 
@@ -50,7 +50,7 @@ async fn cau_hinh_email(app: Application) -> laravel::Result<()> {
     saved.assert_ok();
     assert_eq!(saved.json()["data"]["values"]["password"], "");
     assert!(!saved.json().to_string().contains("bí-mật-123"));
-    match app.scope(async || Ok::<_, laravel::Error>(app::modules::admin::mail::mode().await)).await? {
+    match app.scope(async || Ok::<_, laravel::Error>(app::modules::system::mail::mode().await)).await? {
         MailMode::Smtp(s) => assert_eq!((s.host.as_str(), s.password.as_deref(), s.port), ("smtp.example.com", Some("bí-mật-123"), Some(587))),
         other => panic!("{other:?}"),
     }

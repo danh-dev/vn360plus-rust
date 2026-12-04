@@ -1,6 +1,6 @@
+use laravel::str::Uuid;
 use laravel::auth::Authenticated;
 use laravel::config::broadcasting::ConnectionConfig;
-use laravel::db::col;
 use laravel::hash::{self, Password};
 use laravel::http::{Created, IntoResponse, Json, Response, StatusCode, UploadedFile};
 use laravel::prelude::*;
@@ -11,6 +11,7 @@ use laravel::validation::{InvalidInput, Valid};
 use saola_kit::tokens::{TokenStore, current_access_token, token_can};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
+use crate::modules::auth::AuthService;
 
 use crate::models::User;
 use crate::modules::presence::PresenceService;
@@ -35,10 +36,8 @@ pub struct ChatLoginInput {
 #[laravel::query]
 #[derive(Default)]
 pub struct HistoryQuery {
-    #[validate(min_value(1))]
-    pub before: Option<i64>,
-    #[validate(min_value(0))]
-    pub after: Option<i64>,
+    pub before: Option<Uuid>,
+    pub after: Option<Uuid>,
 }
 
 #[laravel::input]
@@ -58,8 +57,8 @@ pub struct SendMessageInput {
 #[laravel::input]
 #[validate(anyone)]
 pub struct MarkReadInput {
-    #[validate(required, min_value(1))]
-    pub up_to: i64,
+    #[validate(required)]
+    pub up_to: Uuid,
 }
 
 fn ensure_chat_actor() -> laravel::Result<()> {
@@ -135,11 +134,7 @@ pub async fn login(request: Request) -> laravel::Result<Created<Value>> {
         ));
     }
 
-    let lookup_col = if normalized.contains('@') { "email" } else { "username" };
-    let user = User::query()
-        .filter(col(lookup_col).eq(&normalized))
-        .first()
-        .await?;
+    let user = AuthService::new().find_user_by_login(&normalized).await?;
 
     let valid_pw = match &user {
         Some(u) => hash::check(input.password.as_str(), &u.password).await,
@@ -310,7 +305,7 @@ pub async fn send(
 
 pub async fn image(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
 ) -> laravel::Result<Response> {
     ensure_chat_actor()?;
     let path = ChatService::new().image_path(&user, id).await?;

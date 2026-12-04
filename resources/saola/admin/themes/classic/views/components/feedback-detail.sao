@@ -1,0 +1,45 @@
+<script setup lang="ts">
+    @vars(value: string = '', row: any = {}, column: any = {})
+    @states({open: false, busy: false, error: ''})
+
+    function show() { setError(''); setOpen(true); }
+    function hide() { setOpen(false); }
+    function keydown(event: KeyboardEvent) { if (event.key === 'Escape') { hide(); } }
+    async function mark(status: string) {
+        if (busy) { return; }
+        setBusy(true); setError('');
+        try {
+            const response = await fetch(row['detail']['endpoint'], {method: 'PUT', credentials: 'same-origin', headers: {'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': row['detail']['csrf']}, body: JSON.stringify({values: {status: status}, revision: row['revision']})});
+            if (!response.ok) { throw new Error(String(response.status)); }
+            window.location.reload();
+        } catch (e) {
+            setError(row['detail']['failed']);
+            setBusy(false);
+        }
+    }
+</script>
+
+<template>
+    <button type="button" class="sa-admin-link-button" @click(show())>{{ value }}</button>
+    <div #if="open" class="sa-admin-modal" role="dialog" aria-modal="true" aria-label="{{ value }}" @keydown(keydown($event))>
+        <div class="sa-admin-modal-backdrop" @click(hide())></div>
+        <div class="sa-admin-modal-card">
+            <div class="sa-admin-modal-head">
+                <h2>{{ value }}</h2>
+                <button type="button" class="sa-admin-icon-action" aria-label="{{ row['detail']['close'] }}" @click(hide())><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg></button>
+            </div>
+            <dl class="sa-admin-modal-meta">
+                <div><dt>{{ row['detail']['labels']['name'] }}</dt><dd>{{ row['values']['name'] }}</dd></div>
+                <div><dt>{{ row['detail']['labels']['email'] }}</dt><dd><a href="mailto:{{ row['values']['email'] }}">{{ row['values']['email'] }}</a></dd></div>
+                <div><dt>{{ row['detail']['labels']['category'] }}</dt><dd>{{ row['values']['category'] }}</dd></div>
+                <div><dt>{{ row['detail']['labels']['created'] }}</dt><dd>{{ row['detail']['at'] }}</dd></div>
+                <div><dt>{{ row['detail']['labels']['status'] }}</dt><dd>{{ row['values']['status'] }}</dd></div>
+            </dl>
+            <div class="sa-admin-modal-body">{{ row['detail']['message'] }}</div>
+            <p #if="error !== ''" class="sa-admin-modal-error" role="alert">{{ error }}</p>
+            <div #if="row['detail']['canUpdate']" class="sa-admin-modal-actions">
+                <button #foreach="row['detail']['statuses'] as s" type="button" class="sa-admin-modal-status" @disabled(busy) @click(mark(s['value']))>{{ s['label'] }}</button>
+            </div>
+        </div>
+    </div>
+</template>

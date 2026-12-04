@@ -1,0 +1,44 @@
+{% set pageTheme = pageTheme | default('classic') %}{% set authUser = authUser | default({}) %}{% set csrfToken = csrfToken | default('') %}{% set flashNotice = flashNotice | default('') %}{% set formErrors = formErrors | default([]) %}{% set oldName = oldName | default('') %}{% set oldEmail = oldEmail | default('') %}{% set oldSubject = oldSubject | default('') %}{% set oldMessage = oldMessage | default('') %}{% set oldCategory = oldCategory | default('') %}{% set categories = categories | default([]) %}{% set __P0d750026 = __VIEW_ID__ %}{% set __VIEW_ID__ = __VIEW_ID__ ~ '-88e25b' %}{% set pageTheme = pageTheme %}{% set authUser = authUser %}{% set csrfToken = csrfToken %}{% set flashNotice = flashNotice %}{% extends (__layout__ ~ "y360") %}{% block section__html_lang %}{% set __VIEW_ID__ = __P0d750026 %}{{ 'vi' }}{% endblock %}{% block section__meta_title %}{% set __VIEW_ID__ = __P0d750026 %}{{ ('Góp ý & liên hệ — ' ~ __site['general']['website_name']) }}{% endblock %}{% block section__meta_description %}{% set __VIEW_ID__ = __P0d750026 %}{{ 'Gửi góp ý, đề xuất hoặc báo lỗi để cùng làm VN 360plus tốt hơn.' }}{% endblock %}{% block content %}{% set __VIEW_ID__ = __P0d750026 %}<!--s:b:{{ __VIEW_ID__ }}-block-content-s-->        <div class="{{ __VIEW_ID__ }}-scontent-1 y360-downloads">
+            <section class="{{ __VIEW_ID__ }}-scontent-11 y360-box y360-legal">
+                <div class="{{ __VIEW_ID__ }}-scontent-111 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-1111">Góp ý & liên hệ</span></div>
+                <div class="{{ __VIEW_ID__ }}-scontent-112 y360-box-body">
+                    <p class="{{ __VIEW_ID__ }}-scontent-1121">Bạn có ý kiến, đề xuất tính năng, gặp lỗi hoặc cần liên hệ? Cứ viết ở đây, chúng tôi đọc tất cả.</p>
+                    <!--s:r:{{ __VIEW_ID__ }}-scontent-112r1-s-->{% if (count(formErrors) > 0) %}<div class="{{ __VIEW_ID__ }}-scontent-112r1k11 y360-alert y360-alert-error" role="alert">
+                        <!--s:r:{{ __VIEW_ID__ }}-scontent-112r1k11l1-s-->{% for err in formErrors %}{% set __l1 = loop.index0 %}<div class="{{ __VIEW_ID__ }}-scontent-112r1k11l11-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-112r1k11l11o1-{{ __l1 }}-s-->{{ '' if (err) is none else (err) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-112r1k11l11o1-{{ __l1 }}-e--></div>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-112r1k11l1-e-->                    </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-112r1-e-->                    <form class="{{ __VIEW_ID__ }}-scontent-1122" method="post" action="/lien-he">
+                        <input class="{{ __VIEW_ID__ }}-scontent-11221" type="hidden" name="_token"{% set __a = csrfToken %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
+                        <!--s:r:{{ __VIEW_ID__ }}-scontent-1122r1-s-->{% if (count(authUser) == 0) %}<div class="{{ __VIEW_ID__ }}-scontent-1122r1k11 y360-field">
+                            <label class="{{ __VIEW_ID__ }}-scontent-1122r1k111" for="fb-name">Tên của bạn</label>
+                            <input class="{{ __VIEW_ID__ }}-scontent-1122r1k112 y360-input" id="fb-name" type="text" name="name" maxlength="100"{% set __a = oldName %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %} required autocomplete="name">
+                        </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-1122r1-e-->                        <!--s:r:{{ __VIEW_ID__ }}-scontent-1122r2-s-->{% if (count(authUser) == 0) %}<div class="{{ __VIEW_ID__ }}-scontent-1122r2k11 y360-field">
+                            <label class="{{ __VIEW_ID__ }}-scontent-1122r2k111" for="fb-email">Email (để chúng tôi phản hồi)</label>
+                            <input class="{{ __VIEW_ID__ }}-scontent-1122r2k112 y360-input" id="fb-email" type="email" name="email" maxlength="254"{% set __a = oldEmail %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %} required autocomplete="email">
+                        </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-1122r2-e-->                        <div class="{{ __VIEW_ID__ }}-scontent-11222 y360-field">
+                            <label class="{{ __VIEW_ID__ }}-scontent-112221" for="fb-category">Loại</label>
+                            <select class="{{ __VIEW_ID__ }}-scontent-112222 y360-input" id="fb-category" name="category">
+                                <!--s:r:{{ __VIEW_ID__ }}-scontent-112222l1-s-->{% for c in categories %}{% set __l1 = loop.index0 %}<option class="{{ __VIEW_ID__ }}-scontent-112222l11-{{ __l1 }}"{% set __a = c['value'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}{% set __a = (oldCategory == c['value']) %}{% if __a is not none and __a is not false %} selected="{{ __a }}"{% endif %}><!--s:o:{{ __VIEW_ID__ }}-scontent-112222l11o1-{{ __l1 }}-s-->{{ '' if (c['label']) is none else (c['label']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-112222l11o1-{{ __l1 }}-e--></option>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-112222l1-e-->                            </select>
+                        </div>
+                        <div class="{{ __VIEW_ID__ }}-scontent-11223 y360-field">
+                            <label class="{{ __VIEW_ID__ }}-scontent-112231" for="fb-subject">Tiêu đề</label>
+                            <input class="{{ __VIEW_ID__ }}-scontent-112232 y360-input" id="fb-subject" type="text" name="subject" maxlength="160"{% set __a = oldSubject %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %} required>
+                        </div>
+                        <div class="{{ __VIEW_ID__ }}-scontent-11224 y360-field">
+                            <label class="{{ __VIEW_ID__ }}-scontent-112241" for="fb-message">Nội dung</label>
+                            <textarea class="{{ __VIEW_ID__ }}-scontent-112242 y360-input" id="fb-message" name="message" rows="7" maxlength="4000" required>{{ '' if (oldMessage) is none else (oldMessage) }}</textarea>
+                        </div>
+                        <div class="{{ __VIEW_ID__ }}-scontent-11225" style="position:absolute;left:-9999px" aria-hidden="true">
+                            <label class="{{ __VIEW_ID__ }}-scontent-112251" for="fb-website">Để trống</label>
+                            <input class="{{ __VIEW_ID__ }}-scontent-112252" id="fb-website" type="text" name="website" tabindex="-1" autocomplete="off">
+                        </div>
+                        <div class="{{ __VIEW_ID__ }}-scontent-11226 y360-auth-actions">
+                            <button class="{{ __VIEW_ID__ }}-scontent-112261 y360-btn" type="submit">Gửi góp ý</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    <!--s:b:{{ __VIEW_ID__ }}-block-content-e-->{% endblock %}

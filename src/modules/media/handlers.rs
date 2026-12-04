@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::auth::{Authenticated, RequestGuard};
 use laravel::http::{Created, IntoResponse, Json, Query, Response, StatusCode, UploadedFile};
 use laravel::prelude::*;
@@ -31,7 +32,7 @@ pub struct AlbumInput {
 #[derive(Default)]
 pub struct AssetListQuery {
     #[validate(min_value(1))]
-    pub album_id: Option<i64>,
+    pub album_id: Option<Uuid>,
     pub kind: Option<String>,
 }
 
@@ -52,7 +53,7 @@ pub struct UploadAssetInput {
 #[validate(anyone)]
 #[derive(Default)]
 pub struct UpdateAssetInput {
-    pub album_id: Option<i64>,
+    pub album_id: Option<Uuid>,
     #[validate(max_length(255))]
     pub caption: Option<String>,
 }
@@ -73,7 +74,7 @@ fn ensure_api_actor() -> laravel::Result<()> {
     Ok(())
 }
 
-async fn optional_viewer(request: &Request) -> laravel::Result<Option<i64>> {
+async fn optional_viewer(request: &Request) -> laravel::Result<Option<Uuid>> {
     if request.bearer_token().is_some() {
         let guard = laravel::resolve::<SanctumGuard<User>>().await?;
         let user = guard.user(request).await?;
@@ -118,7 +119,7 @@ pub async fn create_album(
 
 pub async fn update_album(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
     Valid(input): Valid<AlbumInput>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
@@ -137,7 +138,7 @@ pub async fn update_album(
 
 pub async fn delete_album(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     album_service::delete_album(&user, id).await?;
@@ -213,9 +214,8 @@ pub async fn upload_asset(
     {
         Some(raw) => {
             let parsed = raw
-                .parse::<i64>()
+                .parse::<Uuid>()
                 .ok()
-                .filter(|id| *id > 0)
                 .ok_or_else(|| fail("album_id", "ID album không hợp lệ."))?;
             Some(parsed)
         }
@@ -239,7 +239,7 @@ pub async fn upload_asset(
 
 pub async fn update_asset(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
     request: Request,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
@@ -277,20 +277,20 @@ pub async fn update_asset(
 
 pub async fn delete_asset(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     asset_service::delete_asset(&user, id).await?;
     Ok(Json(json!({ "data": true })))
 }
 
-pub async fn show_asset(Params(id): Params<i64>, request: Request) -> laravel::Result<Json<Value>> {
+pub async fn show_asset(Params(id): Params<Uuid>, request: Request) -> laravel::Result<Json<Value>> {
     let viewer = optional_viewer(&request).await?;
     let (asset, _is_public) = asset_service::visible_asset(id, viewer).await?;
     Ok(Json(json!({ "data": asset.to_dto(&request.origin()) })))
 }
 
-pub async fn serve_asset_file(Params(id): Params<i64>, request: Request) -> laravel::Result<Response> {
+pub async fn serve_asset_file(Params(id): Params<Uuid>, request: Request) -> laravel::Result<Response> {
     let viewer = optional_viewer(&request).await?;
     let (asset, is_public, bytes) = asset_service::read_asset_bytes(id, viewer).await?;
 
@@ -312,7 +312,7 @@ pub async fn serve_asset_file(Params(id): Params<i64>, request: Request) -> lara
 // ---------------------------------------------------------------------------
 
 pub async fn list_comments(
-    Params(asset_id): Params<i64>,
+    Params(asset_id): Params<Uuid>,
     request: Request,
 ) -> laravel::Result<Json<Value>> {
     let viewer = optional_viewer(&request).await?;
@@ -322,7 +322,7 @@ pub async fn list_comments(
 
 pub async fn add_comment(
     Authenticated(user): Authenticated<User>,
-    Params(asset_id): Params<i64>,
+    Params(asset_id): Params<Uuid>,
     request: Request,
 ) -> laravel::Result<Created<Value>> {
     ensure_api_actor()?;
@@ -334,7 +334,7 @@ pub async fn add_comment(
 
 pub async fn delete_comment(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     comments::delete_comment(id, &user).await?;

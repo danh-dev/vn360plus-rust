@@ -1,6 +1,7 @@
 //! Màn danh sách/biểu mẫu của khu quản trị theo hợp đồng `Saola\Admin\Resources\EloquentResourceStore` (JSON `management`
 //! của component `manager` trong theme `classic`): cột, tìm kiếm, sắp xếp, phân trang, thùng rác, thao tác hàng loạt, `revision` chống ghi đè.
 //! Mỗi tài nguyên khai báo một lần (`def`) rồi dùng chung mọi trang; phần ghi riêng từng tài nguyên nằm ở `save`.
+use laravel::str::Uuid;
 use std::collections::BTreeMap;
 
 use laravel::auth::Authenticated;
@@ -18,6 +19,7 @@ use sha2::{Digest, Sha256};
 use super::panel;
 use super::web::{can, ensure};
 use crate::models::User;
+use crate::modules::system::access;
 
 type Options = &'static [(&'static str, &'static str)];
 
@@ -79,6 +81,8 @@ pub struct Def {
 }
 
 const VISIBILITY: Options = &[("public", "admin.posts.vis.public"), ("friends", "admin.posts.vis.friends"), ("family", "admin.posts.vis.family"), ("close", "admin.posts.vis.close"), ("private", "admin.posts.vis.private")];
+const FB_STATUS: Options = &[("new", "admin.feedback.new"), ("read", "admin.feedback.read"), ("resolved", "admin.feedback.resolved"), ("spam", "admin.feedback.spam")];
+const FB_CATEGORY: Options = &[("feedback", "admin.feedback.feedback"), ("idea", "admin.feedback.idea"), ("bug", "admin.feedback.bug"), ("contact", "admin.feedback.contact")];
 const KIND: Options = &[("featured", "admin.community.featured"), ("notice", "admin.community.notice")];
 const STATUS: Options = &[("open", "admin.reports.open"), ("resolved", "admin.reports.resolved"), ("dismissed", "admin.reports.dismissed")];
 
@@ -157,6 +161,44 @@ pub fn def(key: &str) -> Option<Def> {
                 Fld { max_length: 160, ..Fld::new("title", "admin.community.name", "text") },
                 Fld { max_length: 600, span: "full", ..Fld::new("body", "admin.community.body", "textarea") },
                 Fld { max_length: 500, ..Fld::new("url", "admin.community.url", "text") },
+            ],
+        },
+        "feedback" => Def {
+            key: "feedback", title_key: "admin.feedback.title", module: "feedback", table: "feedback", from: "feedback as f",
+            joins: &[], id: "f.id", rev: "concat_ws('|', f.updated_at::text, f.status)", deleted: None,
+            cols: &[
+                Col { key: "created_at", label: "admin.feedback.created", renderer: "date", sql: "f.created_at", sort: Some("f.created_at"), map: &[] },
+                Col { key: "category", label: "admin.feedback.category", renderer: "badge", sql: "f.category", sort: Some("f.category"), map: FB_CATEGORY },
+                Col { key: "subject", label: "admin.feedback.subject", renderer: "text", sql: "f.subject", sort: Some("f.subject"), map: &[] },
+                Col { key: "name", label: "admin.feedback.name", renderer: "text", sql: "f.name", sort: Some("f.name"), map: &[] },
+                Col { key: "email", label: "admin.feedback.email", renderer: "text", sql: "f.email", sort: Some("f.email"), map: &[] },
+                Col { key: "status", label: "admin.feedback.status", renderer: "badge", sql: "f.status", sort: Some("f.status"), map: FB_STATUS },
+            ],
+            search: &["f.subject", "f.message", "f.name", "f.email"], default_sort: "created_at", default_desc: true, can_create: false,
+            fields: vec![
+                Fld { create_only: true, persist: false, ..Fld::new("name", "admin.feedback.name", "text") },
+                Fld { create_only: true, persist: false, ..Fld::new("email", "admin.feedback.email", "text") },
+                Fld { create_only: true, persist: false, options: FB_CATEGORY, ..Fld::new("category", "admin.feedback.category", "select") },
+                Fld { create_only: true, persist: false, ..Fld::new("subject", "admin.feedback.subject", "text") },
+                Fld { create_only: true, persist: false, max_length: 4000, span: "full", ..Fld::new("message", "admin.feedback.message", "textarea") },
+                Fld { required: true, options: FB_STATUS, ..Fld::new("status", "admin.feedback.status", "select") },
+            ],
+        },
+        "roles" => Def {
+            key: "roles", title_key: "admin.roles.title", module: "roles", table: "roles", from: "roles as r",
+            joins: &[], id: "r.id",
+            rev: "concat_ws('|', r.updated_at::text, r.name, COALESCE((SELECT string_agg(pr.permission_id::text, ',' ORDER BY pr.permission_id) FROM permission_role pr WHERE pr.role_id = r.id), ''))", deleted: None,
+            cols: &[
+                Col { key: "name", label: "admin.roles.name", renderer: "text", sql: "r.name", sort: Some("r.name"), map: &[] },
+                Col { key: "description", label: "admin.roles.description", renderer: "text", sql: "left(COALESCE(r.description, ''), 120)", sort: None, map: &[] },
+                Col { key: "users", label: "admin.roles.users", renderer: "number", sql: "(SELECT COUNT(*) FROM role_assignments a WHERE a.role_id = r.id)", sort: Some("(SELECT COUNT(*) FROM role_assignments a WHERE a.role_id = r.id)"), map: &[] },
+                Col { key: "permissions", label: "admin.roles.permissions", renderer: "number", sql: "(SELECT COUNT(*) FROM permission_role p WHERE p.role_id = r.id)", sort: Some("(SELECT COUNT(*) FROM permission_role p WHERE p.role_id = r.id)"), map: &[] },
+            ],
+            search: &["r.name", "r.description"], default_sort: "name", default_desc: false, can_create: true,
+            fields: vec![
+                Fld { required: true, max_length: 100, ..Fld::new("name", "admin.roles.name", "text") },
+                Fld { max_length: 255, span: "full", ..Fld::new("description", "admin.roles.description", "textarea") },
+                Fld { span: "full", ..Fld::new("permissions", "admin.roles.permissions", "matrix") },
             ],
         },
         _ => return None,
@@ -316,6 +358,27 @@ pub async fn listing(d: &Def, user: &User, p: &ListParams, token: &str, locale: 
     };
     let suffix = list_url[path(d).len()..].to_owned();
 
+    // Góp ý: bấm tiêu đề mở hộp chi tiết, nên mỗi dòng mang sẵn nội dung đầy đủ (danh sách chỉ cắt ngắn).
+    let mut details: BTreeMap<String, Value> = BTreeMap::new();
+    if d.key == "feedback" && !items.is_empty() {
+        let ids: Vec<Uuid> = items.iter().filter_map(|r| r.0.get("id").and_then(|v| text_of(v).parse().ok())).collect();
+        let found = crate::modules::community::feedback_service::bodies(ids).await?;
+        let labels: Map<String, Value> = [("name", "admin.feedback.name"), ("email", "admin.feedback.email"), ("category", "admin.feedback.category"), ("created", "admin.feedback.created"), ("status", "admin.feedback.status")]
+            .iter()
+            .map(|(k, key)| ((*k).to_owned(), json!(tr(key, locale))))
+            .collect();
+        let statuses: Vec<Value> = FB_STATUS.iter().map(|(v, key)| json!({ "value": v, "label": tr(key, locale) })).collect();
+        for (id, (message, at)) in found {
+            details.insert(
+                id.to_string(),
+                json!({
+                    "message": message, "at": at, "labels": labels, "statuses": statuses, "canUpdate": may_edit, "endpoint": format!("{}/_api/{id}", path(d)),
+                    "csrf": token, "close": tr("admin.feedback.close", locale), "failed": tr("admin.feedback.failed", locale),
+                }),
+            );
+        }
+    }
+
     let mut rows = Vec::new();
     for r in &items {
         let m = &r.0;
@@ -326,7 +389,7 @@ pub async fn listing(d: &Def, user: &User, p: &ListParams, token: &str, locale: 
             vals.insert(c.key.to_owned(), json!(cell(c, m.get(c.key).unwrap_or(&Value::Null), locale)));
         }
         let mut actions = Vec::new();
-        if !trashed {
+        if !trashed && d.key != "feedback" {
             actions.push(json!({ "operation": "edit", "labelKey": if may_edit { "admin.resource.edit" } else { "admin.resource.view" }, "url": format!("{}/{}/edit{suffix}", path(d), id) }));
         }
         if d.deleted.is_some() {
@@ -338,14 +401,17 @@ pub async fn listing(d: &Def, user: &User, p: &ListParams, token: &str, locale: 
                 actions.push(json!({ "operation": "trash", "labelKey": "admin.resource.trash", "url": "" }));
             }
         }
-        let selectable = actions.iter().any(|a| matches!(a["operation"].as_str(), Some("trash" | "restore")));
-        rows.push(json!({ "id": id, "values": vals, "revision": revision(d, &id, &text_of(m.get("__rev").unwrap_or(&Value::Null))), "actions": actions, "selectable": selectable }));
+        if d.key == "roles" && may_delete {
+            actions.push(json!({ "operation": "trash", "labelKey": "admin.roles.delete", "url": "" }));
+        }
+        let selectable = d.key != "roles" && actions.iter().any(|a| matches!(a["operation"].as_str(), Some("trash" | "restore")));
+        rows.push(json!({ "id": id, "values": vals, "revision": revision(d, &id, &text_of(m.get("__rev").unwrap_or(&Value::Null))), "actions": actions, "selectable": selectable, "detail": details.get(&id).cloned().unwrap_or(Value::Null) }));
     }
     let any_selectable = rows.iter().any(|r| r["selectable"].as_bool().unwrap_or(false));
 
     let columns: Vec<Value> = d.cols.iter().map(|c| {
         let sort_url = if c.sort.is_some() { url(1, &[("sort", c.key.to_owned()), ("direction", if c.key == sort_key && !desc { "desc" } else { "asc" }.to_owned())]) } else { String::new() };
-        json!({ "key": c.key, "labelKey": c.label, "renderer": c.renderer, "sortUrl": sort_url })
+        json!({ "key": c.key, "labelKey": c.label, "renderer": c.renderer, "sortUrl": sort_url, "view": if d.key == "feedback" && c.key == "subject" { "admin.components.feedback-detail" } else { "" } })
     }).collect();
     let sort_options: Vec<Value> = d.cols.iter().filter(|c| c.sort.is_some()).map(|c| json!({ "key": c.key, "labelKey": c.label })).collect();
     let search_options: Vec<Value> = d.cols.iter().filter(|c| d.search.iter().any(|s| s.ends_with(&format!(".{}", c.sql.rsplit('.').next().unwrap_or(c.key))) || c.key == "name")).filter(|c| c.sort.is_some()).map(|c| json!({ "key": c.key, "labelKey": c.label })).collect();
@@ -400,7 +466,7 @@ async fn options_of(f: &Fld) -> laravel::Result<Vec<Value>> {
 }
 
 /// Giá trị hiện có của một bản ghi, theo khoá trường.
-async fn values_of(d: &Def, row: &Map<String, Value>, id: i64) -> laravel::Result<Map<String, Value>> {
+async fn values_of(d: &Def, row: &Map<String, Value>, id: Uuid) -> laravel::Result<Map<String, Value>> {
     let mut v = Map::new();
     match d.key {
         "users" => {
@@ -412,11 +478,25 @@ async fn values_of(d: &Def, row: &Map<String, Value>, id: i64) -> laravel::Resul
             v.insert("roles".into(), json!(mine));
         }
         "posts" => {
-            let hl = db::table("posts").select(("is_highlighted",)).filter(col("id").eq(id)).first::<(bool,)>().await?.map(|r| r.0).unwrap_or(false);
+            let hl = crate::modules::blog::service::is_highlighted(id).await?;
             v.insert("is_highlighted".into(), json!(hl));
         }
         "reports" => {
             v.insert("status".into(), row.get("status").cloned().unwrap_or(json!("")));
+        }
+        "feedback" => {
+            let r = crate::modules::community::feedback_service::find(id).await?.ok_or_else(|| laravel::abort(404))?;
+            for (k, x) in [("name", r.name), ("email", r.email), ("category", r.category), ("subject", r.subject), ("message", r.message), ("status", r.status)] {
+                v.insert(k.into(), json!(x));
+            }
+        }
+        "roles" => {
+            let role = access::find(id).await?.ok_or_else(|| laravel::abort(404))?;
+            let catalog: Vec<Uuid> = access::catalog().await?.iter().map(|c| c.id).collect();
+            let mine: Vec<String> = access::permission_ids(id).await?.into_iter().filter(|p| catalog.contains(p)).map(|p| p.to_string()).collect();
+            v.insert("name".into(), json!(role.name));
+            v.insert("description".into(), json!(role.description.unwrap_or_default()));
+            v.insert("permissions".into(), json!(mine));
         }
         "community" => {
             let r = db::table("community_picks as c").left_join("users as u", col("u.id").eq(col("c.user_id"))).select(("c.kind", "u.username", "c.title", "c.body", "c.url")).filter(col("c.id").eq(id)).first::<(String, Option<String>, Option<String>, Option<String>, Option<String>)>().await?.ok_or_else(|| laravel::abort(404))?;
@@ -431,8 +511,37 @@ async fn values_of(d: &Def, row: &Map<String, Value>, id: i64) -> laravel::Resul
     Ok(v)
 }
 
+/// Ma trận quyền cho trường `matrix` (hợp đồng của gói admin: hàng = mô-đun, cột = thao tác, ô = mã quyền); `selected` là các mã đang tích.
+async fn permissions_matrix(selected: &Value, locale: &str) -> laravel::Result<Value> {
+    use saola_permission::Operation as Op;
+    let on: Vec<String> = selected.as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_owned)).collect()).unwrap_or_default();
+    let cells = access::catalog().await?;
+    let ops = [Op::Access, Op::Read, Op::Create, Op::Update, Op::Delete, Op::Restore];
+    let all = |ids: &[String]| !ids.is_empty() && ids.iter().all(|i| on.contains(i));
+    let label = |key: String, fallback: &str| { let t = tr(&key, locale); if t == key { fallback.to_owned() } else { t } };
+    let headers: Vec<Value> = ops.iter().map(|op| {
+        let ids: Vec<String> = cells.iter().filter(|c| c.op == *op).map(|c| c.id.to_string()).collect();
+        json!({ "key": op.as_str(), "labelKey": "", "label": label(format!("admin.roles.ops.{}", op.as_str()), op.as_str()), "values": ids, "any": !ids.is_empty(), "all": all(&ids) })
+    }).collect();
+    let mut modules: Vec<&str> = vec![""];
+    modules.extend(access::CATALOG.iter().map(|(m, _)| *m));
+    let rows: Vec<Value> = modules.iter().map(|m| {
+        let own: Vec<_> = cells.iter().filter(|c| c.module == *m).collect();
+        let values: Vec<String> = own.iter().map(|c| c.id.to_string()).collect();
+        let row_cells: Vec<Value> = ops.iter().map(|op| match own.iter().find(|c| c.op == *op) {
+            Some(c) => { let ids = vec![c.id.to_string()]; json!({ "values": ids, "enabled": true, "any": true, "all": all(&ids), "selected": all(&ids) }) }
+            None => json!({ "values": [], "enabled": false, "any": false, "all": false, "selected": false }),
+        }).collect();
+        let name = if m.is_empty() { label("admin.roles.access".into(), "Access") } else { label(format!("admin.roles.modules.{m}"), m) };
+        json!({ "key": if m.is_empty() { "access" } else { m }, "labelKey": "", "label": name, "kind": "item", "depth": 0, "cells": row_cells, "values": values, "any": !own.is_empty(), "all": all(&values) })
+    }).collect();
+    let every: Vec<String> = cells.iter().map(|c| c.id.to_string()).collect();
+    let columns: Vec<Value> = headers.iter().map(|h| json!({ "key": h["key"], "labelKey": "", "label": h["label"] })).collect();
+    Ok(json!({ "columns": columns, "headers": headers, "rows": rows, "values": every, "any": !every.is_empty(), "all": all(&every) }))
+}
+
 /// `management` của màn tạo/sửa.
-pub async fn editor(d: &Def, user: &User, id: Option<i64>, token: &str, list_query: &str) -> laravel::Result<Value> {
+pub async fn editor(d: &Def, user: &User, id: Option<Uuid>, token: &str, list_query: &str, locale: &str) -> laravel::Result<Value> {
     ensure(user, &[d.module], Operation::Read).await?;
     let (row, can_save) = match id {
         Some(id) => {
@@ -454,7 +563,7 @@ pub async fn editor(d: &Def, user: &User, id: Option<i64>, token: &str, list_que
     for f in &d.fields {
         let read_only = !can_save || (f.create_only && id.is_some());
         let multi = f.ty == "multiselect";
-        let mut value = if f.write_only { json!("") } else { values.get(f.key).cloned().unwrap_or_else(|| if multi { json!([]) } else if f.ty == "boolean" { json!(false) } else { json!(f.default) }) };
+        let mut value = if f.write_only { json!("") } else { values.get(f.key).cloned().unwrap_or_else(|| if multi || f.ty == "matrix" { json!([]) } else if f.ty == "boolean" { json!(false) } else { json!(f.default) }) };
         if f.ty == "boolean" {
             value = json!(value.as_bool().unwrap_or(false));
         }
@@ -466,7 +575,7 @@ pub async fn editor(d: &Def, user: &User, id: Option<i64>, token: &str, list_que
             "key": f.key, "labelKey": f.label, "type": f.ty, "template": if f.source == "roles" { "checkboxes" } else { f.ty }, "value": value, "readOnly": read_only, "required": required, "writeOnly": f.write_only,
             "maxLength": f.max_length, "nullable": false, "helpKey": if id.is_some() && f.write_only && f.optional_on_update { "admin.resource.keep_password" } else { "" },
             "tagText": "", "previewUrl": "", "commands": [], "section": "main", "span": if f.ty == "textarea" { "full" } else { f.span }, "view": "", "rules": [], "messages": {},
-            "placeholderKey": "", "rows": 6, "min": "", "max": "", "step": "any", "maxItems": 50, "itemMaxLength": 100, "matrix": null, "options": options,
+            "placeholderKey": "", "rows": 6, "min": "", "max": "", "step": "any", "maxItems": 50, "itemMaxLength": 100, "matrix": if f.ty == "matrix" { permissions_matrix(&value, locale).await? } else { Value::Null }, "options": options,
         }));
     }
     let groups = if fields.is_empty() { json!([]) } else { json!([{ "key": "main", "labelKey": "", "descriptionKey": "", "fields": fields }]) };
@@ -501,14 +610,14 @@ pub async fn list_page(Authenticated(user): Authenticated<User>, Params(key): Pa
 pub async fn create_page(Authenticated(user): Authenticated<User>, Params(key): Params<String>, request: Request) -> laravel::Result<Response> {
     let d = find(&key)?;
     let suffix = request.uri().query().map(|q| format!("?{q}")).unwrap_or_default();
-    let management = editor(&d, &user, None, &token_of(&request), &suffix).await?;
+    let management = editor(&d, &user, None, &token_of(&request), &suffix, &super::panel::ui_locale(&request)).await?;
     panel::page(&request, &user, d.key, "resource", d.title_key, json!({ "management": management, "screen": "" })).await
 }
 
-pub async fn edit_page(Authenticated(user): Authenticated<User>, Params((key, id)): Params<(String, i64)>, request: Request) -> laravel::Result<Response> {
+pub async fn edit_page(Authenticated(user): Authenticated<User>, Params((key, id)): Params<(String, Uuid)>, request: Request) -> laravel::Result<Response> {
     let d = find(&key)?;
     let suffix = request.uri().query().map(|q| format!("?{q}")).unwrap_or_default();
-    let management = editor(&d, &user, Some(id), &token_of(&request), &suffix).await?;
+    let management = editor(&d, &user, Some(id), &token_of(&request), &suffix, &super::panel::ui_locale(&request)).await?;
     panel::page(&request, &user, d.key, "resource", d.title_key, json!({ "management": management, "screen": "" })).await
 }
 
@@ -530,7 +639,7 @@ fn s(values: &Map<String, Value>, key: &str) -> Option<String> {
     values.get(key).and_then(Value::as_str).map(|x| x.trim().to_owned())
 }
 
-async fn save(d: &Def, user: &User, id: Option<i64>, v: &Map<String, Value>) -> laravel::Result<i64> {
+async fn save(d: &Def, user: &User, id: Option<Uuid>, v: &Map<String, Value>) -> laravel::Result<Uuid> {
     let now = laravel::now();
     match d.key {
         "users" => {
@@ -544,7 +653,7 @@ async fn save(d: &Def, user: &User, id: Option<i64>, v: &Map<String, Value>) -> 
                     return Err(fail("password_confirmation", "Nhập lại mật khẩu không khớp."));
                 }
             }
-            let role_ids: Option<Vec<i64>> = v.get("roles").and_then(Value::as_array).map(|a| a.iter().filter_map(|x| x.as_str().and_then(|t| t.parse().ok())).collect());
+            let role_ids: Option<Vec<Uuid>> = v.get("roles").and_then(Value::as_array).map(|a| a.iter().filter_map(|x| x.as_str().and_then(|t| t.parse().ok())).collect());
             let target_id = match id {
                 None => {
                     let username = s(v, "username").filter(|u| !u.is_empty()).ok_or_else(|| fail("username", "Cần nhập tên đăng nhập."))?;
@@ -592,7 +701,7 @@ async fn save(d: &Def, user: &User, id: Option<i64>, v: &Map<String, Value>) -> 
             let id = id.ok_or_else(|| laravel::abort(404))?;
             let hl = v.get("is_highlighted").and_then(Value::as_bool);
             if let Some(hl) = hl {
-                db::table("posts").filter(col("id").eq(id)).update(values! { is_highlighted: hl, updated_at: &now }).await?;
+                crate::modules::blog::service::set_highlighted(id, hl).await?;
             }
             Ok(id)
         }
@@ -601,6 +710,15 @@ async fn save(d: &Def, user: &User, id: Option<i64>, v: &Map<String, Value>) -> 
             let status = s(v, "status").unwrap_or_default();
             crate::modules::blog::portal_service::update_report_status(id, &status).await?;
             Ok(id)
+        }
+        "feedback" => {
+            let id = id.ok_or_else(|| laravel::abort(404))?;
+            crate::modules::community::feedback_service::set_status(id, &s(v, "status").unwrap_or_default()).await?;
+            Ok(id)
+        }
+        "roles" => {
+            let selected: Vec<Uuid> = v.get("permissions").and_then(Value::as_array).map(|a| a.iter().filter_map(|x| x.as_str().and_then(|t| t.parse().ok())).collect()).unwrap_or_default();
+            access::save(id, &s(v, "name").unwrap_or_default(), s(v, "description").as_deref(), &selected).await
         }
         "community" => {
             use crate::modules::community::home as community;
@@ -621,7 +739,7 @@ async fn save(d: &Def, user: &User, id: Option<i64>, v: &Map<String, Value>) -> 
     }
 }
 
-async fn current_revision(d: &Def, id: i64) -> laravel::Result<Option<(String, bool)>> {
+async fn current_revision(d: &Def, id: Uuid) -> laravel::Result<Option<(String, bool)>> {
     Ok(base(d).filter(col(d.id).eq(id)).first::<DynRow>().await?.map(|r| {
         let m = r.0;
         (revision(d, &id.to_string(), &text_of(m.get("__rev").unwrap_or(&Value::Null))), m.get("__trashed").and_then(Value::as_bool).unwrap_or(false))
@@ -646,7 +764,7 @@ pub async fn api_create(Authenticated(user): Authenticated<User>, Params(key): P
     Ok((laravel::http::StatusCode::CREATED, Json(json!({ "schema": 1, "redirect": path(&d), "id": id.to_string(), "replayed": false }))).into_response())
 }
 
-pub async fn api_update(Authenticated(user): Authenticated<User>, Params((key, id)): Params<(String, i64)>, request: Request) -> laravel::Result<Response> {
+pub async fn api_update(Authenticated(user): Authenticated<User>, Params((key, id)): Params<(String, Uuid)>, request: Request) -> laravel::Result<Response> {
     let body: WriteBody = body(&request)?;
     let d = find(&key)?;
     ensure(&user, &[d.module], Operation::Update).await?;
@@ -678,6 +796,22 @@ pub struct OneBody {
 }
 
 async fn transition(d: &Def, user: &User, operation: &str, items: &[Item]) -> laravel::Result<Response> {
+    if d.key == "roles" {
+        // Vai trò không có thùng rác: thao tác "trash" của nút trên dòng là xoá hẳn (chỉ khi chưa gán cho ai).
+        if operation != "trash" {
+            return Err(laravel::abort(404));
+        }
+        ensure(user, &[d.module], Operation::Delete).await?;
+        for it in items.iter().take(1) {
+            let id: Uuid = it.id.parse().map_err(|_| laravel::abort(404))?;
+            let (rev, _) = current_revision(d, id).await?.ok_or_else(|| laravel::abort(404))?;
+            if rev != it.revision {
+                return Err(laravel::abort_with(409, "Resource conflict."));
+            }
+            access::remove(id).await?;
+        }
+        return Ok(Json(json!({ "schema": 1, "affected": 1 })).into_response());
+    }
     let del = d.deleted.ok_or_else(|| laravel::abort(404))?;
     let op = match operation { "trash" => Operation::Delete, "restore" => Operation::Restore, _ => return Err(laravel::abort(404)) };
     ensure(user, &[d.module], op).await?;
@@ -686,7 +820,7 @@ async fn transition(d: &Def, user: &User, operation: &str, items: &[Item]) -> la
     }
     let mut ids = Vec::new();
     for it in items {
-        let id: i64 = it.id.parse().map_err(|_| laravel::abort(404))?;
+        let id: Uuid = it.id.parse().map_err(|_| laravel::abort(404))?;
         let (rev, trashed) = current_revision(d, id).await?.ok_or_else(|| laravel::abort(404))?;
         if rev != it.revision || trashed != (operation == "restore") {
             return Err(laravel::abort_with(409, "Resource conflict."));

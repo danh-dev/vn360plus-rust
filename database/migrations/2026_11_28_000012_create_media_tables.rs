@@ -3,9 +3,9 @@ use laravel::db::AnyTransaction;
 pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("media_albums", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("blog_id")
+                .foreign_uuid("blog_id")
                 .references("blogs")
                 .cascade_on_delete();
             table.string("name").length(80);
@@ -30,13 +30,13 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("media_assets", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("user_id")
+                .foreign_uuid("user_id")
                 .references("users")
                 .cascade_on_delete();
-            table.big_integer("blog_id").nullable();
-            table.big_integer("album_id").nullable();
+            table.uuid("blog_id").nullable();
+            table.uuid("album_id").nullable();
             table.string("kind").length(24).default("photo");
             table.string("disk").length(32).default("local");
             table.string("path").length(255);
@@ -70,13 +70,13 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("media_comments", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("media_asset_id")
+                .foreign_uuid("media_asset_id")
                 .references("media_assets")
                 .cascade_on_delete();
             table
-                .foreign_id("author_id")
+                .foreign_uuid("author_id")
                 .references("users")
                 .cascade_on_delete();
             table.text("body");

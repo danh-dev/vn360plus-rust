@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::auth::Authenticated;
 use laravel::http::{IntoResponse, Redirect};
 use laravel::prelude::*;
@@ -24,7 +25,7 @@ const INTERESTS: [&str; 20] = [
 ];
 
 /// Giao diện của tài khoản (`pageTheme` của khung trang): mẫu trong `user_preferences.settings.theme`, mặc định `classic`.
-pub async fn account_theme(user_id: i64) -> String {
+pub async fn account_theme(user_id: Uuid) -> String {
     ProfileService::new()
         .find_preferences(user_id)
         .await

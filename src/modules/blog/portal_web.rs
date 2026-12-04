@@ -1,6 +1,7 @@
 //! Trang chủ 360° của blog (`/{username}`): view `profile/show` + component `portal-module`, và các thao tác ghi từ form/JS của nó
 //! (bố cục, giao diện, module tự tạo, blog yêu thích, báo cáo). Dựng dữ liệu từ service sẵn có; mỗi module trên trang đọc đúng phần
 //! của nó (`latest`, `calendar`, `recent_comments`…).
+use laravel::str::Uuid;
 use laravel::auth::{Auth, Authenticated};
 use laravel::http::{Query, Redirect};
 use laravel::prelude::*;
@@ -83,7 +84,7 @@ fn zones(snapshot: &PortalSnapshotDto, moods_nav: &Map<String, Value>, is_owner:
 }
 
 /// Lịch tháng kiểu Chủ nhật đầu tuần: ô trống đầu tháng + mỗi ngày (`has` = có bài).
-async fn calendar(blog: &super::models::Blog, viewer: Option<i64>, month_param: Option<&str>) -> laravel::Result<Value> {
+async fn calendar(blog: &super::models::Blog, viewer: Option<Uuid>, month_param: Option<&str>) -> laravel::Result<Value> {
     use laravel::time::Timestamp;
     let today = laravel::now().in_tz(DISPLAY_TZ).map_err(|e| laravel::Error::msg(e.to_string()))?;
     let (year, month) = month_param
@@ -107,7 +108,7 @@ async fn calendar(blog: &super::models::Blog, viewer: Option<i64>, month_param: 
 }
 
 /// Dải tâm trạng + liên kết cũ hơn/mới hơn (`?tam_trang=N`).
-async fn mood_strip(blog: &super::models::Blog, owner: &User, viewer: Option<i64>, page: u64, home: &str) -> laravel::Result<(Vec<Value>, Map<String, Value>)> {
+async fn mood_strip(blog: &super::models::Blog, owner: &User, viewer: Option<Uuid>, page: u64, home: &str) -> laravel::Result<(Vec<Value>, Map<String, Value>)> {
     const PER: u64 = 7;
     let page = page.max(1);
     let posts = service::mood_posts(blog, viewer, PER + 1, (page - 1) * PER).await?;
@@ -177,14 +178,14 @@ pub async fn home(
     // bài mới (số bài theo cấu hình blog), kèm thẻ/số bình luận/thư mục
     let page = service::index(blog, &owner, viewer, &service::PostFilter::default()).await?;
     let page_json = json!(page);
-    let ids: Vec<i64> = page_json["data"].as_array().map(|rows| rows.iter().filter_map(|r| r["id"].as_i64()).collect()).unwrap_or_default();
+    let ids: Vec<Uuid> = page_json["data"].as_array().map(|rows| rows.iter().filter_map(|r| r["id"].as_str().and_then(|s| s.parse().ok())).collect()).unwrap_or_default();
     let folders = service::folder_counts(blog, viewer).await?;
     let tags_by_post = service::tags_for_posts(&ids).await?;
     let counts = service::comment_counts(&ids).await?;
     let mut posts = web_vm::post_rows_from_page(&page_json, &folders, &tags_by_post);
     for post in &mut posts {
-        let id = post["id"].as_i64().unwrap_or_default();
-        post["comment_count"] = json!(counts.get(&id).copied().unwrap_or(0));
+        let id = post["id"].as_str().and_then(|s| s.parse::<Uuid>().ok());
+        post["comment_count"] = json!(id.and_then(|id| counts.get(&id).copied()).unwrap_or(0));
     }
 
     let latest = blast::service::latest_for_user(blog.user_id, &origin).await?;
@@ -238,7 +239,7 @@ pub async fn home(
         }
         None => false,
     };
-    let can_undo = is_owner && laravel::db::table("layout_revisions").filter(laravel::db::col("blog_id").eq(blog.id)).count().await? > 1;
+    let can_undo = is_owner && portal_service::can_undo_layout(blog.id).await?;
     let profile = ProfileService::new().public_profile(&owner, &origin).await?;
 
     let owner_json = owner_details(&snapshot, &profile);
@@ -480,7 +481,7 @@ pub async fn testimonial_create(
 
 pub async fn testimonial_approve(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
     session: Session,
 ) -> laravel::Result<Response> {
     crate::modules::profile::testimonials::TestimonialService::new().approve(user.id, id).await?;
@@ -490,7 +491,7 @@ pub async fn testimonial_approve(
 
 pub async fn testimonial_delete(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
     session: Session,
 ) -> laravel::Result<Response> {
     crate::modules::profile::testimonials::TestimonialService::new().delete(user.id, id).await?;

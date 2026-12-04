@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use std::collections::{HashMap, HashSet};
 
 use laravel::db::{self, col, values};
@@ -112,7 +113,7 @@ fn to_dto(
     }
 }
 
-async fn reply_counts_map(blast_ids: &[i64]) -> laravel::Result<HashMap<i64, i64>> {
+async fn reply_counts_map(blast_ids: &[Uuid]) -> laravel::Result<HashMap<Uuid, i64>> {
     if blast_ids.is_empty() {
         return Ok(HashMap::new());
     }
@@ -120,7 +121,7 @@ async fn reply_counts_map(blast_ids: &[i64]) -> laravel::Result<HashMap<i64, i64
         .select(("blast_id", col("*").count().alias("total")))
         .filter(col("blast_id").is_in(blast_ids.to_vec()))
         .group_by(["blast_id"])
-        .get::<(i64, i64)>()
+        .get::<(Uuid, i64)>()
         .await?;
 
     Ok(rows.into_iter().collect())
@@ -130,8 +131,8 @@ async fn enrich_blasts(blasts: Vec<Blast>, origin: &str) -> laravel::Result<Vec<
     if blasts.is_empty() {
         return Ok(Vec::new());
     }
-    let blast_ids: Vec<i64> = blasts.iter().map(|b| b.id).collect();
-    let user_ids: Vec<i64> = blasts.iter().map(|b| b.user_id).collect();
+    let blast_ids: Vec<Uuid> = blasts.iter().map(|b| b.id).collect();
+    let user_ids: Vec<Uuid> = blasts.iter().map(|b| b.user_id).collect();
     let counts = reply_counts_map(&blast_ids).await?;
     let members = ProfileService::new().members_map(&user_ids, origin).await?;
 
@@ -177,9 +178,11 @@ pub async fn post_blast(
 
     let clean_link = validate_link(link)?;
     let now = laravel::now();
-    let id = db::table("blasts")
-        .insert_get_id(
+    let id = laravel::str::uuid7();
+    db::table("blasts")
+        .insert(
             values! {
+            id: id,
                 user_id: user.id,
                 content: clean_content,
                 icon: &clean_icon,
@@ -188,7 +191,6 @@ pub async fn post_blast(
                 created_at: &now,
                 updated_at: &now,
             },
-            "id",
         )
         .await?;
 
@@ -197,7 +199,7 @@ pub async fn post_blast(
     Ok(to_dto(&blast, 0, members.get(&user.id).cloned()))
 }
 
-pub async fn delete_blast(blast_id: i64, actor: &User) -> laravel::Result<()> {
+pub async fn delete_blast(blast_id: Uuid, actor: &User) -> laravel::Result<()> {
     let blast = Blast::find(blast_id)
         .await?
         .ok_or_else(|| laravel::abort(404))?;
@@ -228,7 +230,7 @@ pub async fn feed(viewer: &User, limit: u64, origin: &str) -> laravel::Result<Ve
 
 pub async fn user_blasts(
     username: &str,
-    viewer: Option<i64>,
+    viewer: Option<Uuid>,
     limit: u64,
     origin: &str,
 ) -> laravel::Result<Vec<BlastDto>> {
@@ -258,7 +260,7 @@ pub async fn user_blasts(
     enrich_blasts(blasts, origin).await
 }
 
-pub async fn latest_for_user(user_id: i64, origin: &str) -> laravel::Result<Option<BlastDto>> {
+pub async fn latest_for_user(user_id: Uuid, origin: &str) -> laravel::Result<Option<BlastDto>> {
     let Some(blast) = Blast::query()
         .filter(Blast::user_id.eq(user_id))
         .order_by(Blast::id.desc())
@@ -273,8 +275,8 @@ pub async fn latest_for_user(user_id: i64, origin: &str) -> laravel::Result<Opti
 }
 
 pub async fn show_blast(
-    blast_id: i64,
-    viewer: Option<i64>,
+    blast_id: Uuid,
+    viewer: Option<Uuid>,
     origin: &str,
 ) -> laravel::Result<BlastDetailDto> {
     let blast = Blast::find(blast_id)
@@ -296,7 +298,7 @@ pub async fn show_blast(
         .get::<BlastReplyRecord>()
         .await?;
 
-    let hidden: HashSet<i64> = match viewer {
+    let hidden: HashSet<Uuid> = match viewer {
         Some(vid) => BlockService::new()
             .hidden_ids(vid)
             .await?
@@ -310,7 +312,7 @@ pub async fn show_blast(
         .filter(|r| !hidden.contains(&r.author_id))
         .collect();
 
-    let mut user_ids: Vec<i64> = visible_replies.iter().map(|r| r.author_id).collect();
+    let mut user_ids: Vec<Uuid> = visible_replies.iter().map(|r| r.author_id).collect();
     user_ids.push(blast.user_id);
     let members = ProfileService::new().members_map(&user_ids, origin).await?;
 
@@ -343,7 +345,7 @@ pub async fn show_blast(
 }
 
 pub async fn add_reply(
-    blast_id: i64,
+    blast_id: Uuid,
     author: &User,
     body: &str,
     origin: &str,
@@ -366,16 +368,17 @@ pub async fn add_reply(
     }
 
     let now = laravel::now();
-    let id = db::table("blast_replies")
-        .insert_get_id(
+    let id = laravel::str::uuid7();
+    db::table("blast_replies")
+        .insert(
             values! {
+            id: id,
                 blast_id: blast.id,
                 author_id: author.id,
                 body: clean_body,
                 created_at: &now,
                 updated_at: &now,
             },
-            "id",
         )
         .await?;
 
@@ -398,7 +401,7 @@ pub async fn add_reply(
     })
 }
 
-pub async fn delete_reply(reply_id: i64, actor: &User) -> laravel::Result<()> {
+pub async fn delete_reply(reply_id: Uuid, actor: &User) -> laravel::Result<()> {
     let reply = db::table("blast_replies")
         .filter(col("id").eq(reply_id))
         .first::<BlastReplyRecord>()

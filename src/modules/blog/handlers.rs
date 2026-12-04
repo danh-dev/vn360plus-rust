@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::auth::{Auth, Authenticated};
 use laravel::http::{IntoResponse, Redirect, StatusCode};
 use laravel::prelude::*;
@@ -44,8 +45,8 @@ pub struct WebComposeInput {
 }
 
 impl WebComposeInput {
-    fn folder(&self) -> Option<i64> {
-        self.folder_id.as_deref().map(str::trim).filter(|s| !s.is_empty()).and_then(|s| s.parse::<i64>().ok()).filter(|id| *id > 0)
+    fn folder(&self) -> Option<Uuid> {
+        self.folder_id.as_deref().map(str::trim).filter(|s| !s.is_empty()).and_then(|s| s.parse::<Uuid>().ok())
     }
 
     fn blocks(&self) -> Option<Value> {
@@ -62,7 +63,7 @@ async fn editor_page(
     user: &User,
     session: &Session,
     post: Option<(super::models::PostDetail, Vec<super::models::Tag>)>,
-    quote_id: Option<i64>,
+    quote_id: Option<Uuid>,
 ) -> laravel::Result<Response> {
     let blog = write_service::ensure_blog_for_user(user).await?;
     let folders = write_service::list_folders(blog.id).await?;
@@ -86,7 +87,7 @@ async fn editor_page(
             true,
             format!("/blog/{}", p.id),
             json!({
-                "id": p.id, "folder_id": p.folder_id.unwrap_or(0), "title": p.title, "content_html": p.content_html,
+                "id": p.id, "folder_id": p.folder_id, "title": p.title, "content_html": p.content_html,
                 "content_blocks_json": p.content_blocks.as_ref().map(|v| v.to_string()).unwrap_or_default(),
                 "visibility": p.visibility, "mood": p.mood.clone().unwrap_or_default(),
                 "tags": tags.iter().map(|t| t.name.clone()).collect::<Vec<_>>().join(", "),
@@ -137,7 +138,7 @@ async fn editor_page(
 #[derive(Default)]
 pub struct ComposeQuery {
     /// id bài viết được trích dẫn
-    pub trich: Option<i64>,
+    pub trich: Option<Uuid>,
 }
 
 pub async fn compose(
@@ -151,7 +152,7 @@ pub async fn compose(
 
 pub async fn edit_post(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
     session: Session,
     request: Request,
 ) -> laravel::Result<Response> {
@@ -189,7 +190,7 @@ pub async fn store_post(
         write_service::CreatePostData {
             folder_id: input.folder(),
             content_blocks: input.blocks(),
-            quoted_post_id: input.quoted_post_id.as_deref().and_then(|q| q.trim().parse::<i64>().ok()).filter(|id| *id > 0),
+            quoted_post_id: input.quoted_post_id.as_deref().and_then(|q| q.trim().parse::<Uuid>().ok()),
             visibility: input.visibility.clone().unwrap_or_else(|| "public".to_owned()),
             allow_comments: WebComposeInput::checked(&input.allow_comments) || input.allow_comments.is_none() && !wants_form(&request),
             is_highlighted: WebComposeInput::checked(&input.is_highlighted),
@@ -226,7 +227,7 @@ fn wants_form(request: &Request) -> bool {
 
 pub async fn update_post_web(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
     session: Session,
     request: Request,
 ) -> laravel::Result<Response> {
@@ -294,7 +295,7 @@ pub async fn index(
     let _ = posts;
     let folders = service::folder_counts(blog, viewer).await?;
     let blog_tags = service::blog_tags(blog, viewer).await?;
-    let ids: Vec<i64> = page_json["data"].as_array().map(|rows| rows.iter().filter_map(|r| r["id"].as_i64()).collect()).unwrap_or_default();
+    let ids: Vec<Uuid> = page_json["data"].as_array().map(|rows| rows.iter().filter_map(|r| r["id"].as_str().and_then(|s| s.parse().ok())).collect()).unwrap_or_default();
     let tags = service::tags_for_posts(&ids).await?;
     let visitors = if viewer == Some(blog.user_id) {
         VisitorService::new().recent_for(blog.user_id, &origin).await?
@@ -400,13 +401,13 @@ fn flash_and_go(session: &Session, message: &str, to: &str) -> laravel::Result<R
 
 pub async fn comment_create(
     Authenticated(user): Authenticated<User>,
-    Params(post_id): Params<i64>,
+    Params(post_id): Params<Uuid>,
     session: Session,
     request: Request,
 ) -> laravel::Result<Response> {
     let origin = request.origin();
     let input = request.validate::<WebCommentInput>().await?;
-    let parent = input.parent_id.as_deref().and_then(|p| p.trim().parse::<i64>().ok()).filter(|id| *id > 0);
+    let parent = input.parent_id.as_deref().and_then(|p| p.trim().parse::<Uuid>().ok());
     let (blog, post) = service::visible_post_by_id(post_id, Some(user.id)).await?;
     comments::add_comment(post_id, &user, &input.content, parent, &origin).await?;
     let owner = User::find_or_fail(blog.user_id).await?;
@@ -415,7 +416,7 @@ pub async fn comment_create(
 
 pub async fn comment_delete(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
     session: Session,
 ) -> laravel::Result<Response> {
     comments::delete_comment(id, &user).await?;
@@ -438,7 +439,7 @@ pub async fn guestbook_create(
 
 pub async fn guestbook_delete(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
     session: Session,
 ) -> laravel::Result<Response> {
     guestbook::delete_entry(id, &user).await?;
@@ -448,7 +449,7 @@ pub async fn guestbook_delete(
 
 pub async fn post_delete(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
     session: Session,
 ) -> laravel::Result<Response> {
     write_service::delete_post(&user, id).await?;

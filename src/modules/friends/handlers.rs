@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::auth::Authenticated;
 use laravel::http::{Created, Json};
 use laravel::prelude::*;
@@ -67,7 +68,7 @@ pub async fn request_friend(
 
 pub async fn accept(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     let friendship = FriendService::new().accept_request(user.id, id).await?;
@@ -83,7 +84,7 @@ pub async fn accept(
 
 pub async fn remove(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     FriendService::new().remove_friendship(user.id, id).await?;

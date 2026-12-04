@@ -3,6 +3,7 @@
 //! Bản PHP dựng sẵn "khung blog" (`blog`, `blogSettings`, `author`…) và nhãn (`published_label`, `visibility_label`, `excerpt_html`…) trong controller;
 //! ở đây DTO của service giữ dữ liệu thô nên lớp này dựng lại: giờ UTC đổi sang múi giờ hiển thị, văn bản người dùng được thoát HTML,
 //! `blogSettings` suy ra từ blog + giao diện (preset, token) hiện có của bản Rust.
+use laravel::str::Uuid;
 use serde_json::{Map, Value, json};
 
 use crate::http::viewmodel::{flag, s, text_html, time_label};
@@ -74,7 +75,7 @@ fn tag_links(tags: &[Tag]) -> Vec<Value> {
 }
 
 /// Dòng bài trong danh sách (`blog/index`).
-pub fn post_rows(posts: &[LinkedPost], folders: &[FolderCount], tags: &std::collections::HashMap<i64, Vec<Tag>>) -> Vec<Value> {
+pub fn post_rows(posts: &[LinkedPost], folders: &[FolderCount], tags: &std::collections::HashMap<Uuid, Vec<Tag>>) -> Vec<Value> {
     posts
         .iter()
         .map(|linked| {
@@ -100,7 +101,7 @@ pub fn folder_rows(folders: &[FolderCount], entries_url: &str) -> Vec<Value> {
 }
 
 /// Bình luận: view gốc đọc `author_name`, `author_avatar`, `author_url`, `content_html`, `created_label`, `is_reply`, `can_delete`.
-pub fn comment_rows(comments: &[CommentDto], viewer: Option<&User>, blog_owner_id: i64) -> Vec<Value> {
+pub fn comment_rows(comments: &[CommentDto], viewer: Option<&User>, blog_owner_id: Uuid) -> Vec<Value> {
     comments
         .iter()
         .map(|c| {
@@ -117,7 +118,7 @@ pub fn comment_rows(comments: &[CommentDto], viewer: Option<&User>, blog_owner_i
 }
 
 /// Lưu bút: `author_*`, `content_html`, `created_label`, `is_private`, `can_delete`.
-pub fn guestbook_rows(entries: &[GuestbookEntryDto], viewer: Option<&User>, blog_owner_id: i64) -> Vec<Value> {
+pub fn guestbook_rows(entries: &[GuestbookEntryDto], viewer: Option<&User>, blog_owner_id: Uuid) -> Vec<Value> {
     entries
         .iter()
         .map(|e| {
@@ -155,7 +156,7 @@ pub fn latest_blast(blast: Option<&Value>) -> Value {
         "id": b.get("id"), "symbol": s(b, "icon_symbol"), "mood_symbol": s(b, "mood_symbol"), "mood_label": s(b, "mood_type"),
         "content_html": text_html(&s(b, "content")), "reply_count": b.get("reply_count").cloned().unwrap_or(json!(0)),
         "created_label": time_label(b.get("created_at").unwrap_or(&Value::Null)),
-        "url": format!("/blast/{}", b.get("id").and_then(Value::as_i64).unwrap_or_default()),
+        "url": format!("/blast/{}", b.get("id").and_then(Value::as_str).unwrap_or_default()),
         "link": s(b, "link"),
     })
 }
@@ -165,14 +166,14 @@ pub fn flag_of(v: &Value, key: &str) -> bool {
 }
 
 /// Như [`post_rows`] nhưng từ JSON của một trang phân trang (`data` = các `LinkedPost` đã tuần tự hoá).
-pub fn post_rows_from_page(page: &Value, folders: &[FolderCount], tags: &std::collections::HashMap<i64, Vec<Tag>>) -> Vec<Value> {
+pub fn post_rows_from_page(page: &Value, folders: &[FolderCount], tags: &std::collections::HashMap<Uuid, Vec<Tag>>) -> Vec<Value> {
     page.get("data")
         .and_then(Value::as_array)
         .map(|rows| {
             rows.iter()
                 .map(|p| {
-                    let id = p.get("id").and_then(Value::as_i64).unwrap_or_default();
-                    let folder = p.get("folder_id").and_then(Value::as_i64).and_then(|fid| folders.iter().find(|f| f.id == fid)).map(|f| f.name.clone()).unwrap_or_default();
+                    let id = p.get("id").cloned().unwrap_or(Value::Null);
+                    let folder = p.get("folder_id").and_then(Value::as_str).and_then(|fid| folders.iter().find(|f| f.id.to_string() == fid)).map(|f| f.name.clone()).unwrap_or_default();
                     json!({
                         "id": id, "title": s(p, "title"), "url": s(p, "url"),
                         "is_highlighted": flag(p, "is_highlighted"),
@@ -180,10 +181,10 @@ pub fn post_rows_from_page(page: &Value, folders: &[FolderCount], tags: &std::co
                         "visibility_label": visibility_label(&s(p, "visibility")),
                         "folder_name": folder,
                         "mood": s(p, "mood"), "mood_icon": mood_icon(&s(p, "mood")),
-                        "folder_slug": p.get("folder_id").and_then(Value::as_i64).and_then(|fid| folders.iter().find(|f| f.id == fid)).map(|f| f.slug.clone()).unwrap_or_default(),
+                        "folder_slug": p.get("folder_id").and_then(Value::as_str).and_then(|fid| folders.iter().find(|f| f.id.to_string() == fid)).map(|f| f.slug.clone()).unwrap_or_default(),
                         "view_count": p.get("view_count").cloned().unwrap_or(json!(0)),
                         "excerpt_html": text_html(&s(p, "excerpt")),
-                        "tags": tag_links(tags.get(&id).map(Vec::as_slice).unwrap_or(&[])),
+                        "tags": tag_links(id.as_str().and_then(|i| i.parse::<Uuid>().ok()).and_then(|i| tags.get(&i)).map(Vec::as_slice).unwrap_or(&[])),
                     })
                 })
                 .collect()
@@ -219,7 +220,7 @@ pub fn post_data(base: Value, old: &dyn Fn(&str) -> Option<String>) -> Value {
         map.insert("content_blocks_json".into(), json!(v));
     }
     if let Some(v) = old("folder_id") {
-        map.insert("folder_id".into(), json!(v.parse::<i64>().unwrap_or(0)));
+        map.insert("folder_id".into(), json!(v));
     }
     Value::Object(map)
 }

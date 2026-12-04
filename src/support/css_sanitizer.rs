@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
@@ -196,7 +197,7 @@ impl CssAstSanitizer {
         }
     }
 
-    pub fn sanitize(&self, raw_css: &str, blog_id: i64) -> SanitizedCss {
+    pub fn sanitize(&self, raw_css: &str, blog_id: Uuid) -> SanitizedCss {
         let mut warnings = Vec::new();
         let cleaned = strip_control_chars(raw_css);
         let mut css_input = cleaned.as_str();
@@ -460,7 +461,7 @@ impl CssAstSanitizer {
         &self,
         prelude: &str,
         declarations: &[Decl],
-        blog_id: i64,
+        blog_id: Uuid,
         keyframe_renames: &HashMap<String, String>,
         warnings: &mut Vec<String>,
     ) -> Option<String> {
@@ -917,7 +918,7 @@ fn push_decl_buffer(buffer: &str, declarations: &mut Vec<Decl>) {
 
 fn sanitize_and_prefix_selectors(
     raw_selector_list: &str,
-    blog_id: i64,
+    blog_id: Uuid,
     warnings: &mut Vec<String>,
 ) -> Vec<String> {
     let decoded = decode_css_escapes(raw_selector_list);
@@ -1165,7 +1166,7 @@ mod tests {
         ];
 
         for (label, payload) in payloads {
-            let res = sanitizer.sanitize(payload, 42);
+            let res = sanitizer.sanitize(payload, laravel::str::Uuid::from_u128(42));
             assert!(!res.css.contains("evil.test"), "{label} leaked evil.test");
             assert!(!res.css.contains("@import"), "{label} kept @import");
             assert!(!res.css.contains("@font-face"), "{label} kept @font-face");
@@ -1182,12 +1183,12 @@ mod tests {
         }
 
         let huge_css = ".ycntmod { color: #111; }\n".repeat(600);
-        let res_huge = sanitizer.sanitize(&huge_css, 42);
+        let res_huge = sanitizer.sanitize(&huge_css, laravel::str::Uuid::from_u128(42));
         assert!(res_huge.rule_count <= MAX_CUSTOM_CSS_RULES);
         assert!(!res_huge.warnings.is_empty());
 
         let too_large = ".ycntmod { color: #123456; }\n".repeat(1500);
-        let res_bytes = sanitizer.sanitize(&too_large, 42);
+        let res_bytes = sanitizer.sanitize(&too_large, laravel::str::Uuid::from_u128(42));
         assert!(!res_bytes.warnings.is_empty());
     }
 
@@ -1204,20 +1205,20 @@ mod tests {
             @media (max-width: 768px) { .ycntmod { padding: 8px; } }
         "#;
 
-        let out = sanitizer.sanitize(valid_css, 77);
+        let out = sanitizer.sanitize(valid_css, laravel::str::Uuid::from_u128(77));
         assert!(out.warnings.is_empty(), "warnings: {:?}", out.warnings);
         assert!(out.css.contains("@scope (.y360-main) to (.platform-protected-island)"));
-        assert!(out.css.contains(r#"#blog-canvas[data-blog-id="77"][data-page-context="home"]"#));
-        assert!(out.css.contains(r#"#blog-canvas[data-blog-id="77"][data-page-context="guestbook"] .ycntmod"#));
-        assert!(out.css.contains(r#"#blog-canvas[data-blog-id="77"] #yblogtitle .mbd"#));
-        assert!(out.css.contains(r#"#blog-canvas[data-blog-id="77"] [data-module-type="blast"]"#));
-        assert!(out.css.contains("@keyframes y360b77_floaty"));
-        assert!(out.css.contains("animation: y360b77_floaty 2s ease infinite;"));
+        assert!(out.css.contains(r#"#blog-canvas[data-blog-id="00000000-0000-0000-0000-00000000004d"][data-page-context="home"]"#));
+        assert!(out.css.contains(r#"#blog-canvas[data-blog-id="00000000-0000-0000-0000-00000000004d"][data-page-context="guestbook"] .ycntmod"#));
+        assert!(out.css.contains(r#"#blog-canvas[data-blog-id="00000000-0000-0000-0000-00000000004d"] #yblogtitle .mbd"#));
+        assert!(out.css.contains(r#"#blog-canvas[data-blog-id="00000000-0000-0000-0000-00000000004d"] [data-module-type="blast"]"#));
+        assert!(out.css.contains("@keyframes y360b00000000-0000-0000-0000-00000000004d_floaty"));
+        assert!(out.css.contains("animation: y360b00000000-0000-0000-0000-00000000004d_floaty 2s ease infinite;"));
         assert!(out.css.contains(r#"url("/storage/y360/bg.webp")"#));
         assert!(out.css.contains("@media (max-width: 768px)"));
 
         // Bare body background rule maps onto outer .y360-shell
-        let page_bg = sanitizer.sanitize("body { background-color: #221133; }", 77);
-        assert!(page_bg.css.contains(r#".y360-shell:has(#blog-canvas[data-blog-id="77"]) { background-color: #221133; }"#));
+        let page_bg = sanitizer.sanitize("body { background-color: #221133; }", laravel::str::Uuid::from_u128(77));
+        assert!(page_bg.css.contains(r#".y360-shell:has(#blog-canvas[data-blog-id="00000000-0000-0000-0000-00000000004d"]) { background-color: #221133; }"#));
     }
 }

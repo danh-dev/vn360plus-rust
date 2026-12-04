@@ -78,7 +78,7 @@ async fn thanh_vien_thay_bang_tin_va_dang_blast(app: Application) -> laravel::Re
     // kết bạn: bạn gửi lời mời (API), tôi chấp nhận qua form web
     let token = app.post("/api/auth/login").json(json!({ "login": "bt_ban", "password": "secret123", "device": "web" })).await.json()["data"]["token"].as_str().unwrap().to_owned();
     app.post("/api/friends/bt_toi/request").header("authorization", &format!("Bearer {token}")).await.assert_status(201);
-    let req_id = app.get("/ban-be").with_cookies_from(&toi).header("x-saola-client", "2").await.json()["data"]["incoming"][0]["id"].as_i64().unwrap();
+    let req_id = app.get("/ban-be").with_cookies_from(&toi).header("x-saola-client", "2").await.json()["data"]["incoming"][0]["id"].as_str().unwrap().to_owned();
     app.post(&format!("/ban-be/{req_id}/chap-nhan")).with_cookies_from(&toi).await.assert_redirect();
 
     // đăng Blast từ ô nhập ở bảng tin

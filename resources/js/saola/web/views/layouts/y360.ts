@@ -185,9 +185,10 @@ class ViewView extends View {
             const __sc40 = { classes: [{ type: 'static', value: "y360-footer-card" }] };
             const __sc41 = { classes: [{ type: 'static', value: "y360-footer-site" }] };
             const __sc42 = { classes: [{ type: 'static', value: "y360-footer-links" }], attrs: { "aria-label": { type: 'static', value: "Liên kết cuối trang" } } };
-            const __sc43 = { classes: [{ type: 'static', value: "y360-footer-inner" }] };
-            const __sc44 = { attrs: { "href": { type: 'static', value: "https://saolabs.org" }, "target": { type: 'static', value: "_blank" }, "rel": { type: 'static', value: "noopener" } } };
-            const __sc45 = { attrs: { "href": { type: 'static', value: "https://saola.saolabs.org" }, "target": { type: 'static', value: "_blank" }, "rel": { type: 'static', value: "noopener" } } };
+            const __sc43 = { attrs: { "href": { type: 'static', value: "/lien-he" } } };
+            const __sc44 = { classes: [{ type: 'static', value: "y360-footer-inner" }] };
+            const __sc45 = { attrs: { "href": { type: 'static', value: "https://saolabs.org" }, "target": { type: 'static', value: "_blank" }, "rel": { type: 'static', value: "noopener" } } };
+            const __sc46 = { attrs: { "href": { type: 'static', value: "https://saola.saolabs.org" }, "target": { type: 'static', value: "_blank" }, "rel": { type: 'static', value: "noopener" } } };
             this.block('block-shell', 'shell', (parentElement: any) => [
             this.text('        '),
             this.html(`sshell-1`, "div", parentElement,
@@ -1187,6 +1188,13 @@ class ViewView extends View {
                                 ]),
                             this.text('\n'),
                             this.text('                        '),
+                            this.html(`sshell-13124`, "a", parentElement,
+                                __sc43,
+                                (parentElement: any) => [
+                                this.text('Góp ý & Liên hệ')
+                                ]),
+                            this.text('\n'),
+                            this.text('                        '),
                             this.reactive(`sshell-1312r1`, "if", parentReactive, parentElement, [], (parentReactive: any, parentElement: any) => {
                                 const reactiveContents = [];
                                 if (__site.contact.facebook_url !== '') {
@@ -1266,7 +1274,7 @@ class ViewView extends View {
                         this.text('\n'),
                         this.text('                    '),
                         this.html(`sshell-1313`, "div", parentElement,
-                            __sc43,
+                            __sc44,
                             (parentElement: any) => [
                             this.text('\n'),
                             this.text('                        '),
@@ -1288,7 +1296,7 @@ class ViewView extends View {
                                     this.html(`sshell-1313r1k21`, "div", parentElement, {}, (parentElement: any) => [
                                         this.text('VN 360plus - Cộng đồng Blogger được phát triển bởi '),
                                         this.html(`sshell-1313r1k211`, "a", parentElement,
-                                            __sc44,
+                                            __sc45,
                                             (parentElement: any) => [
                                             this.text('SaoLabs')
                                             ])
@@ -1302,7 +1310,7 @@ class ViewView extends View {
                             this.html(`sshell-13131`, "div", parentElement, {}, (parentElement: any) => [
                                 this.text('Được xây dựng trên nền tảng '),
                                 this.html(`sshell-131311`, "a", parentElement,
-                                    __sc45,
+                                    __sc46,
                                     (parentElement: any) => [
                                     this.text('Saola Framework')
                                     ])

@@ -8,7 +8,7 @@ use laravel::testing::prelude::*;
 use saola_permission::{Operation, PermissionManager, RoleRef, RoutePermissionRegistry};
 use serde_json::json;
 
-async fn register_user(app: &Application, username: &str, email: &str) -> (String, i64) {
+async fn register_user(app: &Application, username: &str, email: &str) -> (String, String) {
     let res = app
         .post("/api/auth/register")
         .json(json!({
@@ -23,7 +23,7 @@ async fn register_user(app: &Application, username: &str, email: &str) -> (Strin
     let body = res.json();
     (
         body["data"]["token"].as_str().unwrap().to_owned(),
-        body["data"]["user"]["id"].as_i64().unwrap(),
+        body["data"]["user"]["id"].as_str().unwrap().to_owned(),
     )
 }
 
@@ -79,7 +79,7 @@ async fn groups_membership_topics_replies_blocks_and_owner_moderation(
         .json(json!({ "title": "Quán nào ngon", "body": "Chỉ mình với :D" }))
         .await;
     topic_res.assert_created();
-    let topic_id = topic_res.json()["data"]["id"].as_i64().unwrap();
+    let topic_id = topic_res.json()["data"]["id"].as_str().unwrap().to_owned();
 
     // Owner replies to topic -> 201
     let reply_res = app
@@ -181,7 +181,7 @@ async fn reviews_validation_filtering_stars_and_deletion(app: Application) -> la
         }))
         .await;
     rev.assert_created().assert_json_path("data.stars", "★★★★☆");
-    let review_id = rev.json()["data"]["id"].as_i64().unwrap();
+    let review_id = rev.json()["data"]["id"].as_str().unwrap().to_owned();
 
     // Filter by kind and author
     app.get("/api/community/reviews?kind=movie")
@@ -242,7 +242,7 @@ async fn community_home_editorial_picks_and_public_search(
         )
         .await?;
 
-        let admin_user = User::find_or_fail(admin_id).await?;
+        let admin_user = User::find_or_fail(admin_id.parse::<laravel::str::Uuid>().unwrap()).await?;
         mgr.assign_roles(&admin_user, &[RoleRef::from(&editor_role)])
             .await?;
         Ok::<_, laravel::Error>(())
@@ -287,7 +287,7 @@ async fn community_home_editorial_picks_and_public_search(
         .json(json!({ "name": "Album Kín", "visibility": "private" }))
         .await;
     priv_album.assert_created();
-    let priv_album_id = priv_album.json()["data"]["id"].as_i64().unwrap();
+    let priv_album_id = priv_album.json()["data"]["id"].as_str().unwrap().to_owned();
 
     let priv_id_str = priv_album_id.to_string();
     app.post("/api/media/assets")
@@ -320,7 +320,7 @@ async fn community_home_editorial_picks_and_public_search(
         }))
         .await;
     notice.assert_created();
-    let notice_id = notice.json()["data"]["id"].as_i64().unwrap();
+    let notice_id = notice.json()["data"]["id"].as_str().unwrap().to_owned();
 
     app.post("/api/admin/community-picks")
         .header("authorization", &format!("Bearer {admin_token}"))

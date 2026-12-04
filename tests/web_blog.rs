@@ -97,7 +97,7 @@ async fn bai_viet_binh_luan_va_xoa(app: Application) -> laravel::Result<()> {
     let khach = register(&app, "ban_doc").await;
     let url = write_post(&app, &chu, "Ngày mưa", "<p>Mưa rả rích <b>cả ngày</b></p>", "mưa", "public").await;
     assert!(url.starts_with("/chu_blog/blog/"), "{url}");
-    let id: i64 = url.rsplit('/').next().unwrap().split('-').next().unwrap().parse().unwrap();
+    let id = url.rsplit('/').next().unwrap()[..36].to_owned();
 
     // trang bài: nội dung, thẻ, nút bình luận chỉ cho người đã đăng nhập
     let guest = html(&app, &url).await;
@@ -125,7 +125,7 @@ async fn bai_viet_binh_luan_va_xoa(app: Application) -> laravel::Result<()> {
     after_bad.assert_see("y360-alert-error");
 
     // chủ blog xóa bình luận (có quyền) → hết
-    let comment_id = app.get(&url).with_cookies_from(&bad).header("x-saola-client", "2").await.json()["data"]["comments"][0]["id"].as_i64().unwrap();
+    let comment_id = app.get(&url).with_cookies_from(&bad).header("x-saola-client", "2").await.json()["data"]["comments"][0]["id"].as_str().unwrap().to_owned();
     let del = app.post(&format!("/binh-luan/{comment_id}")).with_cookies_from(&chu).header("referer", &format!("http://localhost{url}")).form([("_method", "DELETE")]).await;
     del.assert_redirect();
     let cleared = html(&app, &url).with_cookies_from(&del).await;
@@ -174,7 +174,7 @@ async fn luu_but_gui_rieng_tu_va_xoa(app: Application) -> laravel::Result<()> {
     assert!(anon.status().as_u16() == 401 || anon.status().as_u16() == 302 || anon.header("location").is_some());
 
     // chủ blog xóa một lưu bút
-    let id = app.get("/nha_chu/guestbook").with_cookies_from(&chu).header("x-saola-client", "2").await.json()["data"]["guestbookEntries"][0]["id"].as_i64().unwrap();
+    let id = app.get("/nha_chu/guestbook").with_cookies_from(&chu).header("x-saola-client", "2").await.json()["data"]["guestbookEntries"][0]["id"].as_str().unwrap().to_owned();
     let del = app.post(&format!("/guestbook/{id}")).with_cookies_from(&chu).header("referer", "http://localhost/nha_chu/guestbook").form([("_method", "DELETE")]).await;
     del.assert_redirect();
     see(&html(&app, "/nha_chu/guestbook").with_cookies_from(&del).await, "Đã xóa lưu bút.");
@@ -222,7 +222,7 @@ async fn soan_bai_sua_bai_hen_gio_va_giu_du_lieu_khi_loi(app: Application) -> la
     see(&own, "Đã đăng bài viết!");
     see(&own, "binh-yen");
     // bình luận bị tắt: không có form bình luận cho khách khác
-    let id: i64 = url.rsplit('/').next().unwrap().split('-').next().unwrap().parse().unwrap();
+    let id = url.rsplit('/').next().unwrap()[..36].to_owned();
 
     // sửa bài: form có dữ liệu cũ; lưu bằng PUT; đổi sang công khai + đăng ngay + bật bình luận
     let edit = html(&app, &format!("/blog/{id}/sua")).with_cookies_from(&tg).await;
@@ -387,7 +387,7 @@ async fn ho_so_blog_ve_toi_loi_gioi_thieu_va_danh_gia(app: Application) -> larav
     assert_eq!(stranger.status().as_u16(), 403);
     let token = app.post("/api/auth/login").json(json!({ "login": "ban_than", "password": "secret123", "device": "web" })).await.json()["data"]["token"].as_str().unwrap().to_owned();
     app.post("/api/friends/ho_so/request").header("authorization", &format!("Bearer {token}")).await.assert_status(201);
-    let req = app.get("/ban-be").with_cookies_from(&chu).header("x-saola-client", "2").await.json()["data"]["incoming"][0]["id"].as_i64().unwrap();
+    let req = app.get("/ban-be").with_cookies_from(&chu).header("x-saola-client", "2").await.json()["data"]["incoming"][0]["id"].as_str().unwrap().to_owned();
     app.post(&format!("/ban-be/{req}/chap-nhan")).with_cookies_from(&chu).await.assert_redirect();
 
     // bạn bè viết lời giới thiệu → chờ duyệt; chỉ chủ blog thấy lời chưa duyệt
@@ -398,7 +398,7 @@ async fn ho_so_blog_ve_toi_loi_gioi_thieu_va_danh_gia(app: Application) -> larav
     see(&own, "Chờ duyệt");
     see(&own, "Một người bạn tuyệt vời &lt;b&gt;!&lt;/b&gt;");
     own.assert_dont_see_html("<b>!</b>");
-    let id = app.get("/ho_so/profile").with_cookies_from(&chu).header("x-saola-client", "2").await.json()["data"]["testimonials"][0]["id"].as_i64().unwrap();
+    let id = app.get("/ho_so/profile").with_cookies_from(&chu).header("x-saola-client", "2").await.json()["data"]["testimonials"][0]["id"].as_str().unwrap().to_owned();
 
     // người viết không tự duyệt được; chủ blog duyệt → công khai
     let self_approve = app.post(&format!("/loi-gioi-thieu/{id}")).with_cookies_from(&ban).form([("_method", "PUT")]).await;
@@ -571,7 +571,7 @@ async fn blog_studio_nhan_dang_giao_dien_module_nhac_thu_muc_xuat(app: Applicati
     // thư mục: tạo, thấy ở trang soạn bài, xóa
     app.post("/cai-dat-blog/folders").with_cookies_from(&saved).form([("name", "Nhật ký"), ("description", "Chuyện hằng ngày")]).await.assert_redirect_to("/cai-dat-blog");
     see(&html(&app, "/viet-bai").with_cookies_from(&saved).await, "Nhật ký");
-    let fid = app.get("/cai-dat-blog").with_cookies_from(&saved).header("x-saola-client", "2").await.json()["data"]["folders"][0]["id"].as_i64().unwrap();
+    let fid = app.get("/cai-dat-blog").with_cookies_from(&saved).header("x-saola-client", "2").await.json()["data"]["folders"][0]["id"].as_str().unwrap().to_owned();
     app.post(&format!("/cai-dat-blog/folders/{fid}")).with_cookies_from(&saved).form([("_method", "DELETE")]).await.assert_redirect_to("/cai-dat-blog");
     see(&html(&app, "/cai-dat-blog").with_cookies_from(&saved).await, "Chưa có thư mục nào.");
 

@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::auth::Authenticated;
 use laravel::broadcast::Channels;
 use laravel::routing::Params;
@@ -11,7 +12,7 @@ pub fn routes(channel: &mut Channels) {
 }
 
 async fn authorize_chat_channel(
-    Params(user_id): Params<i64>,
+    Params(user_id): Params<Uuid>,
     Authenticated(user): Authenticated<User>,
 ) -> bool {
     user.id == user_id && (current_access_token().is_none() || token_can(ABILITY))

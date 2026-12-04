@@ -28,6 +28,24 @@ for t in "${TABLES[@]}"; do
   old -c "COPY public.$t TO STDOUT" | $PSQL "$TARGET_URL" -q -v ON_ERROR_STOP=1 -c "COPY legacy.$t FROM STDIN"
 done
 
+echo "== 1b/4 đổi id số của bản chụp sang uuid (id → uuid mang giá trị số cũ: 1001 → 00000000-0000-0000-0000-0000000003e9)"
+# Quy tắc này trùng `blog::import::legacy_uuid` và URL cũ `/blog/1001-slug`; giữ thứ tự cũ (nhỏ hơn mọi uuid v7 mới).
+# Ngoại lệ: id của personal_access_tokens giữ số (token API có dạng `id|bí-mật`, app Buzz! đang giữ).
+new -q <<'SQL'
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT table_name AS t, column_name AS c FROM information_schema.columns
+           WHERE table_schema = 'legacy' AND data_type IN ('bigint', 'integer')
+             AND (column_name = 'id' OR column_name LIKE '%\_id')
+             AND NOT (table_name = 'personal_access_tokens' AND column_name = 'id')
+  LOOP
+    EXECUTE format('ALTER TABLE legacy.%I ALTER COLUMN %I DROP DEFAULT', r.t, r.c);
+    EXECUTE format('ALTER TABLE legacy.%I ALTER COLUMN %I TYPE uuid USING lpad(to_hex(%I), 32, ''0'')::uuid', r.t, r.c, r.c);
+  END LOOP;
+END $$;
+SQL
+
 echo "== 2/4 chuẩn hóa và nhập (một giao dịch)"
 $PSQL "$TARGET_URL" -v ON_ERROR_STOP=1 -q < transform.sql
 

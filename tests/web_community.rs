@@ -144,7 +144,7 @@ async fn danh_gia_qua_form_web_va_loc_theo_loai(app: Application) -> laravel::Re
     html(&app, "/danh-gia").with_cookies_from(&bad).await.assert_see("y360-alert-error");
 
     // xóa bài của mình
-    let id = app.get("/danh-gia").header("x-saola-client", "2").await.json()["data"]["reviews"][0]["id"].as_i64().unwrap();
+    let id = app.get("/danh-gia").header("x-saola-client", "2").await.json()["data"]["reviews"][0]["id"].as_str().unwrap().to_owned();
     let deleted = app.post(&format!("/danh-gia/{id}")).with_cookies_from(&bad).header("referer", "http://localhost/danh-gia").form([("_method", "DELETE")]).await;
     deleted.assert_redirect();
     html(&app, "/danh-gia").with_cookies_from(&deleted).await.assert_see("Đã xóa đánh giá.").assert_see("Chưa có bài đánh giá nào.");
@@ -162,7 +162,7 @@ async fn ban_be_chap_nhan_nhom_chan_qua_form_web(app: Application) -> laravel::R
     let inbox = html(&app, "/ban-be").with_cookies_from(&linh).await;
     inbox.assert_ok().assert_see("<!--s:v:").assert_see("Lời mời kết bạn nhận được").assert_see("nam");
     // id của lời mời nằm ở `friendship_id` (JSON dẹt: `id` là của thành viên)
-    let req_id = app.get("/ban-be").with_cookies_from(&linh).header("x-saola-client", "2").await.json()["data"]["incoming"][0]["id"].as_i64().unwrap();
+    let req_id = app.get("/ban-be").with_cookies_from(&linh).header("x-saola-client", "2").await.json()["data"]["incoming"][0]["id"].as_str().unwrap().to_owned();
 
     let accepted = app.post(&format!("/ban-be/{req_id}/chap-nhan")).with_cookies_from(&linh).await;
     accepted.assert_redirect_to("/ban-be");

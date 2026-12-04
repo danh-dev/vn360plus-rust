@@ -61,7 +61,7 @@ async fn tai_anh_xem_album_binh_luan_va_quyen_xem(app: Application) -> laravel::
     let envelope = app.get("/anh_chu/album").header("x-saola-client", "2").await;
     envelope.assert_json_path("view", "web.modules.blog-portal.album").assert_json_count_at("data.photos", 1);
     let photo_url = envelope.json()["data"]["photos"][0]["page_url"].as_str().unwrap().to_owned();
-    let photo_id = envelope.json()["data"]["photos"][0]["id"].as_i64().unwrap();
+    let photo_id = envelope.json()["data"]["photos"][0]["id"].as_str().unwrap().to_owned();
 
     // trang ảnh + bình luận của khách
     html(&app, &photo_url).await.assert_ok();

@@ -3,7 +3,7 @@ use laravel::testing::prelude::*;
 use saola_permission::{Operation, PermissionManager, RoleRef, RoutePermissionRegistry};
 use serde_json::json;
 
-async fn register_user(app: &Application, username: &str, email: &str, password: &str) -> (String, i64) {
+async fn register_user(app: &Application, username: &str, email: &str, password: &str) -> (String, String) {
     let res = app
         .post("/api/auth/register")
         .json(json!({
@@ -17,7 +17,7 @@ async fn register_user(app: &Application, username: &str, email: &str, password:
     res.assert_created();
     let payload = res.json();
     let token = payload["data"]["token"].as_str().unwrap().to_owned();
-    let id = payload["data"]["user"]["id"].as_i64().unwrap();
+    let id = payload["data"]["user"]["id"].as_str().unwrap().to_owned();
     (token, id)
 }
 
@@ -92,8 +92,8 @@ async fn admin_settings_roles_permissions_and_subject_assignments_work_on_postgr
         )
         .await?;
 
-        let super_user = User::find_or_fail(super_id).await?;
-        let scoped_user = User::find_or_fail(scoped_id).await?;
+        let super_user = User::find_or_fail(super_id.parse::<laravel::str::Uuid>().unwrap()).await?;
+        let scoped_user = User::find_or_fail(scoped_id.parse::<laravel::str::Uuid>().unwrap()).await?;
         mgr.assign_roles(&super_user, &[RoleRef::from(&super_role)])
             .await?;
         mgr.assign_roles(&scoped_user, &[RoleRef::from(&scoped_role)])
@@ -188,17 +188,13 @@ async fn admin_settings_roles_permissions_and_subject_assignments_work_on_postgr
     let admin_access_id = perms
         .iter()
         .find(|p| p["module_path"] == json!([]) && p["operation"] == "access")
-        .unwrap()["id"]
-        .as_i64()
-        .unwrap();
+        .unwrap()["id"].as_str().unwrap().to_owned();
     let display_read_id = perms
         .iter()
         .find(|p| {
             p["module_path"] == json!(["settings", "system-display"]) && p["operation"] == "read"
         })
-        .unwrap()["id"]
-        .as_i64()
-        .unwrap();
+        .unwrap()["id"].as_str().unwrap().to_owned();
 
     let created_role = app
         .post("/api/admin/roles")
@@ -210,7 +206,7 @@ async fn admin_settings_roles_permissions_and_subject_assignments_work_on_postgr
         }))
         .await;
     created_role.assert_created();
-    let viewer_role_id = created_role.json()["data"]["id"].as_i64().unwrap();
+    let viewer_role_id = created_role.json()["data"]["id"].as_str().unwrap().to_owned();
 
     app.put(&format!("/api/admin/roles/{viewer_role_id}"))
         .header("authorization", &format!("Bearer {super_token}"))

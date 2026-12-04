@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::db::{self, Builder, col};
 use laravel::pagination::Paginator;
 use laravel::{Result, abort};
@@ -64,7 +65,7 @@ pub async fn resolve_blog(slug_or_username: &str) -> Result<(Blog, User)> {
 pub async fn index(
     blog: &Blog,
     owner: &User,
-    viewer: Option<i64>,
+    viewer: Option<Uuid>,
     filter: &PostFilter<'_>,
 ) -> Result<Paginator<LinkedPost>> {
     let mut posts = visible_posts(blog, viewer).await?;
@@ -109,13 +110,19 @@ pub async fn index(
     }))
 }
 
-pub async fn show(blog: &Blog, viewer: Option<i64>, post_param: &str) -> Result<PostDetail> {
-    let id = post_param.split_once('-').map_or(post_param, |(id, _)| id);
-    let id = id
-        .parse::<i64>()
-        .ok()
-        .filter(|number| *number > 0 && id.bytes().all(|byte| byte.is_ascii_digit()))
-        .ok_or_else(|| abort(404))?;
+/// `{uuid}-{slug}` (mới) hoặc `{số}-{slug}` / `{số}` (URL cũ của bản PHP, id số = giá trị cuối của uuid).
+fn post_id_from_param(param: &str) -> Option<Uuid> {
+    if let Some(uuid) = param.get(..36).and_then(|head| head.parse::<Uuid>().ok()) {
+        return Some(uuid);
+    }
+    let digits = param.split('-').next()?;
+    (!digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()))
+        .then(|| digits.parse::<u64>().ok().map(|n| Uuid::from_u128(n as u128)))
+        .flatten()
+}
+
+pub async fn show(blog: &Blog, viewer: Option<Uuid>, post_param: &str) -> Result<PostDetail> {
+    let id = post_id_from_param(post_param).ok_or_else(|| abort(404))?;
 
     visible_posts(blog, viewer)
         .await?
@@ -125,8 +132,8 @@ pub async fn show(blog: &Blog, viewer: Option<i64>, post_param: &str) -> Result<
         .ok_or_else(|| abort(404))
 }
 
-pub async fn visible_post_by_id(post_id: i64, viewer: Option<i64>) -> Result<(Blog, PostDetail)> {
-    let blog_id: Option<i64> = db::table("posts")
+pub async fn visible_post_by_id(post_id: Uuid, viewer: Option<Uuid>) -> Result<(Blog, PostDetail)> {
+    let blog_id: Option<Uuid> = db::table("posts")
         .filter(col("id").eq(post_id) & col("deleted_at").is_null())
         .value("blog_id")
         .await?;
@@ -145,7 +152,7 @@ pub async fn visible_post_by_id(post_id: i64, viewer: Option<i64>) -> Result<(Bl
     Ok((blog, post))
 }
 
-pub async fn load_post_tags(post_id: i64) -> Result<Vec<Tag>> {
+pub async fn load_post_tags(post_id: Uuid) -> Result<Vec<Tag>> {
     db::table("tags")
         .select(["tags.id", "tags.name", "tags.slug"])
         .join("post_tag", col("tags.id").eq(col("post_tag.tag_id")))
@@ -155,11 +162,11 @@ pub async fn load_post_tags(post_id: i64) -> Result<Vec<Tag>> {
         .await
 }
 
-pub fn post_url(owner: &User, id: i64, slug: &str) -> String {
+pub fn post_url(owner: &User, id: Uuid, slug: &str) -> String {
     format!("/{}/blog/{id}-{slug}", owner.username)
 }
 
-pub(super) async fn visible_posts(blog: &Blog, viewer: Option<i64>) -> Result<Builder> {
+pub(super) async fn visible_posts(blog: &Blog, viewer: Option<Uuid>) -> Result<Builder> {
     let posts = db::table("posts")
         .filter(col("blog_id").eq(blog.id) & col("deleted_at").is_null());
 
@@ -190,7 +197,7 @@ pub(super) async fn visible_posts(blog: &Blog, viewer: Option<i64>) -> Result<Bu
 }
 
 /// Thư mục của blog kèm số bài người xem thấy được (thư mục rỗng vẫn có mặt với 0 bài).
-pub async fn folder_counts(blog: &Blog, viewer: Option<i64>) -> Result<Vec<FolderCount>> {
+pub async fn folder_counts(blog: &Blog, viewer: Option<Uuid>) -> Result<Vec<FolderCount>> {
     let folders = super::write_service::list_folders(blog.id).await?;
     let mut out = Vec::with_capacity(folders.len());
     for folder in folders {
@@ -201,7 +208,7 @@ pub async fn folder_counts(blog: &Blog, viewer: Option<i64>) -> Result<Vec<Folde
 }
 
 /// Thẻ đang dùng trong các bài người xem thấy được của blog.
-pub async fn blog_tags(blog: &Blog, viewer: Option<i64>) -> Result<Vec<Tag>> {
+pub async fn blog_tags(blog: &Blog, viewer: Option<Uuid>) -> Result<Vec<Tag>> {
     let post_ids = visible_posts(blog, viewer).await?.select(["id"]);
     db::table("tags")
         .select(["tags.id", "tags.name", "tags.slug"])
@@ -214,15 +221,15 @@ pub async fn blog_tags(blog: &Blog, viewer: Option<i64>) -> Result<Vec<Tag>> {
 }
 
 /// Thẻ của nhiều bài một lượt (`post_id` → thẻ).
-pub async fn tags_for_posts(ids: &[i64]) -> Result<std::collections::HashMap<i64, Vec<Tag>>> {
+pub async fn tags_for_posts(ids: &[Uuid]) -> Result<std::collections::HashMap<Uuid, Vec<Tag>>> {
     #[derive(db::FromRow)]
     struct Row {
-        post_id: i64,
-        id: i64,
+        post_id: Uuid,
+        id: Uuid,
         name: String,
         slug: String,
     }
-    let mut map: std::collections::HashMap<i64, Vec<Tag>> = std::collections::HashMap::new();
+    let mut map: std::collections::HashMap<Uuid, Vec<Tag>> = std::collections::HashMap::new();
     if ids.is_empty() {
         return Ok(map);
     }
@@ -240,10 +247,10 @@ pub async fn tags_for_posts(ids: &[i64]) -> Result<std::collections::HashMap<i64
 }
 
 /// Số bình luận chưa xóa của từng bài (`post_id` → số).
-pub async fn comment_counts(ids: &[i64]) -> Result<std::collections::HashMap<i64, i64>> {
+pub async fn comment_counts(ids: &[Uuid]) -> Result<std::collections::HashMap<Uuid, i64>> {
     #[derive(db::FromRow)]
     struct Row {
-        post_id: i64,
+        post_id: Uuid,
         total: i64,
     }
     if ids.is_empty() {
@@ -261,7 +268,7 @@ pub async fn comment_counts(ids: &[i64]) -> Result<std::collections::HashMap<i64
 /// Thời điểm đăng của các bài người xem thấy được trong `[from, to)` (để dựng lịch).
 pub async fn published_between(
     blog: &Blog,
-    viewer: Option<i64>,
+    viewer: Option<Uuid>,
     from: laravel::time::Timestamp,
     to: laravel::time::Timestamp,
 ) -> Result<Vec<laravel::time::Timestamp>> {
@@ -279,7 +286,7 @@ pub async fn published_between(
 }
 
 /// Bài có tâm trạng, mới nhất trước (dải "Tâm trạng"); `offset` để lùi về các bài cũ hơn.
-pub async fn mood_posts(blog: &Blog, viewer: Option<i64>, limit: u64, offset: u64) -> Result<Vec<PostSummary>> {
+pub async fn mood_posts(blog: &Blog, viewer: Option<Uuid>, limit: u64, offset: u64) -> Result<Vec<PostSummary>> {
     visible_posts(blog, viewer)
         .await?
         .filter(col("mood").is_not_null())
@@ -295,16 +302,16 @@ pub async fn mood_posts(blog: &Blog, viewer: Option<i64>, limit: u64, offset: u6
 /// Bình luận mới nhất trên các bài (công khai, hoặc mọi bài nếu người xem là chủ blog).
 #[derive(Debug, Clone, db::FromRow, serde::Serialize)]
 pub struct RecentComment {
-    pub id: i64,
-    pub post_id: i64,
-    pub author_id: i64,
+    pub id: Uuid,
+    pub post_id: Uuid,
+    pub author_id: Uuid,
     pub body: String,
     pub created_at: laravel::time::Timestamp,
     pub title: String,
     pub slug: String,
 }
 
-pub async fn recent_comments(blog: &Blog, viewer: Option<i64>, limit: u64) -> Result<Vec<RecentComment>> {
+pub async fn recent_comments(blog: &Blog, viewer: Option<Uuid>, limit: u64) -> Result<Vec<RecentComment>> {
     let mut query = db::table("comments")
         .select(["comments.id", "comments.post_id", "comments.author_id", "comments.body", "comments.created_at", "posts.title", "posts.slug"])
         .join("posts", col("posts.id").eq(col("comments.post_id")))
@@ -322,4 +329,15 @@ pub async fn all_posts_for_export(blog: &Blog) -> Result<Vec<PostDetail>> {
         .order_by(col("id").asc())
         .get::<PostDetail>()
         .await
+}
+
+/// Bài nổi bật (do quản trị đánh dấu).
+pub async fn is_highlighted(post_id: Uuid) -> laravel::Result<bool> {
+    Ok(laravel::db::table("posts").select(("is_highlighted",)).filter(laravel::db::col("id").eq(post_id)).first::<(bool,)>().await?.map(|r| r.0).unwrap_or(false))
+}
+
+pub async fn set_highlighted(post_id: Uuid, highlighted: bool) -> laravel::Result<()> {
+    let now = laravel::now();
+    laravel::db::table("posts").filter(laravel::db::col("id").eq(post_id)).update(laravel::db::values! { is_highlighted: highlighted, updated_at: &now }).await?;
+    Ok(())
 }

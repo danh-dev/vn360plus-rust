@@ -8,6 +8,7 @@ pub mod friends;
 pub mod media;
 pub mod presence;
 pub mod profile;
+pub mod system;
 
 use saola_kit::SaolaServiceProvider;
 

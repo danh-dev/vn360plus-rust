@@ -1,5 +1,6 @@
 //! Blog Studio (`/cai-dat-blog`): view `profile/blog-settings` và các thao tác ghi của nó (nhận dạng & mặc định, bố cục, module, giao diện,
 //! CSS riêng, nhạc nền, thư mục, xuất dữ liệu). Cách của Laravel Rust: validate → service → redirect + flash; lỗi quay lại form.
+use laravel::str::Uuid;
 use laravel::auth::Authenticated;
 use laravel::http::{IntoResponse, Redirect};
 use laravel::prelude::*;
@@ -24,7 +25,7 @@ async fn file_bytes(file: Option<&UploadedFile>) -> laravel::Result<Option<(Vec<
 }
 
 /// Địa chỉ tệp media của chính ứng dụng (token chỉ nhận đường dẫn nội bộ).
-fn media_path(id: i64) -> String {
+fn media_path(id: Uuid) -> String {
     format!("/api/media/assets/{id}/file")
 }
 
@@ -372,7 +373,7 @@ pub async fn folder_create(Authenticated(user): Authenticated<User>, session: Se
     back(&session, "Đã tạo thư mục.", "/cai-dat-blog")
 }
 
-pub async fn folder_delete(Authenticated(user): Authenticated<User>, Params(id): Params<i64>, session: Session) -> laravel::Result<Response> {
+pub async fn folder_delete(Authenticated(user): Authenticated<User>, Params(id): Params<Uuid>, session: Session) -> laravel::Result<Response> {
     let blog = write_service::ensure_blog_for_user(&user).await?;
     write_service::delete_folder(blog.id, id).await?;
     back(&session, "Đã xóa thư mục.", "/cai-dat-blog")

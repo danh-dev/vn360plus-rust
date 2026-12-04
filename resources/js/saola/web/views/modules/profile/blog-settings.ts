@@ -46,7 +46,7 @@ export interface ViewProps {
     formErrors?: string[];
     cssWarnings?: string[];
     blogSettings?: Record<string, any>;
-    blogId?: number;
+    blogId?: string;
     designTokens?: Record<string, any>;
     rawCustomCss?: string;
     sanitizedCssPreview?: string;
@@ -106,7 +106,7 @@ class ViewView extends View {
 
 
         const __UPDATE_DATA_TRAIT__: any = {};
-        let {pageTheme = 'classic', authUser = {}, csrfToken = '', flashNotice = '', formErrors = [], cssWarnings = [], blogSettings = {}, blogId = 0, designTokens = {}, rawCustomCss = '', sanitizedCssPreview = '', audioConfig = {}, portalModules = [], customModuleCount = 0, maxCustomModules = 10, folders = [], portalLayouts = [], themes = [], layouts = [], fonts = [], patterns = [], cursors = [], perPageOptions = [5, 10, 15, 20]}: { pageTheme?: string; authUser?: Record<string, any>; csrfToken?: string; flashNotice?: string; formErrors?: string[]; cssWarnings?: string[]; blogSettings?: Record<string, any>; blogId?: number; designTokens?: Record<string, any>; rawCustomCss?: string; sanitizedCssPreview?: string; audioConfig?: Record<string, any>; portalModules?: Record<string, any>[]; customModuleCount?: number; maxCustomModules?: number; folders?: Record<string, any>[]; portalLayouts?: Record<string, any>[]; themes?: Record<string, any>[]; layouts?: Record<string, any>[]; fonts?: Record<string, any>[]; patterns?: Record<string, any>[]; cursors?: Record<string, any>[]; perPageOptions?: number[] } = __data__;
+        let {pageTheme = 'classic', authUser = {}, csrfToken = '', flashNotice = '', formErrors = [], cssWarnings = [], blogSettings = {}, blogId = "", designTokens = {}, rawCustomCss = '', sanitizedCssPreview = '', audioConfig = {}, portalModules = [], customModuleCount = 0, maxCustomModules = 10, folders = [], portalLayouts = [], themes = [], layouts = [], fonts = [], patterns = [], cursors = [], perPageOptions = [5, 10, 15, 20]}: { pageTheme?: string; authUser?: Record<string, any>; csrfToken?: string; flashNotice?: string; formErrors?: string[]; cssWarnings?: string[]; blogSettings?: Record<string, any>; blogId?: string; designTokens?: Record<string, any>; rawCustomCss?: string; sanitizedCssPreview?: string; audioConfig?: Record<string, any>; portalModules?: Record<string, any>[]; customModuleCount?: number; maxCustomModules?: number; folders?: Record<string, any>[]; portalLayouts?: Record<string, any>[]; themes?: Record<string, any>[]; layouts?: Record<string, any>[]; fonts?: Record<string, any>[]; patterns?: Record<string, any>[]; cursors?: Record<string, any>[]; perPageOptions?: number[] } = __data__;
         __STATE__.__.register('pageTheme', pageTheme);
         __STATE__.__.register('authUser', authUser);
         __STATE__.__.register('csrfToken', csrfToken);

@@ -18,6 +18,7 @@ fn icon_path(name: &str) -> &'static str {
         "settings" => "M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8",
         "list" => "M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01",
         "file-text" => "M6 3h9l4 4v14H6z M14 3v5h5 M9 13h6 M9 17h6",
+        "mail" => "M3 5h18v14H3zM3 6l9 7 9-7",
         "message-circle" => "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z",
         "flag" => "M5 21V4 M5 4h12l-2 4 2 4H5",
         "star" => "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
@@ -27,12 +28,14 @@ fn icon_path(name: &str) -> &'static str {
 }
 
 /// Mục menu: `(khoá, tiêu đề, url, biểu tượng, mô-đun quyền, thao tác)`. Thứ tự như `order` của bản PHP.
-const MENU: [(&str, &str, &str, &str, &[&str], Operation); 5] = [
+const MENU: [(&str, &str, &str, &str, &[&str], Operation); 7] = [
     ("users", "admin.users.title", "/admin/users", "users", &["users"], Operation::Read),
     ("posts", "admin.posts.title", "/admin/posts", "file-text", &["posts"], Operation::Read),
     ("comments", "admin.comments.title", "/admin/comments", "message-circle", &["comments"], Operation::Read),
     ("reports", "admin.reports.title", "/admin/reports", "flag", &["reports"], Operation::Read),
     ("community", "admin.community.title", "/admin/community", "star", &["community"], Operation::Read),
+    ("feedback", "admin.feedback.title", "/admin/feedback", "mail", &["feedback"], Operation::Read),
+    ("roles", "admin.roles.title", "/admin/roles", "shield", &["roles"], Operation::Read),
 ];
 
 /// Nhóm cài đặt: `(khoá nhóm, danh mục, khoá tiêu đề danh mục, mô-đun quyền)`.

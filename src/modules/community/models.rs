@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::db;
 use laravel::model::model;
 use laravel::time::Timestamp;
@@ -7,8 +8,8 @@ use crate::modules::profile::MemberSummaryDto;
 
 #[model(table = "interest_groups")]
 pub struct InterestGroup {
-    pub id: i64,
-    pub owner_id: i64,
+    pub id: Uuid,
+    pub owner_id: Uuid,
     pub slug: String,
     pub name: String,
     #[default]
@@ -19,9 +20,9 @@ pub struct InterestGroup {
 
 #[model(table = "group_topics")]
 pub struct GroupTopic {
-    pub id: i64,
-    pub group_id: i64,
-    pub author_id: i64,
+    pub id: Uuid,
+    pub group_id: Uuid,
+    pub author_id: Uuid,
     pub title: String,
     pub body: String,
     pub last_activity_at: Timestamp,
@@ -31,9 +32,9 @@ pub struct GroupTopic {
 
 #[derive(Debug, Clone, db::FromRow)]
 pub struct GroupReplyRecord {
-    pub id: i64,
-    pub topic_id: i64,
-    pub author_id: i64,
+    pub id: Uuid,
+    pub topic_id: Uuid,
+    pub author_id: Uuid,
     pub body: String,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
@@ -41,8 +42,8 @@ pub struct GroupReplyRecord {
 
 #[model(table = "reviews")]
 pub struct Review {
-    pub id: i64,
-    pub author_id: i64,
+    pub id: Uuid,
+    pub author_id: Uuid,
     pub kind: String,
     pub title: String,
     pub rating: i16,
@@ -53,9 +54,9 @@ pub struct Review {
 
 #[derive(Debug, Clone, db::FromRow, Serialize)]
 pub struct CommunityPickRecord {
-    pub id: i64,
+    pub id: Uuid,
     pub kind: String,
-    pub user_id: Option<i64>,
+    pub user_id: Option<Uuid>,
     pub title: Option<String>,
     pub body: Option<String>,
     pub url: Option<String>,
@@ -66,8 +67,8 @@ pub struct CommunityPickRecord {
 
 #[derive(Debug, Clone, db::FromRow, Serialize)]
 pub struct GroupCardDto {
-    pub id: i64,
-    pub owner_id: i64,
+    pub id: Uuid,
+    pub owner_id: Uuid,
     pub slug: String,
     pub name: String,
     pub description: String,
@@ -79,9 +80,9 @@ pub struct GroupCardDto {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct GroupTopicDto {
-    pub id: i64,
-    pub group_id: i64,
-    pub author_id: i64,
+    pub id: Uuid,
+    pub group_id: Uuid,
+    pub author_id: Uuid,
     pub title: String,
     pub url: String,
     pub reply_count: i64,
@@ -102,9 +103,9 @@ pub struct GroupDetailDto {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct GroupReplyDto {
-    pub id: i64,
-    pub topic_id: i64,
-    pub author_id: i64,
+    pub id: Uuid,
+    pub topic_id: Uuid,
+    pub author_id: Uuid,
     pub body: String,
     pub author: Option<MemberSummaryDto>,
     pub can_delete: bool,
@@ -130,8 +131,8 @@ pub struct ReviewKindDto {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct ReviewDto {
-    pub id: i64,
-    pub author_id: i64,
+    pub id: Uuid,
+    pub author_id: Uuid,
     pub kind: String,
     pub kind_label: &'static str,
     pub title: String,
@@ -145,9 +146,9 @@ pub struct ReviewDto {
 
 #[derive(Debug, Clone, db::FromRow, Serialize)]
 pub struct CommunityPickDto {
-    pub id: i64,
+    pub id: Uuid,
     pub kind: String,
-    pub user_id: Option<i64>,
+    pub user_id: Option<Uuid>,
     pub username: Option<String>,
     pub title: Option<String>,
     pub body: Option<String>,
@@ -157,7 +158,7 @@ pub struct CommunityPickDto {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct CommunityPostCardDto {
-    pub id: i64,
+    pub id: Uuid,
     pub title: String,
     pub excerpt: String,
     pub url: String,

@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use std::collections::HashSet;
 
 use laravel::db::{self, col};
@@ -24,7 +25,7 @@ impl VisitorService {
     }
 
     /// Returns whether a row was written (self-visits, blocked pairs and throttled repeats are skipped).
-    pub async fn record(&self, visitor_id: i64, owner_id: i64) -> laravel::Result<bool> {
+    pub async fn record(&self, visitor_id: Uuid, owner_id: Uuid) -> laravel::Result<bool> {
         if visitor_id == owner_id || self.blocks.is_blocked_between(visitor_id, owner_id).await? {
             return Ok(false);
         }
@@ -44,8 +45,8 @@ impl VisitorService {
     }
 
     /// Most recent visitors, hiding anyone blocked either way with the owner.
-    pub async fn recent_for(&self, owner_id: i64, origin: &str) -> laravel::Result<Vec<VisitorDto>> {
-        let hidden: HashSet<i64> = self.blocks.hidden_ids(owner_id).await?.into_iter().collect();
+    pub async fn recent_for(&self, owner_id: Uuid, origin: &str) -> laravel::Result<Vec<VisitorDto>> {
+        let hidden: HashSet<Uuid> = self.blocks.hidden_ids(owner_id).await?.into_iter().collect();
 
         let visits = db::table("profile_visits")
             .filter(col("profile_user_id").eq(owner_id))
@@ -61,7 +62,7 @@ impl VisitorService {
             .take(Self::RECENT_LIMIT)
             .collect();
 
-        let ids: Vec<i64> = visible.iter().map(|v| v.visitor_id).collect();
+        let ids: Vec<Uuid> = visible.iter().map(|v| v.visitor_id).collect();
         let members = self.profiles.members_map(&ids, origin).await?;
 
         Ok(visible

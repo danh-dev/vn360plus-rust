@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::event::Event;
 
 use super::models::ChatMessageDto;
@@ -12,6 +13,6 @@ use super::models::ChatMessageDto;
 ))]
 pub struct ChatMessageSent {
     pub message: ChatMessageDto,
-    pub(crate) recipient_id: i64,
-    pub(crate) sender_id: i64,
+    pub(crate) recipient_id: Uuid,
+    pub(crate) sender_id: Uuid,
 }

@@ -27,7 +27,7 @@ pub(super) async fn ensure_access(user: &User) -> laravel::Result<()> {
 /// `/admin`: mở trang chủ của khu quản trị (mục đầu tiên người dùng được vào).
 pub async fn home(Authenticated(user): Authenticated<User>) -> laravel::Result<Response> {
     ensure_access(&user).await?;
-    for (module, url) in [("users", "/admin/users"), ("posts", "/admin/posts"), ("comments", "/admin/comments"), ("reports", "/admin/reports"), ("community", "/admin/community")] {
+    for (module, url) in [("users", "/admin/users"), ("posts", "/admin/posts"), ("comments", "/admin/comments"), ("reports", "/admin/reports"), ("community", "/admin/community"), ("feedback", "/admin/feedback"), ("roles", "/admin/roles")] {
         if can(&user, &[module], Operation::Read).await? {
             return Ok(Redirect::to(url).into_response());
         }
@@ -104,7 +104,7 @@ pub async fn settings_show(Authenticated(user): Authenticated<User>, Params(grou
     let editor = json!({
         "categories": categories, "localizedGroup": localized_group, "category": category, "tabs": tabs, "titleKey": format!("admin.settings.group.{group}"), "groups": groups, "group": group,
         "document": doc, "fields": fields, "contentLocale": locale, "canUpdate": can(&user, &[module], Operation::Update).await?, "csrfToken": token,
-        "endpoint": format!("/admin/settings/{group}/_api"), "mailTestEndpoint": if group == super::mail::GROUP { json!("/admin/settings/mail/test") } else { Value::Null }, "mediaEditor": media_editor,
+        "endpoint": format!("/admin/settings/{group}/_api"), "mailTestEndpoint": if group == crate::modules::system::mail::GROUP { json!("/admin/settings/mail/test") } else { Value::Null }, "mediaEditor": media_editor,
     });
     let _ = title_key;
     super::panel::page(&request, &user, &format!("settings.{category}"), "settings", &format!("admin.settings.group.{group}"), json!({ "editor": editor })).await

@@ -1,5 +1,6 @@
 //! Trang chủ và Cộng đồng bằng view .sao gốc `home/community`: một view cho ba trạng thái, như bản PHP —
 //! khách ở `/` (trang chào + blog mỗi ngày), mọi người ở `/cong-dong` (+ tìm kiếm), thành viên ở `/` (bảng tin).
+use laravel::str::Uuid;
 use laravel::auth::{Auth, Authenticated};
 use laravel::http::{IntoResponse, Query, Redirect};
 use laravel::prelude::*;
@@ -12,6 +13,7 @@ use crate::models::User;
 use crate::modules::blast::service as blast_service;
 use crate::modules::friends::FriendService;
 
+use super::dashboard_service as dashboard;
 use super::home;
 use super::models::{CommunityPersonCardDto, CommunityPostCardDto};
 
@@ -185,43 +187,6 @@ pub async fn search_redirect(Query(query): Query<CommunityQuery>) -> Redirect {
 // Bảng tin của thành viên
 // ---------------------------------------------------------------------------
 
-#[derive(Debug, Clone, laravel::db::FromRow)]
-struct FeedPostRow {
-    id: i64,
-    author_id: i64,
-    slug: String,
-    title: String,
-    excerpt: String,
-    username: String,
-    display_name: Option<String>,
-    published_at: Option<Timestamp>,
-}
-
-#[derive(Debug, Clone, laravel::db::FromRow)]
-struct CountRow {
-    total: i64,
-}
-
-#[derive(Debug, Clone, laravel::db::FromRow)]
-struct MyPostRow {
-    id: i64,
-    slug: String,
-    title: String,
-    visibility: String,
-    view_count: i64,
-    comments: i64,
-}
-
-#[derive(Debug, Clone, laravel::db::FromRow)]
-struct ActivityRow {
-    kind: String,
-    ref_id: i64,
-    at: Timestamp,
-    who_id: i64,
-    text: String,
-    extra: String,
-}
-
 fn visibility_label(v: &str) -> &'static str {
     match v {
         "public" => "Công khai",
@@ -238,24 +203,13 @@ fn short(raw: &str) -> String {
 }
 
 async fn dashboard(me: &User, page: usize, origin: &str) -> laravel::Result<Map<String, Value>> {
-    use laravel::db;
     let uid = me.id;
     let now = laravel::now().timestamp();
     let overview = FriendService::new().overview(me, origin).await?;
-    let friend_ids: Vec<i64> = overview.friends.iter().map(|f| f.member.id).collect();
+    let friend_ids: Vec<Uuid> = overview.friends.iter().map(|f| f.member.id).collect();
 
     // dòng tin: bài của tôi (mọi mức) + bài của bạn bè (công khai/bạn bè), trộn với Blast, mới nhất trước
-    let posts = db::query!(
-        "SELECT p.id, p.author_id, p.slug, p.title, p.excerpt, u.username, up.display_name, p.published_at
-         FROM posts p JOIN users u ON u.id = p.author_id LEFT JOIN user_profiles up ON up.user_id = u.id
-         WHERE p.deleted_at IS NULL AND p.published_at IS NOT NULL AND p.published_at <= {now}
-           AND (p.author_id = {uid} OR (p.visibility IN ('public', 'friends') AND p.author_id IN (
-                 SELECT CASE WHEN f.requester_id = {uid} THEN f.addressee_id ELSE f.requester_id END FROM friendships f
-                  WHERE f.status = 'accepted' AND (f.requester_id = {uid} OR f.addressee_id = {uid}))))
-         ORDER BY p.published_at DESC, p.id DESC LIMIT 30"
-    )
-    .select_as::<FeedPostRow>()
-    .await?;
+    let posts = dashboard::feed_posts(uid, now).await?;
 
     let mut items: Vec<(i64, Value)> = posts
         .iter()
@@ -290,24 +244,10 @@ async fn dashboard(me: &User, page: usize, origin: &str) -> laravel::Result<Map<
     let next = if page * FEED_PER_PAGE < total { format!("/?page={}", page + 1) } else { String::new() };
 
     // khung quanh dòng tin
-    let blog = db::query!("SELECT id, slug FROM blogs WHERE user_id = {uid} LIMIT 1").select_as::<BlogRow>().await?.pop();
+    let mine = dashboard::my_overview(uid).await?;
+    let blog = mine.blog;
     let home_url = format!("/{}", blog.as_ref().map(|b| b.slug.clone()).unwrap_or_else(|| me.username.clone()));
-    let post_stats = db::query!("SELECT COUNT(*)::bigint AS total FROM posts WHERE author_id = {uid} AND deleted_at IS NULL").select_one_as::<CountRow>().await?.map(|r| r.total).unwrap_or(0);
-    let views = db::query!("SELECT COALESCE(SUM(view_count), 0)::bigint AS total FROM posts WHERE author_id = {uid} AND deleted_at IS NULL").select_one_as::<CountRow>().await?.map(|r| r.total).unwrap_or(0);
-    let guestbook = match &blog {
-        Some(b) => {
-            let bid = b.id;
-            db::query!("SELECT COUNT(*)::bigint AS total FROM guestbook_entries WHERE blog_id = {bid}").select_one_as::<CountRow>().await?.map(|r| r.total).unwrap_or(0)
-        }
-        None => 0,
-    };
-    let my_posts = db::query!(
-        "SELECT p.id, p.slug, p.title, p.visibility, p.view_count,
-                (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL)::bigint AS comments
-         FROM posts p WHERE p.author_id = {uid} AND p.deleted_at IS NULL ORDER BY p.published_at DESC NULLS LAST, p.id DESC LIMIT 4"
-    )
-    .select_as::<MyPostRow>()
-    .await?;
+    let (post_stats, views, guestbook, my_posts) = (mine.posts, mine.views, mine.guestbook, mine.recent);
 
     let mut friends: Vec<_> = overview.friends.iter().collect();
     friends.sort_by(|a, b| a.member.username.cmp(&b.member.username));
@@ -346,43 +286,12 @@ async fn dashboard(me: &User, page: usize, origin: &str) -> laravel::Result<Map<
     Ok(out)
 }
 
-#[derive(Debug, Clone, laravel::db::FromRow)]
-struct BlogRow {
-    id: i64,
-    slug: String,
-}
-
 /// Hoạt động mới trên blog của tôi, suy từ dữ liệu sẵn có (không có bảng thông báo): bình luận bài, trả lời Blast, bình luận ảnh, lưu bút.
-pub(super) async fn activity(me: &User, blog: Option<(i64, &str)>, origin: &str, limit: i64, blog_only: bool, seen: Option<Timestamp>) -> laravel::Result<Vec<Value>> {
-    use laravel::db;
+pub(super) async fn activity(me: &User, blog: Option<(Uuid, &str)>, origin: &str, limit: i64, blog_only: bool, seen: Option<Timestamp>) -> laravel::Result<Vec<Value>> {
     let uid = me.id;
-    let (blog_id, home) = blog.map(|(id, h)| (id, h.to_owned())).unwrap_or((0, format!("/{}", me.username)));
-    let rows = db::query!(
-        "SELECT * FROM (
-            SELECT 'comment' AS kind, c.id AS ref_id, c.created_at AS at, c.author_id AS who_id, c.body AS text,
-                   p.title || '|' || u.username || '/blog/' || p.id || '-' || p.slug AS extra
-              FROM comments c JOIN posts p ON p.id = c.post_id JOIN users u ON u.id = p.author_id
-             WHERE p.author_id = {uid} AND c.author_id <> {uid} AND c.deleted_at IS NULL
-            UNION ALL
-            SELECT 'blast', r.id, r.created_at, r.author_id, r.body, r.blast_id::text
-              FROM blast_replies r JOIN blasts b ON b.id = r.blast_id WHERE b.user_id = {uid} AND r.author_id <> {uid}
-            UNION ALL
-            SELECT 'photo', m.id, m.created_at, m.author_id, m.body, m.media_asset_id::text
-              FROM media_comments m JOIN media_assets a ON a.id = m.media_asset_id WHERE a.blog_id = {blog_id} AND m.author_id <> {uid}
-            UNION ALL
-            SELECT 'guestbook', g.id, g.created_at, g.author_id, g.body, ''
-              FROM guestbook_entries g WHERE g.blog_id = {blog_id} AND g.author_id <> {uid} AND g.is_private = false
-            UNION ALL
-            SELECT 'friend_req', f.id, f.created_at, f.requester_id, '', ''
-              FROM friendships f WHERE f.addressee_id = {uid} AND f.status = 'pending'
-            UNION ALL
-            SELECT 'friend_ok', f.id, f.updated_at, f.addressee_id, '', ''
-              FROM friendships f WHERE f.requester_id = {uid} AND f.status = 'accepted'
-         ) t WHERE (NOT {blog_only} OR t.kind NOT LIKE 'friend%') ORDER BY at DESC LIMIT {limit}"
-    )
-    .select_as::<ActivityRow>()
-    .await?;
-    let ids: Vec<i64> = rows.iter().map(|r| r.who_id).collect();
+    let (blog_id, home) = blog.map(|(id, h)| (Some(id), h.to_owned())).unwrap_or((None, format!("/{}", me.username)));
+    let rows = dashboard::activity_rows(uid, blog_id, blog_only, limit).await?;
+    let ids: Vec<Uuid> = rows.iter().map(|r| r.who_id).collect();
     let members = crate::modules::profile::ProfileService::new().members_map(&ids, origin).await?;
     Ok(rows
         .iter()

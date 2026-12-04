@@ -1,7 +1,7 @@
 use laravel::testing::prelude::*;
 use serde_json::{Value, json};
 
-async fn register_user(app: &Application, username: &str, email: &str) -> (String, i64) {
+async fn register_user(app: &Application, username: &str, email: &str) -> (String, String) {
     let res = app
         .post("/api/auth/register")
         .json(json!({
@@ -16,7 +16,7 @@ async fn register_user(app: &Application, username: &str, email: &str) -> (Strin
     let body = res.json();
     (
         body["data"]["token"].as_str().unwrap().to_owned(),
-        body["data"]["user"]["id"].as_i64().unwrap(),
+        body["data"]["user"]["id"].as_str().unwrap().to_owned(),
     )
 }
 
@@ -26,7 +26,7 @@ async fn make_friends(app: &Application, token_a: &str, username_b: &str, token_
         .header("authorization", &format!("Bearer {token_a}"))
         .await;
     req.assert_created();
-    let friendship_id = req.json()["data"]["id"].as_i64().unwrap();
+    let friendship_id = req.json()["data"]["id"].as_str().unwrap().to_owned();
 
     app.post(&format!("/api/friends/requests/{friendship_id}/accept"))
         .header("authorization", &format!("Bearer {token_b}"))
@@ -68,7 +68,7 @@ async fn blog_folders_posts_sanitization_and_tags_crud_flow(
         .json(json!({ "name": "Đời sống Sài Gòn", "sort_order": 1 }))
         .await;
     folder_res.assert_created();
-    let folder_id = folder_res.json()["data"]["id"].as_i64().unwrap();
+    let folder_id = folder_res.json()["data"]["id"].as_str().unwrap().to_owned();
     assert_eq!(folder_res.json()["data"]["slug"], "doi-song-sai-gon");
 
     let other_folder_res = app
@@ -77,7 +77,7 @@ async fn blog_folders_posts_sanitization_and_tags_crud_flow(
         .json(json!({ "name": "Của người khác" }))
         .await;
     other_folder_res.assert_created();
-    let other_folder_id = other_folder_res.json()["data"]["id"].as_i64().unwrap();
+    let other_folder_id = other_folder_res.json()["data"]["id"].as_str().unwrap().to_owned();
 
     // Cannot create post referencing another user's folder -> 422
     app.post("/api/blog/posts")
@@ -106,7 +106,7 @@ async fn blog_folders_posts_sanitization_and_tags_crud_flow(
         .await;
     post_res.assert_created();
     let post_json = post_res.json();
-    let post_id = post_json["data"]["id"].as_i64().unwrap();
+    let post_id = post_json["data"]["id"].as_str().unwrap().to_owned();
     let clean_html = post_json["data"]["content_html"].as_str().unwrap();
 
     assert_eq!(post_json["data"]["slug"], "ngay-nang-dep-o-sai-gon");
@@ -123,7 +123,7 @@ async fn blog_folders_posts_sanitization_and_tags_crud_flow(
         .await
         .assert_ok()
         .assert_json_count_at("data.posts", 1)
-        .assert_json_path("data.posts.0.id", post_id);
+        .assert_json_path("data.posts.0.id", post_id.clone());
 
     app.get("/nhat-ky-ha-chi/blog?tag=khong-co")
         .await
@@ -205,7 +205,7 @@ async fn comments_enforce_visibility_threading_allow_comments_and_blocks(
         }))
         .await;
     post_res.assert_created();
-    let post_id = post_res.json()["data"]["id"].as_i64().unwrap();
+    let post_id = post_res.json()["data"]["id"].as_str().unwrap().to_owned();
 
     // Stranger cannot read or comment on friends-only post -> 404
     app.get(&format!("/api/blog/posts/{post_id}/comments"))
@@ -228,7 +228,7 @@ async fn comments_enforce_visibility_threading_allow_comments_and_blocks(
         .json(json!({ "body": "Bình luận gốc" }))
         .await;
     c1.assert_created();
-    let c1_id = c1.json()["data"]["id"].as_i64().unwrap();
+    let c1_id = c1.json()["data"]["id"].as_str().unwrap().to_owned();
     assert_eq!(c1.json()["data"]["parent_id"], Value::Null);
 
     let c2 = app
@@ -237,7 +237,7 @@ async fn comments_enforce_visibility_threading_allow_comments_and_blocks(
         .json(json!({ "body": "Trả lời cấp 1", "parent_id": c1_id }))
         .await;
     c2.assert_created();
-    let c2_id = c2.json()["data"]["id"].as_i64().unwrap();
+    let c2_id = c2.json()["data"]["id"].as_str().unwrap().to_owned();
     assert_eq!(c2.json()["data"]["parent_id"], c1_id);
 
     let c3 = app
@@ -246,7 +246,7 @@ async fn comments_enforce_visibility_threading_allow_comments_and_blocks(
         .json(json!({ "body": "Trả lời vào trả lời", "parent_id": c2_id }))
         .await;
     c3.assert_created();
-    let c3_id = c3.json()["data"]["id"].as_i64().unwrap();
+    let c3_id = c3.json()["data"]["id"].as_str().unwrap().to_owned();
     assert_eq!(c3.json()["data"]["parent_id"], c1_id);
 
     app.get(&format!("/api/blog/posts/{post_id}/comments"))
@@ -356,7 +356,7 @@ async fn guestbook_enforces_private_entries_blocks_and_deletion(
         .json(json!({ "body": "Chúc blog vui vẻ!", "is_private": false }))
         .await;
     pub_res.assert_created();
-    let pub_id = pub_res.json()["data"]["id"].as_i64().unwrap();
+    let pub_id = pub_res.json()["data"]["id"].as_str().unwrap().to_owned();
 
     let priv_res = app
         .post("/api/blog/chu_nha/guestbook")
@@ -364,14 +364,14 @@ async fn guestbook_enforces_private_entries_blocks_and_deletion(
         .json(json!({ "body": "Nhắn riêng cho chủ nhà", "is_private": true }))
         .await;
     priv_res.assert_created();
-    let priv_id = priv_res.json()["data"]["id"].as_i64().unwrap();
+    let priv_id = priv_res.json()["data"]["id"].as_str().unwrap().to_owned();
 
     // Anonymous and third-party see only public entry (1); owner and author see both (2)
     app.get("/api/blog/chu_nha/guestbook")
         .await
         .assert_ok()
         .assert_json_count_at("data", 1)
-        .assert_json_path("data.0.id", pub_id);
+        .assert_json_path("data.0.id", pub_id.clone());
 
     app.get("/api/blog/chu_nha/guestbook")
         .header("authorization", &format!("Bearer {other_token}"))

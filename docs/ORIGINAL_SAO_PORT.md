@@ -80,3 +80,16 @@ Bản đầu (viết tay từng trang) sai hướng: admin gốc là **giao di�
 ## Cấu hình email (Mailer)
 
 Nhóm cài đặt `mail` (`src/modules/admin/mail.rs`) thay `MailSettings` của bản PHP: chế độ gửi `.env`/SMTP/Log, máy chủ, cổng, mã hoá, tài khoản, mật khẩu (trường `secret`), người gửi, kèm nút «Gửi thư thử» (`POST /admin/settings/mail/test`, giới hạn 5 lần/phút). Chế độ gửi do saola-kit giải quyết lúc gửi nên áp dụng ngay.
+
+## Góp ý / liên hệ
+
+`/lien-he` (khách và thành viên): loại (góp ý chung, đề xuất, báo lỗi, liên hệ), tiêu đề, nội dung; khách phải để tên + email, thành viên lấy từ tài khoản. Giới hạn 5 lần/phút, ô bẫy chống bot, lưu ở bảng `feedback`. Admin → Góp ý (`feedback`) có danh sách tìm kiếm; bấm tiêu đề mở hộp chi tiết (`components/feedback-detail.sao`, cột `view` của danh sách) đọc đủ nội dung và đổi trạng thái (mới / đã xem / đã xử lý / rác). Vai trò có sẵn nhận quyền bằng `cargo run -- admin:grant-feedback`. Chưa có thư báo cho quản trị khi có góp ý mới.
+
+## Vai trò & quyền
+
+Admin → Vai trò & quyền (`/admin/roles`, mô-đun quyền `roles`): danh sách (số người dùng, số quyền), tạo/sửa vai trò với ma trận quyền (hàng = mô-đun admin, cột = Truy cập / Xem / Tạo / Sửa / Xoá / Khôi phục), xoá vai trò. Luật ở `modules/system/access.rs`:
+- danh mục quyền admin là `access::CATALOG` — thêm mô-đun admin mới thì thêm vào đó rồi cấp quyền bằng lệnh `admin:grant-*`; mở form là tự đăng ký các quyền còn thiếu;
+- lưu vai trò chỉ thay quyền thuộc danh mục admin, quyền của context khác giữ nguyên;
+- vai trò đang gán cho người dùng thì không xoá được; tên trùng bị từ chối;
+- vai trò sẵn có nhận quyền mô-đun mới bằng `cargo run -- admin:grant-roles` (vai trò đang xoá được người dùng).
+Chưa có: chặn tự khoá mình (sửa vai trò của chính mình để bỏ `access`) — cẩn thận khi sửa vai trò quản trị.

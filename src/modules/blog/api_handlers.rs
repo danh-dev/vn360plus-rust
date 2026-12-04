@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::auth::{Authenticated, RequestGuard};
 use laravel::http::{Created, Json};
 use laravel::prelude::*;
@@ -49,8 +50,8 @@ pub struct CreatePostInput {
     pub title: String,
     pub content_html: String,
     pub content_blocks: Option<Value>,
-    pub folder_id: Option<i64>,
-    pub quoted_post_id: Option<i64>,
+    pub folder_id: Option<Uuid>,
+    pub quoted_post_id: Option<Uuid>,
     pub visibility: Option<String>,
     #[validate(max_length(40))]
     pub mood: Option<String>,
@@ -69,7 +70,7 @@ pub struct UpdatePostInput {
     pub title: String,
     pub content_html: String,
     pub content_blocks: Option<Value>,
-    pub folder_id: Option<i64>,
+    pub folder_id: Option<Uuid>,
     pub visibility: Option<String>,
     #[validate(max_length(40))]
     pub mood: Option<String>,
@@ -86,7 +87,7 @@ pub struct UpdatePostInput {
 pub struct AddCommentInput {
     #[validate(required, max_length(2000))]
     pub body: String,
-    pub parent_id: Option<i64>,
+    pub parent_id: Option<Uuid>,
 }
 
 #[laravel::input]
@@ -107,7 +108,7 @@ fn ensure_api_actor() -> laravel::Result<()> {
     Ok(())
 }
 
-async fn optional_viewer(request: &Request) -> laravel::Result<Option<i64>> {
+async fn optional_viewer(request: &Request) -> laravel::Result<Option<Uuid>> {
     if request.bearer_token().is_some() {
         let guard = laravel::resolve::<SanctumGuard<User>>().await?;
         let user = guard.user(request).await?;
@@ -176,7 +177,7 @@ pub async fn create_folder(
 
 pub async fn update_folder(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
     Valid(input): Valid<FolderInput>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
@@ -194,7 +195,7 @@ pub async fn update_folder(
 
 pub async fn delete_folder(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     let blog = write_service::ensure_blog_for_user(&user).await?;
@@ -254,7 +255,7 @@ pub async fn create_post(
 
 pub async fn update_post(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
     request: Request,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
@@ -314,7 +315,7 @@ pub async fn update_post(
 
 pub async fn delete_post(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     write_service::delete_post(&user, id).await?;
@@ -326,7 +327,7 @@ pub async fn delete_post(
 // ---------------------------------------------------------------------------
 
 pub async fn list_comments(
-    Params(post_id): Params<i64>,
+    Params(post_id): Params<Uuid>,
     request: Request,
 ) -> laravel::Result<Json<Value>> {
     let viewer = optional_viewer(&request).await?;
@@ -336,7 +337,7 @@ pub async fn list_comments(
 
 pub async fn add_comment(
     Authenticated(user): Authenticated<User>,
-    Params(post_id): Params<i64>,
+    Params(post_id): Params<Uuid>,
     request: Request,
 ) -> laravel::Result<Created<Value>> {
     ensure_api_actor()?;
@@ -355,7 +356,7 @@ pub async fn add_comment(
 
 pub async fn delete_comment(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     comments::delete_comment(id, &user).await?;
@@ -396,7 +397,7 @@ pub async fn add_guestbook(
 
 pub async fn delete_guestbook(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     guestbook::delete_entry(id, &user).await?;

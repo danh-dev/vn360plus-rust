@@ -1,5 +1,5 @@
+use laravel::str::Uuid;
 use laravel::auth::Authenticated;
-use laravel::db::col;
 use laravel::http::{Created, Json, UploadedFile};
 use laravel::prelude::*;
 use laravel::routing::Params;
@@ -72,12 +72,7 @@ pub struct WriteTestimonialInput {
 }
 
 async fn find_by_username(username: &str) -> laravel::Result<User> {
-    let normalized = username.trim().to_ascii_lowercase();
-    User::query()
-        .filter(col("username").eq(&normalized))
-        .first()
-        .await?
-        .ok_or_else(|| laravel::abort(404))
+    ProfileService::new().find_user_by_username(username).await?.ok_or_else(|| laravel::abort(404))
 }
 
 fn ensure_api_actor() -> laravel::Result<()> {
@@ -253,7 +248,7 @@ pub async fn write_testimonial(
 
 pub async fn approve_testimonial(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     let item = TestimonialService::new().approve(user.id, id).await?;
@@ -267,7 +262,7 @@ pub async fn approve_testimonial(
 
 pub async fn delete_testimonial(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     TestimonialService::new().delete(user.id, id).await?;

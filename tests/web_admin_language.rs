@@ -20,7 +20,7 @@ async fn make_admin(username: &str) -> laravel::Result<()> {
         }
         mgr.grant_permissions(role.id, "admin", &module, &ops).await?;
     }
-    let id = laravel::db::table("users").select(("id",)).filter(laravel::db::col("username").eq(username)).first::<(i64,)>().await?.unwrap().0;
+    let id = laravel::db::table("users").select(("id",)).filter(laravel::db::col("username").eq(username)).first::<(laravel::str::Uuid,)>().await?.unwrap().0;
     mgr.assign_roles(&User::find_or_fail(id).await?, &[RoleRef::from(&role)]).await?;
     Ok(())
 }

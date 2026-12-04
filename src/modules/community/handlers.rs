@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::auth::{Authenticated, RequestGuard};
 use laravel::http::{Created, Json, Query};
 use laravel::prelude::*;
@@ -216,7 +217,7 @@ pub async fn create_topic(
 }
 
 pub async fn show_topic(
-    Params((slug, id)): Params<(String, i64)>,
+    Params((slug, id)): Params<(String, Uuid)>,
     request: Request,
 ) -> laravel::Result<Json<Value>> {
     let viewer = optional_user(&request).await?;
@@ -226,7 +227,7 @@ pub async fn show_topic(
 
 pub async fn reply_topic(
     Authenticated(user): Authenticated<User>,
-    Params((slug, id)): Params<(String, i64)>,
+    Params((slug, id)): Params<(String, Uuid)>,
     request: Request,
 ) -> laravel::Result<Created<Value>> {
     ensure_api_actor()?;
@@ -238,7 +239,7 @@ pub async fn reply_topic(
 
 pub async fn delete_topic(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     groups::delete_topic(id, &user).await?;
@@ -247,7 +248,7 @@ pub async fn delete_topic(
 
 pub async fn delete_reply(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     groups::delete_reply(id, &user).await?;
@@ -293,7 +294,7 @@ pub async fn create_review(
 
 pub async fn delete_review(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     reviews::delete_review(id, &user).await?;
@@ -323,7 +324,7 @@ pub async fn admin_create_pick(
     Ok(Created(json!({ "data": pick })))
 }
 
-pub async fn admin_delete_pick(Params(id): Params<i64>) -> laravel::Result<Json<Value>> {
+pub async fn admin_delete_pick(Params(id): Params<Uuid>) -> laravel::Result<Json<Value>> {
     home::delete_pick(id).await?;
     Ok(Json(json!({ "data": true })))
 }

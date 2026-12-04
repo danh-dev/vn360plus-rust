@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use std::collections::HashSet;
 
 use laravel::db::{self, col, values};
@@ -15,8 +16,8 @@ fn fail(field: &str, message: impl Into<String>) -> laravel::Error {
 }
 
 pub async fn list_comments(
-    post_id: i64,
-    viewer: Option<i64>,
+    post_id: Uuid,
+    viewer: Option<Uuid>,
     origin: &str,
 ) -> laravel::Result<Vec<CommentDto>> {
     let (_blog, _post) = service::visible_post_by_id(post_id, viewer).await?;
@@ -28,7 +29,7 @@ pub async fn list_comments(
         .get::<CommentRecord>()
         .await?;
 
-    let hidden: HashSet<i64> = match viewer {
+    let hidden: HashSet<Uuid> = match viewer {
         Some(viewer_id) => BlockService::new()
             .hidden_ids(viewer_id)
             .await?
@@ -42,7 +43,7 @@ pub async fn list_comments(
         .filter(|row| !hidden.contains(&row.author_id))
         .collect();
 
-    let author_ids: Vec<i64> = visible.iter().map(|c| c.author_id).collect();
+    let author_ids: Vec<Uuid> = visible.iter().map(|c| c.author_id).collect();
     let members = ProfileService::new().members_map(&author_ids, origin).await?;
 
     Ok(visible
@@ -61,10 +62,10 @@ pub async fn list_comments(
 }
 
 pub async fn add_comment(
-    post_id: i64,
+    post_id: Uuid,
     author: &User,
     body: &str,
-    parent_id: Option<i64>,
+    parent_id: Option<Uuid>,
     origin: &str,
 ) -> laravel::Result<CommentDto> {
     let (blog, post) = service::visible_post_by_id(post_id, Some(author.id)).await?;
@@ -93,9 +94,11 @@ pub async fn add_comment(
     }
 
     let now = laravel::now();
-    let id = db::table("comments")
-        .insert_get_id(
+    let id = laravel::str::uuid7();
+    db::table("comments")
+        .insert(
             values! {
+            id: id,
                 post_id: post_id,
                 parent_id: effective_parent_id,
                 author_id: author.id,
@@ -103,7 +106,6 @@ pub async fn add_comment(
                 created_at: &now,
                 updated_at: &now,
             },
-            "id",
         )
         .await?;
 
@@ -126,14 +128,14 @@ pub async fn add_comment(
     })
 }
 
-pub async fn delete_comment(comment_id: i64, actor: &User) -> laravel::Result<()> {
+pub async fn delete_comment(comment_id: Uuid, actor: &User) -> laravel::Result<()> {
     let comment = db::table("comments")
         .filter(col("id").eq(comment_id) & col("deleted_at").is_null())
         .first::<CommentRecord>()
         .await?
         .ok_or_else(|| laravel::abort(404))?;
 
-    let blog_id: i64 = db::table("posts")
+    let blog_id: Uuid = db::table("posts")
         .filter(col("id").eq(comment.post_id))
         .value("blog_id")
         .await?

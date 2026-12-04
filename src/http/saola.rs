@@ -20,7 +20,7 @@ pub fn auth_projection(user: Option<&User>) -> ClientAuthProjection {
     match user {
         Some(user) => ClientAuthProjection::authenticated(
             "web",
-            ClientAuthUser::new(user.id)
+            ClientAuthUser::new(user.id.to_string())
                 .with_field("username", user.username.clone())
                 .with_field("email", user.email.clone()),
         ),
@@ -488,6 +488,7 @@ fn component_for_route(name: &str) -> String {
         "web.community.home" => "web.modules.home.community".to_owned(),
         "web.community.about" => "web.modules.home.about".to_owned(),
         "web.community.terms" => "web.modules.home.terms".to_owned(),
+        "web.community.contact" => "web.modules.home.contact".to_owned(),
         "web.community.privacy" => "web.modules.home.privacy".to_owned(),
         "web.community.downloads" => "web.modules.home.downloads".to_owned(),
         "web.community.downloads.app" => "web.modules.home.download-app".to_owned(),

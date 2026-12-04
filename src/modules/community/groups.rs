@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use std::collections::{HashMap, HashSet};
 
 use laravel::db::{self, col, values};
@@ -32,8 +33,8 @@ fn escape_like(raw: &str) -> String {
 
 #[derive(Debug, Clone, db::FromRow)]
 struct GroupRow {
-    id: i64,
-    owner_id: i64,
+    id: Uuid,
+    owner_id: Uuid,
     slug: String,
     name: String,
     description: String,
@@ -92,7 +93,7 @@ async fn load_group_card(slug: &str) -> laravel::Result<(InterestGroup, GroupCar
 
 pub async fn list_groups(
     query: Option<&str>,
-    viewer: Option<i64>,
+    viewer: Option<Uuid>,
 ) -> laravel::Result<(Vec<GroupCardDto>, Vec<GroupCardDto>)> {
     let search = query
         .map(str::trim)
@@ -199,9 +200,11 @@ pub async fn create_group(
     }
 
     let now = laravel::now();
-    let group_id = db::table("interest_groups")
-        .insert_get_id(
+    let group_id = laravel::str::uuid7();
+    db::table("interest_groups")
+        .insert(
             values! {
+            id: group_id,
                 owner_id: owner.id,
                 slug: &slug,
                 name: clean_name,
@@ -209,7 +212,6 @@ pub async fn create_group(
                 created_at: &now,
                 updated_at: &now,
             },
-            "id",
         )
         .await?;
 
@@ -234,7 +236,7 @@ pub async fn show_group(
     let (group, card) = load_group_card(slug).await?;
     let viewer_id = viewer.map(|u| u.id);
 
-    let hidden: HashSet<i64> = match viewer_id {
+    let hidden: HashSet<Uuid> = match viewer_id {
         Some(vid) => BlockService::new()
             .hidden_ids(vid)
             .await?
@@ -256,21 +258,21 @@ pub async fn show_group(
         .filter(|t| !hidden.contains(&t.author_id))
         .collect();
 
-    let topic_ids: Vec<i64> = visible_topics.iter().map(|t| t.id).collect();
-    let reply_counts: HashMap<i64, i64> = if topic_ids.is_empty() {
+    let topic_ids: Vec<Uuid> = visible_topics.iter().map(|t| t.id).collect();
+    let reply_counts: HashMap<Uuid, i64> = if topic_ids.is_empty() {
         HashMap::new()
     } else {
         db::table("group_replies")
             .select(("topic_id", col("*").count().alias("total")))
             .filter(col("topic_id").is_in(topic_ids))
             .group_by(["topic_id"])
-            .get::<(i64, i64)>()
+            .get::<(Uuid, i64)>()
             .await?
             .into_iter()
             .collect()
     };
 
-    let mut user_ids: Vec<i64> = visible_topics.iter().map(|t| t.author_id).collect();
+    let mut user_ids: Vec<Uuid> = visible_topics.iter().map(|t| t.author_id).collect();
     user_ids.push(group.owner_id);
     let members_map = ProfileService::new().members_map(&user_ids, origin).await?;
 
@@ -404,9 +406,11 @@ pub async fn create_topic(
     }
 
     let now = laravel::now();
-    let topic_id = db::table("group_topics")
-        .insert_get_id(
+    let topic_id = laravel::str::uuid7();
+    db::table("group_topics")
+        .insert(
             values! {
+            id: topic_id,
                 group_id: group.id,
                 author_id: author.id,
                 title: clean_title,
@@ -415,7 +419,6 @@ pub async fn create_topic(
                 created_at: &now,
                 updated_at: &now,
             },
-            "id",
         )
         .await?;
 
@@ -437,7 +440,7 @@ pub async fn create_topic(
 
 pub async fn show_topic(
     slug: &str,
-    topic_id: i64,
+    topic_id: Uuid,
     viewer: Option<&User>,
     origin: &str,
 ) -> laravel::Result<GroupTopicDetailDto> {
@@ -449,7 +452,7 @@ pub async fn show_topic(
         .ok_or_else(|| laravel::abort(404))?;
 
     let viewer_id = viewer.map(|u| u.id);
-    let hidden: HashSet<i64> = match viewer_id {
+    let hidden: HashSet<Uuid> = match viewer_id {
         Some(vid) => BlockService::new()
             .hidden_ids(vid)
             .await?
@@ -473,7 +476,7 @@ pub async fn show_topic(
         .filter(|r| !hidden.contains(&r.author_id))
         .collect();
 
-    let mut user_ids: Vec<i64> = visible_replies.iter().map(|r| r.author_id).collect();
+    let mut user_ids: Vec<Uuid> = visible_replies.iter().map(|r| r.author_id).collect();
     user_ids.push(topic.author_id);
     let members = ProfileService::new().members_map(&user_ids, origin).await?;
 
@@ -528,7 +531,7 @@ pub async fn show_topic(
 
 pub async fn reply_topic(
     slug: &str,
-    topic_id: i64,
+    topic_id: Uuid,
     author: &User,
     body: &str,
     origin: &str,
@@ -562,16 +565,17 @@ pub async fn reply_topic(
     }
 
     let now = laravel::now();
-    let reply_id = db::table("group_replies")
-        .insert_get_id(
+    let reply_id = laravel::str::uuid7();
+    db::table("group_replies")
+        .insert(
             values! {
+            id: reply_id,
                 topic_id: topic.id,
                 author_id: author.id,
                 body: clean_body,
                 created_at: &now,
                 updated_at: &now,
             },
-            "id",
         )
         .await?;
 
@@ -601,7 +605,7 @@ pub async fn reply_topic(
     })
 }
 
-pub async fn delete_topic(topic_id: i64, actor: &User) -> laravel::Result<()> {
+pub async fn delete_topic(topic_id: Uuid, actor: &User) -> laravel::Result<()> {
     let topic = GroupTopic::find(topic_id)
         .await?
         .ok_or_else(|| laravel::abort(404))?;
@@ -623,7 +627,7 @@ pub async fn delete_topic(topic_id: i64, actor: &User) -> laravel::Result<()> {
     Ok(())
 }
 
-pub async fn delete_reply(reply_id: i64, actor: &User) -> laravel::Result<()> {
+pub async fn delete_reply(reply_id: Uuid, actor: &User) -> laravel::Result<()> {
     let reply = db::table("group_replies")
         .filter(col("id").eq(reply_id))
         .first::<GroupReplyRecord>()

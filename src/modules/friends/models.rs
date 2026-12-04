@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::model::model;
 use laravel::time::Timestamp;
 use serde::Serialize;
@@ -6,9 +7,9 @@ pub use crate::modules::profile::MemberSummaryDto;
 
 #[model(table = "friendships")]
 pub struct Friendship {
-    pub id: i64,
-    pub requester_id: i64,
-    pub addressee_id: i64,
+    pub id: Uuid,
+    pub requester_id: Uuid,
+    pub addressee_id: Uuid,
     #[default]
     pub status: String,
     pub created_at: Timestamp,
@@ -22,18 +23,18 @@ impl Friendship {
 
 #[model(table = "user_blocks")]
 pub struct UserBlock {
-    pub id: i64,
-    pub blocker_id: i64,
-    pub blocked_id: i64,
+    pub id: Uuid,
+    pub blocker_id: Uuid,
+    pub blocked_id: Uuid,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
 
 #[model(table = "friend_circles")]
 pub struct FriendCircle {
-    pub id: i64,
-    pub user_id: i64,
-    pub friend_id: i64,
+    pub id: Uuid,
+    pub user_id: Uuid,
+    pub friend_id: Uuid,
     pub circle: String,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
@@ -41,7 +42,7 @@ pub struct FriendCircle {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct FriendItemDto {
-    pub friendship_id: i64,
+    pub friendship_id: Uuid,
     pub circle: Option<String>,
     pub online: bool,
     #[serde(flatten)]
@@ -50,10 +51,10 @@ pub struct FriendItemDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct PendingRequestDto {
-    pub id: i64,
+    pub id: Uuid,
     /// Id của lời mời (bản ghi kết bạn). `id` ở trên bị `member.id` (cùng khoá sau khi dẹt) ghi đè trong JSON, nên client cần trường này
     /// để chấp nhận/từ chối/rút lại lời mời.
-    pub friendship_id: i64,
+    pub friendship_id: Uuid,
     #[serde(flatten)]
     pub member: MemberSummaryDto,
 }
@@ -69,6 +70,6 @@ pub struct FriendsOverviewDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct RelationshipStatusDto {
     pub status: String,
-    pub friendship_id: Option<i64>,
+    pub friendship_id: Option<Uuid>,
     pub circle: Option<String>,
 }

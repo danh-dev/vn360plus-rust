@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::auth::{Authenticated, RequestGuard};
 use laravel::http::{Created, Json, Query};
 use laravel::prelude::*;
@@ -47,7 +48,7 @@ fn ensure_api_actor() -> laravel::Result<()> {
     Ok(())
 }
 
-async fn optional_viewer(request: &Request) -> laravel::Result<Option<i64>> {
+async fn optional_viewer(request: &Request) -> laravel::Result<Option<Uuid>> {
     if request.bearer_token().is_some() {
         let guard = laravel::resolve::<SanctumGuard<User>>().await?;
         let user = guard.user(request).await?;
@@ -109,7 +110,7 @@ pub async fn store(
 }
 
 pub async fn show(
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
     request: Request,
 ) -> laravel::Result<Json<Value>> {
     let viewer = optional_viewer(&request).await?;
@@ -119,7 +120,7 @@ pub async fn show(
 
 pub async fn destroy(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     service::delete_blast(id, &user).await?;
@@ -128,7 +129,7 @@ pub async fn destroy(
 
 pub async fn reply(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
     request: Request,
 ) -> laravel::Result<Created<Value>> {
     ensure_api_actor()?;
@@ -140,7 +141,7 @@ pub async fn reply(
 
 pub async fn destroy_reply(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     service::delete_reply(id, &user).await?;

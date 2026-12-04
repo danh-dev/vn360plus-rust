@@ -1,4 +1,5 @@
 //! Trang một Blast bằng view .sao gốc `blast/show`: nội dung, các câu trả lời, ô trả lời, xóa câu trả lời.
+use laravel::str::Uuid;
 use laravel::auth::{Auth, Authenticated};
 use laravel::http::{IntoResponse, Redirect};
 use laravel::prelude::*;
@@ -11,7 +12,7 @@ use crate::models::User;
 
 use super::service::{self, MOOD_TYPES};
 
-pub async fn show(Params(id): Params<i64>, auth: Auth<User>, request: Request) -> laravel::Result<Response> {
+pub async fn show(Params(id): Params<Uuid>, auth: Auth<User>, request: Request) -> laravel::Result<Response> {
     let user = auth.user().await?;
     let origin = request.origin();
     let detail = service::show_blast(id, user.as_ref().map(|u| u.id), &origin).await?;
@@ -49,7 +50,7 @@ pub struct ReplyInput {
     pub content: String,
 }
 
-pub async fn reply(Authenticated(user): Authenticated<User>, Params(id): Params<i64>, session: Session, request: Request) -> laravel::Result<Response> {
+pub async fn reply(Authenticated(user): Authenticated<User>, Params(id): Params<Uuid>, session: Session, request: Request) -> laravel::Result<Response> {
     let origin = request.origin();
     let input = request.validate::<ReplyInput>().await?;
     service::add_reply(id, &user, &input.content, &origin).await?;
@@ -57,7 +58,7 @@ pub async fn reply(Authenticated(user): Authenticated<User>, Params(id): Params<
     Ok(Redirect::to(format!("/blast/{id}")).into_response())
 }
 
-pub async fn delete_reply(Authenticated(user): Authenticated<User>, Params(id): Params<i64>, session: Session) -> laravel::Result<Response> {
+pub async fn delete_reply(Authenticated(user): Authenticated<User>, Params(id): Params<Uuid>, session: Session) -> laravel::Result<Response> {
     service::delete_reply(id, &user).await?;
     session.flash("status", "Đã xóa câu trả lời.");
     Ok(Redirect::back().into_response())

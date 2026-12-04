@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use std::collections::{HashMap, HashSet};
 
 use laravel::db::{self, col, values};
@@ -24,8 +25,8 @@ fn escape_like(raw: &str) -> String {
 
 #[derive(Debug, Clone, db::FromRow)]
 struct PublicPostRow {
-    id: i64,
-    author_id: i64,
+    id: Uuid,
+    author_id: Uuid,
     username: String,
     display_name: Option<String>,
     avatar_path: Option<String>,
@@ -83,7 +84,7 @@ impl PublicPostRow {
 
 #[derive(Debug, Clone, db::FromRow)]
 struct HotTagRow {
-    id: i64,
+    id: Uuid,
     slug: String,
     name: String,
     total_posts: i64,
@@ -91,7 +92,7 @@ struct HotTagRow {
 
 #[derive(Debug, Clone, db::FromRow)]
 struct PersonRow {
-    user_id: i64,
+    user_id: Uuid,
     username: String,
     display_name: Option<String>,
     avatar_path: Option<String>,
@@ -131,7 +132,7 @@ impl PersonRow {
 
 #[derive(Debug, Clone, db::FromRow)]
 struct MediaSearchRow {
-    id: i64,
+    id: Uuid,
     caption: Option<String>,
     album_name: Option<String>,
     blog_slug: Option<String>,
@@ -262,7 +263,7 @@ pub async fn community_home(origin: &str) -> laravel::Result<CommunityHomeDto> {
 
     // Featured bloggers: editorial picks first, then qualified active bloggers
     let featured_picks = list_picks(Some("featured")).await?;
-    let mut featured_ids: Vec<i64> = Vec::new();
+    let mut featured_ids: Vec<Uuid> = Vec::new();
     let mut picked_set = HashSet::new();
     for pick in featured_picks {
         if let Some(uid) = pick.user_id
@@ -272,12 +273,12 @@ pub async fn community_home(origin: &str) -> laravel::Result<CommunityHomeDto> {
         }
     }
 
-    let mut by_author: HashMap<i64, Vec<&PublicPostRow>> = HashMap::new();
+    let mut by_author: HashMap<Uuid, Vec<&PublicPostRow>> = HashMap::new();
     for post in &ranked_posts {
         by_author.entry(post.author_id).or_default().push(post);
     }
 
-    let mut qualified: Vec<(i64, i64)> = by_author
+    let mut qualified: Vec<(Uuid, i64)> = by_author
         .into_iter()
         .filter_map(|(author_id, posts)| {
             let enough_posts = posts.len() >= 2;
@@ -352,7 +353,7 @@ pub async fn community_home(origin: &str) -> laravel::Result<CommunityHomeDto> {
 }
 
 async fn load_person_cards(
-    ids: &[i64],
+    ids: &[Uuid],
     origin: &str,
 ) -> laravel::Result<Vec<CommunityPersonCardDto>> {
     if ids.is_empty() {
@@ -373,7 +374,7 @@ async fn load_person_cards(
     .select_as::<PersonRow>()
     .await?;
 
-    let by_id: HashMap<i64, CommunityPersonCardDto> = rows
+    let by_id: HashMap<Uuid, CommunityPersonCardDto> = rows
         .into_iter()
         .filter(|r| ids.contains(&r.user_id))
         .map(|r| (r.user_id, r.to_card(origin)))
@@ -650,9 +651,11 @@ pub async fn create_pick(
 
     let clean_url = validate_pick_url(url)?;
     let now = laravel::now();
-    let id = db::table("community_picks")
-        .insert_get_id(
+    let id = laravel::str::uuid7();
+    db::table("community_picks")
+        .insert(
             values! {
+            id: id,
                 kind: clean_kind.as_str(),
                 user_id: user_id,
                 title: clean_title.as_deref(),
@@ -661,7 +664,6 @@ pub async fn create_pick(
                 created_at: &now,
                 updated_at: &now,
             },
-            "id",
         )
         .await?;
 
@@ -676,7 +678,7 @@ pub async fn create_pick(
     .ok_or_else(|| laravel::Error::msg("Inserted community pick could not be loaded"))
 }
 
-pub async fn delete_pick(id: i64) -> laravel::Result<()> {
+pub async fn delete_pick(id: Uuid) -> laravel::Result<()> {
     let now = laravel::now();
     let affected = db::table("community_picks")
         .filter(col("id").eq(id) & col("deleted_at").is_null())
@@ -693,7 +695,7 @@ pub async fn delete_pick(id: i64) -> laravel::Result<()> {
 }
 
 /// Sửa tiêu đề/nội dung/liên kết của một mục (loại và thành viên nổi bật giữ nguyên).
-pub async fn update_pick(id: i64, title: Option<&str>, body: Option<&str>, url: Option<&str>) -> laravel::Result<()> {
+pub async fn update_pick(id: Uuid, title: Option<&str>, body: Option<&str>, url: Option<&str>) -> laravel::Result<()> {
     let pick = db::query!("SELECT c.id, c.kind, c.user_id, u.username, c.title, c.body, c.url, c.created_at FROM community_picks c LEFT JOIN users u ON u.id = c.user_id WHERE c.id = {id} AND c.deleted_at IS NULL")
         .select_one_as::<CommunityPickDto>()
         .await?

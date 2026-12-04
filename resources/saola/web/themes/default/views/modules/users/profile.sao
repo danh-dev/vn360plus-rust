@@ -1,4 +1,4 @@
-@vars(user: {id: number; name: string; email: string} = {id: 0, name: '', email: ''}, profileUrl = '', passwordUrl = '', csrf = '', notice = '', formErrors: string[] = [], authUser: Record<string, any> = {})
+@vars(user: {id: string; name: string; email: string} = {id: "", name: '', email: ''}, profileUrl = '', passwordUrl = '', csrf = '', notice = '', formErrors: string[] = [], authUser: Record<string, any> = {})
 @await
 @states({error: '', busy: false})
 <template>

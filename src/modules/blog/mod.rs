@@ -3,7 +3,7 @@ pub mod api_handlers;
 pub mod comments;
 pub mod guestbook;
 mod handlers;
-pub(crate) mod import;
+pub mod import;
 pub mod layout;
 pub mod models;
 pub mod portal_handlers;

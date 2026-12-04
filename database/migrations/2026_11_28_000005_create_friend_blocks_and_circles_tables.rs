@@ -3,13 +3,13 @@ use laravel::db::AnyTransaction;
 pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("user_blocks", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("blocker_id")
+                .foreign_uuid("blocker_id")
                 .references("users")
                 .cascade_on_delete();
             table
-                .foreign_id("blocked_id")
+                .foreign_uuid("blocked_id")
                 .references("users")
                 .cascade_on_delete();
             table.timestamps();
@@ -21,13 +21,13 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("friend_circles", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("user_id")
+                .foreign_uuid("user_id")
                 .references("users")
                 .cascade_on_delete();
             table
-                .foreign_id("friend_id")
+                .foreign_uuid("friend_id")
                 .references("users")
                 .cascade_on_delete();
             table.string("circle").length(16);

@@ -34,7 +34,7 @@ const __VIEW_CONFIG__ = {
  * Optional hết vì khai báo nào cũng có default.
  */
 export interface ViewProps {
-    user?: {id: number; name: string; email: string};
+    user?: {id: string; name: string; email: string};
     profileUrl?: string;
     passwordUrl?: string;
     csrf?: string;
@@ -85,7 +85,7 @@ class ViewView extends View {
 
 
         const __UPDATE_DATA_TRAIT__: any = {};
-        let {user = {"id": 0, "name": "", "email": ""}, profileUrl = '', passwordUrl = '', csrf = '', notice = '', formErrors = [], authUser = {}}: { user?: {id: number; name: string; email: string}; profileUrl?: any; passwordUrl?: any; csrf?: any; notice?: any; formErrors?: string[]; authUser?: Record<string, any> } = __data__;
+        let {user = {"id": "", "name": "", "email": ""}, profileUrl = '', passwordUrl = '', csrf = '', notice = '', formErrors = [], authUser = {}}: { user?: {id: string; name: string; email: string}; profileUrl?: any; passwordUrl?: any; csrf?: any; notice?: any; formErrors?: string[]; authUser?: Record<string, any> } = __data__;
         __STATE__.__.register('user', user);
         __STATE__.__.register('profileUrl', profileUrl);
         __STATE__.__.register('passwordUrl', passwordUrl);

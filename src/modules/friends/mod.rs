@@ -4,6 +4,7 @@ pub mod models;
 pub mod service;
 pub mod web_handlers;
 
+use laravel::str::Uuid;
 use laravel::auth::Authenticate;
 use laravel::db::AnyTransaction;
 use laravel::http::middleware::Throttle;
@@ -90,11 +91,11 @@ impl SaolaModule for FriendsModule {
     }
 }
 
-async fn lock_pair(tx: &mut AnyTransaction<'_>, a: i64, b: i64) -> laravel::Result<()> {
+async fn lock_pair(tx: &mut AnyTransaction<'_>, a: Uuid, b: Uuid) -> laravel::Result<()> {
     // A pair can have no rows yet. All relationship writers take the same transaction lock.
     tx.query(
         "SELECT pg_advisory_xact_lock(
-             hashtextextended('vn360plus:friends:' || $1::bigint::text || ':' || $2::bigint::text, 0)
+             hashtextextended('vn360plus:friends:' || $1::uuid::text || ':' || $2::uuid::text, 0)
          )",
     )
     .bind(a.min(b))

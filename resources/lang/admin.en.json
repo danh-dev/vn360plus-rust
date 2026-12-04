@@ -16,7 +16,34 @@
             }
         },
         "roles": {
-            "title": "Roles & permissions"
+            "title": "Roles & permissions",
+            "name": "Role name",
+            "description": "Description",
+            "users": "Users",
+            "permissions": "Permissions",
+            "delete": "Delete role",
+            "access": "Admin access",
+            "ops": {
+                "access": "Access",
+                "read": "View",
+                "create": "Create",
+                "update": "Edit",
+                "delete": "Delete",
+                "restore": "Restore"
+            },
+            "modules": {
+                "users": "Users",
+                "posts": "Posts",
+                "comments": "Comments",
+                "reports": "Blog reports",
+                "community": "Community page",
+                "feedback": "Feedback",
+                "media": "Media library",
+                "languages": "Languages",
+                "settings": "Website settings",
+                "system": "System settings",
+                "roles": "Roles & permissions"
+            }
         },
         "settings": {
             "categories": {
@@ -90,6 +117,26 @@
                 "system": "Maintenance",
                 "mail": "Email settings"
             }
+        },
+        "feedback": {
+            "title": "Feedback",
+            "created": "Sent",
+            "category": "Type",
+            "subject": "Subject",
+            "name": "Sender",
+            "email": "Email",
+            "message": "Message",
+            "status": "Status",
+            "new": "New",
+            "read": "Read",
+            "resolved": "Resolved",
+            "spam": "Spam",
+            "feedback": "General feedback",
+            "idea": "Idea",
+            "bug": "Bug report",
+            "contact": "Contact",
+            "close": "Close",
+            "failed": "Could not update the status. Try again."
         }
     }
 }

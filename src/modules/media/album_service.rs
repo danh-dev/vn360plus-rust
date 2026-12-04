@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use std::collections::HashMap;
 
 use laravel::db::{self, col, values};
@@ -38,8 +39,8 @@ fn clean_opt(raw: Option<&str>, max_chars: usize, field: &str) -> laravel::Resul
 }
 
 pub async fn allowed_visibilities(
-    owner_id: i64,
-    viewer: Option<i64>,
+    owner_id: Uuid,
+    viewer: Option<Uuid>,
 ) -> laravel::Result<Option<Vec<&'static str>>> {
     if viewer == Some(owner_id) {
         return Ok(None);
@@ -65,9 +66,9 @@ pub async fn allowed_visibilities(
 }
 
 pub async fn can_view_visibility(
-    owner_id: i64,
+    owner_id: Uuid,
     visibility: &str,
-    viewer: Option<i64>,
+    viewer: Option<Uuid>,
 ) -> laravel::Result<bool> {
     if viewer == Some(owner_id) {
         return Ok(true);
@@ -89,12 +90,12 @@ pub async fn can_view_visibility(
     Ok(allowed.contains(&visibility))
 }
 
-async fn album_photo_counts(blog_id: i64) -> laravel::Result<HashMap<i64, i64>> {
+async fn album_photo_counts(blog_id: Uuid) -> laravel::Result<HashMap<Uuid, i64>> {
     let rows = db::table("media_assets")
         .select(("album_id", col("*").count().alias("total")))
         .filter(col("blog_id").eq(blog_id) & col("album_id").is_not_null())
         .group_by(["album_id"])
-        .get::<(i64, i64)>()
+        .get::<(Uuid, i64)>()
         .await?;
 
     Ok(rows.into_iter().collect())
@@ -165,9 +166,11 @@ pub async fn create_album(
     }
 
     let now = laravel::now();
-    let id = db::table("media_albums")
-        .insert_get_id(
+    let id = laravel::str::uuid7();
+    db::table("media_albums")
+        .insert(
             values! {
+            id: id,
                 blog_id: blog.id,
                 name: clean_name,
                 slug: &slug,
@@ -178,7 +181,6 @@ pub async fn create_album(
                 created_at: &now,
                 updated_at: &now,
             },
-            "id",
         )
         .await?;
 
@@ -188,7 +190,7 @@ pub async fn create_album(
 
 pub async fn update_album(
     user: &User,
-    album_id: i64,
+    album_id: Uuid,
     name: &str,
     category: Option<&str>,
     description: Option<&str>,
@@ -255,7 +257,7 @@ pub async fn update_album(
     Ok(to_dto(updated, count))
 }
 
-pub async fn delete_album(user: &User, album_id: i64) -> laravel::Result<()> {
+pub async fn delete_album(user: &User, album_id: Uuid) -> laravel::Result<()> {
     let blog = blog_write::ensure_blog_for_user(user).await?;
     let existing = MediaAlbum::query()
         .filter(MediaAlbum::id.eq(album_id) & MediaAlbum::blog_id.eq(blog.id))
@@ -281,7 +283,7 @@ pub async fn delete_album(user: &User, album_id: i64) -> laravel::Result<()> {
 
 pub async fn list_public_albums(
     slug_or_username: &str,
-    viewer: Option<i64>,
+    viewer: Option<Uuid>,
 ) -> laravel::Result<(Blog, User, Vec<MediaAlbumDto>)> {
     let (blog, owner) = blog_service::resolve_blog(slug_or_username).await?;
     let allowed = allowed_visibilities(blog.user_id, viewer).await?;
@@ -313,7 +315,7 @@ pub async fn list_public_albums(
 pub async fn show_public_album(
     slug_or_username: &str,
     album_slug: &str,
-    viewer: Option<i64>,
+    viewer: Option<Uuid>,
     origin: &str,
 ) -> laravel::Result<(MediaAlbumDto, Vec<MediaAssetDto>)> {
     let (blog, _owner) = blog_service::resolve_blog(slug_or_username).await?;

@@ -6,7 +6,7 @@ use laravel::time::ToSpan;
 use saola_kit::tokens::TokenStore;
 use serde_json::json;
 
-async fn register_user(app: &Application, username: &str, display_name: &str) -> (String, i64) {
+async fn register_user(app: &Application, username: &str, display_name: &str) -> (String, String) {
     let res = app
         .post("/api/auth/register")
         .json(json!({
@@ -21,7 +21,7 @@ async fn register_user(app: &Application, username: &str, display_name: &str) ->
     let payload = res.json();
     (
         payload["data"]["token"].as_str().unwrap().to_owned(),
-        payload["data"]["user"]["id"].as_i64().unwrap(),
+        payload["data"]["user"]["id"].as_str().unwrap().to_owned(),
     )
 }
 
@@ -102,7 +102,7 @@ async fn saves_favourite_lists_and_exposes_only_non_empty_ones(
 
     // Chat-only token cannot touch profile extensions
     let chat_token = app
-        .scope(async || TokenStore::create_token(TOKENABLE_TYPE, user_id, "buzz", &["chat"], None).await)
+        .scope(async || TokenStore::create_token(TOKENABLE_TYPE, user_id.parse::<laravel::str::Uuid>().unwrap(), "buzz", &["chat"], None).await)
         .await?
         .plain_text_token;
     app.get("/api/profile/me/lists")
@@ -130,8 +130,8 @@ async fn friends_write_testimonials_that_show_only_after_approval(
 
     app.scope(async || {
         create!(Friendship {
-            requester_id: owner_id,
-            addressee_id: friend_id,
+            requester_id: owner_id.parse::<laravel::str::Uuid>().unwrap(),
+            addressee_id: friend_id.parse::<laravel::str::Uuid>().unwrap(),
             status: Friendship::STATUS_ACCEPTED,
         })
         .await
@@ -147,7 +147,7 @@ async fn friends_write_testimonials_that_show_only_after_approval(
     written
         .assert_created()
         .assert_json_path("data.approved", false);
-    let testimonial_id = written.json()["data"]["id"].as_i64().unwrap();
+    let testimonial_id = written.json()["data"]["id"].as_str().unwrap().to_owned();
 
     app.get("/api/profile/chu_nha/testimonials")
         .await
@@ -187,7 +187,7 @@ async fn friends_write_testimonials_that_show_only_after_approval(
         .json(json!({ "content": "Viết lại nè" }))
         .await
         .assert_created()
-        .assert_json_path("data.id", testimonial_id)
+        .assert_json_path("data.id", testimonial_id.clone())
         .assert_json_path("data.approved", false);
 
     app.get("/api/profile/chu_nha/testimonials")

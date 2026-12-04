@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use std::collections::HashMap;
 
 use laravel::db::{self, col, values};
@@ -35,18 +36,18 @@ impl ProfileService {
         Self::default()
     }
 
-    pub async fn find_profile(&self, user_id: i64) -> laravel::Result<Option<UserProfile>> {
+    pub async fn find_profile(&self, user_id: Uuid) -> laravel::Result<Option<UserProfile>> {
         UserProfile::find(user_id).await
     }
 
-    pub async fn find_preferences(&self, user_id: i64) -> laravel::Result<Option<UserPreference>> {
+    pub async fn find_preferences(&self, user_id: Uuid) -> laravel::Result<Option<UserPreference>> {
         UserPreference::find(user_id).await
     }
 
     pub async fn profiles_map(
         &self,
-        user_ids: &[i64],
-    ) -> laravel::Result<HashMap<i64, UserProfile>> {
+        user_ids: &[Uuid],
+    ) -> laravel::Result<HashMap<Uuid, UserProfile>> {
         if user_ids.is_empty() {
             return Ok(HashMap::new());
         }
@@ -130,9 +131,9 @@ impl ProfileService {
     /// Batch-loads member cards (users + profiles) in two queries.
     pub async fn members_map(
         &self,
-        user_ids: &[i64],
+        user_ids: &[Uuid],
         origin: &str,
-    ) -> laravel::Result<HashMap<i64, MemberSummaryDto>> {
+    ) -> laravel::Result<HashMap<Uuid, MemberSummaryDto>> {
         if user_ids.is_empty() {
             return Ok(HashMap::new());
         }
@@ -150,7 +151,7 @@ impl ProfileService {
 
     pub async fn upsert_basic(
         &self,
-        user_id: i64,
+        user_id: Uuid,
         display_name: Option<&str>,
         avatar_path: Option<&str>,
         tagline: Option<&str>,
@@ -189,22 +190,22 @@ impl ProfileService {
 
     pub async fn show_online_map(
         &self,
-        user_ids: &[i64],
-    ) -> laravel::Result<HashMap<i64, bool>> {
+        user_ids: &[Uuid],
+    ) -> laravel::Result<HashMap<Uuid, bool>> {
         if user_ids.is_empty() {
             return Ok(HashMap::new());
         }
         let rows = db::table("user_preferences")
             .select(("user_id", "show_online"))
             .filter(col("user_id").is_in(user_ids.to_vec()))
-            .get::<(i64, bool)>()
+            .get::<(Uuid, bool)>()
             .await?;
 
         Ok(rows.into_iter().collect())
     }
 
     /// Đặt mốc "đã xem thông báo" = bây giờ (tạo bản ghi tùy chọn nếu chưa có).
-    pub async fn mark_notices_seen(&self, user_id: i64) -> laravel::Result<()> {
+    pub async fn mark_notices_seen(&self, user_id: Uuid) -> laravel::Result<()> {
         let now = laravel::now();
         let updated = db::table("user_preferences")
             .filter(col("user_id").eq(user_id))
@@ -218,7 +219,7 @@ impl ProfileService {
         Ok(())
     }
 
-    pub async fn set_show_online(&self, user_id: i64, show_online: bool) -> laravel::Result<()> {
+    pub async fn set_show_online(&self, user_id: Uuid, show_online: bool) -> laravel::Result<()> {
         let now = laravel::now();
         let exists = db::table("user_preferences")
             .filter(col("user_id").eq(user_id))
@@ -288,7 +289,7 @@ impl ProfileService {
 
     pub async fn update_profile(
         &self,
-        user_id: i64,
+        user_id: Uuid,
         data: ProfileUpdateData,
     ) -> laravel::Result<UserProfile> {
         let clean_gender = match data.gender.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
@@ -385,7 +386,7 @@ impl ProfileService {
 
     pub async fn update_preferences(
         &self,
-        user_id: i64,
+        user_id: Uuid,
         show_online: Option<bool>,
         locale: Option<&str>,
         settings: Option<Value>,
@@ -439,7 +440,7 @@ impl ProfileService {
 
     pub async fn update_avatar(
         &self,
-        user_id: i64,
+        user_id: Uuid,
         raw_bytes: &[u8],
     ) -> laravel::Result<UserProfile> {
         let previous = self
@@ -556,7 +557,7 @@ pub struct ImageChanges {
 
 impl ProfileService {
     /// Áp dụng thay đổi ảnh như bản PHP: ảnh mới thay ảnh cũ (tệp cũ bị xóa khỏi đĩa); chọn ô phụ làm ảnh chính thì hoán đổi với ảnh chính.
-    pub async fn apply_images(&self, user_id: i64, changes: ImageChanges) -> laravel::Result<()> {
+    pub async fn apply_images(&self, user_id: Uuid, changes: ImageChanges) -> laravel::Result<()> {
         let profile = self.find_profile(user_id).await?;
         let mut old_files: Vec<String> = Vec::new();
         let disk = UserProfile::AVATAR_DISK;
@@ -635,5 +636,40 @@ impl ProfileService {
             let _ = laravel::storage::disk(disk)?.delete(&path).await;
         }
         Ok(())
+    }
+}
+
+impl ProfileService {
+    /// Đổi email và/hoặc tên hiển thị của chính mình (giữ nguyên phần còn lại của hồ sơ).
+    pub async fn update_account(&self, user: &User, name: Option<&str>, email: Option<&str>) -> laravel::Result<()> {
+        let now = laravel::now();
+        if let Some(email) = email {
+            let clean = crate::modules::auth::service::AuthService::validate_email(email)?;
+            if clean != user.email {
+                let taken = db::table("users").filter(col("email").eq(&clean) & col("id").ne(user.id)).exists().await?;
+                if taken {
+                    return Err(InvalidInput::new().with("email", "Email đã được sử dụng.").into());
+                }
+                db::table("users").filter(col("id").eq(user.id)).update(values! { email: clean.as_str(), updated_at: &now }).await?;
+            }
+        }
+        if let Some(name) = name {
+            let name = name.trim();
+            if name.is_empty() {
+                return Err(InvalidInput::new().with("name", "Tên hiển thị không được để trống.").into());
+            }
+            let exists = db::table("user_profiles").filter(col("user_id").eq(user.id)).exists().await?;
+            if exists {
+                db::table("user_profiles").filter(col("user_id").eq(user.id)).update(values! { display_name: name, updated_at: &now }).await?;
+            } else {
+                db::table("user_profiles").insert(values! { user_id: user.id, display_name: name, created_at: &now, updated_at: &now }).await?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Thành viên theo tên đăng nhập (không phân biệt hoa thường).
+    pub async fn find_user_by_username(&self, username: &str) -> laravel::Result<Option<User>> {
+        Ok(User::query().filter(col("username").eq(&username.trim().to_ascii_lowercase())).first().await?)
     }
 }

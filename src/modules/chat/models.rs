@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::model::model;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
@@ -8,9 +9,9 @@ use crate::support::audibles::{self, AudibleSound};
 
 #[model(table = "chat_messages")]
 pub struct ChatMessage {
-    pub id: i64,
-    pub sender_id: i64,
-    pub recipient_id: i64,
+    pub id: Uuid,
+    pub sender_id: Uuid,
+    pub recipient_id: Uuid,
     #[column("type")]
     #[serde(rename = "type")]
     #[default]
@@ -48,7 +49,7 @@ pub struct ChatPersonDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ChatMessageDto {
-    pub id: i64,
+    pub id: Uuid,
     pub from: String,
     pub to: String,
     #[serde(rename = "type")]
@@ -65,7 +66,7 @@ pub struct ChatMessageDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ChatFriendDto {
-    pub id: i64,
+    pub id: Uuid,
     #[serde(flatten)]
     pub person: ChatPersonDto,
     pub online: bool,

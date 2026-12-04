@@ -5,7 +5,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
         "ALTER TABLE blogs
          ADD COLUMN layout_preset VARCHAR(40) NOT NULL DEFAULT '3col_narrow_wide_narrow',
          ADD COLUMN layout_schema JSONB,
-         ADD COLUMN active_theme_id BIGINT,
+         ADD COLUMN active_theme_id UUID,
          ADD COLUMN audio_config JSONB,
          ADD COLUMN signature VARCHAR(300),
          ADD COLUMN default_visibility VARCHAR(20) NOT NULL DEFAULT 'public',
@@ -18,9 +18,9 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("blog_themes", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("blog_id")
+                .foreign_uuid("blog_id")
                 .references("blogs")
                 .cascade_on_delete();
             table.string("base_preset_id").length(50).default("classic");
@@ -43,9 +43,9 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("blog_modules", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("blog_id")
+                .foreign_uuid("blog_id")
                 .references("blogs")
                 .cascade_on_delete();
             table.string("module_key").length(64);
@@ -62,9 +62,9 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("layout_revisions", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("blog_id")
+                .foreign_uuid("blog_id")
                 .references("blogs")
                 .cascade_on_delete();
             table.string("layout_preset").length(40);
@@ -76,13 +76,13 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("favorite_blogs", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("blog_id")
+                .foreign_uuid("blog_id")
                 .references("blogs")
                 .cascade_on_delete();
             table
-                .foreign_id("target_blog_id")
+                .foreign_uuid("target_blog_id")
                 .references("blogs")
                 .cascade_on_delete();
             table.string("note").length(160).nullable();
@@ -101,9 +101,9 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("blog_daily_stats", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("blog_id")
+                .foreign_uuid("blog_id")
                 .references("blogs")
                 .cascade_on_delete();
             table.date("day");
@@ -114,12 +114,12 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("blog_reports", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("blog_id")
+                .foreign_uuid("blog_id")
                 .references("blogs")
                 .cascade_on_delete();
-            table.big_integer("reporter_id").nullable();
+            table.uuid("reporter_id").nullable();
             table.string("reason").length(60);
             table.text("details").nullable();
             table.string("status").length(24).default("open");

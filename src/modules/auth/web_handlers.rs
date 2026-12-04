@@ -1,5 +1,4 @@
 use laravel::auth::{Auth, Authenticated};
-use laravel::db::col;
 use laravel::hash::Password;
 use laravel::http::{IntoResponse, Redirect, StatusCode};
 use laravel::prelude::*;
@@ -322,10 +321,7 @@ pub async fn google_callback(
     let user = match linked {
         Some(user) => user,
         None => {
-            if let Some(existing) = User::query()
-                .filter(col("email").eq(&profile.email))
-                .first()
-                .await?
+            if let Some(existing) = service.find_user_by_email(&profile.email).await?
             {
                 // Security invariant: never auto-link to an unverified account or one that already has a Google identity.
                 if existing.email_verified_at.is_none()

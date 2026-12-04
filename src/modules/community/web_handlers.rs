@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::auth::{Auth, Authenticated};
 use laravel::http::Query;
 use laravel::prelude::*;
@@ -124,7 +125,7 @@ pub async fn groups_show(
 }
 
 pub async fn groups_topic(
-    Params((slug, id)): Params<(String, i64)>,
+    Params((slug, id)): Params<(String, Uuid)>,
     auth: Auth<User>,
     request: Request,
 ) -> laravel::Result<Response> {
@@ -263,7 +264,7 @@ pub async fn topic_create(
 
 pub async fn topic_reply(
     Authenticated(user): Authenticated<User>,
-    Params((slug, id)): Params<(String, i64)>,
+    Params((slug, id)): Params<(String, Uuid)>,
     session: Session,
     request: Request,
 ) -> laravel::Result<Response> {
@@ -275,7 +276,7 @@ pub async fn topic_reply(
 
 pub async fn topic_delete(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
     session: Session,
 ) -> laravel::Result<Response> {
     groups::delete_topic(id, &user).await?;
@@ -285,7 +286,7 @@ pub async fn topic_delete(
 
 pub async fn reply_delete(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
     session: Session,
 ) -> laravel::Result<Response> {
     groups::delete_reply(id, &user).await?;
@@ -306,7 +307,7 @@ pub async fn review_create(
 
 pub async fn review_delete(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
     session: Session,
 ) -> laravel::Result<Response> {
     reviews::delete_review(id, &user).await?;

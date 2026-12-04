@@ -2,7 +2,6 @@
 //! Form gửi bằng `fetch` (Accept: application/json, `_method` PUT trong FormData) rồi chuyển về trang; lỗi trả 422 `{errors}`
 //! cho `UserForms.ts` hiển thị. Gửi form thường (không JS) thì chuyển hướng về trang kèm thông báo/lỗi.
 use laravel::auth::Authenticated;
-use laravel::db::{self, col, values};
 use laravel::http::{IntoResponse, Json, Redirect};
 use laravel::prelude::*;
 use laravel::validation::InvalidInput;
@@ -63,31 +62,7 @@ pub async fn update(Authenticated(user): Authenticated<User>, session: Session, 
     if input.name.is_none() && input.email.is_none() {
         return Err(InvalidInput::new().with("name", "Vui lòng nhập tên hoặc email.").into());
     }
-    let now = laravel::now();
-
-    if let Some(email) = input.email.as_deref() {
-        let clean = AuthService::validate_email(email)?;
-        if clean != user.email {
-            let taken = db::table("users").filter(col("email").eq(&clean) & col("id").ne(user.id)).exists().await?;
-            if taken {
-                return Err(InvalidInput::new().with("email", "Email đã được sử dụng.").into());
-            }
-            db::table("users").filter(col("id").eq(user.id)).update(values! { email: clean.as_str(), updated_at: &now }).await?;
-        }
-    }
-    if let Some(name) = input.name.as_deref() {
-        let name = name.trim();
-        if name.is_empty() {
-            return Err(InvalidInput::new().with("name", "Tên hiển thị không được để trống.").into());
-        }
-        // chỉ đổi tên hiển thị, giữ nguyên phần còn lại của hồ sơ
-        let exists = db::table("user_profiles").filter(col("user_id").eq(user.id)).exists().await?;
-        if exists {
-            db::table("user_profiles").filter(col("user_id").eq(user.id)).update(values! { display_name: name, updated_at: &now }).await?;
-        } else {
-            db::table("user_profiles").insert(values! { user_id: user.id, display_name: name, created_at: &now, updated_at: &now }).await?;
-        }
-    }
+    ProfileService::new().update_account(&user, input.name.as_deref(), input.email.as_deref()).await?;
     Ok(done(&request, &session, "Đã cập nhật tài khoản."))
 }
 

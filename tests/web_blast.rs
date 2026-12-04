@@ -32,7 +32,7 @@ async fn xem_tra_loi_xoa_va_chan(app: Application) -> laravel::Result<()> {
     let ke_xau = register(&app, "bl_xau").await;
 
     app.post("/blast").with_cookies_from(&chu).form([("content", "Trời <b>đẹp</b> quá"), ("mood_type", "yell"), ("icon", "star")]).await.assert_redirect();
-    let id = app.get("/").with_cookies_from(&chu).header("x-saola-client", "2").await.json()["data"]["latestBlast"]["url"].as_str().unwrap().trim_start_matches("/blast/").parse::<i64>().unwrap();
+    let id = app.get("/").with_cookies_from(&chu).header("x-saola-client", "2").await.json()["data"]["latestBlast"]["url"].as_str().unwrap().trim_start_matches("/blast/").to_owned();
 
     // khách chưa đăng nhập xem được (server render), thấy mood + nội dung thoát HTML, không có ô trả lời
     let trang = app.get(&format!("/blast/{id}")).header("accept", "text/html").await;
@@ -49,7 +49,7 @@ async fn xem_tra_loi_xoa_va_chan(app: Application) -> laravel::Result<()> {
     app.post(&format!("/blast/{id}/tra-loi")).with_cookies_from(&khach).form([("content", "")]).await.assert_redirect();
     let env = app.get(&format!("/blast/{id}")).with_cookies_from(&khach).header("x-saola-client", "2").await;
     env.assert_json_path("view", "web.modules.blast.show").assert_json_count_at("data.replies", 1).assert_json_path("data.canReply", true).assert_json_path("data.replies.0.can_delete", true);
-    let reply_id = env.json()["data"]["replies"][0]["id"].as_i64().unwrap();
+    let reply_id = env.json()["data"]["replies"][0]["id"].as_str().unwrap().to_owned();
     let ht = app.get(&format!("/blast/{id}")).with_cookies_from(&khach).header("accept", "text/html").await;
     assert!(plain(&ht).contains("Đồng ý &lt;i&gt;luôn&lt;/i&gt;"));
 

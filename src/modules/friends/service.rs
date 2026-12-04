@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 use laravel::db::{self, col, values};
@@ -41,8 +42,8 @@ impl FriendService {
 
     pub async fn find_between(
         &self,
-        user_a_id: i64,
-        user_b_id: i64,
+        user_a_id: Uuid,
+        user_b_id: Uuid,
     ) -> laravel::Result<Option<Friendship>> {
         Friendship::query()
             .filter(
@@ -53,7 +54,7 @@ impl FriendService {
             .await
     }
 
-    pub async fn are_friends(&self, user_a_id: i64, user_b_id: i64) -> laravel::Result<bool> {
+    pub async fn are_friends(&self, user_a_id: Uuid, user_b_id: Uuid) -> laravel::Result<bool> {
         if user_a_id == user_b_id || self.blocks.is_blocked_between(user_a_id, user_b_id).await? {
             return Ok(false);
         }
@@ -68,14 +69,14 @@ impl FriendService {
             .await
     }
 
-    pub async fn friend_ids(&self, user_id: i64) -> laravel::Result<Vec<i64>> {
-        let hidden: HashSet<i64> = self.blocks.hidden_ids(user_id).await?.into_iter().collect();
+    pub async fn friend_ids(&self, user_id: Uuid) -> laravel::Result<Vec<Uuid>> {
+        let hidden: HashSet<Uuid> = self.blocks.hidden_ids(user_id).await?.into_iter().collect();
 
         let rows = db::table("friendships")
             .select(("requester_id", "addressee_id"))
             .filter(col("status").eq(Friendship::STATUS_ACCEPTED))
             .filter(col("requester_id").eq(user_id) | col("addressee_id").eq(user_id))
-            .get::<(i64, i64)>()
+            .get::<(Uuid, Uuid)>()
             .await?;
 
         let mut ids = BTreeSet::new();
@@ -90,8 +91,8 @@ impl FriendService {
 
     pub async fn relationship_status(
         &self,
-        viewer_id: Option<i64>,
-        target_id: i64,
+        viewer_id: Option<Uuid>,
+        target_id: Uuid,
     ) -> laravel::Result<RelationshipStatusDto> {
         let Some(me_id) = viewer_id else {
             return Ok(RelationshipStatusDto {
@@ -157,8 +158,8 @@ impl FriendService {
 
     pub async fn send_request(
         &self,
-        requester_id: i64,
-        addressee_id: i64,
+        requester_id: Uuid,
+        addressee_id: Uuid,
     ) -> laravel::Result<Friendship> {
         if requester_id == addressee_id {
             return Err(InvalidInput::new()
@@ -190,8 +191,8 @@ impl FriendService {
 
     pub async fn accept_request(
         &self,
-        actor_id: i64,
-        friendship_id: i64,
+        actor_id: Uuid,
+        friendship_id: Uuid,
     ) -> laravel::Result<Friendship> {
         let friendship = Friendship::find(friendship_id)
             .await?
@@ -228,7 +229,7 @@ impl FriendService {
         Friendship::find_or_fail(friendship.id).await
     }
 
-    pub async fn remove_friendship(&self, actor_id: i64, friendship_id: i64) -> laravel::Result<()> {
+    pub async fn remove_friendship(&self, actor_id: Uuid, friendship_id: Uuid) -> laravel::Result<()> {
         let Some(friendship) = Friendship::find(friendship_id).await? else {
             return Err(laravel::abort(404));
         };
@@ -265,8 +266,8 @@ impl FriendService {
 
     pub async fn set_circle(
         &self,
-        user_id: i64,
-        friend_id: i64,
+        user_id: Uuid,
+        friend_id: Uuid,
         circle: Option<&str>,
     ) -> laravel::Result<Option<String>> {
         db::transaction(async |tx| {
@@ -287,7 +288,7 @@ impl FriendService {
             .await?;
 
         let blocked_ids = self.blocks.blocked_ids(me.id).await?;
-        let hidden: HashSet<i64> = self.blocks.hidden_ids(me.id).await?.into_iter().collect();
+        let hidden: HashSet<Uuid> = self.blocks.hidden_ids(me.id).await?.into_iter().collect();
         let circles = self.blocks.circles_map(me.id).await?;
 
         let mut needed_ids = BTreeSet::new();
@@ -305,8 +306,8 @@ impl FriendService {
             needed_ids.insert(*id);
         }
 
-        let all_ids: Vec<i64> = needed_ids.into_iter().collect();
-        let users_map: HashMap<i64, User> = if all_ids.is_empty() {
+        let all_ids: Vec<Uuid> = needed_ids.into_iter().collect();
+        let users_map: HashMap<Uuid, User> = if all_ids.is_empty() {
             HashMap::new()
         } else {
             User::query()

@@ -31,7 +31,7 @@ async fn trang_chat_chi_cho_thanh_vien_va_nhan_tin_qua_phien_web(app: Applicatio
     // kết bạn (Bình gửi, An chấp nhận)
     let token = app.post("/api/auth/login").json(json!({ "login": "ct_binh", "password": "secret123", "device": "web" })).await.json()["data"]["token"].as_str().unwrap().to_owned();
     app.post("/api/friends/ct_an/request").header("authorization", &format!("Bearer {token}")).await.assert_status(201);
-    let req_id = app.get("/ban-be").with_cookies_from(&an).header("x-saola-client", "2").await.json()["data"]["incoming"][0]["id"].as_i64().unwrap();
+    let req_id = app.get("/ban-be").with_cookies_from(&an).header("x-saola-client", "2").await.json()["data"]["incoming"][0]["id"].as_str().unwrap().to_owned();
     app.post(&format!("/ban-be/{req_id}/chap-nhan")).with_cookies_from(&an).await.assert_redirect();
 
     // danh sách bạn của An chỉ có Bình
@@ -43,7 +43,7 @@ async fn trang_chat_chi_cho_thanh_vien_va_nhan_tin_qua_phien_web(app: Applicatio
     app.get("/tin-nhan/du-lieu/unread").with_cookies_from(&binh).header("accept", "application/json").await.assert_json_path("data.unread", 1);
     let lich_su = app.get("/tin-nhan/du-lieu/friends/ct_an/messages").with_cookies_from(&binh).header("accept", "application/json").await;
     lich_su.assert_json_count_at("data", 1).assert_json_path("data.0.from", "ct_an").assert_json_path("data.0.body", "Chào <b>Bình</b>");
-    let last = lich_su.json()["data"][0]["id"].as_i64().unwrap();
+    let last = lich_su.json()["data"][0]["id"].as_str().unwrap().to_owned();
     app.post("/tin-nhan/du-lieu/friends/ct_an/read").with_cookies_from(&binh).json(json!({ "up_to": last })).await.assert_ok();
     app.get("/tin-nhan/du-lieu/unread").with_cookies_from(&binh).header("accept", "application/json").await.assert_json_path("data.unread", 0);
 

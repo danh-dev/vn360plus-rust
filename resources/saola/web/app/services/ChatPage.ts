@@ -8,8 +8,8 @@ import audibles from './audibles.json';
 import { fitSide } from './ImageShrink';
 import { showUnread } from './UnreadBadge';
 
-export type ChatMessage = { id: number; from: string; to: string; type: string; body: string; sound?: { id: string; name: string; url: string }; image?: { width: number; height: number }; sent_at: string; read_at: string | null };
-type Friend = { id: number; username: string; name: string; avatar_url: string; status: string; online: boolean; unread: number; last_message: ChatMessage | null };
+export type ChatMessage = { id: string; from: string; to: string; type: string; body: string; sound?: { id: string; name: string; url: string }; image?: { width: number; height: number }; sent_at: string; read_at: string | null };
+type Friend = { id: string; username: string; name: string; avatar_url: string; status: string; online: boolean; unread: number; last_message: ChatMessage | null };
 
 const BASE = '/tin-nhan/du-lieu/friends';
 const FACES = new Map<string, number>();
@@ -33,12 +33,12 @@ const MAX_QUEUE = 10;
  * Mốc `after` cho lần hỏi kế: lùi tới tin mình gửi mà bạn chưa xem (để cập nhật «Đã xem»),
  * nhưng không lùi quá 40 tin, vì máy chủ chỉ trả 50 tin một lần.
  */
-export function pollCursor(messages: ChatMessage[], me: string): number {
-    if (!messages.length) return 0;
-    const unseen = messages.find((m) => m.from === me && !m.read_at);
-    const last = messages[messages.length - 1].id;
-    const floor = messages[messages.length - 40]?.id ?? 0;
-    return unseen ? Math.max(unseen.id - 1, floor) : last;
+export function pollCursor(messages: ChatMessage[], me: string): string | null {
+    if (!messages.length) return null;
+    const unseen = messages.findIndex((m) => m.from === me && !m.read_at);
+    if (unseen < 0) return messages[messages.length - 1].id;
+    const from = Math.max(unseen, messages.length - 40);
+    return from > 0 ? messages[from - 1].id : null;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
@@ -141,7 +141,7 @@ export function mountChatPage(): void {
     let unreadElsewhere: number | null = null;
     let friends: Friend[] = [];
     let active = '';
-    let messages = new Map<number, ChatMessage>();
+    let messages = new Map<string, ChatMessage>();
     let hasOlder = false;
     let sending = false;
     let polling = false;
@@ -247,7 +247,7 @@ export function mountChatPage(): void {
         for (const icon of win.querySelectorAll('[data-chat-status]')) icon.classList.toggle('is-online', friend.online);
     }
 
-    const ordered = () => [...messages.values()].sort((a, b) => a.id - b.id);
+    const ordered = () => [...messages.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
     function renderFriends(): void {
         const query = search.value.trim().toLowerCase();
@@ -498,7 +498,8 @@ export function mountChatPage(): void {
             const username = active;
             if (username) {
                 const before = JSON.stringify(ordered());
-                const fresh = merge(await api<ChatMessage[]>(`/${encodeURIComponent(username)}/messages?after=${pollCursor(ordered(), me)}`));
+                const cursor = pollCursor(ordered(), me);
+                const fresh = merge(await api<ChatMessage[]>(`/${encodeURIComponent(username)}/messages${cursor ? `?after=${cursor}` : ''}`));
                 if (active === username) {
                     if (JSON.stringify(ordered()) !== before) renderLog(false);
                     announce(fresh);
@@ -587,7 +588,7 @@ export function mountChatPage(): void {
     renderLog(false);
     loadFriends()
         .then(() => {
-            const id = Number(location.pathname.match(/^\/tin-nhan\/(\d+)$/)?.[1] ?? 0);
+            const id = location.pathname.match(/^\/tin-nhan\/([0-9a-f-]{36})$/)?.[1] ?? '';
             const wanted = id ? friends.find((f) => f.id === id)?.username : new URLSearchParams(location.search).get('voi');
             if (wanted) void open(wanted);
             else if (id) setAddress('/tin-nhan'); // không còn là bạn bè, hoặc địa chỉ sai

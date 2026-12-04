@@ -186,9 +186,9 @@ async fn sends_audible_by_id_without_storing_a_file(app: Application) -> laravel
         .assert_json_path("data.body", "♪ Yahoo!")
         .assert_json_path("data.sound.id", "yodel");
 
-    let msg_id = res.json()["data"]["id"].as_i64().unwrap();
+    let msg_id = res.json()["data"]["id"].as_str().unwrap().to_owned();
     let stored = app
-        .scope(async || ChatMessage::find_or_fail(msg_id).await)
+        .scope(async || ChatMessage::find_or_fail(msg_id.parse::<laravel::str::Uuid>().unwrap()).await)
         .await?;
     assert_eq!(stored.body, "yodel");
 
@@ -226,7 +226,7 @@ async fn keeps_chat_images_private_to_the_two_friends(app: Application) -> larav
         .assert_json_path("data.image.height", 960);
 
     let sent_json = res.json();
-    let msg_id = sent_json["data"]["id"].as_i64().unwrap();
+    let msg_id = sent_json["data"]["id"].as_str().unwrap().to_owned();
     assert!(!sent_json.to_string().contains(".webp"));
 
     // Idempotent retry on same client_id returns existing message without storing a duplicate
@@ -237,10 +237,10 @@ async fn keeps_chat_images_private_to_the_two_friends(app: Application) -> larav
         .attach("image", Attachment::from_data(make_jpeg_bytes(100, 100), "a.jpg"))
         .form([("type", "image"), ("client_id", "anh-1")])
         .await;
-    retry.assert_created().assert_json_path("data.id", msg_id);
+    retry.assert_created().assert_json_path("data.id", msg_id.clone());
 
     let saved = app
-        .scope(async || ChatMessage::find_or_fail(msg_id).await)
+        .scope(async || ChatMessage::find_or_fail(msg_id.parse::<laravel::str::Uuid>().unwrap()).await)
         .await?;
     let stored_path = saved.image_meta().expect("image metadata").path;
     assert!(stored_path.starts_with(&format!("chat/{}/", an.id)));
@@ -367,7 +367,7 @@ async fn lets_friends_exchange_messages_and_buzz_once_per_client_id(
         .json(json!({ "body": "<b>chào</b>", "client_id": "c1" }))
         .await;
     first.assert_created();
-    let first_id = first.json()["data"]["id"].as_i64().unwrap();
+    let first_id = first.json()["data"]["id"].as_str().unwrap().to_owned();
 
     // Retry with same client_id returns original message without inserting a second row
     app.post("/api/chat/friends/binh/messages")
@@ -375,7 +375,7 @@ async fn lets_friends_exchange_messages_and_buzz_once_per_client_id(
         .json(json!({ "body": "gửi lại", "client_id": "c1" }))
         .await
         .assert_created()
-        .assert_json_path("data.id", first_id);
+        .assert_json_path("data.id", first_id.clone());
 
     app.post("/api/chat/friends/binh/messages")
         .header("authorization", &format!("Bearer {an_token}"))
@@ -430,22 +430,22 @@ async fn lets_friends_exchange_messages_and_buzz_once_per_client_id(
     assert_eq!(list[0]["body"], "<b>chào</b>");
     assert_eq!(list[1]["type"], "buzz");
 
-    let msg0_id = list[0]["id"].as_i64().unwrap();
-    let msg1_id = list[1]["id"].as_i64().unwrap();
+    let msg0_id = list[0]["id"].as_str().unwrap().to_owned();
+    let msg1_id = list[1]["id"].as_str().unwrap().to_owned();
 
     app.get(&format!("/api/chat/friends/an/messages?after={msg0_id}"))
         .header("authorization", &format!("Bearer {binh_token}"))
         .await
         .assert_ok()
         .assert_json_count_at("data", 1)
-        .assert_json_path("data.0.id", msg1_id);
+        .assert_json_path("data.0.id", msg1_id.clone());
 
     app.get(&format!("/api/chat/friends/an/messages?before={msg1_id}"))
         .header("authorization", &format!("Bearer {binh_token}"))
         .await
         .assert_ok()
         .assert_json_count_at("data", 1)
-        .assert_json_path("data.0.id", msg0_id);
+        .assert_json_path("data.0.id", msg0_id.clone());
 
     app.post("/api/chat/friends/an/read")
         .header("authorization", &format!("Bearer {binh_token}"))

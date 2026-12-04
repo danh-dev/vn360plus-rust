@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::db;
 use laravel::model::model;
 use laravel::time::Timestamp;
@@ -8,8 +9,8 @@ use crate::modules::profile::MemberSummaryDto;
 
 #[model(table = "blogs")]
 pub struct Blog {
-    pub id: i64,
-    pub user_id: i64,
+    pub id: Uuid,
+    pub user_id: Uuid,
     pub slug: String,
     pub title: String,
     pub subtitle: Option<String>,
@@ -20,7 +21,7 @@ pub struct Blog {
     #[default]
     pub layout_preset: String,
     pub layout_schema: Option<Value>,
-    pub active_theme_id: Option<i64>,
+    pub active_theme_id: Option<Uuid>,
     pub audio_config: Option<Value>,
     pub signature: Option<String>,
     #[default]
@@ -33,8 +34,8 @@ pub struct Blog {
 
 #[model(table = "blog_themes")]
 pub struct BlogTheme {
-    pub id: i64,
-    pub blog_id: i64,
+    pub id: Uuid,
+    pub blog_id: Uuid,
     #[default]
     pub base_preset_id: String,
     pub design_tokens: Option<Value>,
@@ -47,8 +48,8 @@ pub struct BlogTheme {
 
 #[derive(Debug, Clone, db::FromRow, Serialize)]
 pub struct BlogModuleRecord {
-    pub id: i64,
-    pub blog_id: i64,
+    pub id: Uuid,
+    pub blog_id: Uuid,
     pub module_key: String,
     pub module_type: String,
     pub title: String,
@@ -61,8 +62,8 @@ pub struct BlogModuleRecord {
 
 #[derive(Debug, Clone, db::FromRow, Serialize)]
 pub struct LayoutRevision {
-    pub id: i64,
-    pub blog_id: i64,
+    pub id: Uuid,
+    pub blog_id: Uuid,
     pub layout_preset: String,
     pub layout_schema: Value,
     pub created_at: Option<Timestamp>,
@@ -70,9 +71,9 @@ pub struct LayoutRevision {
 
 #[derive(Debug, Clone, db::FromRow, Serialize)]
 pub struct FavoriteBlogDto {
-    pub id: i64,
-    pub blog_id: i64,
-    pub target_blog_id: i64,
+    pub id: Uuid,
+    pub blog_id: Uuid,
+    pub target_blog_id: Uuid,
     pub target_slug: String,
     pub target_title: String,
     pub target_username: String,
@@ -83,11 +84,11 @@ pub struct FavoriteBlogDto {
 
 #[derive(Debug, Clone, db::FromRow, Serialize)]
 pub struct BlogReportDto {
-    pub id: i64,
-    pub blog_id: i64,
+    pub id: Uuid,
+    pub blog_id: Uuid,
     pub blog_slug: String,
     pub blog_title: String,
-    pub reporter_id: Option<i64>,
+    pub reporter_id: Option<Uuid>,
     pub reporter_username: Option<String>,
     pub reason: String,
     pub details: Option<String>,
@@ -98,8 +99,8 @@ pub struct BlogReportDto {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct BlogThemeDto {
-    pub id: i64,
-    pub blog_id: i64,
+    pub id: Uuid,
+    pub blog_id: Uuid,
     pub base_preset_id: String,
     pub design_tokens: Value,
     pub raw_custom_css: String,
@@ -132,8 +133,8 @@ pub struct PortalSnapshotDto {
 
 #[derive(Debug, Clone, db::FromRow, Serialize)]
 pub struct Folder {
-    pub id: i64,
-    pub blog_id: i64,
+    pub id: Uuid,
+    pub blog_id: Uuid,
     pub name: String,
     pub slug: String,
     pub description: Option<String>,
@@ -144,16 +145,16 @@ pub struct Folder {
 
 #[derive(Debug, Clone, db::FromRow, Serialize)]
 pub struct Tag {
-    pub id: i64,
+    pub id: Uuid,
     pub name: String,
     pub slug: String,
 }
 
 #[derive(Debug, Clone, db::FromRow, Serialize)]
 pub struct PostSummary {
-    pub id: i64,
-    pub author_id: i64,
-    pub folder_id: Option<i64>,
+    pub id: Uuid,
+    pub author_id: Uuid,
+    pub folder_id: Option<Uuid>,
     pub title: String,
     pub slug: String,
     pub excerpt: String,
@@ -167,7 +168,7 @@ pub struct PostSummary {
 /// Thư mục kèm số bài người xem được thấy.
 #[derive(Debug, Clone, Serialize)]
 pub struct FolderCount {
-    pub id: i64,
+    pub id: Uuid,
     pub name: String,
     pub slug: String,
     pub count: u64,
@@ -175,11 +176,11 @@ pub struct FolderCount {
 
 #[derive(Debug, Clone, db::FromRow, Serialize)]
 pub struct PostDetail {
-    pub id: i64,
-    pub blog_id: i64,
-    pub author_id: i64,
-    pub folder_id: Option<i64>,
-    pub quoted_post_id: Option<i64>,
+    pub id: Uuid,
+    pub blog_id: Uuid,
+    pub author_id: Uuid,
+    pub folder_id: Option<Uuid>,
+    pub quoted_post_id: Option<Uuid>,
     pub title: String,
     pub slug: String,
     pub excerpt: String,
@@ -201,10 +202,10 @@ pub struct LinkedPost {
 
 #[derive(Debug, Clone, db::FromRow)]
 pub struct CommentRecord {
-    pub id: i64,
-    pub post_id: i64,
-    pub parent_id: Option<i64>,
-    pub author_id: i64,
+    pub id: Uuid,
+    pub post_id: Uuid,
+    pub parent_id: Option<Uuid>,
+    pub author_id: Uuid,
     pub body: String,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
@@ -213,10 +214,10 @@ pub struct CommentRecord {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct CommentDto {
-    pub id: i64,
-    pub post_id: i64,
-    pub parent_id: Option<i64>,
-    pub author_id: i64,
+    pub id: Uuid,
+    pub post_id: Uuid,
+    pub parent_id: Option<Uuid>,
+    pub author_id: Uuid,
     pub body: String,
     pub author: Option<MemberSummaryDto>,
     pub created_at: Timestamp,
@@ -225,9 +226,9 @@ pub struct CommentDto {
 
 #[derive(Debug, Clone, db::FromRow)]
 pub struct GuestbookEntry {
-    pub id: i64,
-    pub blog_id: i64,
-    pub author_id: i64,
+    pub id: Uuid,
+    pub blog_id: Uuid,
+    pub author_id: Uuid,
     pub body: String,
     pub is_private: bool,
     pub created_at: Timestamp,
@@ -236,9 +237,9 @@ pub struct GuestbookEntry {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct GuestbookEntryDto {
-    pub id: i64,
-    pub blog_id: i64,
-    pub author_id: i64,
+    pub id: Uuid,
+    pub blog_id: Uuid,
+    pub author_id: Uuid,
     pub body: String,
     pub is_private: bool,
     pub author: Option<MemberSummaryDto>,

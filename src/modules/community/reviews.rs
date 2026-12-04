@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use std::collections::HashSet;
 
 use laravel::db::{self, col, values};
@@ -73,7 +74,7 @@ pub async fn list_reviews(
         query = query.filter(Review::author_id.eq(author.id));
     }
 
-    let hidden: HashSet<i64> = match viewer {
+    let hidden: HashSet<Uuid> = match viewer {
         Some(v) => BlockService::new()
             .hidden_ids(v.id)
             .await?
@@ -88,7 +89,7 @@ pub async fn list_reviews(
         .filter(|r| !hidden.contains(&r.author_id))
         .collect();
 
-    let author_ids: Vec<i64> = visible.iter().map(|r| r.author_id).collect();
+    let author_ids: Vec<Uuid> = visible.iter().map(|r| r.author_id).collect();
     let members = ProfileService::new().members_map(&author_ids, origin).await?;
     let moderates = match viewer {
         Some(v) => can_moderate_community(v).await?,
@@ -144,9 +145,11 @@ pub async fn create_review(
     }
 
     let now = laravel::now();
-    let id = db::table("reviews")
-        .insert_get_id(
+    let id = laravel::str::uuid7();
+    db::table("reviews")
+        .insert(
             values! {
+            id: id,
                 author_id: author.id,
                 kind: &clean_kind,
                 title: clean_title,
@@ -155,7 +158,6 @@ pub async fn create_review(
                 created_at: &now,
                 updated_at: &now,
             },
-            "id",
         )
         .await?;
 
@@ -177,7 +179,7 @@ pub async fn create_review(
     })
 }
 
-pub async fn delete_review(review_id: i64, actor: &User) -> laravel::Result<()> {
+pub async fn delete_review(review_id: Uuid, actor: &User) -> laravel::Result<()> {
     let review = Review::find(review_id)
         .await?
         .ok_or_else(|| laravel::abort(404))?;

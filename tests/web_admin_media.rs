@@ -29,7 +29,7 @@ async fn make_admin(username: &str, ops: &[Operation]) -> laravel::Result<()> {
         }
         mgr.grant_permissions(role.id, "admin", &module, &list).await?;
     }
-    let id = laravel::db::table("users").select(("id",)).filter(laravel::db::col("username").eq(username)).first::<(i64,)>().await?.unwrap().0;
+    let id = laravel::db::table("users").select(("id",)).filter(laravel::db::col("username").eq(username)).first::<(laravel::str::Uuid,)>().await?.unwrap().0;
     mgr.assign_roles(&User::find_or_fail(id).await?, &[RoleRef::from(&role)]).await?;
     Ok(())
 }
@@ -49,7 +49,7 @@ async fn thu_vien_media_tai_sua_thung_rac(app: Application) -> laravel::Result<(
         let role = mgr.create_role("Chỉ vào", None).await?;
         mgr.register_permission(&PermissionRequirement::new("admin", [] as [&str; 0], Operation::Access).unwrap(), None).await?;
         mgr.grant_permissions(role.id, "admin", &[], &[Operation::Access]).await?;
-        let id = laravel::db::table("users").select(("id",)).filter(laravel::db::col("username").eq("md_xem")).first::<(i64,)>().await?.unwrap().0;
+        let id = laravel::db::table("users").select(("id",)).filter(laravel::db::col("username").eq("md_xem")).first::<(laravel::str::Uuid,)>().await?.unwrap().0;
         mgr.assign_roles(&User::find_or_fail(id).await?, &[RoleRef::from(&role)]).await?;
         Ok::<_, laravel::Error>(())
     })

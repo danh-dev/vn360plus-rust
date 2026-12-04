@@ -144,7 +144,7 @@ pub async fn download_app(Params(slug): Params<String>, auth: Auth<User>, reques
 pub async fn notices(Authenticated(user): Authenticated<User>, request: Request) -> laravel::Result<Response> {
     let origin = request.origin();
     let seen = ProfileService::new().find_preferences(user.id).await?.and_then(|p| p.notices_seen_at);
-    let blog = laravel::db::table("blogs").select(("id", "slug")).filter(laravel::db::col("user_id").eq(user.id)).first::<(i64, String)>().await?;
+    let blog = crate::modules::blog::write_service::blog_slug_of(user.id).await?;
     let home = format!("/{}", blog.as_ref().map(|b| b.1.clone()).unwrap_or_else(|| user.username.clone()));
     let items = web_home::activity(&user, blog.as_ref().map(|b| (b.0, home.as_str())), &origin, 40, false, seen).await?;
     ProfileService::new().mark_notices_seen(user.id).await?;

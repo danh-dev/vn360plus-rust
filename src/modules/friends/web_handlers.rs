@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::auth::Authenticated;
 use laravel::http::Redirect;
 use laravel::prelude::*;
@@ -38,7 +39,7 @@ fn done(session: &Session, message: &str) -> laravel::Result<Response> {
 
 pub async fn accept(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
     session: Session,
 ) -> laravel::Result<Response> {
     FriendService::new().accept_request(user.id, id).await?;
@@ -48,7 +49,7 @@ pub async fn accept(
 /// Hủy kết bạn, từ chối lời mời đến hoặc rút lại lời mời đi: cùng một thao tác `remove_friendship`.
 pub async fn remove(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
     session: Session,
 ) -> laravel::Result<Response> {
     FriendService::new().remove_friendship(user.id, id).await?;

@@ -4,9 +4,9 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
     // Danh sách yêu thích (sách, phim, nhạc, khác): mỗi người tối đa một danh sách mỗi loại.
     tx.schema()
         .create("user_lists", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("user_id")
+                .foreign_uuid("user_id")
                 .references("users")
                 .cascade_on_delete();
             table.string("type").length(20);
@@ -21,13 +21,13 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
     // Lời giới thiệu bạn bè viết cho nhau; `approved_at` trống = chủ hồ sơ chưa duyệt.
     tx.schema()
         .create("testimonials", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("subject_id")
+                .foreign_uuid("subject_id")
                 .references("users")
                 .cascade_on_delete();
             table
-                .foreign_id("author_id")
+                .foreign_uuid("author_id")
                 .references("users")
                 .cascade_on_delete();
             table.string("content").length(600);
@@ -42,13 +42,13 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
     // Ai vừa ghé thăm trang nhà: mỗi cặp (chủ nhà, khách) một dòng, chỉ cập nhật `visited_at`.
     tx.schema()
         .create("profile_visits", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("profile_user_id")
+                .foreign_uuid("profile_user_id")
                 .references("users")
                 .cascade_on_delete();
             table
-                .foreign_id("visitor_id")
+                .foreign_uuid("visitor_id")
                 .references("users")
                 .cascade_on_delete();
             table.timestamp("visited_at");

@@ -1,0 +1,65 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    oldName: string = '',
+    oldEmail: string = '',
+    oldSubject: string = '',
+    oldMessage: string = '',
+    oldCategory: string = '',
+    categories: Record<string, any>[] = []
+)
+@await
+<template>
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Góp ý & liên hệ — ' + __site['general']['website_name'])
+    @section('meta:description', 'Gửi góp ý, đề xuất hoặc báo lỗi để cùng làm VN 360plus tốt hơn.')
+    @block('content')
+        <div class="y360-downloads">
+            <section class="y360-box y360-legal">
+                <div class="y360-box-head"><span>Góp ý & liên hệ</span></div>
+                <div class="y360-box-body">
+                    <p>Bạn có ý kiến, đề xuất tính năng, gặp lỗi hoặc cần liên hệ? Cứ viết ở đây, chúng tôi đọc tất cả.</p>
+                    <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                        <div #foreach="formErrors as err">{{ err }}</div>
+                    </div>
+                    <form method="post" action="/lien-he">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <div class="y360-field" #if="count(authUser) === 0">
+                            <label for="fb-name">Tên của bạn</label>
+                            <input id="fb-name" class="y360-input" type="text" name="name" maxlength="100" value="{{ oldName }}" required autocomplete="name">
+                        </div>
+                        <div class="y360-field" #if="count(authUser) === 0">
+                            <label for="fb-email">Email (để chúng tôi phản hồi)</label>
+                            <input id="fb-email" class="y360-input" type="email" name="email" maxlength="254" value="{{ oldEmail }}" required autocomplete="email">
+                        </div>
+                        <div class="y360-field">
+                            <label for="fb-category">Loại</label>
+                            <select id="fb-category" class="y360-input" name="category">
+                                <option #foreach="categories as c" value="{{ c['value'] }}" selected="{{ oldCategory === c['value'] }}">{{ c['label'] }}</option>
+                            </select>
+                        </div>
+                        <div class="y360-field">
+                            <label for="fb-subject">Tiêu đề</label>
+                            <input id="fb-subject" class="y360-input" type="text" name="subject" maxlength="160" value="{{ oldSubject }}" required>
+                        </div>
+                        <div class="y360-field">
+                            <label for="fb-message">Nội dung</label>
+                            <textarea id="fb-message" class="y360-input" name="message" rows="7" maxlength="4000" required>{{ oldMessage }}</textarea>
+                        </div>
+                        <div style="position:absolute;left:-9999px" aria-hidden="true">
+                            <label for="fb-website">Để trống</label>
+                            <input id="fb-website" type="text" name="website" tabindex="-1" autocomplete="off">
+                        </div>
+                        <div class="y360-auth-actions">
+                            <button type="submit" class="y360-btn">Gửi góp ý</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    @endblock
+</template>

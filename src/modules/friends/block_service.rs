@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use std::collections::{BTreeSet, HashMap};
 
 use laravel::db::{self, col, values};
@@ -16,7 +17,7 @@ impl BlockService {
         Self
     }
 
-    pub async fn block(&self, me_id: i64, other_id: i64) -> laravel::Result<()> {
+    pub async fn block(&self, me_id: Uuid, other_id: Uuid) -> laravel::Result<()> {
         if me_id == other_id {
             return Err(InvalidInput::new()
                 .with("username", "Không thể tự chặn mình.")
@@ -56,7 +57,7 @@ impl BlockService {
         .await
     }
 
-    pub async fn unblock(&self, me_id: i64, other_id: i64) -> laravel::Result<()> {
+    pub async fn unblock(&self, me_id: Uuid, other_id: Uuid) -> laravel::Result<()> {
         db::transaction(async move |tx| {
             lock_pair(tx, me_id, other_id).await?;
             db::table("user_blocks")
@@ -68,14 +69,14 @@ impl BlockService {
         .await
     }
 
-    pub async fn has_blocked(&self, blocker_id: i64, blocked_id: i64) -> laravel::Result<bool> {
+    pub async fn has_blocked(&self, blocker_id: Uuid, blocked_id: Uuid) -> laravel::Result<bool> {
         db::table("user_blocks")
             .filter(col("blocker_id").eq(blocker_id) & col("blocked_id").eq(blocked_id))
             .exists()
             .await
     }
 
-    pub async fn is_blocked_between(&self, a_id: i64, b_id: i64) -> laravel::Result<bool> {
+    pub async fn is_blocked_between(&self, a_id: Uuid, b_id: Uuid) -> laravel::Result<bool> {
         if a_id == b_id {
             return Ok(false);
         }
@@ -89,7 +90,7 @@ impl BlockService {
             .await
     }
 
-    pub async fn refuse_if_blocked(&self, a_id: i64, b_id: i64) -> laravel::Result<()> {
+    pub async fn refuse_if_blocked(&self, a_id: Uuid, b_id: Uuid) -> laravel::Result<()> {
         if self.is_blocked_between(a_id, b_id).await? {
             return Err(laravel::abort(403));
         }
@@ -97,11 +98,11 @@ impl BlockService {
     }
 
     /// Union of user IDs that `me_id` blocked or was blocked by.
-    pub async fn hidden_ids(&self, me_id: i64) -> laravel::Result<Vec<i64>> {
+    pub async fn hidden_ids(&self, me_id: Uuid) -> laravel::Result<Vec<Uuid>> {
         let rows = db::table("user_blocks")
             .select(("blocker_id", "blocked_id"))
             .filter(col("blocker_id").eq(me_id) | col("blocked_id").eq(me_id))
-            .get::<(i64, i64)>()
+            .get::<(Uuid, Uuid)>()
             .await?;
 
         let mut ids = BTreeSet::new();
@@ -116,17 +117,17 @@ impl BlockService {
     }
 
     /// User IDs blocked by `me_id`.
-    pub async fn blocked_ids(&self, me_id: i64) -> laravel::Result<Vec<i64>> {
+    pub async fn blocked_ids(&self, me_id: Uuid) -> laravel::Result<Vec<Uuid>> {
         db::table("user_blocks")
             .filter(col("blocker_id").eq(me_id))
-            .pluck::<i64>("blocked_id")
+            .pluck::<Uuid>("blocked_id")
             .await
     }
 
     pub(super) async fn set_circle(
         &self,
-        me_id: i64,
-        friend_id: i64,
+        me_id: Uuid,
+        friend_id: Uuid,
         circle: Option<&str>,
     ) -> laravel::Result<Option<String>> {
         let clean = circle.map(str::trim).filter(|s| !s.is_empty());
@@ -162,17 +163,17 @@ impl BlockService {
         Ok(Some(value.to_owned()))
     }
 
-    pub async fn circles_map(&self, me_id: i64) -> laravel::Result<HashMap<i64, String>> {
+    pub async fn circles_map(&self, me_id: Uuid) -> laravel::Result<HashMap<Uuid, String>> {
         let rows = db::table("friend_circles")
             .select(("friend_id", "circle"))
             .filter(col("user_id").eq(me_id))
-            .get::<(i64, String)>()
+            .get::<(Uuid, String)>()
             .await?;
 
         Ok(rows.into_iter().collect())
     }
 
-    pub async fn circle_of(&self, owner_id: i64, friend_id: i64) -> laravel::Result<Option<String>> {
+    pub async fn circle_of(&self, owner_id: Uuid, friend_id: Uuid) -> laravel::Result<Option<String>> {
         db::table("friend_circles")
             .filter(col("user_id").eq(owner_id) & col("friend_id").eq(friend_id))
             .value::<String>("circle")

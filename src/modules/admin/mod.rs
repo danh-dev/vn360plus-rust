@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::auth::Authenticate;
 use laravel::http::middleware::{LimitBody, Throttle};
 use laravel::http::{Middleware, Next, Request, Response};
@@ -112,6 +113,10 @@ pub fn permission_registry() -> RoutePermissionRegistry {
             m.route("api.admin.reports.index", &["GET"], &[Operation::Read]);
             m.route("api.admin.reports.update", &["PUT"], &[Operation::Update]);
         });
+        ctx.module("feedback", &[], |m| {
+            m.route("api.admin.feedback.index", &["GET"], &[Operation::Read]);
+            m.route("api.admin.feedback.update", &["PUT"], &[Operation::Update]);
+        });
         ctx.module("community", &[], |m| {
             m.route("api.admin.community.index", &["GET"], &[Operation::Read]);
             m.route(
@@ -162,7 +167,7 @@ async fn check_settings_permission(
 /// Resolves `{subject_id}` parameters in `/api/admin/subjects/{subject_id}/roles` to [`User`].
 pub fn subject_resolver() -> SubjectResolver<User> {
     SubjectResolver::new(|raw_id| async move {
-        let Ok(id) = raw_id.parse::<i64>() else {
+        let Ok(id) = raw_id.parse::<Uuid>() else {
             return Ok(None);
         };
         User::find(id).await

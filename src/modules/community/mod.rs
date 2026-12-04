@@ -1,3 +1,6 @@
+pub mod dashboard_service;
+pub mod feedback;
+pub mod feedback_service;
 pub mod groups;
 pub mod handlers;
 pub mod home;
@@ -34,6 +37,8 @@ impl SaolaModule for CommunityModule {
                     .name("home");
                 web.get("/tim-kiem", web_home::search_redirect).name("search");
                 web.get("/gioi-thieu", web_static::about).name("about");
+                web.get("/lien-he", feedback::show).name("contact");
+                web.post("/lien-he", feedback::store).middleware(Throttle::per_minute(5).bucket("web-feedback")).name("contact.send");
                 web.get("/dieu-khoan", web_static::terms).name("terms");
                 web.get("/chinh-sach-bao-mat", web_static::privacy).name("privacy");
                 web.get("/tai-ve", web_static::downloads).name("downloads");
@@ -74,6 +79,9 @@ impl SaolaModule for CommunityModule {
             m.get("/home", handlers::community_home)
                 .middleware(Throttle::per_minute(120).bucket("community-home"))
                 .name("home");
+            m.post("/feedback", feedback::api_store)
+                .middleware(Throttle::per_minute(5).bucket("community-feedback"))
+                .name("feedback.create");
             m.get("/search", handlers::search)
                 .middleware(Throttle::per_minute(60).bucket("community-search"))
                 .name("search");

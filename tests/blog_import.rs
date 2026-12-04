@@ -70,13 +70,14 @@ async fn imports_blog_and_serves_legacy_urls_with_visibility_rules(app: Applicat
     tokio::fs::remove_file(&path).await?;
     imported.assert_successful();
 
-    let canonical = format!("/{}/blog/1001-bai-cu", owner.username);
+    let legacy = |n: u64| app::modules::blog::import::legacy_uuid(n);
+    let canonical = format!("/{}/blog/{}-bai-cu", owner.username, legacy(1001));
     app.get("/nhat-ky-cu/blog?folder=di-hoc")
         .await
         .assert_ok()
         .assert_json_count_at("data.posts", 1)
         .assert_json_path("data.posts.0.url", canonical.as_str());
-    app.get(&canonical).await.assert_ok().assert_json_path("data.post.id", 1001);
+    app.get(&canonical).await.assert_ok().assert_json_path("data.post.id", legacy(1001).to_string());
     app.get("/nhat-ky-cu/blog/1001-slug-truoc-day")
         .await
         .assert_ok()
@@ -110,12 +111,11 @@ async fn imports_blog_and_serves_legacy_urls_with_visibility_rules(app: Applicat
         .await
         .assert_not_found();
 
-    let next_folder_id = db::table("folders")
-        .insert_get_id(values! { blog_id: 501, name: "Mới", slug: "moi", created_at: &now, updated_at: &now }, "id")
+    db::table("folders")
+        .insert(values! { id: laravel::str::uuid7(), blog_id: legacy(501), name: "Mới", slug: "moi", created_at: &now, updated_at: &now })
         .await?;
-    assert!(next_folder_id > 602);
 
-    db::table("folders").filter(col("id").eq(601_i64)).delete().await?;
+    db::table("folders").filter(col("id").eq(legacy(601))).delete().await?;
     app.get(&canonical).await.assert_ok().assert_json_path("data.post.folder_name", "");
     Ok(())
 }
@@ -130,10 +130,10 @@ async fn rehearses_exported_php_blog_snapshot(app: Application) -> laravel::Resu
     let posts = snapshot["posts"].as_array().expect("posts array");
     let folders = snapshot["folders"].as_array().expect("folders array");
 
-    let user_ids: std::collections::BTreeSet<i64> = blogs
+    let user_ids: std::collections::BTreeSet<String> = blogs
         .iter()
-        .map(|blog| blog["user_id"].as_i64().unwrap())
-        .chain(posts.iter().map(|post| post["author_id"].as_i64().unwrap()))
+        .map(|blog| app::modules::blog::import::legacy_uuid(blog["user_id"].as_u64().unwrap()).to_string())
+        .chain(posts.iter().map(|post| app::modules::blog::import::legacy_uuid(post["author_id"].as_u64().unwrap()).to_string()))
         .collect();
     let now = laravel::now();
     let password = laravel::hash::make("unused-test-password").await?;
@@ -142,7 +142,7 @@ async fn rehearses_exported_php_blog_snapshot(app: Application) -> laravel::Resu
         let email = format!("{username}@example.test");
         db::table("users")
             .insert(values! {
-                id: id, username: username.as_str(), email: email.as_str(),
+                id: id.parse::<laravel::str::Uuid>().unwrap(), username: username.as_str(), email: email.as_str(),
                 password: password.as_str(), created_at: &now, updated_at: &now,
             })
             .await?;
@@ -161,13 +161,13 @@ async fn rehearses_exported_php_blog_snapshot(app: Application) -> laravel::Resu
            AND posts.published_at <= {now}
          ORDER BY posts.id LIMIT 1"
     )
-    .select_one_as::<(String, i64, String)>()
+    .select_one_as::<(String, laravel::str::Uuid, String)>()
     .await?
     .expect("snapshot contains a published public post");
     app.get(&format!("/{blog_slug}/blog")).await.assert_ok();
     app.get(&format!("/{blog_slug}/blog/{post_id}-{post_slug}"))
         .await
         .assert_ok()
-        .assert_json_path("data.post.id", post_id);
+        .assert_json_path("data.post.id", post_id.clone());
     Ok(())
 }

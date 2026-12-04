@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use std::collections::BTreeSet;
 
 use laravel::db::{self, col, values};
@@ -20,8 +21,8 @@ pub struct CreatePostData {
     pub title: String,
     pub content_html: String,
     pub content_blocks: Option<Value>,
-    pub folder_id: Option<i64>,
-    pub quoted_post_id: Option<i64>,
+    pub folder_id: Option<Uuid>,
+    pub quoted_post_id: Option<Uuid>,
     pub visibility: String,
     pub mood: Option<String>,
     pub allow_comments: bool,
@@ -35,7 +36,7 @@ pub struct UpdatePostData {
     pub title: String,
     pub content_html: String,
     pub content_blocks: Option<Value>,
-    pub folder_id: Option<Option<i64>>,
+    pub folder_id: Option<Option<Uuid>>,
     pub visibility: String,
     pub mood: Option<String>,
     pub allow_comments: bool,
@@ -61,9 +62,11 @@ pub async fn ensure_blog_for_user(user: &User) -> laravel::Result<Blog> {
     let slug = user.username.clone();
     let now = laravel::now();
 
-    let id = db::table("blogs")
-        .insert_get_id(
+    let id = laravel::str::uuid7();
+    db::table("blogs")
+        .insert(
             values! {
+            id: id,
                 user_id: user.id,
                 slug: slug.as_str(),
                 title: title.as_str(),
@@ -73,7 +76,6 @@ pub async fn ensure_blog_for_user(user: &User) -> laravel::Result<Blog> {
                 created_at: &now,
                 updated_at: &now,
             },
-            "id",
         )
         .await?;
 
@@ -147,7 +149,7 @@ pub async fn update_blog(
 // Folders
 // ---------------------------------------------------------------------------
 
-pub async fn list_folders(blog_id: i64) -> laravel::Result<Vec<Folder>> {
+pub async fn list_folders(blog_id: Uuid) -> laravel::Result<Vec<Folder>> {
     db::table("folders")
         .filter(col("blog_id").eq(blog_id))
         .order_by(col("sort_order").asc())
@@ -157,7 +159,7 @@ pub async fn list_folders(blog_id: i64) -> laravel::Result<Vec<Folder>> {
 }
 
 pub async fn create_folder(
-    blog_id: i64,
+    blog_id: Uuid,
     name: &str,
     description: Option<&str>,
     sort_order: Option<i32>,
@@ -175,9 +177,11 @@ pub async fn create_folder(
     let slug = unique_folder_slug(blog_id, &base_slug, None).await?;
     let now = laravel::now();
 
-    let id = db::table("folders")
-        .insert_get_id(
+    let id = laravel::str::uuid7();
+    db::table("folders")
+        .insert(
             values! {
+            id: id,
                 blog_id: blog_id,
                 name: clean_name,
                 slug: slug.as_str(),
@@ -186,7 +190,6 @@ pub async fn create_folder(
                 created_at: &now,
                 updated_at: &now,
             },
-            "id",
         )
         .await?;
 
@@ -198,8 +201,8 @@ pub async fn create_folder(
 }
 
 pub async fn update_folder(
-    blog_id: i64,
-    folder_id: i64,
+    blog_id: Uuid,
+    folder_id: Uuid,
     name: &str,
     description: Option<&str>,
     sort_order: Option<i32>,
@@ -241,7 +244,7 @@ pub async fn update_folder(
         .ok_or_else(|| laravel::Error::msg("Updated folder could not be loaded"))
 }
 
-pub async fn delete_folder(blog_id: i64, folder_id: i64) -> laravel::Result<()> {
+pub async fn delete_folder(blog_id: Uuid, folder_id: Uuid) -> laravel::Result<()> {
     let deleted = db::table("folders")
         .filter(col("id").eq(folder_id) & col("blog_id").eq(blog_id))
         .delete()
@@ -253,9 +256,9 @@ pub async fn delete_folder(blog_id: i64, folder_id: i64) -> laravel::Result<()> 
 }
 
 async fn unique_folder_slug(
-    blog_id: i64,
+    blog_id: Uuid,
     base_slug: &str,
-    exclude_id: Option<i64>,
+    exclude_id: Option<Uuid>,
 ) -> laravel::Result<String> {
     let mut suffix = 1usize;
     loop {
@@ -321,9 +324,11 @@ pub async fn create_post(
 
     let post_id = db::transaction(async move |_tx| {
         let now = laravel::now();
-        let id = db::table("posts")
-            .insert_get_id(
+        let id = laravel::str::uuid7();
+        db::table("posts")
+            .insert(
                 values! {
+                id: id,
                     blog_id: blog_id,
                     author_id: author_id,
                     folder_id: folder_id,
@@ -342,7 +347,6 @@ pub async fn create_post(
                     created_at: &now,
                     updated_at: &now,
                 },
-                "id",
             )
             .await?;
 
@@ -365,7 +369,7 @@ pub async fn create_post(
 
 pub async fn update_post(
     actor: &User,
-    post_id: i64,
+    post_id: Uuid,
     input: UpdatePostData,
 ) -> laravel::Result<(Blog, PostDetail, Vec<Tag>)> {
     let existing = db::table("posts")
@@ -443,7 +447,7 @@ pub async fn update_post(
     Ok((blog, post, tags))
 }
 
-pub async fn delete_post(actor: &User, post_id: i64) -> laravel::Result<()> {
+pub async fn delete_post(actor: &User, post_id: Uuid) -> laravel::Result<()> {
     let existing = db::table("posts")
         .filter(col("id").eq(post_id) & col("deleted_at").is_null())
         .first::<PostDetail>()
@@ -469,9 +473,9 @@ pub async fn delete_post(actor: &User, post_id: i64) -> laravel::Result<()> {
 }
 
 async fn resolve_owned_folder_id(
-    blog_id: i64,
-    folder_id: Option<i64>,
-) -> laravel::Result<Option<i64>> {
+    blog_id: Uuid,
+    folder_id: Option<Uuid>,
+) -> laravel::Result<Option<Uuid>> {
     let Some(fid) = folder_id else {
         return Ok(None);
     };
@@ -485,7 +489,7 @@ async fn resolve_owned_folder_id(
     Ok(Some(fid))
 }
 
-async fn sync_post_tags(post_id: i64, raw_tags: &str) -> laravel::Result<()> {
+async fn sync_post_tags(post_id: Uuid, raw_tags: &str) -> laravel::Result<()> {
     let mut seen_slugs = BTreeSet::new();
     let mut tag_ids = Vec::new();
 
@@ -501,7 +505,7 @@ async fn sync_post_tags(post_id: i64, raw_tags: &str) -> laravel::Result<()> {
 
         let tag_id = if let Some(existing_id) = db::table("tags")
             .filter(col("slug").eq(&slug))
-            .value::<i64>("id")
+            .value::<Uuid>("id")
             .await?
         {
             existing_id
@@ -517,7 +521,7 @@ async fn sync_post_tags(post_id: i64, raw_tags: &str) -> laravel::Result<()> {
                 .await?;
             db::table("tags")
                 .filter(col("slug").eq(&slug))
-                .value::<i64>("id")
+                .value::<Uuid>("id")
                 .await?
                 .ok_or_else(|| laravel::Error::msg("Failed to resolve created tag"))?
         };
@@ -647,4 +651,9 @@ fn embed_for(provider: &str, url: &str) -> Option<String> {
         }
         _ => None,
     }
+}
+
+/// Mã và slug blog của một thành viên (chưa có blog thì `None`; không tự tạo).
+pub async fn blog_slug_of(user_id: Uuid) -> laravel::Result<Option<(Uuid, String)>> {
+    Ok(laravel::db::table("blogs").select(("id", "slug")).filter(laravel::db::col("user_id").eq(user_id)).first::<(Uuid, String)>().await?)
 }

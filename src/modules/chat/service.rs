@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use std::collections::HashMap;
 
 use laravel::db::{self, col, values};
@@ -65,10 +66,10 @@ impl ChatService {
             .filter(col("read_at").is_null())
             .filter(col("sender_id").is_in(ids.clone()))
             .group_by(["sender_id"])
-            .get::<(i64, i64)>()
+            .get::<(Uuid, i64)>()
             .await?;
 
-        let unread_map: HashMap<i64, i64> = unread_rows.into_iter().collect();
+        let unread_map: HashMap<Uuid, i64> = unread_rows.into_iter().collect();
 
         let users = User::query()
             .filter(col("id").is_in(ids.clone()))
@@ -108,8 +109,8 @@ impl ChatService {
         }
 
         rows.sort_by(|a, b| {
-            let a_id = a.last_message.as_ref().map_or(0, |m| m.id);
-            let b_id = b.last_message.as_ref().map_or(0, |m| m.id);
+            let a_id = a.last_message.as_ref().map(|m| m.id);
+            let b_id = b.last_message.as_ref().map(|m| m.id);
             b_id.cmp(&a_id)
         });
 
@@ -134,8 +135,8 @@ impl ChatService {
         &self,
         me: &User,
         friend: &User,
-        before: Option<i64>,
-        after: Option<i64>,
+        before: Option<Uuid>,
+        after: Option<Uuid>,
         limit: u64,
         origin: &str,
     ) -> laravel::Result<Vec<ChatMessageDto>> {
@@ -266,7 +267,7 @@ impl ChatService {
         }
     }
 
-    pub async fn image_path(&self, me: &User, message_id: i64) -> laravel::Result<String> {
+    pub async fn image_path(&self, me: &User, message_id: Uuid) -> laravel::Result<String> {
         let Some(message) = ChatMessage::find(message_id).await? else {
             return Err(laravel::abort(404));
         };
@@ -299,7 +300,7 @@ impl ChatService {
         Ok(meta.path)
     }
 
-    pub async fn mark_read(&self, me: &User, friend: &User, up_to: i64) -> laravel::Result<u64> {
+    pub async fn mark_read(&self, me: &User, friend: &User, up_to: Uuid) -> laravel::Result<u64> {
         let now = laravel::now();
         db::table("chat_messages")
             .filter(col("recipient_id").eq(me.id))
@@ -310,7 +311,7 @@ impl ChatService {
             .await
     }
 
-    fn between_query(&self, a: i64, b: i64) -> laravel::db::Builder<ChatMessage> {
+    fn between_query(&self, a: Uuid, b: Uuid) -> laravel::db::Builder<ChatMessage> {
         ChatMessage::query().filter(
             (col("sender_id").eq(a) & col("recipient_id").eq(b))
                 | (col("sender_id").eq(b) & col("recipient_id").eq(a)),
@@ -319,7 +320,7 @@ impl ChatService {
 
     async fn find_sent_by_client_id(
         &self,
-        sender_id: i64,
+        sender_id: Uuid,
         client_id: Option<&str>,
     ) -> laravel::Result<Option<ChatMessage>> {
         let Some(cid) = client_id.filter(|s| !s.is_empty()) else {

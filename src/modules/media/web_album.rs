@@ -1,5 +1,6 @@
 //! Album ảnh bằng view .sao gốc: trang album (`blog-portal/album`), trang ảnh (`photo`), quản lý album (`album-manage`) và các thao tác ghi
 //! (tải nhiều ảnh, quyền xem từng album, xóa ảnh, bình luận ảnh). Album nhận diện theo TÊN trong form (như bản gốc), theo slug trên URL.
+use laravel::str::Uuid;
 use laravel::auth::{Auth, Authenticated};
 use laravel::http::{IntoResponse, Query, Redirect, UploadedFile};
 use laravel::prelude::*;
@@ -26,26 +27,8 @@ pub struct AlbumQuery {
     pub album: Option<String>,
 }
 
-async fn comment_counts(ids: &[i64]) -> laravel::Result<std::collections::HashMap<i64, i64>> {
-    #[derive(laravel::db::FromRow)]
-    struct Row {
-        media_asset_id: i64,
-        total: i64,
-    }
-    if ids.is_empty() {
-        return Ok(Default::default());
-    }
-    let rows = laravel::db::table("media_comments")
-        .select(("media_asset_id", laravel::db::col("*").count().alias("total")))
-        .filter(laravel::db::col("media_asset_id").is_in(ids.to_vec()))
-        .group_by(["media_asset_id"])
-        .get::<Row>()
-        .await?;
-    Ok(rows.into_iter().map(|r| (r.media_asset_id, r.total)).collect())
-}
-
 /// Ảnh người xem thấy được (mọi album hoặc một album), mới nhất trước.
-async fn visible_photos(username: &str, viewer: Option<i64>, only: Option<&str>, albums: &[MediaAlbumDto], origin: &str) -> laravel::Result<Vec<(MediaAlbumDto, MediaAssetDto)>> {
+async fn visible_photos(username: &str, viewer: Option<Uuid>, only: Option<&str>, albums: &[MediaAlbumDto], origin: &str) -> laravel::Result<Vec<(MediaAlbumDto, MediaAssetDto)>> {
     let mut out = Vec::new();
     for album in albums.iter().filter(|a| a.photo_count > 0 && only.is_none_or(|slug| slug == a.slug)) {
         let (_, assets) = album_service::show_public_album(username, &album.slug, viewer, origin).await?;
@@ -61,7 +44,7 @@ async fn album_data(username: &str, only: Option<&str>, user: Option<&User>, req
     let snapshot = portal_service::public_portal_with(username, viewer, &origin, false).await?;
     let (_blog, _owner, albums) = album_service::list_public_albums(username, viewer).await?;
     let photos = visible_photos(username, viewer, only, &albums, &origin).await?;
-    let counts = comment_counts(&photos.iter().map(|(_, a)| a.id).collect::<Vec<_>>()).await?;
+    let counts = super::comments::counts_for_assets(&photos.iter().map(|(_, a)| a.id).collect::<Vec<_>>()).await?;
     let home = format!("/{}", snapshot.owner.username);
 
     let mut data = web_vm::chrome(&snapshot, user, "album");
@@ -104,7 +87,7 @@ pub async fn album_or_photo(
     request: Request,
 ) -> laravel::Result<Response> {
     let user = auth.user().await?;
-    let photo_id: i64 = key.parse().map_err(|_| laravel::abort(404))?;
+    let photo_id: Uuid = key.parse().map_err(|_| laravel::abort(404))?;
     let viewer = user.as_ref().map(|u| u.id);
     let origin = request.origin();
     let snapshot = portal_service::public_portal_with(&username, viewer, &origin, false).await?;
@@ -214,7 +197,7 @@ pub async fn access(Authenticated(user): Authenticated<User>, session: Session, 
 }
 
 /// DELETE /cai-dat-blog/album/{id} — xóa một ảnh của mình.
-pub async fn delete_photo(Authenticated(user): Authenticated<User>, Params(id): Params<i64>, session: Session) -> laravel::Result<Response> {
+pub async fn delete_photo(Authenticated(user): Authenticated<User>, Params(id): Params<Uuid>, session: Session) -> laravel::Result<Response> {
     asset_service::delete_asset(&user, id).await?;
     session.flash("status", "Đã xóa ảnh.");
     Ok(Redirect::back().into_response())
@@ -300,7 +283,7 @@ pub struct PhotoCommentInput {
 
 pub async fn comment_create(
     Authenticated(user): Authenticated<User>,
-    Params((username, photo_id)): Params<(String, i64)>,
+    Params((username, photo_id)): Params<(String, Uuid)>,
     session: Session,
     request: Request,
 ) -> laravel::Result<Response> {
@@ -310,7 +293,7 @@ pub async fn comment_create(
     go(&session, "Đã gửi lời bình.", &format!("/{username}/album/{photo_id}"))
 }
 
-pub async fn comment_delete(Authenticated(user): Authenticated<User>, Params(id): Params<i64>, session: Session) -> laravel::Result<Response> {
+pub async fn comment_delete(Authenticated(user): Authenticated<User>, Params(id): Params<Uuid>, session: Session) -> laravel::Result<Response> {
     comments::delete_comment(id, &user).await?;
     session.flash("status", "Đã xóa lời bình.");
     Ok(Redirect::back().into_response())

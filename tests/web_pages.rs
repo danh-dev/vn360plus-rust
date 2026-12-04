@@ -76,7 +76,7 @@ async fn community_groups_reviews_and_search_web_pages_serve_html_and_envelopes(
         .assert_ok()
         .assert_json_path("view", "web.modules.groups.show")
         .assert_json_count_at("data.topics", 1);
-    let topic_id = g_res.json()["data"]["topics"][0]["id"].as_i64().unwrap();
+    let topic_id = g_res.json()["data"]["topics"][0]["id"].as_str().unwrap().to_owned();
 
     app.get(&format!("/nhom/hoi-nhiep-anh/chu-de/{topic_id}"))
         .header("x-saola-client", "2")

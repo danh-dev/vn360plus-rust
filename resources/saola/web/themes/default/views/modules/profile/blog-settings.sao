@@ -6,7 +6,7 @@
     formErrors: string[] = [],
     cssWarnings: string[] = [],
     blogSettings: Record<string, any> = {},
-    blogId: number = 0,
+    blogId: string = "",
     designTokens: Record<string, any> = {},
     rawCustomCss: string = '',
     sanitizedCssPreview: string = '',

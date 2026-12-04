@@ -11,7 +11,29 @@ pub struct Snapshot {
     posts: Vec<Value>,
 }
 
-pub async fn insert(snapshot: Snapshot) -> Result<(usize, usize, usize)> {
+/// Id số của bản PHP cũ → uuid cùng giá trị số (`…-0000000003e9` cho 1001): quyết định, giữ thứ tự và đảo ngược được,
+/// nên URL cũ `/blog/1001-slug` vẫn tìm ra đúng bài. Id uuid mới (v7) luôn lớn hơn mọi id cũ.
+pub fn legacy_uuid(n: u64) -> laravel::str::Uuid {
+    laravel::str::Uuid::from_u128(n as u128)
+}
+
+fn uuidize(rows: &mut [Value]) {
+    for row in rows {
+        let Some(map) = row.as_object_mut() else { continue };
+        for (key, value) in map.iter_mut() {
+            if key == "id" || key.ends_with("_id") {
+                if let Some(n) = value.as_u64() {
+                    *value = Value::String(legacy_uuid(n).to_string());
+                }
+            }
+        }
+    }
+}
+
+pub async fn insert(mut snapshot: Snapshot) -> Result<(usize, usize, usize)> {
+    uuidize(&mut snapshot.blogs);
+    uuidize(&mut snapshot.folders);
+    uuidize(&mut snapshot.posts);
     let counts = (snapshot.blogs.len(), snapshot.folders.len(), snapshot.posts.len());
     if counts.0 == 0 {
         return Err(Error::msg("Blog snapshot must contain at least one blog."));
@@ -61,25 +83,6 @@ pub async fn insert(snapshot: Snapshot) -> Result<(usize, usize, usize)> {
         tx.query("SET CONSTRAINTS posts_quoted_post_fk IMMEDIATE")
             .statement()
             .await?;
-
-        // Explicit IDs do not advance PostgreSQL sequences.
-        for (table, max_id) in [
-            ("blogs", "SELECT max(id) FROM blogs"),
-            ("folders", "SELECT max(id) FROM folders"),
-            ("posts", "SELECT max(id) FROM posts"),
-        ] {
-            let max_id = tx.query(max_id).scalar::<Option<i64>>().await?.flatten();
-            if let Some(max_id) = max_id {
-                tx.query(
-                    "SELECT setval(seq, GREATEST($2, COALESCE(pg_sequence_last_value(seq), 1)))
-                     FROM (SELECT pg_get_serial_sequence($1, 'id')::regclass AS seq) AS target_sequence",
-                )
-                .bind(table)
-                .bind(max_id)
-                .statement()
-                .await?;
-            }
-        }
 
         Ok(counts)
     })

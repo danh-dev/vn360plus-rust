@@ -7,7 +7,7 @@ use laravel::storage;
 use laravel::testing::prelude::*;
 use serde_json::{Value, json};
 
-async fn register_user(app: &Application, username: &str, email: &str) -> (String, i64) {
+async fn register_user(app: &Application, username: &str, email: &str) -> (String, String) {
     let res = app
         .post("/api/auth/register")
         .json(json!({
@@ -22,7 +22,7 @@ async fn register_user(app: &Application, username: &str, email: &str) -> (Strin
     let body = res.json();
     (
         body["data"]["token"].as_str().unwrap().to_owned(),
-        body["data"]["user"]["id"].as_i64().unwrap(),
+        body["data"]["user"]["id"].as_str().unwrap().to_owned(),
     )
 }
 
@@ -32,7 +32,7 @@ async fn make_friends(app: &Application, token_a: &str, username_b: &str, token_
         .header("authorization", &format!("Bearer {token_a}"))
         .await;
     req.assert_created();
-    let friendship_id = req.json()["data"]["id"].as_i64().unwrap();
+    let friendship_id = req.json()["data"]["id"].as_str().unwrap().to_owned();
 
     app.post(&format!("/api/friends/requests/{friendship_id}/accept"))
         .header("authorization", &format!("Bearer {token_b}"))
@@ -71,7 +71,7 @@ async fn album_crud_visibility_circles_and_blocks(app: Application) -> laravel::
         .await;
     chat_res.assert_created();
     let chat_token = chat_res.json()["data"]["token"].as_str().unwrap().to_owned();
-    assert!(owner_id > 0);
+    assert!(!owner_id.is_empty());
 
     app.get("/api/media/albums")
         .header("authorization", &format!("Bearer {chat_token}"))
@@ -91,7 +91,7 @@ async fn album_crud_visibility_circles_and_blocks(app: Application) -> laravel::
         }))
         .await;
     pub_res.assert_created();
-    let pub_id = pub_res.json()["data"]["id"].as_i64().unwrap();
+    let pub_id = pub_res.json()["data"]["id"].as_str().unwrap().to_owned();
     assert_eq!(pub_res.json()["data"]["slug"], "ky-niem-da-lat");
 
     // Duplicate Vietnamese slug rejected with 422
@@ -247,7 +247,7 @@ async fn asset_upload_conversion_private_serving_move_and_album_delete_guard(
         }))
         .await;
     album_res.assert_created();
-    let album_id = album_res.json()["data"]["id"].as_i64().unwrap();
+    let album_id = album_res.json()["data"]["id"].as_str().unwrap().to_owned();
 
     // Upload oversized 2400x1200 JPEG into friends album -> resized 1920x960, WebP on local disk
     let large_jpg = make_jpeg_bytes(2400, 1200);
@@ -264,18 +264,18 @@ async fn asset_upload_conversion_private_serving_move_and_album_delete_guard(
     upload_res
         .assert_created()
         .assert_json_path("data.kind", "photo")
-        .assert_json_path("data.album_id", album_id)
+        .assert_json_path("data.album_id", album_id.clone())
         .assert_json_path("data.width", 1920)
         .assert_json_path("data.height", 960)
         .assert_json_path("data.mime_type", "image/webp")
         .assert_json_path("data.caption", "Hoàng hôn");
 
-    let asset_id = upload_res.json()["data"]["id"].as_i64().unwrap();
+    let asset_id = upload_res.json()["data"]["id"].as_str().unwrap().to_owned();
     let asset_url = upload_res.json()["data"]["url"].as_str().unwrap().to_owned();
     assert!(asset_url.ends_with(&format!("/api/media/assets/{asset_id}/file")));
 
     let stored = app
-        .scope(async move || MediaAsset::find_or_fail(asset_id).await)
+        .scope(async || MediaAsset::find_or_fail(asset_id.parse::<laravel::str::Uuid>().unwrap()).await)
         .await?;
     local_disk.assert_exists(&stored.path).await;
     public_disk.assert_missing(&stored.path).await;
@@ -394,7 +394,7 @@ async fn media_comments_respect_visibility_blocks_and_deletion_rules(
         .json(json!({ "name": "Album bạn bè", "visibility": "friends" }))
         .await;
     album_res.assert_created();
-    let album_id = album_res.json()["data"]["id"].as_i64().unwrap();
+    let album_id = album_res.json()["data"]["id"].as_str().unwrap().to_owned();
 
     let asset_res = app
         .post("/api/media/assets")
@@ -404,7 +404,7 @@ async fn media_comments_respect_visibility_blocks_and_deletion_rules(
         .form([("album_id", album_id.to_string())])
         .await;
     asset_res.assert_created();
-    let asset_id = asset_res.json()["data"]["id"].as_i64().unwrap();
+    let asset_id = asset_res.json()["data"]["id"].as_str().unwrap().to_owned();
 
     // Stranger cannot list or comment on friends-only asset
     app.get(&format!("/api/media/assets/{asset_id}/comments"))
@@ -424,7 +424,7 @@ async fn media_comments_respect_visibility_blocks_and_deletion_rules(
         .json(json!({ "body": "Ảnh đẹp quá!" }))
         .await;
     c1.assert_created();
-    let c1_id = c1.json()["data"]["id"].as_i64().unwrap();
+    let c1_id = c1.json()["data"]["id"].as_str().unwrap().to_owned();
 
     let c2 = app
         .post(&format!("/api/media/assets/{asset_id}/comments"))
@@ -432,7 +432,7 @@ async fn media_comments_respect_visibility_blocks_and_deletion_rules(
         .json(json!({ "body": "Chụp ở đâu thế?" }))
         .await;
     c2.assert_created();
-    let c2_id = c2.json()["data"]["id"].as_i64().unwrap();
+    let c2_id = c2.json()["data"]["id"].as_str().unwrap().to_owned();
 
     app.get(&format!("/api/media/assets/{asset_id}/comments"))
         .header("authorization", &format!("Bearer {friend_a_token}"))
@@ -451,7 +451,7 @@ async fn media_comments_respect_visibility_blocks_and_deletion_rules(
         .await
         .assert_ok()
         .assert_json_count_at("data", 1)
-        .assert_json_path("data.0.id", c1_id);
+        .assert_json_path("data.0.id", c1_id.clone());
 
     // Friend A cannot delete Friend B's comment -> 403
     app.delete(&format!("/api/media/comments/{c2_id}"))

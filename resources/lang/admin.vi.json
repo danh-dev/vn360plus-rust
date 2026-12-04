@@ -16,7 +16,34 @@
             }
         },
         "roles": {
-            "title": "Vai trò & quyền"
+            "title": "Vai trò & quyền",
+            "name": "Tên vai trò",
+            "description": "Mô tả",
+            "users": "Người dùng",
+            "permissions": "Quyền",
+            "delete": "Xoá vai trò",
+            "access": "Vào khu quản trị",
+            "ops": {
+                "access": "Truy cập",
+                "read": "Xem",
+                "create": "Tạo",
+                "update": "Sửa",
+                "delete": "Xoá",
+                "restore": "Khôi phục"
+            },
+            "modules": {
+                "users": "Người dùng",
+                "posts": "Bài viết",
+                "comments": "Bình luận",
+                "reports": "Báo cáo blog",
+                "community": "Trang Cộng đồng",
+                "feedback": "Góp ý",
+                "media": "Thư viện media",
+                "languages": "Ngôn ngữ",
+                "settings": "Thiết lập website",
+                "system": "Thiết lập hệ thống",
+                "roles": "Vai trò & quyền"
+            }
         },
         "settings": {
             "categories": {
@@ -90,6 +117,26 @@
                 "system": "Bảo trì",
                 "mail": "Cấu hình email"
             }
+        },
+        "feedback": {
+            "title": "Góp ý",
+            "created": "Ngày gửi",
+            "category": "Loại",
+            "subject": "Tiêu đề",
+            "name": "Người gửi",
+            "email": "Email",
+            "message": "Nội dung",
+            "status": "Trạng thái",
+            "new": "Mới",
+            "read": "Đã xem",
+            "resolved": "Đã xử lý",
+            "spam": "Rác",
+            "feedback": "Góp ý chung",
+            "idea": "Đề xuất",
+            "bug": "Báo lỗi",
+            "contact": "Liên hệ",
+            "close": "Đóng",
+            "failed": "Chưa cập nhật được trạng thái. Thử lại sau."
         }
     }
 }

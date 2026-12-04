@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use std::collections::HashSet;
 use std::sync::LazyLock;
 
@@ -415,7 +416,7 @@ pub async fn ensure_portal_for_blog(
     Ok((fresh_blog, theme, modules))
 }
 
-async fn ensure_default_theme(blog_id: i64) -> laravel::Result<BlogTheme> {
+async fn ensure_default_theme(blog_id: Uuid) -> laravel::Result<BlogTheme> {
     if let Some(existing) = BlogTheme::query()
         .filter(BlogTheme::blog_id.eq(blog_id))
         .order_by(BlogTheme::id.desc())
@@ -428,9 +429,11 @@ async fn ensure_default_theme(blog_id: i64) -> laravel::Result<BlogTheme> {
     let now = laravel::now();
     let tokens = Value::Object(default_tokens_for_theme("classic"));
     let empty_hash = CssAstSanitizer::new().sanitize("", blog_id).hash;
-    let id = db::table("blog_themes")
-        .insert_get_id(
+    let id = laravel::str::uuid7();
+    db::table("blog_themes")
+        .insert(
             values! {
+            id: id,
                 blog_id: blog_id,
                 base_preset_id: "classic",
                 design_tokens: Some(&tokens),
@@ -440,7 +443,6 @@ async fn ensure_default_theme(blog_id: i64) -> laravel::Result<BlogTheme> {
                 created_at: &now,
                 updated_at: &now,
             },
-            "id",
         )
         .await?;
 
@@ -584,7 +586,7 @@ pub async fn save_layout(
     Ok((fresh_blog, normalized, modules))
 }
 
-async fn prune_old_revisions(blog_id: i64) -> laravel::Result<()> {
+async fn prune_old_revisions(blog_id: Uuid) -> laravel::Result<()> {
     let revisions = db::table("layout_revisions")
         .filter(col("blog_id").eq(blog_id))
         .order_by(col("id").desc())
@@ -592,7 +594,7 @@ async fn prune_old_revisions(blog_id: i64) -> laravel::Result<()> {
         .await?;
 
     if revisions.len() > MAX_LAYOUT_REVISIONS {
-        let stale_ids: Vec<i64> = revisions
+        let stale_ids: Vec<Uuid> = revisions
             .into_iter()
             .skip(MAX_LAYOUT_REVISIONS)
             .map(|r| r.id)
@@ -689,9 +691,11 @@ pub async fn create_custom_module(
 
     let config = json!({ "rendered_html": clean_html });
     let now = laravel::now();
-    let id = db::table("blog_modules")
-        .insert_get_id(
+    let id = laravel::str::uuid7();
+    db::table("blog_modules")
+        .insert(
             values! {
+            id: id,
                 blog_id: blog.id,
                 module_key: module_key.as_str(),
                 module_type: "custom_rich",
@@ -702,7 +706,6 @@ pub async fn create_custom_module(
                 created_at: &now,
                 updated_at: &now,
             },
-            "id",
         )
         .await?;
 
@@ -836,8 +839,8 @@ pub async fn delete_custom_module(user: &User, module_key: &str) -> laravel::Res
 }
 
 pub async fn list_favorites(
-    blog_id: i64,
-    viewer: Option<i64>,
+    blog_id: Uuid,
+    viewer: Option<Uuid>,
 ) -> laravel::Result<Vec<FavoriteBlogDto>> {
     let rows = db::query!(
         "SELECT f.id,
@@ -859,7 +862,7 @@ pub async fn list_favorites(
     .select_as::<FavoriteRow>()
     .await?;
 
-    let hidden: HashSet<i64> = match viewer {
+    let hidden: HashSet<Uuid> = match viewer {
         Some(vid) => BlockService::new()
             .hidden_ids(vid)
             .await?
@@ -887,16 +890,16 @@ pub async fn list_favorites(
 
 #[derive(Debug, Clone, db::FromRow)]
 struct FavoriteRow {
-    id: i64,
-    blog_id: i64,
-    target_blog_id: i64,
+    id: Uuid,
+    blog_id: Uuid,
+    target_blog_id: Uuid,
     target_slug: String,
     target_title: String,
     target_username: String,
     note: Option<String>,
     created_at: laravel::time::Timestamp,
     updated_at: laravel::time::Timestamp,
-    target_user_id: i64,
+    target_user_id: Uuid,
 }
 
 pub async fn add_favorite(
@@ -948,7 +951,7 @@ pub async fn add_favorite(
         .ok_or_else(|| laravel::Error::msg("Saved favorite blog could not be loaded"))
 }
 
-pub async fn remove_favorite(user: &User, target_blog_id: i64) -> laravel::Result<()> {
+pub async fn remove_favorite(user: &User, target_blog_id: Uuid) -> laravel::Result<()> {
     let my_blog = blog_write::ensure_blog_for_user(user).await?;
     let deleted = db::table("favorite_blogs")
         .filter(col("blog_id").eq(my_blog.id) & col("target_blog_id").eq(target_blog_id))
@@ -961,7 +964,7 @@ pub async fn remove_favorite(user: &User, target_blog_id: i64) -> laravel::Resul
     Ok(())
 }
 
-pub async fn record_pageview(blog_id: i64) -> laravel::Result<()> {
+pub async fn record_pageview(blog_id: Uuid) -> laravel::Result<()> {
     db::query!("UPDATE blogs SET pageview_count = pageview_count + 1 WHERE id = {blog_id}")
         .update()
         .await?;
@@ -984,7 +987,7 @@ struct DailyViewsRow {
     yesterday_views: i64,
 }
 
-pub async fn blog_stats(blog: &Blog, viewer: Option<i64>) -> laravel::Result<BlogStatsDto> {
+pub async fn blog_stats(blog: &Blog, viewer: Option<Uuid>) -> laravel::Result<BlogStatsDto> {
     let blog_id = blog.id;
     let daily = db::query!(
         "SELECT
@@ -1034,7 +1037,7 @@ pub async fn blog_stats(blog: &Blog, viewer: Option<i64>) -> laravel::Result<Blo
 
 pub async fn public_portal(
     slug_or_username: &str,
-    viewer: Option<i64>,
+    viewer: Option<Uuid>,
     origin: &str,
 ) -> laravel::Result<PortalSnapshotDto> {
     public_portal_with(slug_or_username, viewer, origin, true).await
@@ -1043,7 +1046,7 @@ pub async fn public_portal(
 /// Như [`public_portal`]; `count_view = false` cho các trang con của blog (bài viết, lưu bút…) không tính thêm lượt xem trang chủ.
 pub async fn public_portal_with(
     slug_or_username: &str,
-    viewer: Option<i64>,
+    viewer: Option<Uuid>,
     origin: &str,
     count_view: bool,
 ) -> laravel::Result<PortalSnapshotDto> {
@@ -1136,9 +1139,11 @@ pub async fn submit_report(
     };
 
     let now = laravel::now();
-    let id = db::table("blog_reports")
-        .insert_get_id(
+    let id = laravel::str::uuid7();
+    db::table("blog_reports")
+        .insert(
             values! {
+            id: id,
                 blog_id: blog.id,
                 reporter_id: Some(reporter.id),
                 reason: clean_reason,
@@ -1147,7 +1152,6 @@ pub async fn submit_report(
                 created_at: &now,
                 updated_at: &now,
             },
-            "id",
         )
         .await?;
 
@@ -1208,7 +1212,7 @@ pub async fn list_reports(status_filter: Option<&str>) -> laravel::Result<Vec<Bl
 }
 
 pub async fn update_report_status(
-    report_id: i64,
+    report_id: Uuid,
     status: &str,
 ) -> laravel::Result<BlogReportDto> {
     let clean = status.trim().to_ascii_lowercase();
@@ -1241,7 +1245,7 @@ pub async fn update_report_status(
         .ok_or_else(|| laravel::abort(404))
 }
 
-async fn find_report_dto(report_id: i64) -> laravel::Result<Option<BlogReportDto>> {
+async fn find_report_dto(report_id: Uuid) -> laravel::Result<Option<BlogReportDto>> {
     db::query!(
         "SELECT r.id,
                 r.blog_id,
@@ -1285,4 +1289,9 @@ pub fn built_in_presets() -> Vec<Value> {
         })
     })
     .collect()
+}
+
+/// Có thể hoàn tác bố cục: ngoài bản đang dùng còn ít nhất một bản cũ.
+pub async fn can_undo_layout(blog_id: Uuid) -> laravel::Result<bool> {
+    Ok(db::table("layout_revisions").filter(col("blog_id").eq(blog_id)).count().await? > 1)
 }

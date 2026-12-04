@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::db::{self, col, values};
 use laravel::hash;
 use laravel::model::create;
@@ -369,7 +370,7 @@ impl AuthService {
         provider: &str,
         provider_id: &str,
     ) -> laravel::Result<Option<User>> {
-        let user_id: Option<i64> = db::table("user_identities")
+        let user_id: Option<Uuid> = db::table("user_identities")
             .filter(col("provider").eq(provider) & col("provider_id").eq(provider_id))
             .value("user_id")
             .await?;
@@ -380,7 +381,7 @@ impl AuthService {
         User::find(uid).await
     }
 
-    pub async fn linked_providers(&self, user_id: i64) -> laravel::Result<Vec<String>> {
+    pub async fn linked_providers(&self, user_id: Uuid) -> laravel::Result<Vec<String>> {
         db::table("user_identities")
             .filter(col("user_id").eq(user_id))
             .order_by(col("provider").asc())
@@ -388,7 +389,7 @@ impl AuthService {
             .await
     }
 
-    pub async fn has_identity(&self, user_id: i64, provider: &str) -> laravel::Result<bool> {
+    pub async fn has_identity(&self, user_id: Uuid, provider: &str) -> laravel::Result<bool> {
         db::table("user_identities")
             .filter(col("user_id").eq(user_id) & col("provider").eq(provider))
             .exists()
@@ -397,12 +398,12 @@ impl AuthService {
 
     pub async fn link_identity(
         &self,
-        user_id: i64,
+        user_id: Uuid,
         provider: &str,
         provider_id: &str,
         email: Option<&str>,
     ) -> laravel::Result<()> {
-        let existing_owner: Option<i64> = db::table("user_identities")
+        let existing_owner: Option<Uuid> = db::table("user_identities")
             .filter(col("provider").eq(provider) & col("provider_id").eq(provider_id))
             .value("user_id")
             .await?;
@@ -531,7 +532,7 @@ impl AuthService {
         .await
     }
 
-    pub async fn logout(&self, user_id: i64, current_token_id: Option<i64>) -> laravel::Result<()> {
+    pub async fn logout(&self, user_id: Uuid, current_token_id: Option<i64>) -> laravel::Result<()> {
         if let Some(id) = current_token_id {
             TokenStore::revoke_by_id(id).await?;
         }
@@ -540,7 +541,7 @@ impl AuthService {
     }
 
     /// Thu hồi mọi token API của người dùng (sau khi đặt lại mật khẩu).
-    pub async fn revoke_tokens(&self, user_id: i64) -> laravel::Result<()> {
+    pub async fn revoke_tokens(&self, user_id: Uuid) -> laravel::Result<()> {
         db::table("personal_access_tokens")
             .filter(col("tokenable_type").eq(TOKENABLE_TYPE) & col("tokenable_id").eq(user_id))
             .delete()
@@ -628,5 +629,18 @@ impl AuthService {
             "permissions": permissions,
             "created_at": user.created_at.to_string(),
         }))
+    }
+}
+
+impl AuthService {
+    /// Thành viên theo email (dùng khi liên kết đăng nhập Google).
+    pub async fn find_user_by_email(&self, email: &str) -> laravel::Result<Option<User>> {
+        Ok(User::query().filter(col("email").eq(email)).first().await?)
+    }
+
+    /// Thành viên theo tên đăng nhập hoặc email (có `@` thì tra email), đã chuẩn hoá chữ thường.
+    pub async fn find_user_by_login(&self, normalized: &str) -> laravel::Result<Option<User>> {
+        let column = if normalized.contains('@') { "email" } else { "username" };
+        Ok(User::query().filter(col(column).eq(normalized)).first().await?)
     }
 }

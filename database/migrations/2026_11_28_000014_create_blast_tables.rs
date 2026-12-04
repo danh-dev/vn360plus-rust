@@ -3,9 +3,9 @@ use laravel::db::AnyTransaction;
 pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("blasts", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("user_id")
+                .foreign_uuid("user_id")
                 .references("users")
                 .cascade_on_delete();
             table.string("content").length(150);
@@ -29,13 +29,13 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("blast_replies", |table| {
-            table.id();
+            table.uuid("id").primary();
             table
-                .foreign_id("blast_id")
+                .foreign_uuid("blast_id")
                 .references("blasts")
                 .cascade_on_delete();
             table
-                .foreign_id("author_id")
+                .foreign_uuid("author_id")
                 .references("users")
                 .cascade_on_delete();
             table.string("body").length(300);

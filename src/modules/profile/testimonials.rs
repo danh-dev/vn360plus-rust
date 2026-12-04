@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use std::collections::HashSet;
 
 use laravel::db::{self, col, values};
@@ -27,8 +28,8 @@ impl TestimonialService {
     /// One testimonial per (subject, author); rewriting it resets approval.
     pub async fn write(
         &self,
-        author_id: i64,
-        subject_id: i64,
+        author_id: Uuid,
+        subject_id: Uuid,
         content: &str,
     ) -> laravel::Result<Testimonial> {
         if author_id == subject_id {
@@ -65,7 +66,7 @@ impl TestimonialService {
         .ok_or_else(|| laravel::abort(500))
     }
 
-    pub async fn approve(&self, actor_id: i64, testimonial_id: i64) -> laravel::Result<Testimonial> {
+    pub async fn approve(&self, actor_id: Uuid, testimonial_id: Uuid) -> laravel::Result<Testimonial> {
         let Some(item) = Testimonial::find(testimonial_id).await? else {
             return Err(laravel::abort(404));
         };
@@ -86,7 +87,7 @@ impl TestimonialService {
     }
 
     /// The owner or the author may remove a testimonial.
-    pub async fn delete(&self, actor_id: i64, testimonial_id: i64) -> laravel::Result<()> {
+    pub async fn delete(&self, actor_id: Uuid, testimonial_id: Uuid) -> laravel::Result<()> {
         let Some(item) = Testimonial::find(testimonial_id).await? else {
             return Err(laravel::abort(404));
         };
@@ -104,7 +105,7 @@ impl TestimonialService {
     /// Approved testimonials shown publicly, hiding authors blocked either way with the owner.
     pub async fn public_for(
         &self,
-        subject_id: i64,
+        subject_id: Uuid,
         origin: &str,
     ) -> laravel::Result<Vec<TestimonialDto>> {
         let rows = Testimonial::query()
@@ -119,7 +120,7 @@ impl TestimonialService {
     /// Everything written about the owner, pending first, for moderation.
     pub async fn for_owner(
         &self,
-        subject_id: i64,
+        subject_id: Uuid,
         origin: &str,
     ) -> laravel::Result<Vec<TestimonialDto>> {
         let rows = Testimonial::query()
@@ -134,17 +135,17 @@ impl TestimonialService {
 
     async fn to_dtos(
         &self,
-        subject_id: i64,
+        subject_id: Uuid,
         rows: Vec<Testimonial>,
         origin: &str,
     ) -> laravel::Result<Vec<TestimonialDto>> {
-        let hidden: HashSet<i64> = self.blocks.hidden_ids(subject_id).await?.into_iter().collect();
+        let hidden: HashSet<Uuid> = self.blocks.hidden_ids(subject_id).await?.into_iter().collect();
         let visible: Vec<Testimonial> = rows
             .into_iter()
             .filter(|t| !hidden.contains(&t.author_id))
             .collect();
 
-        let author_ids: Vec<i64> = visible.iter().map(|t| t.author_id).collect();
+        let author_ids: Vec<Uuid> = visible.iter().map(|t| t.author_id).collect();
         let members = self.profiles.members_map(&author_ids, origin).await?;
 
         Ok(visible

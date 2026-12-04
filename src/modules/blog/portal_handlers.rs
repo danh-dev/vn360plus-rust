@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::auth::{Authenticated, RequestGuard};
 use laravel::http::{Created, IntoResponse, Json, Query, Response, StatusCode};
 use laravel::prelude::*;
@@ -110,7 +111,7 @@ fn ensure_api_actor() -> laravel::Result<()> {
     Ok(())
 }
 
-async fn optional_viewer(request: &Request) -> laravel::Result<Option<i64>> {
+async fn optional_viewer(request: &Request) -> laravel::Result<Option<Uuid>> {
     if request.bearer_token().is_some() {
         let guard = laravel::resolve::<SanctumGuard<User>>().await?;
         let user = guard.user(request).await?;
@@ -318,7 +319,7 @@ pub async fn add_favorite(
 
 pub async fn remove_favorite(
     Authenticated(user): Authenticated<User>,
-    Params(target_blog_id): Params<i64>,
+    Params(target_blog_id): Params<Uuid>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     portal_service::remove_favorite(&user, target_blog_id).await?;
@@ -349,7 +350,7 @@ pub async fn admin_list_reports(
 }
 
 pub async fn admin_update_report(
-    Params(id): Params<i64>,
+    Params(id): Params<Uuid>,
     Valid(input): Valid<UpdateReportStatusInput>,
 ) -> laravel::Result<Json<Value>> {
     let report = portal_service::update_report_status(id, &input.status).await?;

@@ -11,7 +11,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("user_profiles", |table| {
             table
-                .foreign_id("user_id")
+                .foreign_uuid("user_id")
                 .primary()
                 .references("users")
                 .cascade_on_delete();
@@ -32,7 +32,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("user_preferences", |table| {
             table
-                .foreign_id("user_id")
+                .foreign_uuid("user_id")
                 .primary()
                 .references("users")
                 .cascade_on_delete();
@@ -46,8 +46,8 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("user_identities", |table| {
-            table.id();
-            table.foreign_id("user_id").references("users").cascade_on_delete();
+            table.uuid("id").primary();
+            table.foreign_uuid("user_id").references("users").cascade_on_delete();
             table.string("provider").length(32);
             table.string("provider_id").length(128);
             table.string("email").length(255).nullable();

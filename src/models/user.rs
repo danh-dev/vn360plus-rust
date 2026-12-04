@@ -1,3 +1,4 @@
+use laravel::str::Uuid;
 use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
@@ -10,7 +11,7 @@ use saola_permission::{PermissionSubject, SubjectId};
 #[model]
 #[derive(Authenticatable)]
 pub struct User {
-    pub id: i64,
+    pub id: Uuid,
     pub username: String,
     pub email: String,
     pub email_verified_at: Option<Timestamp>,
@@ -24,7 +25,7 @@ pub struct User {
 
 impl PermissionSubject for User {
     fn permission_subject_id(&self) -> SubjectId {
-        SubjectId::Int(self.id)
+        SubjectId::Text(self.id.to_string())
     }
 
     fn permission_subject_type(&self) -> &'static str {
