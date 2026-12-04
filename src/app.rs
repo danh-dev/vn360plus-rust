@@ -4,7 +4,7 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, model};
 use saola_admin::settings::SettingsStore;
 use saola_kit::SaolaServiceProvider;
-use saola_kit::i18n::{FileLanguageStore, ScopeDefinition};
+use saola_kit::i18n::ScopeDefinition;
 use saola_kit::context::{ContextSpec, ContextTarget};
 use saola_kit::tokens::SanctumGuard;
 use saola_permission::PermissionServiceProvider;
@@ -40,13 +40,15 @@ pub fn configure() -> ApplicationBuilder {
                 Ok(Some(serde_json::json!(laravel::config().app.name.clone())))
             })
             // Bản dịch: lang/<locale>.json (scripts/build-lang.sh gộp từ lang PHP của bản gốc); client chỉ nhận phạm vi "web"
-            .with_language_store(std::sync::Arc::new(FileLanguageStore::new("lang")))
+            .with_language_store(modules::admin::language::store())
             .with_language_scope("web", ScopeDefinition::new(["y360", "site.profile"]))
             .with_language_scope("admin", ScopeDefinition::new(["admin"]))
             .with_minijinja_helpers(),
     );
 
     Application::configure()
+        // Mailer mặc định là `saola`: cách gửi (`.env` / SMTP / Log) theo Admin → Hệ thống → Cấu hình email.
+        .with_config(|config, env| saola_kit::smtp::use_runtime_mailer(config, env))
         .with_migrations(laravel::db::migrations!("database/migrations"))
         .with_schema(laravel::db::schema!("database/schema"))
         .with_providers(move |providers| {
@@ -61,6 +63,7 @@ pub fn configure() -> ApplicationBuilder {
             app.instance(SettingsStore::new(["vi", "en"], "vi").expect("valid content locales"));
             app.instance(modules::admin::settings_authorizer());
             app.instance(modules::admin::subject_resolver());
+            saola_kit::smtp::set_mail_mode_provider(modules::admin::mail::mode);
             let guard = SanctumGuard::<User>::new(|id| async move { User::find(id).await })
                 .with_tokenable_type("App\\Modules\\User\\Models\\User")
                 .with_tokenable_type("User");

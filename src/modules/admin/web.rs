@@ -68,6 +68,7 @@ pub async fn settings_show(Authenticated(user): Authenticated<User>, Params(grou
     for (name, field) in g.fields() {
         let (kind, max_length, min, max, options) = match &field.kind {
             saola_admin::settings::FieldKind::Text { max_length } => ("text", *max_length as i64, Value::from(""), Value::from(""), vec![]),
+            saola_admin::settings::FieldKind::Secret { max_length } => ("secret", *max_length as i64, Value::from(""), Value::from(""), vec![]),
             saola_admin::settings::FieldKind::Boolean => ("boolean", 2048, Value::from(""), Value::from(""), vec![]),
             saola_admin::settings::FieldKind::Integer { min, max } => ("integer", 2048, json!(min), json!(max), vec![]),
             saola_admin::settings::FieldKind::Select { options } => ("select", 2048, Value::from(""), Value::from(""), options.clone()),
@@ -80,7 +81,7 @@ pub async fn settings_show(Authenticated(user): Authenticated<User>, Params(grou
         let is_media = name.ends_with("_url") && (name.contains("logo") || name.contains("favicon") || name.contains("image"));
         fields.push(json!({
             "key": name, "labelKey": format!("admin.settings.fields.{name}"), "placeholderKey": "", "type": kind, "localized": field.localized, "value": value, "inherited": inherited, "present": present,
-            "media": is_media, "options": options.iter().map(|o| json!({ "value": o, "label": o })).collect::<Vec<_>>(), "maxLength": max_length, "min": min, "max": max,
+            "media": is_media, "options": options.iter().map(|o| json!({ "value": o, "label": super::mail::option_label(name, o).unwrap_or(o) })).collect::<Vec<_>>(), "maxLength": max_length, "min": min, "max": max,
         }));
     }
     let mut groups = Vec::new();
@@ -103,7 +104,7 @@ pub async fn settings_show(Authenticated(user): Authenticated<User>, Params(grou
     let editor = json!({
         "categories": categories, "localizedGroup": localized_group, "category": category, "tabs": tabs, "titleKey": format!("admin.settings.group.{group}"), "groups": groups, "group": group,
         "document": doc, "fields": fields, "contentLocale": locale, "canUpdate": can(&user, &[module], Operation::Update).await?, "csrfToken": token,
-        "endpoint": format!("/admin/settings/{group}/_api"), "mailTestEndpoint": null, "mediaEditor": media_editor,
+        "endpoint": format!("/admin/settings/{group}/_api"), "mailTestEndpoint": if group == super::mail::GROUP { json!("/admin/settings/mail/test") } else { Value::Null }, "mediaEditor": media_editor,
     });
     let _ = title_key;
     super::panel::page(&request, &user, &format!("settings.{category}"), "settings", &format!("admin.settings.group.{group}"), json!({ "editor": editor })).await

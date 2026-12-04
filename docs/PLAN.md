@@ -118,6 +118,8 @@ Cargo ghim Laravel Rust 0.1.4. Checkout ứng dụng cần các repo `saola-kit`
 
 ### SMTP trên staging
 
+Từ 04/12, mailer mặc định là `saola` (saola-kit `use_runtime_mailer`): Admin → Thiết lập → Hệ thống → «Cấu hình email» chọn `.env` / SMTP / Log, mỗi lần gửi đọc lại cấu hình nên đổi có hiệu lực ngay (cả queue worker). Mật khẩu SMTP là trường `secret` của saola-admin (mã hoá bằng APP_KEY, không trả về trình duyệt). Cấu hình SMTP sai → rơi về Log (chưa có hook validate ở update chung). Phần bên dưới là chế độ `.env`. Lưu ý: `saola-admin`/`saola-kit` đang dùng `[patch.crates-io]` đường dẫn, cần phát hành bản mới rồi gỡ patch.
+
 `vn360plus-rust` đã bật feature `smtp` của `saola-kit`. Cấu hình mẫu giữ
 `MAIL_MAILER=log` cho môi trường phát triển. Trên staging, đặt `MAIL_MAILER=smtp`,
 `MAIL_HOST` và `MAIL_FROM_ADDRESS`. Chọn `MAIL_SCHEME=smtp` với cổng 587 cho

@@ -44,8 +44,10 @@ class SiteLanguageProvider extends ServiceProvider {
     readonly name = 'site.language';
     readonly dependsOn = ['helper'];
     boot() {
-        const catalog = (window as any).APP_CONFIGS?.i18n;
-        if (catalog) {
+        const configs = (window as any).APP_CONFIGS;
+        const catalog = configs?.i18n;
+        // Khu quản trị tự chọn ngôn ngữ giao diện (server gửi `i18n.locale`); chỉ trang công khai theo ngôn ngữ của site.
+        if (catalog && configs?.router?.context !== 'admin') {
             this.app.Helper.initTranslations({ ...catalog, locale: resolvePath()[0] });
         }
     }
@@ -89,7 +91,10 @@ export default defineBundle({
                     }
                 }
                 SectionManager.mountViewSections(controller.viewId);
-                document.documentElement.lang = String(SectionManager.resolve('html:lang', resolvePath()[0]));
+                // Khu quản trị: ngôn ngữ do người dùng chọn (Helper giữ `lang`), không theo ngôn ngữ site.
+                if ((window as any).APP_CONFIGS?.router?.context !== 'admin') {
+                    document.documentElement.lang = String(SectionManager.resolve('html:lang', resolvePath()[0]));
+                }
             }
 
             // Menu đang chọn: đúng đường dẫn hoặc trang con của nó (`/` chỉ khớp chính nó).

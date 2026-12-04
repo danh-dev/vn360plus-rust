@@ -164,7 +164,7 @@ pub async fn build_boot_config(request: &Request, context: &str, ssr: Option<(&s
 
     // Bản dịch cho client (phạm vi "web": y360 + vài khoá site): chỉ phần client thật sự gọi, không gửi cả từ điển.
     if let Ok(catalogs) = laravel::resolve::<ClientCatalogs>().await
-        && let Ok(config) = catalogs.client_config(if context == "admin" { "admin" } else { "web" }, Some("vi"), None, None)
+        && let Ok(config) = catalogs.client_config(if context == "admin" { "admin" } else { "web" }, Some(ui_locale(request, context).as_str()), None, None)
     {
         boot.i18n = serde_json::to_value(config).ok();
     }
@@ -235,6 +235,17 @@ fn system_prefixes(context: &str) -> [(&'static str, String); 7] {
     ]
 }
 
+/// Ngôn ngữ giao diện của yêu cầu: khu quản trị nhớ lựa chọn trong phiên (đặt khi người dùng đổi ngôn ngữ), còn lại là `vi`.
+fn ui_locale(request: &Request, context: &str) -> String {
+    if context == "admin"
+        && let Some(chosen) = request.session().ok().and_then(|s| s.get::<String>(crate::modules::admin::language::UI_LOCALE_KEY))
+        && ["vi", "en"].contains(&chosen.as_str())
+    {
+        return chosen;
+    }
+    "vi".to_owned()
+}
+
 /// Trang có template SSR (resources/views/<context>/…, sinh bởi `npm run build:sao`) cùng tên với khoá view thì server render sẵn.
 fn ssr_template_for(view_key: &str) -> Option<String> {
     laravel::view::exists(view_key).then(|| view_key.to_owned())
@@ -303,7 +314,7 @@ async fn render_page_with<T: Serialize>(
     let mut page = render(view_key, payload.clone())
         .auth(auth_projection(user))
         .title(title)
-        .locale("vi")
+        .locale(&ui_locale(request, context))
         .context(context)
         .shell("_system.app")
         .view_revision(VIEW_REVISION);
@@ -452,7 +463,7 @@ async fn resolve_context_routing(
 /// Route cần đăng nhập (khớp nhóm `Authenticate` ở các module): khách vào bằng SPA bị chuyển tới `/dang-nhap` thay vì nhận 401.
 const AUTH_ROUTES: &[&str] = &[
     "admin.admin.home", "admin.admin.resource.index", "admin.admin.resource.create", "admin.admin.resource.edit",
-    "admin.admin.settings.show", "admin.admin.media.editor",
+    "admin.admin.settings.show", "admin.admin.media.editor", "admin.admin.languages.editor",
     "web.blog.compose", "web.blog.settings", "web.blog.posts.edit", "web.media.albums.manage", "web.profile.settings", "web.profile.account",
     "web.friends.index", "web.chat.index", "web.chat.conversation", "web.community.notices",
 ];
@@ -469,6 +480,7 @@ fn component_for_route(name: &str) -> String {
         "admin.admin.resource.index" | "admin.admin.resource.create" | "admin.admin.resource.edit" => "admin.pages.resource".to_owned(),
         "admin.admin.settings.show" => "admin.pages.settings".to_owned(),
         "admin.admin.media.editor" => "admin.pages.media".to_owned(),
+        "admin.admin.languages.editor" => "admin.pages.languages".to_owned(),
         "web.blast.show" => "web.modules.blast.show".to_owned(),
         "web.auth.forgot" => "web.modules.auth.forgot".to_owned(),
         "web.auth.reset" => "web.modules.auth.reset".to_owned(),

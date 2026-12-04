@@ -1,6 +1,8 @@
 use laravel::auth::Authenticate;
 use laravel::http::middleware::{LimitBody, Throttle};
 use laravel::http::{Middleware, Next, Request, Response};
+pub mod language;
+pub mod mail;
 pub mod media;
 pub mod panel;
 pub mod resource;
@@ -380,6 +382,7 @@ fn register_admin_pages(ctx: &mut ContextRoutes<'_>) {
     ctx.module("admin", "/", |m| {
         m.group(Authenticate, |a| {
             a.get("/", web::home).name("home");
+            a.post("/settings/mail/test", mail::test).middleware(Throttle::per_minute(5).bucket("admin-mail-test")).name("settings.mail.test");
             a.get("/settings/{group}", web::settings_show).name("settings.show");
             a.get("/settings/{group}/_api", settings_http::show::<User>).name("settings.api.show");
             a.put("/settings/{group}/_api", settings_http::update::<User>).middleware(LimitBody::bytes(MAX_BODY_BYTES)).name("settings.api.update");
@@ -389,6 +392,13 @@ fn register_admin_pages(ctx: &mut ContextRoutes<'_>) {
             a.get("/_api/media/{id}", media::item).name("media.item");
             a.put("/_api/media/{id}", media::item).name("media.update");
             a.post("/_api/media/{id}/{operation}", media::state).name("media.state");
+            a.get("/languages", language::page).name("languages.editor");
+            a.get("/_api/languages", language::index).name("languages.api");
+            a.put("/_api/languages", language::index).name("languages.update");
+            a.get("/_api/languages/batches/{batch}", language::batch).name("languages.batch.show");
+            a.post("/_api/languages/batches/{batch}", language::batch).name("languages.batch.apply");
+            a.post("/_api/languages/{locale}/{operation}", language::exchange).name("languages.exchange");
+            a.get("/_dictionary/{locale}", language::dictionary).name("languages.dictionary");
             a.get("/{key}", resource::list_page).name("resource.index");
             a.get("/{key}/create", resource::create_page).name("resource.create");
             a.get("/{key}/{id}/edit", resource::edit_page).name("resource.edit");

@@ -2134,7 +2134,15 @@
                 "description": "Mô tả",
                 "head": "Mã trong <head>",
                 "top": "Mã đầu <body>",
-                "bottom": "Mã cuối <body>"
+                "bottom": "Mã cuối <body>",
+                "driver": "Cách gửi",
+                "host": "Máy chủ SMTP",
+                "port": "Cổng",
+                "encryption": "Mã hoá",
+                "username": "Tài khoản",
+                "password": "Mật khẩu",
+                "from_address": "Email người gửi",
+                "from_name": "Tên người gửi"
             },
             "general": "Thông tin website",
             "website_name": "Tên website",
@@ -2148,7 +2156,8 @@
                 "company": "Doanh nghiệp",
                 "system-display": "Hiển thị & phân trang",
                 "embed-code": "Mã nhúng",
-                "system": "Bảo trì"
+                "system": "Bảo trì",
+                "mail": "Cấu hình email"
             }
         },
         "languages": {

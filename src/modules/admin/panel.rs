@@ -36,7 +36,7 @@ const MENU: [(&str, &str, &str, &str, &[&str], Operation); 5] = [
 ];
 
 /// Nhóm cài đặt: `(khoá nhóm, danh mục, khoá tiêu đề danh mục, mô-đun quyền)`.
-pub const SETTING_GROUPS: [(&str, &str, &str, &str); 8] = [
+pub const SETTING_GROUPS: [(&str, &str, &str, &str); 9] = [
     ("general", "general", "admin.settings.categories.general", "settings"),
     ("branding", "general", "admin.settings.categories.general", "settings"),
     ("seo", "general", "admin.settings.categories.general", "settings"),
@@ -44,6 +44,7 @@ pub const SETTING_GROUPS: [(&str, &str, &str, &str); 8] = [
     ("company", "company", "admin.settings.categories.company", "settings"),
     ("system-display", "system", "admin.settings.categories.system", "system"),
     ("embed-code", "system", "admin.settings.categories.system", "system"),
+    ("mail", "system", "admin.settings.categories.system", "system"),
     ("system", "system", "admin.settings.categories.system", "system"),
 ];
 
@@ -56,6 +57,9 @@ async fn navigation(user: &User, current: &str) -> laravel::Result<Vec<Value>> {
     }
     if can(user, &["media"], Operation::Read).await? {
         items.push(json!({ "key": "media", "titleKey": "admin.media.title", "url": "/admin/media", "iconPath": icon_path("media"), "children": [] }));
+    }
+    if can(user, &["languages"], Operation::Read).await? {
+        items.push(json!({ "key": "languages", "titleKey": "admin.languages.title", "url": "/admin/languages", "iconPath": icon_path("language"), "children": [] }));
     }
     // Cài đặt: một mục cha, con theo danh mục (mỗi danh mục trỏ tới nhóm đầu tiên của nó).
     let mut children: Vec<Value> = Vec::new();
@@ -105,13 +109,19 @@ pub async fn shell(user: &User, current: &str, session_token: &str) -> laravel::
             [first, .., last] => format!("{}{}", first.chars().take(1).collect::<String>(), last.chars().take(1).collect::<String>()).to_uppercase(),
         }
     };
+    let state = super::language::state().await.unwrap_or(Value::Null);
+    let ui_default = state["uiDefault"].as_str().unwrap_or("vi").to_owned();
+    let mut locales: Vec<Value> = super::language::ui_locales().await.into_iter().map(|l| json!({ "code": l["code"], "name": l["name"] })).collect();
+    if locales.is_empty() {
+        locales.push(json!({ "code": "vi", "name": "Tiếng Việt" }));
+    }
     Ok(json!({
         "brand": brand,
         "branding": { "logoUrl": logo, "compactLogoUrl": compact, "showBrandText": true, "initials": brand.chars().take(1).collect::<String>().to_uppercase() },
         "currentPage": current,
         "navigation": navigation(user, current).await?,
-        "locales": [{ "code": "vi", "name": "Tiếng Việt" }],
-        "uiLocale": "vi",
+        "locales": locales,
+        "uiLocale": ui_default,
         "dictionaryPattern": "/admin/_dictionary/_locale_",
         "account": {
             "name": name, "email": user.email, "subtitle": "", "avatar": "", "initials": initials,
@@ -121,11 +131,22 @@ pub async fn shell(user: &User, current: &str, session_token: &str) -> laravel::
     }))
 }
 
+/// Ngôn ngữ giao diện admin người dùng đã chọn (lưu ở phiên khi đổi), mặc định `vi`.
+pub fn ui_locale(request: &Request) -> String {
+    request.session().ok().and_then(|s| s.get::<String>(super::language::UI_LOCALE_KEY)).filter(|l| ["vi", "en"].contains(&l.as_str())).unwrap_or_else(|| "vi".to_owned())
+}
+
 /// Dựng một trang quản trị: khung + dữ liệu riêng của trang, view `admin.pages.<page>` (HTML hay envelope tuỳ yêu cầu).
 pub async fn page(request: &Request, user: &User, current: &str, page_view: &str, title_key: &str, data: Value) -> laravel::Result<Response> {
     ensure_access(user).await?;
     let token = request.session().ok().map(|s| s.token()).unwrap_or_default();
     let mut merged = shell(user, current, &token).await?;
+    // Ngôn ngữ giao diện người dùng đã chọn (lưu ở phiên khi đổi), chỉ nhận nếu còn bật.
+    if let Some(chosen) = request.session().ok().and_then(|s| s.get::<String>(super::language::UI_LOCALE_KEY)) {
+        if merged["locales"].as_array().is_some_and(|l| l.iter().any(|x| x["code"] == chosen.as_str())) {
+            merged["uiLocale"] = json!(chosen);
+        }
+    }
     if let (Value::Object(m), Value::Object(extra)) = (&mut merged, data) {
         m.extend(extra);
     }

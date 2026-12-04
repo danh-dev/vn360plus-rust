@@ -171,11 +171,14 @@ fn sha(input: &str) -> String {
     Sha256::digest(input.as_bytes()).iter().map(|b| format!("{b:02x}")).collect()
 }
 
-/// Bản dịch tiếng Việt của một khoá `admin.*` (badge được dịch phía server, như `adminVisibility`… bên PHP).
-fn tr(key: &str) -> String {
-    static LANG: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
-    let tree = LANG.get_or_init(|| std::fs::read_to_string("lang/vi.json").ok().and_then(|raw| serde_json::from_str(&raw).ok()).unwrap_or(Value::Null));
-    key.split('.').try_fold(tree, |node, part| node.get(part)).and_then(Value::as_str).unwrap_or(key).to_owned()
+/// Bản dịch của một khoá `admin.*` theo ngôn ngữ giao diện đang chọn (badge được dịch phía server, như `adminVisibility`… bên PHP); thiếu thì rơi về `vi`.
+fn tr(key: &str, locale: &str) -> String {
+    static LANG: std::sync::OnceLock<std::collections::BTreeMap<&'static str, Value>> = std::sync::OnceLock::new();
+    let langs = LANG.get_or_init(|| {
+        ["vi", "en"].into_iter().map(|l| (l, std::fs::read_to_string(format!("lang/{l}.json")).ok().and_then(|raw| serde_json::from_str(&raw).ok()).unwrap_or(Value::Null))).collect()
+    });
+    let find = |l: &str| langs.get(l).and_then(|tree| key.split('.').try_fold(tree, |node, part| node.get(part))).and_then(Value::as_str);
+    find(locale).or_else(|| find("vi")).unwrap_or(key).to_owned()
 }
 
 fn text_of(v: &Value) -> String {
@@ -187,12 +190,12 @@ fn text_of(v: &Value) -> String {
 }
 
 /// Giá trị ô theo kiểu hiển thị (như `EloquentResourceStore::listing`).
-fn cell(c: &Col, raw: &Value) -> String {
+fn cell(c: &Col, raw: &Value, locale: &str) -> String {
     let text = text_of(raw);
     match c.renderer {
         "date" => text.parse::<laravel::time::Timestamp>().ok().and_then(|t| t.in_tz("Asia/Ho_Chi_Minh").ok()).map(|l| l.format("%Y-%m-%d")).unwrap_or_default(),
         "number" => text.parse::<f64>().map(|n| format!("{n:.0}")).unwrap_or_default(),
-        "badge" => c.map.iter().find(|(v, _)| *v == text).map(|(_, l)| tr(l)).unwrap_or(text),
+        "badge" => c.map.iter().find(|(v, _)| *v == text).map(|(_, l)| tr(l, locale)).unwrap_or(text),
         _ => text,
     }
 }
@@ -244,7 +247,7 @@ fn revision(d: &Def, id: &str, rev: &str) -> String {
 }
 
 /// `management` của màn danh sách.
-pub async fn listing(d: &Def, user: &User, p: &ListParams, token: &str) -> laravel::Result<Value> {
+pub async fn listing(d: &Def, user: &User, p: &ListParams, token: &str, locale: &str) -> laravel::Result<Value> {
     ensure(user, &[d.module], Operation::Read).await?;
     let trash_view = d.deleted.is_some() && can(user, &[d.module], Operation::Restore).await?;
     let status = if p.status == "trash" && trash_view { "trash" } else { "active" };
@@ -320,7 +323,7 @@ pub async fn listing(d: &Def, user: &User, p: &ListParams, token: &str) -> larav
         let trashed = m.get("__trashed").and_then(Value::as_bool).unwrap_or(false);
         let mut vals = Map::new();
         for c in d.cols {
-            vals.insert(c.key.to_owned(), json!(cell(c, m.get(c.key).unwrap_or(&Value::Null))));
+            vals.insert(c.key.to_owned(), json!(cell(c, m.get(c.key).unwrap_or(&Value::Null), locale)));
         }
         let mut actions = Vec::new();
         if !trashed {
@@ -491,7 +494,7 @@ fn token_of(request: &Request) -> String {
 
 pub async fn list_page(Authenticated(user): Authenticated<User>, Params(key): Params<String>, Query(p): Query<ListParams>, request: Request) -> laravel::Result<Response> {
     let d = find(&key)?;
-    let management = listing(&d, &user, &p, &token_of(&request)).await?;
+    let management = listing(&d, &user, &p, &token_of(&request), &super::panel::ui_locale(&request)).await?;
     panel::page(&request, &user, d.key, "resource", d.title_key, json!({ "management": management, "screen": "" })).await
 }
 

@@ -16,6 +16,7 @@ fn exempt(path: &str) -> bool {
 /// Công tắc bảo trì ở Admin → Cài đặt hệ thống (`system.maintenance_mode`). Người có quyền vào quản trị vẫn dùng bình thường.
 #[middleware]
 pub async fn maintenance(auth: Auth<User>, request: Request, next: Next) -> laravel::Result<Response> {
+    crate::modules::admin::language::ensure_loaded().await;
     if exempt(request.path()) {
         return Ok(next.run(request).await);
     }

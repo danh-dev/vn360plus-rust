@@ -219,7 +219,7 @@ pub async fn item(Authenticated(user): Authenticated<User>, Params(id): Params<S
         return Err(fail("metadata", "Chỉ sửa được tiêu đề, văn bản thay thế, chú thích."));
     }
     let now = laravel::now();
-    let mut update = db::table("saola_media").filter(col("id").eq(id.as_str()) & col("revision").eq(body.revision));
+    let update = db::table("saola_media").filter(col("id").eq(id.as_str()) & col("revision").eq(body.revision));
     let text = |k: &str, max: usize| -> laravel::Result<Option<String>> {
         match body.changes.get(k) {
             None => Ok(None),
