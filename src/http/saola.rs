@@ -39,7 +39,7 @@ pub async fn build_boot_config(request: &Request, context: &str) -> AppBootConfi
 
     // Hằng chuỗi tên view theo context (RUNTIME_CONTRACT §10): trang gọi `@extends(__layout__ + 'platform')`.
     let mut system_data = Map::new();
-    for (name, prefix) in system_prefixes(context, "") {
+    for (name, prefix) in system_prefixes(context) {
         system_data.insert(name.to_owned(), Value::String(prefix));
     }
     system_data.insert("__context__".to_owned(), Value::String(context.to_owned()));
@@ -97,10 +97,10 @@ pub async fn render_page<T: Serialize>(
     render_page_with(request, context, view_key, title, data, user).await
 }
 
-/// Tiền tố tên view của một context: `web` → `__layout__ = {prefix}web.layouts.`, `__module__ = {prefix}web.modules.`…
-/// Client dùng prefix rỗng (khoá registry `web.layouts.platform`); server SSR dùng `saola.` (view Jinja `saola.web.layouts.platform`).
-fn system_prefixes(context: &str, prefix: &str) -> [(&'static str, String); 5] {
-    let p = |dir: &str| format!("{prefix}{context}.{dir}.");
+/// Tiền tố tên view của một context: `web` → `__layout__ = web.layouts.`, `__module__ = web.modules.`… Server (Jinja ở resources/views/<context>) và
+/// client (registry) dùng chung một tên view.
+fn system_prefixes(context: &str) -> [(&'static str, String); 5] {
+    let p = |dir: &str| format!("{context}.{dir}.");
     [
         ("__layout__", p("layouts")),
         ("__module__", p("modules")),
@@ -110,10 +110,9 @@ fn system_prefixes(context: &str, prefix: &str) -> [(&'static str, String); 5] {
     ]
 }
 
-/// `web.modules.blog-portal.profile` → view Jinja `saola.web.modules.blog-portal.profile` (sinh bởi `npm run build:sao`), nếu có.
+/// Trang có template SSR (resources/views/<context>/…, sinh bởi `npm run build:sao`) cùng tên với khoá view thì server render sẵn.
 fn ssr_template_for(view_key: &str) -> Option<String> {
-    let name = format!("saola.{view_key}");
-    laravel::view::exists(&name).then_some(name)
+    laravel::view::exists(view_key).then(|| view_key.to_owned())
 }
 
 /// Render trang; nếu view có template SSR thì server render sẵn HTML (người dùng và bot nhận đủ nội dung), client hydrate thay vì dựng lại.
@@ -135,7 +134,7 @@ async fn render_page_with<T: Serialize>(
 
     if let Some(template) = ssr_template_for(view_key) {
         page = page.ssr(template);
-        for (name, prefix) in system_prefixes(context, "saola.") {
+        for (name, prefix) in system_prefixes(context) {
             page = page.ssr_system(name, prefix);
         }
     }

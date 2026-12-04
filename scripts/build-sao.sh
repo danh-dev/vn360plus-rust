@@ -3,8 +3,9 @@
 #   nguồn : resources/saola/<context>/themes/<theme>/views/{layouts,components,partials,modules/<module>}/<tên>.sao
 #           (<theme> = defaultTheme trong resources/saola/<context>/context.manifest.json)
 #   khoá view = <context>.<đường dẫn bỏ đuôi, '/' → '.'>, vd modules/auth/login.sao → web.modules.auth.login
-#   JS cho client → resources/js/views/compiled/<context>/<đường dẫn>.js   (app.ts nạp bằng import.meta.glob, khoá view suy ra từ đường dẫn)
-#   Jinja cho SSR → resources/views/saola/<context>/<đường dẫn>.html       (view `saola.<khoá view>`)
+#   JS cho client → resources/js/saola/<context>/<đường dẫn>.js   (như bản PHP; app.ts nạp bằng import.meta.glob, khoá view suy ra từ đường dẫn)
+#   Jinja cho SSR → resources/views/<context>/<đường dẫn>.html     (view `web.modules.auth.login`, trùng khoá registry — không namespace)
+# Đây là đầu ra SINH TỰ ĐỘNG (có commit để chạy Rust không cần Node): sửa .sao rồi chạy lại script, đừng sửa tay.
 # Mọi view phải có bản SSR: compiler từ chối (code chỉ chạy ở client) thì script DỪNG, trừ khi khoá view có trong
 # resources/saola/csr-only.txt (mỗi dòng một khoá) — khi đó chỉ sinh JS.
 # `--check`: không ghi, chỉ báo lỗi nếu đầu ra đã commit khác đầu ra hiện tại của compiler.
@@ -13,7 +14,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 SAOC="${RUST_SAOC:-../saola-compiler/target/debug/rust-saoc}"
 [ -x "$SAOC" ] || { echo "Không thấy rust-saoc ($SAOC). Build: (cd ../saola-compiler && cargo build --bin rust-saoc) hoặc đặt RUST_SAOC." >&2; exit 1; }
 CHECK=0; [ "${1:-}" = "--check" ] && CHECK=1
-JS=resources/js/views/compiled; SSR=resources/views/saola
+JS=resources/js/saola; SSR=resources/views
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 status=0
 for manifest in resources/saola/*/context.manifest.json; do
@@ -35,9 +36,10 @@ for manifest in resources/saola/*/context.manifest.json; do
 done
 mkdir -p "$TMP/js" "$TMP/ssr"
 if [ "$CHECK" = 1 ]; then
-  diff -r "$TMP/js" "$JS" >/dev/null 2>&1 || { echo "cũ: $JS (chạy npm run build:sao)" >&2; status=1; }
-  diff -r "$TMP/ssr" "$SSR" >/dev/null 2>&1 || { echo "cũ: $SSR (chạy npm run build:sao)" >&2; status=1; }
+  for d in "$TMP"/js/*/; do c="$(basename "$d")"; diff -r "$d" "$JS/$c" >/dev/null 2>&1 || { echo "cũ: $JS/$c (chạy npm run build:sao)" >&2; status=1; }; done
+  for d in "$TMP"/ssr/*/; do c="$(basename "$d")"; diff -r "$d" "$SSR/$c" >/dev/null 2>&1 || { echo "cũ: $SSR/$c (chạy npm run build:sao)" >&2; status=1; }; done
 elif [ "$status" = 0 ]; then
-  rm -rf "$JS" "$SSR"; mkdir -p "$(dirname "$JS")" "$(dirname "$SSR")"; cp -R "$TMP/js" "$JS"; cp -R "$TMP/ssr" "$SSR"
+  for d in "$TMP"/js/*/; do c="$(basename "$d")"; rm -rf "$JS/$c"; mkdir -p "$JS"; cp -R "$d" "$JS/$c"; done
+  for d in "$TMP"/ssr/*/; do c="$(basename "$d")"; rm -rf "$SSR/$c"; mkdir -p "$SSR"; cp -R "$d" "$SSR/$c"; done
 fi
 exit $status
