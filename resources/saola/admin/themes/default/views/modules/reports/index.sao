@@ -1,0 +1,50 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    adminNav: Record<string, any>[] = [],
+    status: string = '',
+    reports: Record<string, any>[] = [],
+    canUpdate: boolean = false
+)
+@await
+<template>
+    @extends(__layout__ + "shell", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, formErrors: formErrors, adminNav: adminNav })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Báo cáo — Quản trị')
+    @block('content')
+        <h1>Báo cáo blog</h1>
+        <form class="adm-filter" method="get" action="/admin/reports">
+            <select class="adm-input" name="status" aria-label="Trạng thái">
+                <option value="">Mọi trạng thái</option>
+                <option value="open" @selected(status === 'open')>Đang mở</option>
+                <option value="resolved" @selected(status === 'resolved')>Đã xử lý</option>
+                <option value="dismissed" @selected(status === 'dismissed')>Bỏ qua</option>
+            </select>
+            <button class="adm-btn" type="submit">Lọc</button>
+        </form>
+        <table class="adm-table">
+            <thead><tr><th>Blog</th><th>Người báo</th><th>Lý do</th><th>Chi tiết</th><th>Lúc</th><th>Trạng thái</th></tr></thead>
+            <tbody>
+                <tr #foreach="reports as r" #key="r['id']">
+                    <td><a href="{{ r['blog_url'] }}" target="_blank" rel="noopener">{{ r['blog'] }}</a></td><td>{{ r['reporter'] }}</td><td>{{ r['reason'] }}</td><td>{{ r['details'] }}</td><td>{{ r['created'] }}</td>
+                    <td>
+                        <form #if="canUpdate" class="adm-inline" method="post" action="/admin/reports/{{ r['id'] }}">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}"><input type="hidden" name="_method" value="PUT">
+                            <select class="adm-input" name="status" aria-label="Trạng thái báo cáo">
+                                <option value="open" @selected(r['status'] === 'open')>Đang mở</option>
+                                <option value="resolved" @selected(r['status'] === 'resolved')>Đã xử lý</option>
+                                <option value="dismissed" @selected(r['status'] === 'dismissed')>Bỏ qua</option>
+                            </select>
+                            <button class="adm-btn" type="submit">Lưu</button>
+                        </form>
+                        <span #if="!canUpdate">{{ r['status'] }}</span>
+                    </td>
+                </tr>
+                <tr #if="count(reports) === 0"><td colspan="6">Không có báo cáo nào.</td></tr>
+            </tbody>
+        </table>
+    @endblock
+</template>

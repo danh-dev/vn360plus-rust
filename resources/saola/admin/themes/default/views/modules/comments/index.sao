@@ -1,0 +1,52 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    adminNav: Record<string, any>[] = [],
+    q: string = '',
+    trash: boolean = false,
+    comments: Record<string, any>[] = [],
+    pager: Record<string, any> = {},
+    canDelete: boolean = false,
+    canRestore: boolean = false
+)
+@await
+<template>
+    @extends(__layout__ + "shell", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, formErrors: formErrors, adminNav: adminNav })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Bình luận — Quản trị')
+    @block('content')
+        <h1>Bình luận {{ trash ? '(thùng rác)' : '' }}</h1>
+        <form class="adm-filter" method="get" action="/admin/comments">
+            <input class="adm-input" type="search" name="q" value="{{ q }}" placeholder="Tìm nội dung" aria-label="Tìm bình luận">
+            <label class="adm-check"><input type="checkbox" name="trash" value="1" @checked(trash)> Thùng rác</label>
+            <button class="adm-btn" type="submit">Lọc</button>
+        </form>
+        <table class="adm-table">
+            <thead><tr><th>Nội dung</th><th>Người viết</th><th>Bài</th><th>Lúc</th><th></th></tr></thead>
+            <tbody>
+                <tr #foreach="comments as c" #key="c['id']">
+                    <td>{{ c['body'] }}</td><td>{{ c['author'] }}</td><td>{{ c['post'] }}</td><td>{{ c['created'] }}</td>
+                    <td class="adm-actions">
+                        <form #if="canDelete && !c['trashed']" class="adm-inline" method="post" action="/admin/comments/{{ c['id'] }}">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}"><input type="hidden" name="_method" value="DELETE">
+                            <button class="adm-btn adm-danger" type="submit">Xóa</button>
+                        </form>
+                        <form #if="canRestore && c['trashed']" class="adm-inline" method="post" action="/admin/comments/{{ c['id'] }}/khoi-phuc">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}"><input type="hidden" name="_method" value="PUT">
+                            <button class="adm-btn" type="submit">Khôi phục</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr #if="count(comments) === 0"><td colspan="5">Không có bình luận nào.</td></tr>
+            </tbody>
+        </table>
+        <nav #if="pager['last'] > 1" class="adm-pager" aria-label="Phân trang">
+            <a #if="pager['prev_url'] !== ''" href="{{ pager['prev_url'] }}">‹ Trước</a>
+            <span>Trang {{ pager['page'] }} / {{ pager['last'] }} ({{ pager['total'] }})</span>
+            <a #if="pager['next_url'] !== ''" href="{{ pager['next_url'] }}">Sau ›</a>
+        </nav>
+    @endblock
+</template>

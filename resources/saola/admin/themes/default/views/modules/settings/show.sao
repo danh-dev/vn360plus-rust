@@ -1,0 +1,50 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    adminNav: Record<string, any>[] = [],
+    group: string = '',
+    groupTitle: string = '',
+    revision: number = 0,
+    fields: Record<string, any>[] = [],
+    tabs: Record<string, any>[] = [],
+    canUpdate: boolean = false
+)
+@await
+<template>
+    @extends(__layout__ + "shell", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, formErrors: formErrors, adminNav: adminNav })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Cài đặt — Quản trị')
+    @block('content')
+        <h1>Cài đặt: {{ groupTitle }}</h1>
+        <nav class="adm-tabs" aria-label="Nhóm cài đặt">
+            <a #foreach="tabs as t" #key="t['key']" class="adm-tab {{ t['active'] ? 'is-active' : '' }}" href="{{ t['url'] }}">{{ t['label'] }}</a>
+        </nav>
+        <form class="adm-card adm-form" method="post" action="/admin/settings/{{ group }}">
+            <input type="hidden" name="_token" value="{{ csrfToken }}">
+            <input type="hidden" name="_method" value="PUT">
+            <input type="hidden" name="revision" value="{{ revision }}">
+            <div #foreach="fields as f" #key="f['name']" class="adm-field">
+                <div #foreach="f['values'] as v" #key="f['name'] + v['locale']">
+                    <label #if="f['kind'] === 'checkbox'" class="adm-check">
+                        <input type="hidden" name="f[{{ f['name'] }}]" value="0">
+                        <input type="checkbox" name="f[{{ f['name'] }}]" value="1" @checked(v['value'] === true) @disabled(!canUpdate)> {{ f['label'] }}
+                    </label>
+                    <label #if="f['kind'] === 'text' && !f['localized']">{{ f['label'] }}<input class="adm-input" name="f[{{ f['name'] }}]" value="{{ v['value'] }}" maxlength="{{ f['max'] }}" @disabled(!canUpdate)></label>
+                    <label #if="f['kind'] === 'text' && f['localized']">{{ f['label'] }} ({{ v['label'] }})<input class="adm-input" name="l[{{ v['locale'] }}][{{ f['name'] }}]" value="{{ v['value'] }}" maxlength="{{ f['max'] }}" @disabled(!canUpdate)></label>
+                    <label #if="f['kind'] === 'textarea' && !f['localized']">{{ f['label'] }}<textarea class="adm-input" name="f[{{ f['name'] }}]" rows="4" maxlength="{{ f['max'] }}" @disabled(!canUpdate)>{{ v['value'] }}</textarea></label>
+                    <label #if="f['kind'] === 'textarea' && f['localized']">{{ f['label'] }} ({{ v['label'] }})<textarea class="adm-input" name="l[{{ v['locale'] }}][{{ f['name'] }}]" rows="4" maxlength="{{ f['max'] }}" @disabled(!canUpdate)>{{ v['value'] }}</textarea></label>
+                    <label #if="f['kind'] === 'number'">{{ f['label'] }}<input class="adm-input" type="number" name="f[{{ f['name'] }}]" value="{{ v['value'] }}" @disabled(!canUpdate)></label>
+                    <label #if="f['kind'] === 'select'">{{ f['label'] }}
+                        <select class="adm-input" name="f[{{ f['name'] }}]" @disabled(!canUpdate)>
+                            <option #foreach="f['options'] as o" #key="o['key']" value="{{ o['value'] }}" @selected(v['value'] === o['value'])>{{ o['value'] }}</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+            <div><button #if="canUpdate" class="adm-btn adm-primary" type="submit">Lưu cài đặt</button></div>
+        </form>
+    @endblock
+</template>

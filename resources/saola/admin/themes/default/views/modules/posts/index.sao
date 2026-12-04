@@ -1,0 +1,67 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    adminNav: Record<string, any>[] = [],
+    q: string = '',
+    visibility: string = '',
+    trash: boolean = false,
+    posts: Record<string, any>[] = [],
+    pager: Record<string, any> = {},
+    canDelete: boolean = false,
+    canRestore: boolean = false,
+    canUpdate: boolean = false
+)
+@await
+<template>
+    @extends(__layout__ + "shell", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, formErrors: formErrors, adminNav: adminNav })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Bài viết — Quản trị')
+    @block('content')
+        <h1>Bài viết {{ trash ? '(thùng rác)' : '' }}</h1>
+        <form class="adm-filter" method="get" action="/admin/posts">
+            <input class="adm-input" type="search" name="q" value="{{ q }}" placeholder="Tìm tiêu đề" aria-label="Tìm bài viết">
+            <select class="adm-input" name="visibility" aria-label="Quyền xem">
+                <option value="">Mọi quyền xem</option>
+                <option value="public" @selected(visibility === 'public')>Công khai</option>
+                <option value="friends" @selected(visibility === 'friends')>Bạn bè</option>
+                <option value="family" @selected(visibility === 'family')>Gia đình</option>
+                <option value="close" @selected(visibility === 'close')>Bạn thân</option>
+                <option value="private" @selected(visibility === 'private')>Riêng tư</option>
+            </select>
+            <label class="adm-check"><input type="checkbox" name="trash" value="1" @checked(trash)> Thùng rác</label>
+            <button class="adm-btn" type="submit">Lọc</button>
+        </form>
+        <table class="adm-table">
+            <thead><tr><th>Tiêu đề</th><th>Tác giả</th><th>Quyền xem</th><th>Xem</th><th>Đăng</th><th></th></tr></thead>
+            <tbody>
+                <tr #foreach="posts as p" #key="p['id']">
+                    <td><a href="{{ p['url'] }}" target="_blank" rel="noopener">{{ p['title'] }}</a> <span #if="p['highlighted']" class="adm-badge">Nổi bật</span></td>
+                    <td>{{ p['author'] }}</td><td>{{ p['visibility'] }}</td><td>{{ p['views'] }}</td><td>{{ p['published'] }}</td>
+                    <td class="adm-actions">
+                        <form #if="canUpdate && !p['trashed']" class="adm-inline" method="post" action="/admin/posts/{{ p['id'] }}/noi-bat">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}"><input type="hidden" name="_method" value="PUT">
+                            <button class="adm-btn" type="submit">{{ p['highlighted'] ? 'Bỏ nổi bật' : 'Nổi bật' }}</button>
+                        </form>
+                        <form #if="canDelete && !p['trashed']" class="adm-inline" method="post" action="/admin/posts/{{ p['id'] }}">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}"><input type="hidden" name="_method" value="DELETE">
+                            <button class="adm-btn adm-danger" type="submit">Xóa</button>
+                        </form>
+                        <form #if="canRestore && p['trashed']" class="adm-inline" method="post" action="/admin/posts/{{ p['id'] }}/khoi-phuc">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}"><input type="hidden" name="_method" value="PUT">
+                            <button class="adm-btn" type="submit">Khôi phục</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr #if="count(posts) === 0"><td colspan="6">Không có bài viết nào.</td></tr>
+            </tbody>
+        </table>
+        <nav #if="pager['last'] > 1" class="adm-pager" aria-label="Phân trang">
+            <a #if="pager['prev_url'] !== ''" href="{{ pager['prev_url'] }}">‹ Trước</a>
+            <span>Trang {{ pager['page'] }} / {{ pager['last'] }} ({{ pager['total'] }})</span>
+            <a #if="pager['next_url'] !== ''" href="{{ pager['next_url'] }}">Sau ›</a>
+        </nav>
+    @endblock
+</template>

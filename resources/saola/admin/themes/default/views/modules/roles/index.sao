@@ -1,0 +1,32 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    adminNav: Record<string, any>[] = [],
+    roles: Record<string, any>[] = []
+)
+@await
+<template>
+    @extends(__layout__ + "shell", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, formErrors: formErrors, adminNav: adminNav })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Vai trò — Quản trị')
+    @block('content')
+        <h1>Vai trò & quyền</h1>
+        <table class="adm-table">
+            <thead><tr><th>Vai trò</th><th>Mô tả</th><th>Quyền</th><th>Thành viên</th></tr></thead>
+            <tbody>
+                <tr #foreach="roles as r" #key="r['id']"><td><a href="{{ r['url'] }}">{{ r['name'] }}</a></td><td>{{ r['description'] }}</td><td>{{ r['permissions'] }}</td><td>{{ r['members'] }}</td></tr>
+                <tr #if="count(roles) === 0"><td colspan="4">Chưa có vai trò nào.</td></tr>
+            </tbody>
+        </table>
+        <form class="adm-card adm-form" method="post" action="/admin/roles">
+            <input type="hidden" name="_token" value="{{ csrfToken }}">
+            <h2>Tạo vai trò</h2>
+            <label>Tên<input class="adm-input" name="name" maxlength="80" required></label>
+            <label>Mô tả<input class="adm-input" name="description" maxlength="255"></label>
+            <div><button class="adm-btn adm-primary" type="submit">Tạo</button></div>
+        </form>
+    @endblock
+</template>

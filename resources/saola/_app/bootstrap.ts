@@ -7,11 +7,29 @@
  * Thứ gì muốn theme dùng được thì phải đăng ký vào container ở đây; theme không
  * import được module của app (§7.4).
  */
-import { defineBundle } from '@saolabs/client';
+import { authMiddleware, defineBundle, guestMiddleware, PROVIDER_NAMES, ServiceProvider } from '@saolabs/client';
+
+/**
+ * Middleware phía client: server chấm route cần đăng nhập / chỉ dành cho khách bằng `meta.middleware` ('auth' | 'guest').
+ * Phải đăng ký trong `register()` (trước khi router chạy lượt điều hướng đầu ở `boot()`), nếu không lượt đầu báo "Unknown client middleware".
+ */
+class ClientMiddlewareProvider extends ServiceProvider {
+    readonly name = 'app.middleware';
+    readonly dependsOn = [PROVIDER_NAMES.ROUTER];
+
+    register(): void {
+        this.app.get<any>('Router').useMiddleware({
+            aliases: {
+                auth: authMiddleware({ redirect: '/dang-nhap' }),
+                guest: guestMiddleware({ redirect: '/' }),
+            },
+        });
+    }
+}
 
 export default defineBundle({
     name: 'app',
-    providers: [],
+    providers: [ClientMiddlewareProvider],
     services: {},
     helpers: {},
 });

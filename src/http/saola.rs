@@ -314,7 +314,12 @@ async fn render_page_with<T: Serialize>(
 
     if !wants_saola_json(request) {
         let ssr = ssr_template_for(view_key).map(|_| (view_key, &payload));
-        page = page.boot_config(build_boot_config(request, context, ssr).await);
+        let mut boot = build_boot_config(request, context, ssr).await;
+        // `App.Auth` của client khởi tạo từ `APP_CONFIGS.shared.auth`: thiếu thì client coi mọi người là khách và middleware `auth` chặn điều hướng.
+        if let Ok(snapshot) = serde_json::to_value(auth_projection(user)) {
+            boot.shared.insert("auth".to_owned(), snapshot);
+        }
+        page = page.boot_config(boot);
     }
 
     Ok(page.into_response_for(request))
@@ -441,7 +446,9 @@ async fn resolve_context_routing(
 }
 
 /// Route cần đăng nhập (khớp nhóm `Authenticate` ở các module): khách vào bằng SPA bị chuyển tới `/dang-nhap` thay vì nhận 401.
-const AUTH_ROUTES: [&str; 10] = [
+const AUTH_ROUTES: [&str; 20] = [
+    "admin.admin.dashboard", "admin.admin.users.index", "admin.admin.users.edit", "admin.admin.posts.index", "admin.admin.comments.index", "admin.admin.reports.index",
+    "admin.admin.community.index", "admin.admin.settings.show", "admin.admin.roles.index", "admin.admin.roles.show",
     "web.blog.compose", "web.blog.settings", "web.blog.posts.edit", "web.media.albums.manage", "web.profile.settings", "web.profile.account",
     "web.friends.index", "web.chat.index", "web.chat.conversation", "web.community.notices",
 ];
@@ -455,6 +462,16 @@ fn component_for_route(name: &str) -> String {
         "web.blog.css-guide" => "web.modules.blog-portal.css-guide".to_owned(),
         "web.blog.gallery" => "web.modules.blog-portal.gallery".to_owned(),
         "web.profile.account" => "web.modules.users.profile".to_owned(),
+        "admin.admin.dashboard" => "admin.modules.dashboard.index".to_owned(),
+        "admin.admin.users.index" => "admin.modules.users.index".to_owned(),
+        "admin.admin.users.edit" => "admin.modules.users.edit".to_owned(),
+        "admin.admin.posts.index" => "admin.modules.posts.index".to_owned(),
+        "admin.admin.comments.index" => "admin.modules.comments.index".to_owned(),
+        "admin.admin.reports.index" => "admin.modules.reports.index".to_owned(),
+        "admin.admin.community.index" => "admin.modules.community.index".to_owned(),
+        "admin.admin.settings.show" => "admin.modules.settings.show".to_owned(),
+        "admin.admin.roles.index" => "admin.modules.roles.index".to_owned(),
+        "admin.admin.roles.show" => "admin.modules.roles.show".to_owned(),
         "web.blast.show" => "web.modules.blast.show".to_owned(),
         "web.auth.forgot" => "web.modules.auth.forgot".to_owned(),
         "web.auth.reset" => "web.modules.auth.reset".to_owned(),

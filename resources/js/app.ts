@@ -1,6 +1,5 @@
 import '../css/app.css';
 import * as SaolaRuntime from '@saolabs/client';
-import { authMiddleware, guestMiddleware } from '@saolabs/client';
 import { App, app, bootBundles, mergeBundles } from '@saolabs/client';
 import sharedBundle from '@sao/_app/bootstrap';
 import contextBundle from '@sao/web/app/bootstrap';
@@ -60,13 +59,6 @@ void (async () => {
         providers: own.providers,
     });
     bootBundles(own, container as Parameters<typeof bootBundles>[1]);
-    // Server chấm route cần đăng nhập / chỉ dành cho khách bằng `meta.middleware` ('auth' | 'guest'); trạng thái đăng nhập lấy từ phong bì ban đầu.
-    App.Router.useMiddleware({
-        aliases: {
-            auth: authMiddleware({ redirect: '/dang-nhap' }),
-            guest: guestMiddleware({ redirect: '/' }),
-        },
-    });
 })();
 
 export * from '@saolabs/client';

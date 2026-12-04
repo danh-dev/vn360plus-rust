@@ -1,0 +1,42 @@
+/* Trang quản trị (context admin): sidebar trái + nội dung. Tối giản, không phụ thuộc theme web. */
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f4f5f8; color: #1f2937; }
+.adm { display: flex; min-height: 100vh; }
+.adm-side { width: 220px; background: #1e2a44; color: #dfe6f5; padding: 16px 12px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+.adm-brand { font-size: 1.1rem; font-weight: 700; color: #fff; text-decoration: none; padding: 4px 8px 12px; }
+.adm-side nav { display: flex; flex-direction: column; gap: 2px; }
+.adm-nav { color: #c9d4ee; text-decoration: none; padding: 8px 10px; border-radius: 6px; }
+.adm-nav:hover { background: #2b3a5c; }
+.adm-nav.is-active { background: #3b82f6; color: #fff; }
+.adm-side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 4px; font-size: .85rem; }
+.adm-side-foot a { color: #9fb4e0; }
+.adm-main { flex: 1; padding: 20px 28px; min-width: 0; }
+.adm-main h1 { margin: 0 0 14px; font-size: 1.4rem; }
+.adm-main h2 { margin: 0 0 10px; font-size: 1.1rem; }
+.adm-alert { padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; }
+.adm-ok { background: #e6f6ec; color: #166534; border: 1px solid #b7e4c7; }
+.adm-err { background: #fdecec; color: #991b1b; border: 1px solid #f5b5b5; }
+.adm-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.adm-stat { background: #fff; border-radius: 8px; padding: 14px; text-decoration: none; color: inherit; border: 1px solid #e3e7ef; display: flex; flex-direction: column; gap: 2px; }
+.adm-stat strong { font-size: 1.6rem; }
+.adm-stat span { color: #6b7280; font-size: .85rem; }
+.adm-card { background: #fff; border: 1px solid #e3e7ef; border-radius: 8px; padding: 16px; margin: 16px 0; }
+.adm-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e3e7ef; border-radius: 8px; }
+.adm-table th, .adm-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eef0f5; vertical-align: top; }
+.adm-table th { background: #f0f3f9; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4b5563; }
+.adm-filter { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+.adm-input { padding: 7px 9px; border: 1px solid #cbd2e1; border-radius: 6px; font: inherit; background: #fff; max-width: 100%; }
+.adm-form label { display: grid; gap: 4px; margin: 10px 0; font-size: .92rem; }
+.adm-form .adm-check, .adm-check { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; margin-right: 12px; }
+.adm-form fieldset { border: 1px solid #e3e7ef; border-radius: 6px; margin: 12px 0; padding: 8px 12px; }
+.adm-btn { padding: 6px 12px; border: 1px solid #b6c0d6; background: #fff; border-radius: 6px; cursor: pointer; font: inherit; }
+.adm-btn:hover { background: #eef2fb; }
+.adm-primary { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+.adm-primary:hover { background: #2563eb; }
+.adm-danger { color: #b91c1c; border-color: #f0b4b4; }
+.adm-inline { display: inline-block; margin: 0 4px 0 0; }
+.adm-badge { display: inline-block; background: #e8eefc; color: #1d4ed8; border-radius: 10px; padding: 1px 8px; font-size: .78rem; margin-right: 4px; text-decoration: none; }
+.adm-pager { display: flex; gap: 14px; align-items: center; margin: 14px 0; }
+.adm-tabs { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; }
+.adm-tab { padding: 6px 12px; border-radius: 6px; background: #e8ecf5; color: #374151; text-decoration: none; }
+.adm-tab.is-active { background: #3b82f6; color: #fff; }
+@media (max-width: 800px) { .adm { flex-direction: column; } .adm-side { width: auto; } .adm-main { padding: 14px; } }

@@ -1,0 +1,19 @@
+{% set pageTheme = pageTheme | default('classic') %}{% set authUser = authUser | default({}) %}{% set csrfToken = csrfToken | default('') %}{% set flashNotice = flashNotice | default('') %}{% set formErrors = formErrors | default([]) %}{% set adminNav = adminNav | default([]) %}{% set __Pabaffb11 = __VIEW_ID__ %}{% set __VIEW_ID__ = __VIEW_ID__ ~ '-b02772' %}{% extends (__layout__ ~ "base") %}{% block shell %}{% set __VIEW_ID__ = __Pabaffb11 %}<!--s:b:{{ __VIEW_ID__ }}-block-shell-s-->        <div class="{{ __VIEW_ID__ }}-sshell-1 adm">
+            <aside class="{{ __VIEW_ID__ }}-sshell-11 adm-side">
+                <a class="{{ __VIEW_ID__ }}-sshell-111 adm-brand" href="/admin">Quản trị</a>
+                <nav class="{{ __VIEW_ID__ }}-sshell-112" aria-label="Quản trị">
+                    <!--s:r:{{ __VIEW_ID__ }}-sshell-112l1-s-->{% for item in adminNav %}{% set __l1 = item['key'] %}<a class="{{ __VIEW_ID__ }}-sshell-112l11-{{ __l1 }} adm-nav {{ '' if (('is-active' if truthy(item['active']) else '')) is none else (('is-active' if truthy(item['active']) else '')) }}"{% set __a = item['url'] %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %}><!--s:o:{{ __VIEW_ID__ }}-sshell-112l11o1-{{ __l1 }}-s-->{{ '' if (item['label']) is none else (item['label']) }}<!--s:o:{{ __VIEW_ID__ }}-sshell-112l11o1-{{ __l1 }}-e--></a>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-sshell-112l1-e-->                </nav>
+                <div class="{{ __VIEW_ID__ }}-sshell-113 adm-side-foot">
+                    <a class="{{ __VIEW_ID__ }}-sshell-1131" href="/">← Về trang web</a>
+                    <span class="{{ __VIEW_ID__ }}-sshell-1132"><!--s:o:{{ __VIEW_ID__ }}-sshell-1132o1-s-->{{ '' if (authUser['display_name']) is none else (authUser['display_name']) }}<!--s:o:{{ __VIEW_ID__ }}-sshell-1132o1-e--></span>
+                </div>
+            </aside>
+            <main class="{{ __VIEW_ID__ }}-sshell-12 adm-main">
+                <!--s:r:{{ __VIEW_ID__ }}-sshell-12r1-s-->{% if (flashNotice != '') %}<div class="{{ __VIEW_ID__ }}-sshell-12r1k11 adm-alert adm-ok" role="status"><!--s:o:{{ __VIEW_ID__ }}-sshell-12r1k11o1-s-->{{ '' if (flashNotice) is none else (flashNotice) }}<!--s:o:{{ __VIEW_ID__ }}-sshell-12r1k11o1-e--></div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-12r1-e-->                <!--s:r:{{ __VIEW_ID__ }}-sshell-12r2-s-->{% if (count(formErrors) > 0) %}<div class="{{ __VIEW_ID__ }}-sshell-12r2k11 adm-alert adm-err" role="alert">
+                    <!--s:r:{{ __VIEW_ID__ }}-sshell-12r2k11l1-s-->{% for err in formErrors %}{% set __l1 = loop.index0 %}<div class="{{ __VIEW_ID__ }}-sshell-12r2k11l11-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-sshell-12r2k11l11o1-{{ __l1 }}-s-->{{ '' if (err) is none else (err) }}<!--s:o:{{ __VIEW_ID__ }}-sshell-12r2k11l11o1-{{ __l1 }}-e--></div>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-sshell-12r2k11l1-e-->                </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-12r2-e-->                <!--s:bo:{{ __VIEW_ID__ }}-sshell-12b1-s-->{% block content %}{% endblock %}<!--s:bo:{{ __VIEW_ID__ }}-sshell-12b1-e-->            </main>
+        </div>
+    <!--s:b:{{ __VIEW_ID__ }}-block-shell-e-->{% endblock %}{% block head_assets %}{{ super() }}<link rel="stylesheet" href="/static/saola/admin.css?v=20261204a">{% endblock %}

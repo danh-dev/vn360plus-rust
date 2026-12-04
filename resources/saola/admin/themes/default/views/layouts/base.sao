@@ -1,0 +1,7 @@
+<template>
+    @pageStart
+    <div class="saola-demo-root">
+        @useBlock('shell')
+    </div>
+    @pageEnd
+</template>
