@@ -3816,6 +3816,8 @@ dependencies = [
 [[package]]
 name = "saola-kit"
 version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bae68b6952383d864d6f659256e81fe95262b2e161ef93c4675b6263faa3ebda"
 dependencies = [
  "getrandom 0.4.3",
  "hex",

@@ -33,7 +33,3 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
-
-# TẠM: saola-kit 0.1.1 (ssr_document) chưa phát hành lên crates.io — dùng bản cục bộ cho tới khi publish rồi gỡ khối này.
-[patch.crates-io]
-saola-kit = { path = "../saola-kit" }
