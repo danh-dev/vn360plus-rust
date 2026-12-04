@@ -539,6 +539,15 @@ impl AuthService {
         Ok(())
     }
 
+    /// Thu hồi mọi token API của người dùng (sau khi đặt lại mật khẩu).
+    pub async fn revoke_tokens(&self, user_id: i64) -> laravel::Result<()> {
+        db::table("personal_access_tokens")
+            .filter(col("tokenable_type").eq(TOKENABLE_TYPE) & col("tokenable_id").eq(user_id))
+            .delete()
+            .await?;
+        Ok(())
+    }
+
     pub async fn change_password(
         &self,
         user: &User,

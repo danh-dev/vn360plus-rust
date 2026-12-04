@@ -1,6 +1,7 @@
 pub mod google;
 pub mod handlers;
 pub mod service;
+pub mod password_reset;
 pub mod web_handlers;
 
 use laravel::auth::Authenticate;
@@ -34,6 +35,15 @@ impl SaolaModule for AuthModule {
                 m.post("/dang-nhap", web_handlers::login)
                     .middleware(Throttle::per_minute(20).bucket("web-auth-login"))
                     .name("login.store");
+
+                m.get("/quen-mat-khau", password_reset::show_forgot).name("forgot");
+                m.post("/quen-mat-khau", password_reset::send_link)
+                    .middleware(Throttle::per_minute(5).bucket("web-auth-forgot"))
+                    .name("forgot.send");
+                m.get("/dat-lai-mat-khau", password_reset::show_reset).name("reset");
+                m.post("/dat-lai-mat-khau", password_reset::reset)
+                    .middleware(Throttle::per_minute(10).bucket("web-auth-reset"))
+                    .name("reset.store");
 
                 m.get("/dang-ky", web_handlers::show_register)
                     .name("register");
