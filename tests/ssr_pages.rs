@@ -32,7 +32,7 @@ async fn moi_trang_web_duoc_server_render(app: Application) -> laravel::Result<(
         .json(json!({ "body": "Chào mừng ghé thăm nhà Thảo Vy!" })).await.assert_created();
 
     let topic_id = app.get("/nhom/hoi-nhiep-anh").header("x-saola-client", "2").await.json()["data"]["topics"][0]["id"].as_i64().unwrap();
-    let post_url = app.get("/thao_vy/blog").header("x-saola-client", "2").await.json()["data"]["posts"]["data"][0]["url"].as_str().unwrap().to_owned();
+    let post_url = app.get("/thao_vy/blog").header("x-saola-client", "2").await.json()["data"]["posts"][0]["url"].as_str().unwrap().to_owned();
 
     // trang không cần đăng nhập: (đường dẫn, view, chữ phải có trong HTML server render)
     let public = [

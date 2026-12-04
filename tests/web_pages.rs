@@ -152,7 +152,7 @@ async fn member_portal_guestbook_and_album_web_routes_work_and_respect_route_pri
         .await
         .assert_ok()
         .assert_json_path("view", "web.modules.blog-portal.guestbook")
-        .assert_json_count_at("data.entries", 1);
+        .assert_json_count_at("data.guestbookEntries", 1);
 
     app.get("/thao_vy/album")
         .header("x-saola-client", "2")
@@ -271,7 +271,7 @@ async fn newly_registered_user_lands_on_portal_and_uses_member_web_pages(
         .assert_ok()
         .assert_json_path("view", "web.modules.blog.show")
         .assert_json_path("data.blog.slug", "hoang_nam")
-        .assert_json_path("data.title", "Bài viết đầu tiên")
+        .assert_json_path("data.post.title", "Bài viết đầu tiên")
         .assert_json_count_at("data.comments", 0);
 
     // 6. Blog settings (/cai-dat-blog) GET + POST updates title & preset

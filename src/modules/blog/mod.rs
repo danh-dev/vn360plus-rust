@@ -8,6 +8,7 @@ pub mod models;
 pub mod portal_handlers;
 pub mod portal_service;
 pub mod service;
+pub mod web_vm;
 pub mod write_service;
 
 use laravel::auth::Authenticate;
@@ -50,6 +51,16 @@ impl SaolaModule for BlogModule {
                 blog.get("/{username}/blog/{post}", handlers::show).name("show");
                 blog.get("/{username}/guestbook", handlers::guestbook)
                     .name("guestbook");
+                // Thao tác ghi từ form của view gốc (cần đăng nhập)
+                blog.group(Authenticate, |auth| {
+                    auth.get("/blog/{id}/sua", handlers::edit_post).name("posts.edit");
+                    auth.put("/blog/{id}", handlers::update_post_web).name("posts.update");
+                    auth.post("/blog/{id}/binh-luan", handlers::comment_create).name("comments.create");
+                    auth.delete("/binh-luan/{id}", handlers::comment_delete).name("comments.delete");
+                    auth.post("/{username}/guestbook", handlers::guestbook_create).name("guestbook.create");
+                    auth.delete("/guestbook/{id}", handlers::guestbook_delete).name("guestbook.delete");
+                    auth.delete("/blog/{id}", handlers::post_delete).name("posts.delete");
+                });
                 blog.get("/{username}", handlers::portal).name("portal");
             });
             return;

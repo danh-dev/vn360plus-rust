@@ -182,3 +182,23 @@ pub fn friends_index(overview: &Value) -> Value {
         "blocked": items(overview.get("blocked")),
     })
 }
+
+/// Giá trị `<input type="datetime-local">` (`2026-12-04T10:30`, giờ hiển thị) → thời điểm UTC; rỗng/sai dạng thì `None`.
+pub fn local_datetime_to_timestamp(raw: &str) -> Option<Timestamp> {
+    let raw = raw.trim();
+    if raw.is_empty() {
+        return None;
+    }
+    let text = if raw.len() == 16 { format!("{raw}:00") } else { raw.to_owned() };
+    let civil: laravel::time::civil::DateTime = text.parse().ok()?;
+    civil.in_tz(DISPLAY_TZ).ok().map(|zoned| zoned.timestamp())
+}
+
+/// Thời điểm UTC → giá trị cho `<input type="datetime-local">` (giờ hiển thị); rỗng khi không có.
+pub fn timestamp_to_local_input(v: &Value) -> String {
+    v.as_str()
+        .and_then(|raw| raw.parse::<Timestamp>().ok())
+        .and_then(|ts| ts.in_tz(DISPLAY_TZ).ok())
+        .map(|local| local.format("%Y-%m-%dT%H:%M"))
+        .unwrap_or_default()
+}

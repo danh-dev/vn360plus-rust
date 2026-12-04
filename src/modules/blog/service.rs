@@ -5,12 +5,42 @@ use laravel::{Result, abort};
 use crate::models::User;
 use crate::modules::friends::{BlockService, FriendService};
 
-use super::models::{Blog, LinkedPost, PostDetail, PostSummary, Tag};
+use super::models::{Blog, FolderCount, LinkedPost, PostDetail, PostSummary, Tag};
 
-const POST_SUMMARY: [&str; 9] = [
+const POST_SUMMARY: [&str; 11] = [
     "id", "author_id", "folder_id", "title", "slug", "excerpt",
-    "visibility", "is_highlighted", "published_at",
+    "visibility", "mood", "view_count", "is_highlighted", "published_at",
 ];
+
+/// Bộ lọc danh sách bài của một blog (cùng các tham số mà trang `/{username}/blog` nhận trên query string).
+#[derive(Debug, Default, Clone, Copy)]
+pub struct PostFilter<'a> {
+    pub folder: Option<&'a str>,
+    pub tag: Option<&'a str>,
+    /// `YYYY-MM`
+    pub month: Option<&'a str>,
+    /// Tìm trong tiêu đề và đoạn trích.
+    pub q: Option<&'a str>,
+}
+
+/// `2026-11` → khoảng `[đầu tháng, đầu tháng sau)` theo UTC; chuỗi sai dạng thì `None`.
+fn month_range(month: &str) -> Option<(laravel::time::Timestamp, laravel::time::Timestamp)> {
+    let (year, mon) = month.split_once('-')?;
+    let (year, mon): (i32, u32) = (year.parse().ok()?, mon.parse().ok()?);
+    if !(1..=12).contains(&mon) || !(1970..=9999).contains(&year) {
+        return None;
+    }
+    let (ny, nm) = if mon == 12 { (year + 1, 1) } else { (year, mon + 1) };
+    let start = format!("{year:04}-{mon:02}-01T00:00:00Z").parse::<laravel::time::Timestamp>().ok()?;
+    let end = format!("{ny:04}-{nm:02}-01T00:00:00Z").parse::<laravel::time::Timestamp>().ok()?;
+    Some((start, end))
+}
+
+fn like_pattern(raw: &str) -> String {
+    let truncated: String = raw.trim().chars().take(80).collect();
+    let escaped = truncated.replace('\\', "\\\\").replace('%', "\\%").replace('_', "\\_");
+    format!("%{escaped}%")
+}
 
 pub async fn resolve_blog(slug_or_username: &str) -> Result<(Blog, User)> {
     let slug = slug_or_username.trim().to_ascii_lowercase();
@@ -35,18 +65,24 @@ pub async fn index(
     blog: &Blog,
     owner: &User,
     viewer: Option<i64>,
-    folder: Option<&str>,
-    tag: Option<&str>,
+    filter: &PostFilter<'_>,
 ) -> Result<Paginator<LinkedPost>> {
     let mut posts = visible_posts(blog, viewer).await?;
-    if let Some(slug) = folder.map(str::trim).filter(|slug| !slug.is_empty()) {
+    if let Some((from, to)) = filter.month.and_then(month_range) {
+        posts = posts.filter(col("published_at").ge(from) & col("published_at").lt(to));
+    }
+    if let Some(q) = filter.q.map(str::trim).filter(|q| !q.is_empty()) {
+        let pattern = like_pattern(q);
+        posts = posts.filter(col("title").like(&pattern) | col("excerpt").like(&pattern));
+    }
+    if let Some(slug) = filter.folder.map(str::trim).filter(|slug| !slug.is_empty()) {
         let folders = db::table("folders")
             .select(["id"])
             .filter(col("blog_id").eq(blog.id) & col("slug").eq(slug));
         posts = posts.filter(col("folder_id").is_in(folders));
     }
 
-    if let Some(tag_slug) = tag.map(str::trim).filter(|s| !s.is_empty()) {
+    if let Some(tag_slug) = filter.tag.map(str::trim).filter(|s| !s.is_empty()) {
         let normalized_tag = tag_slug.to_ascii_lowercase();
         let matching_tags = db::table("tags")
             .select(["id"])
@@ -151,4 +187,54 @@ pub(super) async fn visible_posts(blog: &Blog, viewer: Option<i64>) -> Result<Bu
         col("visibility").is_in(audience)
             & col("published_at").le(laravel::now().timestamp()),
     ))
+}
+
+/// Thư mục của blog kèm số bài người xem thấy được (thư mục rỗng vẫn có mặt với 0 bài).
+pub async fn folder_counts(blog: &Blog, viewer: Option<i64>) -> Result<Vec<FolderCount>> {
+    let folders = super::write_service::list_folders(blog.id).await?;
+    let mut out = Vec::with_capacity(folders.len());
+    for folder in folders {
+        let count = visible_posts(blog, viewer).await?.filter(col("folder_id").eq(folder.id)).count().await?;
+        out.push(FolderCount { id: folder.id, name: folder.name, slug: folder.slug, count });
+    }
+    Ok(out)
+}
+
+/// Thẻ đang dùng trong các bài người xem thấy được của blog.
+pub async fn blog_tags(blog: &Blog, viewer: Option<i64>) -> Result<Vec<Tag>> {
+    let post_ids = visible_posts(blog, viewer).await?.select(["id"]);
+    db::table("tags")
+        .select(["tags.id", "tags.name", "tags.slug"])
+        .join("post_tag", col("tags.id").eq(col("post_tag.tag_id")))
+        .filter(col("post_tag.post_id").is_in(post_ids))
+        .group_by(["tags.id", "tags.name", "tags.slug"])
+        .order_by(col("tags.name").asc())
+        .get::<Tag>()
+        .await
+}
+
+/// Thẻ của nhiều bài một lượt (`post_id` → thẻ).
+pub async fn tags_for_posts(ids: &[i64]) -> Result<std::collections::HashMap<i64, Vec<Tag>>> {
+    #[derive(db::FromRow)]
+    struct Row {
+        post_id: i64,
+        id: i64,
+        name: String,
+        slug: String,
+    }
+    let mut map: std::collections::HashMap<i64, Vec<Tag>> = std::collections::HashMap::new();
+    if ids.is_empty() {
+        return Ok(map);
+    }
+    let rows = db::table("tags")
+        .select(["post_tag.post_id", "tags.id", "tags.name", "tags.slug"])
+        .join("post_tag", col("tags.id").eq(col("post_tag.tag_id")))
+        .filter(col("post_tag.post_id").is_in(ids.to_vec()))
+        .order_by(col("tags.name").asc())
+        .get::<Row>()
+        .await?;
+    for row in rows {
+        map.entry(row.post_id).or_default().push(Tag { id: row.id, name: row.name, slug: row.slug });
+    }
+    Ok(map)
 }

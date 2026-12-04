@@ -77,24 +77,13 @@ async fn blog_index_serves_saola_html_shell_for_browser_accept(
     envelope
         .assert_ok()
         .assert_header(HEADER_ENVELOPE, "1")
-        .assert_json(json!({
-            "data": {
-                "blog": { "slug": owner.username, "title": "Nhật ký", "subtitle": null },
-                "posts": {
-                    "current_page": 1,
-                    "per_page": 10,
-                    "total": 0,
-                    "last_page": 1,
-                    "data": []
-                }
-            },
-            "view": "web.modules.blog.index",
-            "auth": {
-                "version": 1,
-                "defaultGuard": "web",
-                "guards": { "web": { "user": null } }
-            }
-        }));
+        // phong bì mang view-model của view .sao gốc: khung blog, danh sách bài (rỗng) và phân trang
+        .assert_json_path("view", "web.modules.blog.index")
+        .assert_json_path("data.blog.slug", owner.username.as_str())
+        .assert_json_path("data.blogSettings.blog_title", "Nhật ký")
+        .assert_json_count_at("data.posts", 0)
+        .assert_json_path("data.lastPage", 1)
+        .assert_json_path("auth.guards.web.user", serde_json::Value::Null);
 
     Ok(())
 }

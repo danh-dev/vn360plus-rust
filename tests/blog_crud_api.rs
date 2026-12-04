@@ -122,13 +122,13 @@ async fn blog_folders_posts_sanitization_and_tags_crud_flow(
     app.get("/nhat-ky-ha-chi/blog?tag=sai-gon")
         .await
         .assert_ok()
-        .assert_json_count_at("data.posts.data", 1)
-        .assert_json_path("data.posts.data.0.id", post_id);
+        .assert_json_count_at("data.posts", 1)
+        .assert_json_path("data.posts.0.id", post_id);
 
     app.get("/nhat-ky-ha-chi/blog?tag=khong-co")
         .await
         .assert_ok()
-        .assert_json_count_at("data.posts.data", 0);
+        .assert_json_count_at("data.posts", 0);
 
     // Non-owner cannot update or delete -> 403
     app.put(&format!("/api/blog/posts/{post_id}"))
@@ -168,8 +168,8 @@ async fn blog_folders_posts_sanitization_and_tags_crud_flow(
     app.get(&format!("/nhat-ky-ha-chi/blog/{post_id}-ngay-mua-sai-gon"))
         .await
         .assert_ok()
-        .assert_json_path("data.folder_id", Value::Null)
-        .assert_json_path("data.tags.0.slug", "mua");
+        .assert_json_path("data.post.folder_name", "")
+        .assert_json_path("data.post.tags.0.slug", "mua");
 
     // Soft-delete post -> public show returns 404
     app.delete(&format!("/api/blog/posts/{post_id}"))

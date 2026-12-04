@@ -74,13 +74,13 @@ async fn imports_blog_and_serves_legacy_urls_with_visibility_rules(app: Applicat
     app.get("/nhat-ky-cu/blog?folder=di-hoc")
         .await
         .assert_ok()
-        .assert_json_count_at("data.posts.data", 1)
-        .assert_json_path("data.posts.data.0.url", canonical.as_str());
-    app.get(&canonical).await.assert_ok().assert_json_path("data.id", 1001);
+        .assert_json_count_at("data.posts", 1)
+        .assert_json_path("data.posts.0.url", canonical.as_str());
+    app.get(&canonical).await.assert_ok().assert_json_path("data.post.id", 1001);
     app.get("/nhat-ky-cu/blog/1001-slug-truoc-day")
         .await
         .assert_ok()
-        .assert_json_path("data.content_html", "<p>Nội dung mẫu</p>");
+        .assert_json_path("data.post.content_html", "<p>Nội dung mẫu</p>");
     app.get("/blog-khac/blog/1001-bai-cu").await.assert_not_found();
     for id in 1002..=1007 {
         app.get(&format!("/nhat-ky-cu/blog/{id}")).await.assert_not_found();
@@ -90,7 +90,7 @@ async fn imports_blog_and_serves_legacy_urls_with_visibility_rules(app: Applicat
         .acting_as(&friend)
         .await
         .assert_ok()
-        .assert_json_count_at("data.posts.data", 3);
+        .assert_json_count_at("data.posts", 3);
     app.get("/nhat-ky-cu/blog/1003-bai-cu")
         .acting_as(&friend)
         .await
@@ -116,7 +116,7 @@ async fn imports_blog_and_serves_legacy_urls_with_visibility_rules(app: Applicat
     assert!(next_folder_id > 602);
 
     db::table("folders").filter(col("id").eq(601_i64)).delete().await?;
-    app.get(&canonical).await.assert_ok().assert_json_path("data.folder_id", serde_json::Value::Null);
+    app.get(&canonical).await.assert_ok().assert_json_path("data.post.folder_name", "");
     Ok(())
 }
 
@@ -168,6 +168,6 @@ async fn rehearses_exported_php_blog_snapshot(app: Application) -> laravel::Resu
     app.get(&format!("/{blog_slug}/blog/{post_id}-{post_slug}"))
         .await
         .assert_ok()
-        .assert_json_path("data.id", post_id);
+        .assert_json_path("data.post.id", post_id);
     Ok(())
 }

@@ -22,8 +22,11 @@ Trạng thái trên nhánh `feat/original-sao` (04/12/2026).
 - **đánh giá**: đăng/xóa, lọc theo loại, lỗi validate quay lại form.
 - **bạn bè**: chấp nhận/từ chối/rút lại, xếp nhóm, chặn/bỏ chặn. Sửa lỗi DTO: `PendingRequestDto.id` bị `member.id` ghi đè khi dẹt JSON → thêm `friendship_id`.
 
+- **blog** (`tests/web_blog.rs`): danh sách bài (lọc thẻ/thư mục/tháng/từ khoá, bài riêng tư chỉ chủ thấy, 404), bài viết (thoát HTML, bình luận + trả lời lồng, xóa bình luận theo quyền, xóa bài), lưu bút (riêng tư, xóa), soạn bài (giữ dữ liệu khi lỗi, hẹn giờ theo múi giờ hiển thị, checkbox bình luận/nổi bật, trích dẫn `?trich=`), sửa bài (PUT, chỉ chủ bài). Service thêm `PostFilter`, `folder_counts`, `blog_tags`, `tags_for_posts`; `web_vm.rs` dựng `blog`/`blogSettings`/nhãn cho view gốc.
+
 ## Còn lại (chặn việc bật SSR đủ cho mọi trang)
 1. **View-model**: mỗi handler phải trả đúng `@vars` và đúng dạng phần tử mà view gốc đọc (vd nhóm: `members`, `owner_url`, `avatar`, `time_label`, `content_html`, `can_delete`; PHP controller dựng sẵn các trường này). SemiStrict của MiniJinja báo lỗi khi thiếu khoá → trang rơi về CSR (`data-server-rendered="false"`). Trang đã kiểm: `/nhom` lỗi vì thiếu `g['members']`.
 2. **Form/route web** (đã xong cho nhóm/đánh giá/bạn bè; còn blog, hồ sơ, album, chat…): view gốc post tới route web của PHP (`/nhom/{slug}/tham-gia`, `/nhom-chu-de/{id}` DELETE, `/viet-bai`, `/cai-dat`, …). Bản Rust mới có GET cho cộng đồng/album, còn thao tác ghi nằm ở `/api/*`.
 3. `__site` đọc từ SettingsStore (nhóm general/branding/seo/contact/company chưa đăng ký ở Rust).
-4. Trang chưa có route Rust: chat, album-manage, gallery, photo, css-guide, forgot/reset, notices, about/privacy/terms/downloads/download-app, users/profile, blast/show, profile/show.
+4. **blog/portal chưa chuyển**: trang chủ 360° (`profile/show`: module, bố cục, hộp thoại), `blog-portal/profile` (giới thiệu, lời giới thiệu, danh sách), album (`album`, `album-manage`, `gallery`, `photo`), `profile/settings`, `profile/blog-settings`, `home/community`. Trang tìm kiếm/cộng đồng dùng `home/community`.
+5. Trang chưa có route Rust: chat, album-manage, gallery, photo, css-guide, forgot/reset, notices, about/privacy/terms/downloads/download-app, users/profile, blast/show, profile/show.

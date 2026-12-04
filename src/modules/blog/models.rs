@@ -156,8 +156,19 @@ pub struct PostSummary {
     pub slug: String,
     pub excerpt: String,
     pub visibility: String,
+    pub mood: Option<String>,
+    pub view_count: i64,
     pub is_highlighted: bool,
     pub published_at: Option<Timestamp>,
+}
+
+/// Thư mục kèm số bài người xem được thấy.
+#[derive(Debug, Clone, Serialize)]
+pub struct FolderCount {
+    pub id: i64,
+    pub name: String,
+    pub slug: String,
+    pub count: u64,
 }
 
 #[derive(Debug, Clone, db::FromRow, Serialize)]

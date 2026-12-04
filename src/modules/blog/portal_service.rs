@@ -1037,6 +1037,16 @@ pub async fn public_portal(
     viewer: Option<i64>,
     origin: &str,
 ) -> laravel::Result<PortalSnapshotDto> {
+    public_portal_with(slug_or_username, viewer, origin, true).await
+}
+
+/// Như [`public_portal`]; `count_view = false` cho các trang con của blog (bài viết, lưu bút…) không tính thêm lượt xem trang chủ.
+pub async fn public_portal_with(
+    slug_or_username: &str,
+    viewer: Option<i64>,
+    origin: &str,
+    count_view: bool,
+) -> laravel::Result<PortalSnapshotDto> {
     let (resolved_blog, owner) = blog_service::resolve_blog(slug_or_username).await?;
 
     if let Some(viewer_id) = viewer
@@ -1048,7 +1058,7 @@ pub async fn public_portal(
         return Err(laravel::abort(404));
     }
 
-    if viewer != Some(owner.id) {
+    if count_view && viewer != Some(owner.id) {
         record_pageview(resolved_blog.id).await?;
     }
 
