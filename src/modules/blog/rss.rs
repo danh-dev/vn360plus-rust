@@ -44,7 +44,7 @@ pub async fn feed(Params(username): Params<String>, request: Request) -> laravel
             text_html(&p.excerpt),
         ));
     }
-    let site_name = laravel::config().app.name.clone();
+    let site_name = crate::http::saola::site_name().await;
     let description = blog.subtitle.clone().filter(|s| !s.trim().is_empty()).unwrap_or_else(|| format!("Nhật ký blog cá nhân của {}", owner.username));
     let xml = format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\">\n  <channel>\n    <title>{} — {}</title>\n    <link>{}</link>\n    <description>{}</description>\n    <language>vi</language>\n{items}  </channel>\n</rss>\n",

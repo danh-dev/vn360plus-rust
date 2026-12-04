@@ -103,7 +103,7 @@ pub async fn home(
 ) -> laravel::Result<Response> {
     let user = auth.user().await?;
     let origin = request.origin();
-    let name = laravel::config().app.name.clone();
+    let name = saola::site_name().await;
     let mut data = page_data(&origin).await?;
     let (title, user_ref) = match &user {
         Some(me) => {
@@ -123,8 +123,12 @@ pub async fn home(
             truncate(&mut data, "featuredBloggers", 4);
             data.insert("hotTopics".into(), json!([]));
             data.insert("themeSamples".into(), json!(THEME_SAMPLES.iter().map(|(slug, name)| json!({ "slug": slug, "name": name })).collect::<Vec<_>>()));
-            meta(&mut data, &name, DESCRIPTION);
-            (name, None)
+            // trang chủ của khách lấy tiêu đề và mô tả ở Quản trị → SEO (trống thì dùng tên website và mô tả mặc định)
+            let seo = saola::site_object().await["seo"].clone();
+            let pick = |key: &str| seo[key].as_str().map(str::trim).filter(|s| !s.is_empty()).map(str::to_owned);
+            let title = pick("meta_title").unwrap_or_else(|| name.clone());
+            meta(&mut data, &title, &pick("meta_description").unwrap_or_else(|| DESCRIPTION.to_owned()));
+            (title, None)
         }
     };
     saola::render_hybrid_page(&request, "web", "web.modules.home.community", &title, Value::Object(data), user_ref).await
@@ -148,7 +152,7 @@ pub struct CommunityQuery {
 pub async fn community(auth: Auth<User>, Query(query): Query<CommunityQuery>, request: Request) -> laravel::Result<Response> {
     let user = auth.user().await?;
     let origin = request.origin();
-    let name = laravel::config().app.name.clone();
+    let name = saola::site_name().await;
     let q: String = query.q.unwrap_or_default().trim().chars().take(80).collect();
     let kind = query.search_type.filter(|t| SEARCH_TYPES.iter().any(|(k, _)| k == t)).unwrap_or_else(|| "post".into());
     let results = if q.is_empty() { vec![] } else { home::search(&q, &kind, &origin).await? };

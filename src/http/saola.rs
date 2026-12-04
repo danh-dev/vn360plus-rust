@@ -8,6 +8,7 @@ use saola_kit::envelope::{
     render, wants_saola_json,
 };
 use serde::Serialize;
+use saola_admin::settings::{SettingsRegistry, SettingsStore};
 use serde_json::{Map, Value, json};
 use saola_kit::i18n::ClientCatalogs;
 
@@ -27,19 +28,39 @@ pub fn auth_projection(user: Option<&User>) -> ClientAuthProjection {
     }
 }
 
-/// Đối tượng `__site` (RUNTIME_CONTRACT §10: nhóm thiết lập công khai của website). Mặc định lấy từ cấu hình ứng dụng; các nhóm
-/// general/branding/seo/contact/company của bản PHP (SiteSettings) sẽ đọc từ SettingsStore khi các nhóm đó được đăng ký.
-pub fn site_object() -> Value {
-    let name = laravel::config().app.name.clone();
-    json!({
-        "general": { "website_name": name, "description": "", "copyright": "", "about_url": "", "terms_url": "", "privacy_policy_url": "" },
-        "branding": { "logo_url": "", "logo_dark_url": "", "logo_text": "", "show_logo_text": false, "favicon_url": "" },
-        "seo": { "meta_title": "", "meta_description": "", "meta_keywords": "", "og_image_url": "", "indexable": true },
-        "contact": { "support_email": "", "contact_email": "", "contact_phone": "", "address": "", "business_hours": "",
-                     "facebook_url": "", "x_url": "", "youtube_url": "", "tiktok_url": "", "linkedin_url": "" },
-        "company": { "company_name": "", "company_legal_name": "", "company_url": "", "tax_code": "", "legal_representative": "",
-                     "business_registration_number": "" },
-    })
+/// Đối tượng `__site` (RUNTIME_CONTRACT §10: nhóm thiết lập công khai của website).
+/// Thông tin công khai của website (`__site`): các nhóm general/branding/seo/contact/company trong cài đặt quản trị, theo ngôn ngữ nội dung mặc định.
+/// Chưa lưu gì (hoặc chưa có bảng/cài đặt) thì dùng mặc định của nhóm: website vẫn phải chạy.
+pub async fn site_object() -> Value {
+    let mut site = serde_json::Map::new();
+    if let (Ok(registry), Ok(store)) = (laravel::resolve::<SettingsRegistry>().await, laravel::resolve::<SettingsStore>().await) {
+        for key in ["general", "branding", "seo", "contact", "company"] {
+            let Ok(group) = registry.get(key) else { continue };
+            let values = match store.values(group, None, true).await {
+                Ok(values) => values,
+                // lỗi đọc: lấy mặc định của nhóm
+                Err(_) => group.fields().iter().filter(|(_, f)| f.public).map(|(k, f)| (k.clone(), f.default.clone())).collect(),
+            };
+            site.insert(key.to_owned(), json!(values));
+        }
+    }
+    // chưa đặt tên website: dùng tên ứng dụng
+    if let Some(general) = site.get_mut("general").and_then(Value::as_object_mut)
+        && general.get("website_name").and_then(Value::as_str).is_none_or(|n| n.trim().is_empty())
+    {
+        general.insert("website_name".into(), json!(laravel::config().app.name.clone()));
+    }
+    Value::Object(site)
+}
+
+/// Tên website (`general.website_name`), mặc định là tên ứng dụng.
+pub async fn site_name() -> String {
+    site_object().await["general"]["website_name"]
+        .as_str()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned)
+        .unwrap_or_else(|| laravel::config().app.name.clone())
 }
 
 /// Bản tóm tắt người đang đăng nhập cho view (như `User::toSummaryArray()` của PHP): tên hiển thị, ảnh, giới thiệu, giao diện, tin nhắn chưa đọc.
@@ -130,7 +151,7 @@ pub async fn build_boot_config(request: &Request, context: &str) -> AppBootConfi
         system_data.insert(name.to_owned(), Value::String(prefix));
     }
     system_data.insert("__context__".to_owned(), Value::String(context.to_owned()));
-    system_data.insert("__site".to_owned(), site_object());
+    system_data.insert("__site".to_owned(), site_object().await);
 
     boot.view = json!({
         "revision": VIEW_REVISION,
@@ -234,7 +255,7 @@ async fn render_page_with<T: Serialize>(
 
     // Có template SSR: render CẢ TÀI LIỆU (chuỗi @extends kết thúc ở view hệ thống `_system.app`); không thì shell `_system.app` rỗng.
     if let Some(template) = ssr_template_for(view_key) {
-        page = page.ssr_document(template).ssr_site(site_object());
+        page = page.ssr_document(template).ssr_site(site_object().await);
         for (name, prefix) in system_prefixes(context) {
             page = page.ssr_system(name, prefix);
         }

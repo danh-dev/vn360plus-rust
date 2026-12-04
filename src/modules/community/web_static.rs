@@ -19,7 +19,7 @@ fn catalog() -> Value {
 }
 
 async fn page(request: &Request, user: Option<&User>, view: &str, title: &str, data: Value) -> laravel::Result<Response> {
-    let name = laravel::config().app.name.clone();
+    let name = saola::site_name().await;
     saola::render_hybrid_page(request, "web", &format!("web.modules.home.{view}"), &format!("{title} — {name}"), data, user).await
 }
 
