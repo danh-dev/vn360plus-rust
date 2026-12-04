@@ -54,6 +54,9 @@ async fn navigation(user: &User, current: &str) -> laravel::Result<Vec<Value>> {
             items.push(json!({ "key": key, "titleKey": title, "url": url, "iconPath": icon_path(icon), "children": [] }));
         }
     }
+    if can(user, &["media"], Operation::Read).await? {
+        items.push(json!({ "key": "media", "titleKey": "admin.media.title", "url": "/admin/media", "iconPath": icon_path("media"), "children": [] }));
+    }
     // Cài đặt: một mục cha, con theo danh mục (mỗi danh mục trỏ tới nhóm đầu tiên của nó).
     let mut children: Vec<Value> = Vec::new();
     let mut seen: Vec<&str> = Vec::new();

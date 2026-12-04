@@ -452,7 +452,7 @@ async fn resolve_context_routing(
 /// Route cần đăng nhập (khớp nhóm `Authenticate` ở các module): khách vào bằng SPA bị chuyển tới `/dang-nhap` thay vì nhận 401.
 const AUTH_ROUTES: &[&str] = &[
     "admin.admin.home", "admin.admin.resource.index", "admin.admin.resource.create", "admin.admin.resource.edit",
-    "admin.admin.settings.show",
+    "admin.admin.settings.show", "admin.admin.media.editor",
     "web.blog.compose", "web.blog.settings", "web.blog.posts.edit", "web.media.albums.manage", "web.profile.settings", "web.profile.account",
     "web.friends.index", "web.chat.index", "web.chat.conversation", "web.community.notices",
 ];
@@ -468,6 +468,7 @@ fn component_for_route(name: &str) -> String {
         "web.profile.account" => "web.modules.users.profile".to_owned(),
         "admin.admin.resource.index" | "admin.admin.resource.create" | "admin.admin.resource.edit" => "admin.pages.resource".to_owned(),
         "admin.admin.settings.show" => "admin.pages.settings".to_owned(),
+        "admin.admin.media.editor" => "admin.pages.media".to_owned(),
         "web.blast.show" => "web.modules.blast.show".to_owned(),
         "web.auth.forgot" => "web.modules.auth.forgot".to_owned(),
         "web.auth.reset" => "web.modules.auth.reset".to_owned(),

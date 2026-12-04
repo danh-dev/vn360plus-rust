@@ -78,10 +78,9 @@ pub async fn settings_show(Authenticated(user): Authenticated<User>, Params(grou
         let inherited = if !present && field.localized && kind == "text" { fallback.as_str().unwrap_or_default().to_owned() } else { String::new() };
         let value = if present { values.and_then(|v| v.get(name)).cloned().unwrap_or(Value::Null) } else if !inherited.is_empty() { json!("") } else { fallback };
         let is_media = name.ends_with("_url") && (name.contains("logo") || name.contains("favicon") || name.contains("image"));
-        let _ = is_media;
         fields.push(json!({
             "key": name, "labelKey": format!("admin.settings.fields.{name}"), "placeholderKey": "", "type": kind, "localized": field.localized, "value": value, "inherited": inherited, "present": present,
-            "media": false, "options": options.iter().map(|o| json!({ "value": o, "label": o })).collect::<Vec<_>>(), "maxLength": max_length, "min": min, "max": max,
+            "media": is_media, "options": options.iter().map(|o| json!({ "value": o, "label": o })).collect::<Vec<_>>(), "maxLength": max_length, "min": min, "max": max,
         }));
     }
     let mut groups = Vec::new();
@@ -100,10 +99,11 @@ pub async fn settings_show(Authenticated(user): Authenticated<User>, Params(grou
         }
     }
     let token = request.session().ok().map(|s| s.token()).unwrap_or_default();
+    let media_editor = if can(&user, &["media"], Operation::Read).await? { super::media::editor(&user, &token, false).await? } else { Value::Null };
     let editor = json!({
         "categories": categories, "localizedGroup": localized_group, "category": category, "tabs": tabs, "titleKey": format!("admin.settings.group.{group}"), "groups": groups, "group": group,
         "document": doc, "fields": fields, "contentLocale": locale, "canUpdate": can(&user, &[module], Operation::Update).await?, "csrfToken": token,
-        "endpoint": format!("/admin/settings/{group}/_api"), "mailTestEndpoint": null, "mediaEditor": null,
+        "endpoint": format!("/admin/settings/{group}/_api"), "mailTestEndpoint": null, "mediaEditor": media_editor,
     });
     let _ = title_key;
     super::panel::page(&request, &user, &format!("settings.{category}"), "settings", &format!("admin.settings.group.{group}"), json!({ "editor": editor })).await

@@ -1,6 +1,7 @@
 use laravel::auth::Authenticate;
 use laravel::http::middleware::{LimitBody, Throttle};
 use laravel::http::{Middleware, Next, Request, Response};
+pub mod media;
 pub mod panel;
 pub mod resource;
 pub mod web;
@@ -182,6 +183,13 @@ impl SaolaModule for AdminModule {
     fn routes(&self, ctx: &mut ContextRoutes<'_>) {
         if ctx.is("admin") {
             register_admin_pages(ctx);
+            return;
+        }
+        if ctx.is("web") {
+            // tệp thư viện media (công khai): `/saola/media/{id}`
+            ctx.module("saola-media", "/saola/media", |m| {
+                m.get("/{id}", media::content).name("content");
+            });
             return;
         }
         if !ctx.is("api") {
@@ -375,6 +383,12 @@ fn register_admin_pages(ctx: &mut ContextRoutes<'_>) {
             a.get("/settings/{group}", web::settings_show).name("settings.show");
             a.get("/settings/{group}/_api", settings_http::show::<User>).name("settings.api.show");
             a.put("/settings/{group}/_api", settings_http::update::<User>).middleware(LimitBody::bytes(MAX_BODY_BYTES)).name("settings.api.update");
+            a.get("/media", media::page).name("media.editor");
+            a.get("/_api/media", media::index).name("media.api");
+            a.post("/_api/media", media::upload).name("media.upload");
+            a.get("/_api/media/{id}", media::item).name("media.item");
+            a.put("/_api/media/{id}", media::item).name("media.update");
+            a.post("/_api/media/{id}/{operation}", media::state).name("media.state");
             a.get("/{key}", resource::list_page).name("resource.index");
             a.get("/{key}/create", resource::create_page).name("resource.create");
             a.get("/{key}/{id}/edit", resource::edit_page).name("resource.edit");
