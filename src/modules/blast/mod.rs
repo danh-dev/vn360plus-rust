@@ -1,6 +1,7 @@
 mod handlers;
 pub mod models;
 pub mod service;
+pub mod web_page;
 
 use laravel::auth::Authenticate;
 use laravel::http::middleware::Throttle;
@@ -19,6 +20,18 @@ impl SaolaModule for BlastModule {
     }
 
     fn routes(&self, ctx: &mut ContextRoutes<'_>) {
+        if ctx.is("web") {
+            ctx.module("blast", "/", |web| {
+                web.get("/blast/{id}", web_page::show).name("show");
+                web.group(Authenticate, |auth| {
+                    auth.post("/blast/{id}/tra-loi", web_page::reply)
+                        .middleware(Throttle::per_minute(10).bucket("web-blast-reply"))
+                        .name("reply");
+                    auth.delete("/blast-tra-loi/{id}", web_page::delete_reply).name("reply.destroy");
+                });
+            });
+            return;
+        }
         if !ctx.is("api") {
             return;
         }
