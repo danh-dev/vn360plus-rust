@@ -1,0 +1,44 @@
+{#- View hệ thống: khung tài liệu HTML của mọi trang Saola (tương đương `_system/page/begin` + `end` của bản PHP).
+    Nhận từ `PageResponse`: saola_locale, saola_title, saola_boot_json, saola_envelope_json và — khi trang được server render —
+    saola_ssr_html, saola_ssr_boot_json, saola_ssr_meta_<khoá> (từ @section('meta:…') của view: title, description, keywords,
+    robots, canonical, og_image, og_type, stylesheet). Meta của trang đã được thoát HTML sẵn; giá trị mặc định tự thoát. -#}
+{%- set site_name = site_name | default('VN360Plus') -%}
+{%- set page_title = saola_ssr_meta_title | default(saola_title | default(site_name)) -%}
+{%- set page_description = saola_ssr_meta_description | default('') -%}
+<!DOCTYPE html>
+<html lang="{{ saola_locale | default('vi') }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{{ page_title }}</title>
+        {% if page_description %}<meta name="description" content="{{ page_description }}">{% endif %}
+        {% if saola_ssr_meta_keywords %}<meta name="keywords" content="{{ saola_ssr_meta_keywords }}">{% endif %}
+        {% if saola_ssr_meta_robots %}<meta name="robots" content="{{ saola_ssr_meta_robots }}">{% endif %}
+        {% if saola_ssr_meta_canonical %}<link rel="canonical" href="{{ saola_ssr_meta_canonical }}">{% endif %}
+
+        <!-- Open Graph / Twitter -->
+        <meta property="og:type" content="{{ saola_ssr_meta_og_type | default('website') }}">
+        <meta property="og:title" content="{{ page_title }}">
+        {% if page_description %}<meta property="og:description" content="{{ page_description }}">{% endif %}
+        <meta property="og:site_name" content="{{ site_name }}">
+        <meta property="og:locale" content="{{ saola_locale | default('vi') }}">
+        {% if saola_ssr_meta_og_image %}<meta property="og:image" content="{{ saola_ssr_meta_og_image }}">
+        <meta name="twitter:image" content="{{ saola_ssr_meta_og_image }}">{% endif %}
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ page_title }}">
+        {% if page_description %}<meta name="twitter:description" content="{{ page_description }}">{% endif %}
+
+        {# CSS riêng của trang (vd giao diện blog của chủ blog): `@section('meta:stylesheet', url)` #}
+        {% if saola_ssr_meta_stylesheet %}<link rel="stylesheet" href="{{ saola_ssr_meta_stylesheet }}" data-blog-theme="1">{% endif %}
+        {{ vite("resources/css/app.css", "resources/js/app.ts") }}
+    </head>
+    <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+        {# Trang đã server render: client đọc `data-ref="saola-ssr"` để hydrate thay vì dựng lại #}
+        <div id="app-root" data-server-rendered="{{ 'true' if saola_ssr_html else 'false' }}">{{ saola_ssr_html | default('') | safe }}</div>
+        <script>
+            window.APP_CONFIGS = {{ saola_boot_json | safe }};
+        </script>
+        {% if saola_ssr_boot_json %}<script type="application/json" data-ref="saola-ssr">{{ saola_ssr_boot_json | safe }}</script>{% endif %}
+        <script id="saola-initial-envelope" type="application/json">{{ saola_envelope_json | safe }}</script>
+    </body>
+</html>

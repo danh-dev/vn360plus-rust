@@ -51,21 +51,21 @@ async fn community_groups_reviews_and_search_web_pages_serve_html_and_envelopes(
         .await
         .assert_ok()
         .assert_header(HEADER_VIEW_REVISION, "vn360plus-rust-v1")
-        .assert_see("web.pages.home");
+        .assert_see("web.modules.home.index");
 
     app.get("/tim-kiem?q=S%C3%A0i+G%C3%B2n")
         .header("x-saola-client", "2")
         .await
         .assert_ok()
         .assert_header(HEADER_ENVELOPE, "1")
-        .assert_json_path("view", "web.pages.community.search")
+        .assert_json_path("view", "web.modules.home.search")
         .assert_json_count_at("data.results", 1);
 
     app.get("/nhom")
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.pages.groups.index")
+        .assert_json_path("view", "web.modules.groups.index")
         .assert_json_count_at("data.groups", 1);
 
     let g_res = app
@@ -74,7 +74,7 @@ async fn community_groups_reviews_and_search_web_pages_serve_html_and_envelopes(
         .await;
     g_res
         .assert_ok()
-        .assert_json_path("view", "web.pages.groups.show")
+        .assert_json_path("view", "web.modules.groups.show")
         .assert_json_count_at("data.topics", 1);
     let topic_id = g_res.json()["data"]["topics"][0]["id"].as_i64().unwrap();
 
@@ -82,14 +82,14 @@ async fn community_groups_reviews_and_search_web_pages_serve_html_and_envelopes(
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.pages.groups.topic")
+        .assert_json_path("view", "web.modules.groups.topic")
         .assert_json_path("data.topic.title", "Ống kính 50mm");
 
     app.get("/danh-gia?loai=book")
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.pages.reviews.index")
+        .assert_json_path("view", "web.modules.reviews.index")
         .assert_json_count_at("data.reviews", 1);
 
     // Unknown single-segment path must still return 404 (not shadowed by /{username})
@@ -128,7 +128,7 @@ async fn member_portal_guestbook_and_album_web_routes_work_and_respect_route_pri
         .header("accept", "text/html")
         .await
         .assert_ok()
-        .assert_see("web.pages.auth.login");
+        .assert_see("web.modules.auth.login");
 
     // 2. Member portal /{username} serves HTML shell & Saola JSON envelope
     app.get("/thao_vy")
@@ -136,14 +136,14 @@ async fn member_portal_guestbook_and_album_web_routes_work_and_respect_route_pri
         .await
         .assert_ok()
         .assert_see("id=\"app-root\"")
-        .assert_see("web.pages.blog.portal")
+        .assert_see("web.modules.blog-portal.profile")
         .assert_see("/thao_vy/theme.css");
 
     app.get("/thao_vy")
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.pages.blog.portal")
+        .assert_json_path("view", "web.modules.blog-portal.profile")
         .assert_json_path("data.latest_blast.content", "Cà phê sáng thứ Bảy");
 
     // 3. Guestbook & Album web pages
@@ -151,14 +151,14 @@ async fn member_portal_guestbook_and_album_web_routes_work_and_respect_route_pri
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.pages.blog.guestbook")
+        .assert_json_path("view", "web.modules.blog-portal.guestbook")
         .assert_json_count_at("data.entries", 1);
 
     app.get("/thao_vy/album")
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.pages.media.albums")
+        .assert_json_path("view", "web.modules.blog-portal.albums")
         .assert_json_count_at("data.albums", 1);
 
     // Trang album có SSR (template Jinja biên dịch từ .sao): HTML đầy đủ + marker + boot cho client hydrate
@@ -173,13 +173,13 @@ async fn member_portal_guestbook_and_album_web_routes_work_and_respect_route_pri
         .assert_see("VN360° Plus")
         .assert_see("Đăng nhập")
         .assert_see("data-ref=\"saola-ssr\"")
-        .assert_see("\"view\":\"web.pages.media.albums\"");
+        .assert_see("\"view\":\"web.modules.blog-portal.albums\"");
 
     app.get("/thao_vy/album/da-nang")
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.pages.media.album")
+        .assert_json_path("view", "web.modules.blog-portal.album")
         .assert_json_path("data.album.slug", "da-nang");
 
     Ok(())
@@ -215,7 +215,7 @@ async fn newly_registered_user_lands_on_portal_and_uses_member_web_pages(
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.pages.blog.portal")
+        .assert_json_path("view", "web.modules.blog-portal.profile")
         .assert_json_path("data.portal.owner.username", "hoang_nam");
 
     // 3. Account settings (/cai-dat) GET + POST update display_name
@@ -224,7 +224,7 @@ async fn newly_registered_user_lands_on_portal_and_uses_member_web_pages(
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.pages.settings.account")
+        .assert_json_path("view", "web.modules.profile.settings")
         .assert_json_path("data.profile.username", "hoang_nam");
 
     let settings_res = app
@@ -252,7 +252,7 @@ async fn newly_registered_user_lands_on_portal_and_uses_member_web_pages(
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.pages.blog.compose");
+        .assert_json_path("view", "web.modules.blog.compose");
 
     let compose_res = app
         .post("/viet-bai")
@@ -281,7 +281,7 @@ async fn newly_registered_user_lands_on_portal_and_uses_member_web_pages(
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.pages.blog.show")
+        .assert_json_path("view", "web.modules.blog.show")
         .assert_json_path("data.blog.slug", "hoang_nam")
         .assert_json_path("data.title", "Bài viết đầu tiên")
         .assert_json_count_at("data.comments", 0);
@@ -292,7 +292,7 @@ async fn newly_registered_user_lands_on_portal_and_uses_member_web_pages(
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.pages.blog.settings")
+        .assert_json_path("view", "web.modules.profile.blog-settings")
         .assert_json_count_at("data.presets", 10);
 
     let blog_set_res = app
@@ -322,7 +322,7 @@ async fn newly_registered_user_lands_on_portal_and_uses_member_web_pages(
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.pages.friends.index")
+        .assert_json_path("view", "web.modules.friends.index")
         .assert_json_count_at("data.overview.friends", 0);
 
     Ok(())

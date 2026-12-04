@@ -19,7 +19,7 @@ pub async fn index(
     saola::render_hybrid_page(
         &request,
         "web",
-        "web.pages.friends.index",
+        "web.modules.friends.index",
         "Bạn bè",
         json!({
             "overview": overview,

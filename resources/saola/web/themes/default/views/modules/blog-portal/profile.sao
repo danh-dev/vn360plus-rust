@@ -1,0 +1,84 @@
+<script setup>
+    @props({ csrf_token: '', portal: {}, posts: {}, latest_blast: null })
+
+    // CSS riêng của chủ blog: SSR lấy từ meta:stylesheet (vỏ in <link> trong <head>); SPA điều hướng vào trang thì gắn ở đây và gỡ khi rời đi.
+    function mounted() {
+        const url = portal?.['theme']?.['theme_css_url'];
+        if (url && !document.head.querySelector('link[data-blog-theme]')) {
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = url;
+            link.setAttribute('data-blog-theme', '1');
+            document.head.appendChild(link);
+        }
+    }
+    function unmounted() {
+        document.head.querySelector('link[data-blog-theme]')?.remove();
+    }
+</script>
+<template>
+@extends(__layout__ + 'platform', { csrfToken: csrf_token })
+@section('meta:title', portal['blog']?.['title'] || 'Blog 360° Plus')
+@section('meta:stylesheet', portal['theme']?.['theme_css_url'] || '')
+@block('content')
+<div id="blog-canvas" data-blog-id="{{ portal['blog']?.['id'] || '' }}" data-page-context="home" class="rounded-xl border border-slate-200 p-6">
+    <header>
+        <h1 class="text-2xl font-bold">{{ portal['blog']?.['title'] || 'Blog 360° Plus' }}</h1>
+        @if(portal['blog']?.['subtitle'])
+        <p class="mt-1 text-sm opacity-80">{{ portal['blog']['subtitle'] }}</p>
+        @endif
+        <nav class="mt-4 flex flex-wrap gap-4 border-b border-slate-200 pb-3 text-sm font-medium"><a href="/{{ (portal['owner']?.['username'] || portal['blog']?.['slug'] || '') }}">Trang chính 360°</a><a href="/{{ (portal['owner']?.['username'] || portal['blog']?.['slug'] || '') }}/blog">Bài viết</a><a href="/{{ (portal['owner']?.['username'] || portal['blog']?.['slug'] || '') }}/album">Album ảnh</a><a href="/{{ (portal['owner']?.['username'] || portal['blog']?.['slug'] || '') }}/guestbook">Lưu bút</a></nav>
+    </header>
+    @if(latest_blast)
+    <div class="ycntmod mt-5 p-4"><p class="text-sm font-medium">{{ (latest_blast['mood_symbol'] || '💬') + ' ' + (latest_blast['icon_symbol'] || '') + ' ' + (latest_blast['content'] || '') }}</p></div>
+    @endif
+    <div class="mt-6 grid gap-6 md:grid-cols-3">
+        <div class="space-y-4 md:col-span-2">
+            @if(count(posts['data'] ?? []) === 0)
+            <div class="ycntmod p-4 text-sm">Chưa có bài viết nào.</div>
+            @else
+            @foreach(posts['data'] as post)
+            <article class="ycntmod p-4">
+                <a href="{{ post['url'] || '#' }}" class="text-base font-semibold hover:underline">{{ post['title'] ?? '' }}</a>
+                @if(post['excerpt'])
+                <p class="mt-1 text-sm opacity-85">{{ post['excerpt'] }}</p>
+                @endif
+            </article>
+            @endforeach
+            @endif
+        </div>
+        <aside class="space-y-4">
+            <section class="ycntmod">
+                <div class="ycntmod-hd">Thống kê Blog</div>
+                <div class="space-y-1 p-3 text-xs">
+                    <p>Tổng lượt xem: {{ portal['stats']?.['total_views'] ?? 0 }}</p>
+                    <p>Hôm nay: {{ portal['stats']?.['today_views'] ?? 0 }}</p>
+                    <p>Bài viết: {{ portal['stats']?.['posts_count'] ?? 0 }}</p>
+                    <p>Hình ảnh: {{ portal['stats']?.['photos_count'] ?? 0 }}</p>
+                </div>
+            </section>
+            @if(count(portal['favorites'] ?? []) > 0)
+            <section class="ycntmod">
+                <div class="ycntmod-hd">Blog yêu thích</div>
+                <ul class="space-y-1.5 p-3 text-sm">
+                    @foreach(portal['favorites'] as fav)
+                    <li><a href="/{{ fav['target_username'] || '' }}">{{ fav['target_title'] || fav['target_username'] || '' }}</a></li>
+                    @endforeach
+                </ul>
+            </section>
+            @endif
+            @foreach(portal['modules'] ?? [] as mod)
+            @if(mod['module_type'] === 'custom_rich' && mod['is_visible'])
+            <section class="ycntmod">
+                @if(!mod['hide_title'])
+                <div class="ycntmod-hd">{{ mod['title'] || '' }}</div>
+                @endif
+                <div class="y360-prose p-3 text-sm">{!! mod['config']?.['rendered_html'] || '' !!}</div>
+            </section>
+            @endif
+            @endforeach
+        </aside>
+    </div>
+</div>
+@endblock
+</template>

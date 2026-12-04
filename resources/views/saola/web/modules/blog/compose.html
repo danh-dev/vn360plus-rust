@@ -1,0 +1,28 @@
+{% set csrf_token = csrf_token | default('') %}{% set folders = folders | default([]) %}{% set __P68b520bc = __VIEW_ID__ %}{% set __VIEW_ID__ = __VIEW_ID__ ~ '-b229e4' %}{% set csrfToken = csrf_token %}{% extends (__layout__ ~ 'platform') %}{% block section__meta_title %}{% set __VIEW_ID__ = __P68b520bc %}{{ 'Viết bài mới' }}{% endblock %}{% block content %}{% set __VIEW_ID__ = __P68b520bc %}<!--s:b:{{ __VIEW_ID__ }}-block-content-s--><div class="{{ __VIEW_ID__ }}-scontent-1 mx-auto max-w-2xl rounded-xl border border-slate-200 bg-white p-6">
+    <h1 class="{{ __VIEW_ID__ }}-scontent-11 text-2xl font-bold text-slate-900">Viết bài mới</h1>
+    <form class="{{ __VIEW_ID__ }}-scontent-12 mt-5 space-y-4" action="/viet-bai" method="POST">
+        <input class="{{ __VIEW_ID__ }}-scontent-121" type="hidden" name="_token"{% set __a = csrf_token %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
+        <label class="{{ __VIEW_ID__ }}-scontent-122 block space-y-1"><span class="{{ __VIEW_ID__ }}-scontent-1221 text-sm font-medium text-slate-700">Tiêu đề</span><input class="{{ __VIEW_ID__ }}-scontent-1222 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" type="text" name="title" required></label>
+        <label class="{{ __VIEW_ID__ }}-scontent-123 block space-y-1"><span class="{{ __VIEW_ID__ }}-scontent-1231 text-sm font-medium text-slate-700">Nội dung (hỗ trợ HTML an toàn)</span><textarea class="{{ __VIEW_ID__ }}-scontent-1232 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" name="content_html" rows="8" required></textarea></label>
+        <div class="{{ __VIEW_ID__ }}-scontent-124 grid gap-4 sm:grid-cols-2">
+            <label class="{{ __VIEW_ID__ }}-scontent-1241 block space-y-1"><span class="{{ __VIEW_ID__ }}-scontent-12411 text-sm font-medium text-slate-700">Quyền xem</span>
+                <select class="{{ __VIEW_ID__ }}-scontent-12412 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm" name="visibility">
+                    <option class="{{ __VIEW_ID__ }}-scontent-124121" value="public">Công khai</option>
+                    <option class="{{ __VIEW_ID__ }}-scontent-124122" value="friends">Bạn bè</option>
+                    <option class="{{ __VIEW_ID__ }}-scontent-124123" value="family">Gia đình</option>
+                    <option class="{{ __VIEW_ID__ }}-scontent-124124" value="close">Bạn thân</option>
+                    <option class="{{ __VIEW_ID__ }}-scontent-124125" value="private">Riêng tư</option>
+                </select>
+            </label>
+            <label class="{{ __VIEW_ID__ }}-scontent-1242 block space-y-1"><span class="{{ __VIEW_ID__ }}-scontent-12421 text-sm font-medium text-slate-700">Thư mục</span>
+                <select class="{{ __VIEW_ID__ }}-scontent-12422 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm" name="folder_id">
+                    <option class="{{ __VIEW_ID__ }}-scontent-124221" value="">— Không chọn —</option>
+                    <!--s:r:{{ __VIEW_ID__ }}-scontent-12422l1-s-->{% for f in folders %}{% set __l1 = loop.index0 %}                    <option class="{{ __VIEW_ID__ }}-scontent-12422l11-{{ __l1 }}"{% set __a = f['id'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}><!--s:o:{{ __VIEW_ID__ }}-scontent-12422l11o1-{{ __l1 }}-s-->{{ '' if ((f['name'] if truthy(f['name']) else '')) is none else ((f['name'] if truthy(f['name']) else '')) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-12422l11o1-{{ __l1 }}-e--></option>
+                    {% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-12422l1-e-->                </select>
+            </label>
+        </div>
+        <label class="{{ __VIEW_ID__ }}-scontent-125 block space-y-1"><span class="{{ __VIEW_ID__ }}-scontent-1251 text-sm font-medium text-slate-700">Thẻ (phân tách bằng dấu phẩy)</span><input class="{{ __VIEW_ID__ }}-scontent-1252 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" type="text" name="tags" placeholder="Nhật ký, Sài Gòn"></label>
+        <button class="{{ __VIEW_ID__ }}-scontent-126 rounded-md bg-purple-700 px-5 py-2 text-sm font-medium text-white hover:bg-purple-800" type="submit">Đăng bài viết</button>
+    </form>
+</div>
+<!--s:b:{{ __VIEW_ID__ }}-block-content-e-->{% endblock %}

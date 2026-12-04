@@ -13,14 +13,14 @@ async fn web_session_register_login_change_password_and_logout_flow(
     app.get("/dang-nhap")
         .await
         .assert_ok()
-        .assert_see("web.pages.auth.login")
+        .assert_see("web.modules.auth.login")
         .assert_dont_see("inertia");
 
     app.get("/dang-ky")
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.pages.auth.register")
+        .assert_json_path("view", "web.modules.auth.register")
         .assert_json_path("data.google_login", false);
 
     // 2. Register via web session route -> redirects to /{username} and sets session cookie
@@ -195,7 +195,7 @@ async fn google_oauth_signup_auto_link_unverified_guard_and_account_linking() ->
             .header("x-saola-client", "2")
             .await
             .assert_ok()
-            .assert_json_path("view", "web.pages.auth.google")
+            .assert_json_path("view", "web.modules.auth.google")
             .assert_json_path("data.google_email", "an.nguyen@example.com")
             .assert_json_path("data.suggested_username", "an.nguyen");
 

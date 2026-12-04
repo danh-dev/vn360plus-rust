@@ -1,0 +1,35 @@
+<script setup>
+    @props({ csrf_token: '', overview: {} })
+</script>
+<template>
+@extends(__layout__ + 'platform', { csrfToken: csrf_token })
+@section('meta:title', 'Bạn bè')
+@block('content')
+<h1 class="text-2xl font-bold text-slate-900">Bạn bè ({{ count(overview['friends'] ?? []) }})</h1>
+@if(count(overview['incoming_requests'] ?? []) > 0)
+<section class="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4">
+    <h2 class="text-sm font-semibold text-amber-950">Lời mời kết bạn ({{ count(overview['incoming_requests']) }})</h2>
+    <ul class="mt-2 space-y-1 text-sm">
+        @foreach(overview['incoming_requests'] as req)
+        <li>{{ req['member']?.['display_name'] || req['member']?.['username'] || '' }}</li>
+        @endforeach
+    </ul>
+</section>
+@endif
+@if(count(overview['friends'] ?? []) === 0)
+<p class="mt-5 text-sm text-slate-500">Chưa có bạn bè nào.</p>
+@else
+<div class="mt-5 grid gap-3 sm:grid-cols-2">
+    @foreach(overview['friends'] as f)
+    <div class="rounded-lg border border-slate-200 bg-white p-4">
+        <a href="/{{ f['member']?.['username'] || '' }}" class="font-semibold text-purple-700 hover:underline">{{ f['member']?.['display_name'] || f['member']?.['username'] || '' }}</a>
+        <p class="mt-1 text-xs text-slate-500">{{ f['online'] ? '🟢 Đang trực tuyến' : '⚪ Ngoại tuyến' }}{{ f['circle'] ? ' · Nhóm: ' + f['circle'] : '' }}</p>
+    </div>
+    @endforeach
+</div>
+@endif
+@if(count(overview['blocked'] ?? []) > 0)
+<p class="mt-6 text-xs text-slate-500">Đang chặn: {{ count(overview['blocked']) }} tài khoản.</p>
+@endif
+@endblock
+</template>

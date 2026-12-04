@@ -1,0 +1,23 @@
+<script setup>
+    @props({ csrf_token: '', album: {}, assets: [] })
+</script>
+<template>
+@extends(__layout__ + 'platform', { csrfToken: csrf_token })
+@section('meta:title', album['name'] || 'Album ảnh')
+@block('content')
+<h1 class="text-2xl font-bold text-slate-900">{{ album['name'] || 'Album ảnh' }}</h1>
+@if(album['description'])
+<p class="mt-1 text-sm text-slate-600">{{ album['description'] }}</p>
+@endif
+<div class="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+    @foreach(assets as asset)
+    <figure class="overflow-hidden rounded-lg border border-slate-200 bg-white">
+        <img src="{{ asset['url'] || '' }}" alt="{{ asset['caption'] || asset['original_name'] || 'Ảnh' }}" class="h-48 w-full object-cover">
+        @if(asset['caption'])
+        <figcaption class="p-2 text-xs text-slate-600">{{ asset['caption'] }}</figcaption>
+        @endif
+    </figure>
+    @endforeach
+</div>
+@endblock
+</template>

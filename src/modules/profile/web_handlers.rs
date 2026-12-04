@@ -42,7 +42,7 @@ pub async fn settings_page(
     saola::render_hybrid_page(
         &request,
         "web",
-        "web.pages.settings.account",
+        "web.modules.profile.settings",
         "Cài đặt tài khoản",
         json!({
             "profile": profile,

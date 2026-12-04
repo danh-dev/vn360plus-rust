@@ -2,28 +2,6 @@ import '../css/app.css';
 import * as SaolaRuntime from '@saolabs/client';
 import { App, app } from '@saolabs/client';
 
-import { WebPagesAuthGoogle, WebPagesAuthLogin, WebPagesAuthRegister } from './views/auth.js';
-import {
-    WebPagesBlogCompose,
-    WebPagesBlogGuestbook,
-    WebPagesBlogIndex,
-    WebPagesBlogPortal,
-    WebPagesBlogSettings,
-    WebPagesBlogShow,
-} from './views/blog.js';
-import {
-    WebPagesCommunitySearch,
-    WebPagesGroupsIndex,
-    WebPagesGroupsShow,
-    WebPagesGroupsTopic,
-    WebPagesReviewsIndex,
-} from './views/community.js';
-import WebPagesHome from './views/home.js';
-import { WebPagesMediaAlbum } from './views/media.js';
-import MediaAlbums from './views/compiled/media-albums.js';
-import PlatformLayout from './views/compiled/platform.js';
-import { WebPagesFriendsIndex, WebPagesSettingsAccount } from './views/member.js';
-
 declare global {
     interface Window {
         Saola?: typeof SaolaRuntime;
@@ -40,29 +18,15 @@ if (typeof window !== 'undefined') {
     window.Saola = SaolaRuntime;
 }
 
-const registry = {
-    'web.pages.home': WebPagesHome,
-    'web.pages.auth.login': WebPagesAuthLogin,
-    'web.pages.auth.register': WebPagesAuthRegister,
-    'web.pages.auth.google': WebPagesAuthGoogle,
-    'web.pages.blog.portal': WebPagesBlogPortal,
-    'web.pages.blog.index': WebPagesBlogIndex,
-    'web.pages.blog.show': WebPagesBlogShow,
-    'web.pages.blog.guestbook': WebPagesBlogGuestbook,
-    'web.pages.blog.compose': WebPagesBlogCompose,
-    'web.pages.blog.settings': WebPagesBlogSettings,
-    'web.pages.settings.account': WebPagesSettingsAccount,
-    'web.pages.friends.index': WebPagesFriendsIndex,
-    'web.pages.community.search': WebPagesCommunitySearch,
-    'web.pages.groups.index': WebPagesGroupsIndex,
-    'web.pages.groups.show': WebPagesGroupsShow,
-    'web.pages.groups.topic': WebPagesGroupsTopic,
-    'web.pages.reviews.index': WebPagesReviewsIndex,
-    // view biên dịch từ .sao (`npm run build:sao`); `platform` là layout mà trang gọi bằng @extends(__layout__ + 'platform')
-    'web.pages.media.albums': MediaAlbums,
-    platform: PlatformLayout,
-    'web.pages.media.album': WebPagesMediaAlbum,
-};
+// View biên dịch từ resources/saola/<context>/themes/<theme>/views/**/*.sao (`npm run build:sao`).
+// Khoá registry suy ra từ đường dẫn: compiled/web/modules/auth/login.js → 'web.modules.auth.login' (layout: 'web.layouts.platform').
+const compiled = import.meta.glob('./views/compiled/**/*.js', { eager: true, import: 'default' }) as Record<string, any>;
+const registry: Record<string, any> = Object.fromEntries(
+    Object.entries(compiled).map(([path, view]) => [
+        path.replace('./views/compiled/', '').replace(/\.js$/, '').replaceAll('/', '.'),
+        view,
+    ]),
+);
 
 function readInitialEnvelope(): Record<string, any> | null {
     if (typeof document === 'undefined') return null;

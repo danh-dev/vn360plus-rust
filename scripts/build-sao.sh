@@ -1,24 +1,43 @@
 #!/usr/bin/env bash
-# Biên dịch resources/saola/**/*.sao bằng saola-compiler (rust-saoc):
-#   JS cho client  → resources/js/views/compiled/<tên>.js (+ .d.ts)
-#   Jinja cho SSR  → resources/views/ssr/<tên>.html   (view `ssr.<tên>`)
-# <tên> = tên tệp không đuôi (layout `platform` được trang gọi bằng @extends(__layout__ + 'platform')).
+# Biên dịch view Saola theo kiến trúc context/theme/module bằng saola-compiler (rust-saoc):
+#   nguồn : resources/saola/<context>/themes/<theme>/views/{layouts,components,partials,modules/<module>}/<tên>.sao
+#           (<theme> = defaultTheme trong resources/saola/<context>/context.manifest.json)
+#   khoá view = <context>.<đường dẫn bỏ đuôi, '/' → '.'>, vd modules/auth/login.sao → web.modules.auth.login
+#   JS cho client → resources/js/views/compiled/<context>/<đường dẫn>.js   (app.ts nạp bằng import.meta.glob, khoá view suy ra từ đường dẫn)
+#   Jinja cho SSR → resources/views/saola/<context>/<đường dẫn>.html       (view `saola.<khoá view>`)
+# Mọi view phải có bản SSR: compiler từ chối (code chỉ chạy ở client) thì script DỪNG, trừ khi khoá view có trong
+# resources/saola/csr-only.txt (mỗi dòng một khoá) — khi đó chỉ sinh JS.
 # `--check`: không ghi, chỉ báo lỗi nếu đầu ra đã commit khác đầu ra hiện tại của compiler.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 SAOC="${RUST_SAOC:-../saola-compiler/target/debug/rust-saoc}"
 [ -x "$SAOC" ] || { echo "Không thấy rust-saoc ($SAOC). Build: (cd ../saola-compiler && cargo build --bin rust-saoc) hoặc đặt RUST_SAOC." >&2; exit 1; }
 CHECK=0; [ "${1:-}" = "--check" ] && CHECK=1
-JS=resources/js/views/compiled; SSR=resources/views/ssr
-mkdir -p "$JS" "$SSR"
+JS=resources/js/views/compiled; SSR=resources/views/saola
+TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 status=0
-emit() { # <đích> <nội dung>
-  if [ "$CHECK" = 1 ]; then printf '%s' "$2" | cmp -s - "$1" || { echo "cũ: $1" >&2; status=1; }; else printf '%s' "$2" > "$1"; fi
-}
-while IFS= read -r f; do
-  name="$(basename "${f%.sao}")"
-  emit "$JS/$name.js" "$("$SAOC" view-file "$f")"$'\n'
-  emit "$JS/$name.d.ts" $'declare const factory: (data?: Record<string, any>, systemData?: Record<string, any>) => any;\nexport default factory;\nexport { factory as ViewFactory };\n'
-  emit "$SSR/$name.html" "$("$SAOC" view-ssr "$f")"
-done < <(find resources/saola -name '*.sao' | sort)
+for manifest in resources/saola/*/context.manifest.json; do
+  ctx="$(basename "$(dirname "$manifest")")"
+  theme="$(sed -n 's/.*"defaultTheme": *"\([^"]*\)".*/\1/p' "$manifest")"
+  root="resources/saola/$ctx/themes/$theme/views"
+  [ -d "$root" ] || { echo "Thiếu $root" >&2; status=1; continue; }
+  while IFS= read -r f; do
+    rel="${f#"$root"/}"; rel="${rel%.sao}"; key="$ctx.${rel//\//.}"
+    mkdir -p "$TMP/js/$ctx/$(dirname "$rel")" "$TMP/ssr/$ctx/$(dirname "$rel")"
+    "$SAOC" view-file "$f" > "$TMP/js/$ctx/$rel.js" || { echo "JS lỗi: $f" >&2; status=1; continue; }
+    if ssr="$("$SAOC" view-ssr "$f")"; then
+      printf '%s' "$ssr" > "$TMP/ssr/$ctx/$rel.html"
+    elif grep -qx "$key" resources/saola/csr-only.txt 2>/dev/null; then :
+    else
+      echo "SSR bị từ chối cho $key ($f): $ssr" >&2; echo "(đưa '$key' vào resources/saola/csr-only.txt nếu view chỉ chạy ở client)" >&2; status=1
+    fi
+  done < <(find "$root" -name '*.sao' | sort)
+done
+mkdir -p "$TMP/js" "$TMP/ssr"
+if [ "$CHECK" = 1 ]; then
+  diff -r "$TMP/js" "$JS" >/dev/null 2>&1 || { echo "cũ: $JS (chạy npm run build:sao)" >&2; status=1; }
+  diff -r "$TMP/ssr" "$SSR" >/dev/null 2>&1 || { echo "cũ: $SSR (chạy npm run build:sao)" >&2; status=1; }
+elif [ "$status" = 0 ]; then
+  rm -rf "$JS" "$SSR"; mkdir -p "$(dirname "$JS")" "$(dirname "$SSR")"; cp -R "$TMP/js" "$JS"; cp -R "$TMP/ssr" "$SSR"
+fi
 exit $status

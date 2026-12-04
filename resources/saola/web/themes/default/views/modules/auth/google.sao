@@ -1,0 +1,20 @@
+<script setup>
+    @props({ csrf_token: '', email: '', suggested_username: '', display_name: '' })
+</script>
+<template>
+@extends(__layout__ + 'platform', { csrfToken: csrf_token })
+@section('meta:title', 'Hoàn tất đăng ký bằng Google')
+@block('content')
+<div class="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+    <h1 class="text-xl font-semibold text-slate-900">Hoàn tất đăng ký bằng Google</h1>
+    <p class="mt-1 text-sm text-slate-600">Email: {{ email }}</p>
+    <form action="/dang-ky-google" method="POST" class="mt-4 space-y-4">
+        <input type="hidden" name="_token" value="{{ csrf_token }}">
+        <label class="block space-y-1"><span class="text-sm font-medium text-slate-700">Tên đăng nhập</span><input type="text" name="username" value="{{ suggested_username }}" required class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"></label>
+        <label class="block space-y-1"><span class="text-sm font-medium text-slate-700">Tên hiển thị</span><input type="text" name="display_name" value="{{ display_name }}" class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"></label>
+        <label class="block space-y-1"><span class="text-sm font-medium text-slate-700">Mật khẩu bảo vệ tài khoản</span><input type="password" name="password" value="" required class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"></label>
+        <button type="submit" class="w-full rounded-md bg-purple-700 px-4 py-2 text-sm font-medium text-white hover:bg-purple-800">Hoàn tất đăng ký</button>
+    </form>
+</div>
+@endblock
+</template>

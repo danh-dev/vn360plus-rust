@@ -13,7 +13,7 @@ pub async fn show(auth: Auth<User>, request: Request) -> laravel::Result<Respons
     saola::render_page(
         &request,
         "web",
-        "web.pages.home",
+        "web.modules.home.index",
         &app_name,
         json!({
             "app_name": app_name,

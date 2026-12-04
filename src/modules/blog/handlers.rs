@@ -59,7 +59,7 @@ pub async fn compose(
     saola::render_hybrid_page(
         &request,
         "web",
-        "web.pages.blog.compose",
+        "web.modules.blog.compose",
         "Viết bài mới",
         json!({
             "blog": { "slug": blog.slug, "title": blog.title },
@@ -129,7 +129,7 @@ pub async fn blog_settings(
     saola::render_hybrid_page(
         &request,
         "web",
-        "web.pages.blog.settings",
+        "web.modules.profile.blog-settings",
         "Cài đặt Blog 360° Plus",
         json!({
             "portal": snapshot,
@@ -207,7 +207,7 @@ pub async fn portal(
     saola::render_hybrid_page(
         &request,
         "web",
-        "web.pages.blog.portal",
+        "web.modules.blog-portal.profile",
         &title,
         json!({
             "portal": snapshot,
@@ -233,7 +233,7 @@ pub async fn guestbook(
     saola::render_hybrid_page(
         &request,
         "web",
-        "web.pages.blog.guestbook",
+        "web.modules.blog-portal.guestbook",
         &title,
         json!({
             "blog": {
@@ -268,7 +268,7 @@ pub async fn index(
     saola::render_hybrid_page(
         &request,
         "web",
-        "web.pages.blog.index",
+        "web.modules.blog.index",
         &blog.title,
         json!({
             "blog": { "slug": blog.slug, "title": blog.title, "subtitle": blog.subtitle },
@@ -295,7 +295,7 @@ pub async fn show(
     saola::render_hybrid_page(
         &request,
         "web",
-        "web.pages.blog.show",
+        "web.modules.blog.show",
         &title,
         json!({
             "blog": { "slug": blog.slug, "title": blog.title },

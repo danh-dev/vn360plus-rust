@@ -79,7 +79,7 @@ pub async fn show_login(
     saola::render_page(
         &request,
         "web",
-        "web.pages.auth.login",
+        "web.modules.auth.login",
         "Đăng nhập",
         json!({
             "csrf_token": session.token(),
@@ -131,7 +131,7 @@ pub async fn show_register(
     saola::render_page(
         &request,
         "web",
-        "web.pages.auth.register",
+        "web.modules.auth.register",
         "Đăng ký",
         json!({
             "csrf_token": session.token(),
@@ -356,7 +356,7 @@ pub async fn show_google_signup(
     saola::render_page(
         &request,
         "web",
-        "web.pages.auth.google",
+        "web.modules.auth.google",
         "Hoàn tất đăng ký Google",
         json!({
             "google_email": pending.email,

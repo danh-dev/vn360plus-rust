@@ -37,7 +37,11 @@ pub async fn build_boot_config(request: &Request, context: &str) -> AppBootConfi
 
     let (routes, links, contexts, primary, base) = resolve_context_routing(context).await;
 
+    // Hằng chuỗi tên view theo context (RUNTIME_CONTRACT §10): trang gọi `@extends(__layout__ + 'platform')`.
     let mut system_data = Map::new();
+    for (name, prefix) in system_prefixes(context, "") {
+        system_data.insert(name.to_owned(), Value::String(prefix));
+    }
     system_data.insert("__context__".to_owned(), Value::String(context.to_owned()));
 
     boot.view = json!({
@@ -90,11 +94,29 @@ pub async fn render_page<T: Serialize>(
     data: T,
     user: Option<&User>,
 ) -> laravel::Result<Response> {
-    render_page_with(request, context, view_key, title, data, user, None).await
+    render_page_with(request, context, view_key, title, data, user).await
 }
 
-/// Như [`render_page`], nhưng render trên server bằng template Jinja `ssr.<template>` (do `npm run build:sao` sinh từ `.sao`)
-/// để người dùng và bot nhận HTML đầy đủ; client hydrate thay vì dựng lại.
+/// Tiền tố tên view của một context: `web` → `__layout__ = {prefix}web.layouts.`, `__module__ = {prefix}web.modules.`…
+/// Client dùng prefix rỗng (khoá registry `web.layouts.platform`); server SSR dùng `saola.` (view Jinja `saola.web.layouts.platform`).
+fn system_prefixes(context: &str, prefix: &str) -> [(&'static str, String); 5] {
+    let p = |dir: &str| format!("{prefix}{context}.{dir}.");
+    [
+        ("__layout__", p("layouts")),
+        ("__module__", p("modules")),
+        ("__component__", p("components")),
+        ("__partial__", p("partials")),
+        ("__page__", p("pages")),
+    ]
+}
+
+/// `web.modules.blog-portal.profile` → view Jinja `saola.web.modules.blog-portal.profile` (sinh bởi `npm run build:sao`), nếu có.
+fn ssr_template_for(view_key: &str) -> Option<String> {
+    let name = format!("saola.{view_key}");
+    laravel::view::exists(&name).then_some(name)
+}
+
+/// Render trang; nếu view có template SSR thì server render sẵn HTML (người dùng và bot nhận đủ nội dung), client hydrate thay vì dựng lại.
 async fn render_page_with<T: Serialize>(
     request: &Request,
     context: &str,
@@ -102,21 +124,20 @@ async fn render_page_with<T: Serialize>(
     title: &str,
     data: T,
     user: Option<&User>,
-    ssr_template: Option<&str>,
 ) -> laravel::Result<Response> {
     let mut page = render(view_key, data)
         .auth(auth_projection(user))
         .title(title)
         .locale("vi")
         .context(context)
+        .shell("_system.app")
         .view_revision(VIEW_REVISION);
 
-    if let Some(template) = ssr_template {
-        // `@extends(__layout__ + 'platform')` → view `ssr.platform`
-        page = page
-            .ssr(format!("ssr.{template}"))
-            .ssr_system("__layout__", "ssr.")
-            .ssr_system("__component__", "ssr.");
+    if let Some(template) = ssr_template_for(view_key) {
+        page = page.ssr(template);
+        for (name, prefix) in system_prefixes(context, "saola.") {
+            page = page.ssr_system(name, prefix);
+        }
     }
 
     if !wants_saola_json(request) {
@@ -124,34 +145,6 @@ async fn render_page_with<T: Serialize>(
     }
 
     Ok(page.into_response_for(request))
-}
-
-/// [`render_hybrid_page`] có SSR: dùng khi trang đã có `.sao` biên dịch (`ssr.<template>`).
-pub async fn render_hybrid_ssr_page<T: Serialize>(
-    request: &Request,
-    context: &str,
-    view_key: &str,
-    title: &str,
-    data: T,
-    user: Option<&User>,
-    ssr_template: &str,
-) -> laravel::Result<Response> {
-    let accepts_html = request
-        .header("accept")
-        .is_some_and(|accept| accept.contains("text/html"));
-
-    if !wants_saola_json(request) && accepts_html {
-        let response =
-            render_page_with(request, context, view_key, title, data, user, Some(ssr_template)).await?;
-        return Ok(response.with_header("cache-control", "private, no-store"));
-    }
-
-    Ok(Envelope::new(data)
-        .view(view_key)
-        .auth(auth_projection(user))
-        .view_revision(VIEW_REVISION)
-        .header("cache-control", "private, no-store")
-        .into_response())
 }
 
 /// Renders either the HTML Saola shell (for browser navigations with `Accept: text/html`) or a
@@ -210,7 +203,7 @@ async fn resolve_context_routing(
             routes.push(json!({
                 "name": "web.home",
                 "path": "/",
-                "component": "web.pages.home",
+                "component": "web.modules.home.index",
             }));
         }
         for entry in registry.routes() {
@@ -250,25 +243,25 @@ async fn resolve_context_routing(
 
 fn component_for_route(entry: &RouteEntry) -> String {
     match entry.full_name.as_str() {
-        "web.auth.login" => "web.pages.auth.login".to_owned(),
-        "web.auth.register" => "web.pages.auth.register".to_owned(),
-        "web.auth.google" => "web.pages.auth.google".to_owned(),
-        "web.community.home" => "web.pages.home".to_owned(),
-        "web.community.search" => "web.pages.community.search".to_owned(),
-        "web.community.groups.index" => "web.pages.groups.index".to_owned(),
-        "web.community.groups.show" => "web.pages.groups.show".to_owned(),
-        "web.community.groups.topic" => "web.pages.groups.topic".to_owned(),
-        "web.community.reviews.index" => "web.pages.reviews.index".to_owned(),
-        "web.media.albums.index" => "web.pages.media.albums".to_owned(),
-        "web.media.albums.show" => "web.pages.media.album".to_owned(),
-        "web.profile.settings" => "web.pages.settings.account".to_owned(),
-        "web.friends.index" => "web.pages.friends.index".to_owned(),
-        "web.blog.compose" => "web.pages.blog.compose".to_owned(),
-        "web.blog.settings" => "web.pages.blog.settings".to_owned(),
-        "web.blog.portal" => "web.pages.blog.portal".to_owned(),
-        "web.blog.guestbook" => "web.pages.blog.guestbook".to_owned(),
-        "web.blog.index" => "web.pages.blog.index".to_owned(),
-        "web.blog.show" => "web.pages.blog.show".to_owned(),
+        "web.auth.login" => "web.modules.auth.login".to_owned(),
+        "web.auth.register" => "web.modules.auth.register".to_owned(),
+        "web.auth.google" => "web.modules.auth.google".to_owned(),
+        "web.community.home" => "web.modules.home.index".to_owned(),
+        "web.community.search" => "web.modules.home.search".to_owned(),
+        "web.community.groups.index" => "web.modules.groups.index".to_owned(),
+        "web.community.groups.show" => "web.modules.groups.show".to_owned(),
+        "web.community.groups.topic" => "web.modules.groups.topic".to_owned(),
+        "web.community.reviews.index" => "web.modules.reviews.index".to_owned(),
+        "web.media.albums.index" => "web.modules.blog-portal.albums".to_owned(),
+        "web.media.albums.show" => "web.modules.blog-portal.album".to_owned(),
+        "web.profile.settings" => "web.modules.profile.settings".to_owned(),
+        "web.friends.index" => "web.modules.friends.index".to_owned(),
+        "web.blog.compose" => "web.modules.blog.compose".to_owned(),
+        "web.blog.settings" => "web.modules.profile.blog-settings".to_owned(),
+        "web.blog.portal" => "web.modules.blog-portal.profile".to_owned(),
+        "web.blog.guestbook" => "web.modules.blog-portal.guestbook".to_owned(),
+        "web.blog.index" => "web.modules.blog.index".to_owned(),
+        "web.blog.show" => "web.modules.blog.show".to_owned(),
         other => other.to_owned(),
     }
 }
