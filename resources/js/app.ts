@@ -19,7 +19,9 @@ import {
     WebPagesReviewsIndex,
 } from './views/community.js';
 import WebPagesHome from './views/home.js';
-import { WebPagesMediaAlbum, WebPagesMediaAlbums } from './views/media.js';
+import { WebPagesMediaAlbum } from './views/media.js';
+import MediaAlbums from './views/compiled/media-albums.js';
+import PlatformLayout from './views/compiled/platform.js';
 import { WebPagesFriendsIndex, WebPagesSettingsAccount } from './views/member.js';
 
 declare global {
@@ -56,7 +58,9 @@ const registry = {
     'web.pages.groups.show': WebPagesGroupsShow,
     'web.pages.groups.topic': WebPagesGroupsTopic,
     'web.pages.reviews.index': WebPagesReviewsIndex,
-    'web.pages.media.albums': WebPagesMediaAlbums,
+    // view biên dịch từ .sao (`npm run build:sao`); `platform` là layout mà trang gọi bằng @extends(__layout__ + 'platform')
+    'web.pages.media.albums': MediaAlbums,
+    platform: PlatformLayout,
     'web.pages.media.album': WebPagesMediaAlbum,
 };
 

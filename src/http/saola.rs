@@ -90,6 +90,20 @@ pub async fn render_page<T: Serialize>(
     data: T,
     user: Option<&User>,
 ) -> laravel::Result<Response> {
+    render_page_with(request, context, view_key, title, data, user, None).await
+}
+
+/// Như [`render_page`], nhưng render trên server bằng template Jinja `ssr.<template>` (do `npm run build:sao` sinh từ `.sao`)
+/// để người dùng và bot nhận HTML đầy đủ; client hydrate thay vì dựng lại.
+async fn render_page_with<T: Serialize>(
+    request: &Request,
+    context: &str,
+    view_key: &str,
+    title: &str,
+    data: T,
+    user: Option<&User>,
+    ssr_template: Option<&str>,
+) -> laravel::Result<Response> {
     let mut page = render(view_key, data)
         .auth(auth_projection(user))
         .title(title)
@@ -97,11 +111,47 @@ pub async fn render_page<T: Serialize>(
         .context(context)
         .view_revision(VIEW_REVISION);
 
+    if let Some(template) = ssr_template {
+        // `@extends(__layout__ + 'platform')` → view `ssr.platform`
+        page = page
+            .ssr(format!("ssr.{template}"))
+            .ssr_system("__layout__", "ssr.")
+            .ssr_system("__component__", "ssr.");
+    }
+
     if !wants_saola_json(request) {
         page = page.boot_config(build_boot_config(request, context).await);
     }
 
     Ok(page.into_response_for(request))
+}
+
+/// [`render_hybrid_page`] có SSR: dùng khi trang đã có `.sao` biên dịch (`ssr.<template>`).
+pub async fn render_hybrid_ssr_page<T: Serialize>(
+    request: &Request,
+    context: &str,
+    view_key: &str,
+    title: &str,
+    data: T,
+    user: Option<&User>,
+    ssr_template: &str,
+) -> laravel::Result<Response> {
+    let accepts_html = request
+        .header("accept")
+        .is_some_and(|accept| accept.contains("text/html"));
+
+    if !wants_saola_json(request) && accepts_html {
+        let response =
+            render_page_with(request, context, view_key, title, data, user, Some(ssr_template)).await?;
+        return Ok(response.with_header("cache-control", "private, no-store"));
+    }
+
+    Ok(Envelope::new(data)
+        .view(view_key)
+        .auth(auth_projection(user))
+        .view_revision(VIEW_REVISION)
+        .header("cache-control", "private, no-store")
+        .into_response())
 }
 
 /// Renders either the HTML Saola shell (for browser navigations with `Accept: text/html`) or a

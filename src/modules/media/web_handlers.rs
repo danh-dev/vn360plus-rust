@@ -18,7 +18,7 @@ pub async fn albums_index(
     let (blog, _owner, albums) = album_service::list_public_albums(&username, viewer).await?;
     let title = format!("Album ảnh - {}", blog.title);
 
-    saola::render_hybrid_page(
+    saola::render_hybrid_ssr_page(
         &request,
         "web",
         "web.pages.media.albums",
@@ -31,6 +31,7 @@ pub async fn albums_index(
             "albums": albums,
         }),
         user.as_ref(),
+        "media-albums",
     )
     .await
 }

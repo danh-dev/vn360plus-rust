@@ -161,6 +161,20 @@ async fn member_portal_guestbook_and_album_web_routes_work_and_respect_route_pri
         .assert_json_path("view", "web.pages.media.albums")
         .assert_json_count_at("data.albums", 1);
 
+    // Trang album có SSR (template Jinja biên dịch từ .sao): HTML đầy đủ + marker + boot cho client hydrate
+    app.get("/thao_vy/album")
+        .header("accept", "text/html")
+        .await
+        .assert_ok()
+        .assert_see("<title>Album ảnh - ")
+        .assert_see("<!--s:v:")
+        .assert_see("Album ảnh — ")
+        .assert_see("/thao_vy/album/da-nang")
+        .assert_see("VN360° Plus")
+        .assert_see("Đăng nhập")
+        .assert_see("data-ref=\"saola-ssr\"")
+        .assert_see("\"view\":\"web.pages.media.albums\"");
+
     app.get("/thao_vy/album/da-nang")
         .header("x-saola-client", "2")
         .await
