@@ -97,18 +97,14 @@ pub async fn album_page(
     saola::render_hybrid_page(&request, "web", "web.modules.blog-portal.album", &title, Value::Object(data), user.as_ref()).await
 }
 
-/// `/{username}/album/{key}`: số = trang ảnh (id ảnh); chữ = slug album (đường dẫn cũ của bản Rust, giữ để không gãy liên kết).
+/// `/{username}/album/{id}`: trang một ảnh (như bản PHP; album lọc bằng `?album=`).
 pub async fn album_or_photo(
     Params((username, key)): Params<(String, String)>,
     auth: Auth<User>,
     request: Request,
 ) -> laravel::Result<Response> {
     let user = auth.user().await?;
-    let Ok(photo_id) = key.parse::<i64>() else {
-        let data = album_data(&username, Some(key.as_str()), user.as_ref(), &request).await?;
-        let title = format!("Album ảnh - {}", data["blogSettings"]["blog_title"].as_str().unwrap_or_default());
-        return saola::render_hybrid_page(&request, "web", "web.modules.blog-portal.album", &title, Value::Object(data), user.as_ref()).await;
-    };
+    let photo_id: i64 = key.parse().map_err(|_| laravel::abort(404))?;
     let viewer = user.as_ref().map(|u| u.id);
     let origin = request.origin();
     let snapshot = portal_service::public_portal_with(&username, viewer, &origin, false).await?;

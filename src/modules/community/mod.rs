@@ -4,6 +4,7 @@ pub mod home;
 pub mod models;
 pub mod reviews;
 pub mod web_handlers;
+pub mod web_home;
 
 use laravel::auth::Authenticate;
 use laravel::http::middleware::Throttle;
@@ -28,9 +29,12 @@ impl SaolaModule for CommunityModule {
     fn routes(&self, ctx: &mut ContextRoutes<'_>) {
         if ctx.is("web") {
             ctx.module("community", "/", |web| {
-                web.get("/cong-dong", web_handlers::community_home)
+                web.get("/cong-dong", web_home::community)
                     .name("home");
-                web.get("/tim-kiem", web_handlers::search).name("search");
+                web.get("/tim-kiem", web_home::search_redirect).name("search");
+                web.group(Authenticate, |auth| {
+                    auth.post("/blast", web_home::blast_store).name("blast.store");
+                });
                 web.get("/nhom", web_handlers::groups_index)
                     .name("groups.index");
                 web.get("/nhom/{slug}", web_handlers::groups_show)

@@ -2,11 +2,10 @@ use app::models::User;
 use laravel::db::{self, values};
 use laravel::testing::prelude::*;
 use saola_kit::envelope::{HEADER_ENVELOPE, HEADER_VIEW_REVISION};
-use serde_json::json;
 
 #[laravel::test]
 async fn the_welcome_page_renders_saola_shell_and_json_envelope(app: Application) {
-    let html_res = app.get("/").await;
+    let html_res = app.get("/").header("accept", "text/html").await;
     html_res
         .assert_ok()
         .assert_header(HEADER_VIEW_REVISION, "vn360plus-rust-v1")

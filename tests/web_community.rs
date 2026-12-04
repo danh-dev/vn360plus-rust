@@ -154,7 +154,7 @@ async fn danh_gia_qua_form_web_va_loc_theo_loai(app: Application) -> laravel::Re
 #[laravel::test]
 async fn ban_be_chap_nhan_nhom_chan_qua_form_web(app: Application) -> laravel::Result<()> {
     let linh = register(&app, "linh").await;
-    let nam = register(&app, "nam").await;
+    register(&app, "nam").await;
     // gửi lời mời kết bạn bằng API (nút gửi lời mời nằm ở trang hồ sơ, chưa thuộc cụm này)
     let token = app.post("/api/auth/login").json(json!({ "login": "nam", "password": "secret123", "device": "web" })).await.json()["data"]["token"].as_str().unwrap().to_owned();
     app.post("/api/friends/linh/request").header("authorization", &format!("Bearer {token}")).await.assert_status(201);

@@ -53,7 +53,7 @@ async fn community_groups_reviews_and_search_web_pages_serve_html_and_envelopes(
         .assert_header(HEADER_VIEW_REVISION, "vn360plus-rust-v1")
         .assert_see("web.modules.home.community");
 
-    app.get("/tim-kiem?q=S%C3%A0i+G%C3%B2n")
+    app.get("/cong-dong?q=S%C3%A0i+G%C3%B2n")
         .header("x-saola-client", "2")
         .await
         .assert_ok()
@@ -161,7 +161,7 @@ async fn member_portal_guestbook_and_album_web_routes_work_and_respect_route_pri
         .assert_json_path("view", "web.modules.blog-portal.album")
         .assert_json_count_at("data.albums", 1);
 
-    app.get("/thao_vy/album/da-nang")
+    app.get("/thao_vy/album?album=da-nang")
         .header("x-saola-client", "2")
         .await
         .assert_ok()
