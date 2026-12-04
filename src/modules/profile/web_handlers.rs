@@ -129,6 +129,8 @@ pub async fn settings_page(
         json!({
             "profile": profile, "themes": themes, "lists": lists, "interests": interests,
             "googleLogin": GoogleOAuthService::enabled(), "googleLinked": google_linked,
+            // lỗi khi liên kết Google (callback chuyển về đây kèm `google_error`); lỗi validate của form do with_shared cấp
+            "formErrors": request.session().ok().and_then(|s| s.get::<String>("google_error")).into_iter().collect::<Vec<_>>(),
         }),
         Some(&user),
     )
