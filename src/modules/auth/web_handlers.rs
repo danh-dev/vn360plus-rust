@@ -70,6 +70,7 @@ pub struct GoogleCallbackQuery {
     pub error: Option<String>,
 }
 
+#[laravel::auth::page(login)]
 pub async fn show_login(
     auth: Auth<User>,
     session: Session,

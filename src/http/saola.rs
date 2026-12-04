@@ -398,7 +398,13 @@ async fn resolve_context_routing(
             if component == name {
                 continue; // không có view cho route này (route ghi, JSON…)
             }
-            routes.push(json!({ "name": name, "path": link.uri, "component": component }));
+            let mut route = json!({ "name": name, "path": link.uri, "component": component });
+            // middleware phía client (xem `resources/js/app.ts`): trang cần đăng nhập chuyển khách tới /dang-nhap, trang chỉ dành cho khách chuyển người đã đăng nhập về /
+            let guard = if AUTH_ROUTES.contains(&name.as_str()) { Some("auth") } else if GUEST_ROUTES.contains(&name.as_str()) { Some("guest") } else { None };
+            if let Some(alias) = guard {
+                route["meta"] = json!({ "middleware": [alias] });
+            }
+            routes.push(route);
         }
         // router client khớp theo thứ tự: đường tĩnh trước đường có tham số (`/nhom` phải thắng `/{username}`), ít tham số và nhiều chữ cố định hơn đứng trước
         let weight = |route: &Value| {
@@ -433,6 +439,14 @@ async fn resolve_context_routing(
 
     (routes, links, contexts, primary, base)
 }
+
+/// Route cần đăng nhập (khớp nhóm `Authenticate` ở các module): khách vào bằng SPA bị chuyển tới `/dang-nhap` thay vì nhận 401.
+const AUTH_ROUTES: [&str; 10] = [
+    "web.blog.compose", "web.blog.settings", "web.blog.posts.edit", "web.media.albums.manage", "web.profile.settings", "web.profile.account",
+    "web.friends.index", "web.chat.index", "web.chat.conversation", "web.community.notices",
+];
+/// Route chỉ dành cho khách (đã đăng nhập thì về trang chính).
+const GUEST_ROUTES: [&str; 5] = ["web.auth.login", "web.auth.register", "web.auth.forgot", "web.auth.reset", "web.auth.google"];
 
 fn component_for_route(name: &str) -> String {
     match name {

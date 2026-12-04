@@ -57,4 +57,4 @@ Chạy bản build thật (`npm run build` + `target/debug/vn360plus serve`) và
 - Bảng route phía client chỉ có `/` (`ContextRegistry` trong container là bản chụp rỗng): lấy route có tên từ `SharedRouteIndex`, sắp đường tĩnh trước đường có tham số, sửa ánh xạ view cho các route còn thiếu/sai (`/{username}` → `profile.show`, sửa bài, quản lý album…).
 - Hydrate dựng cây DOM tách rời, SPA đổi URL nhưng không đổi nội dung: server chưa cho client biết id SSR của chuỗi layout → thêm `APP_CONFIGS.view.ssrData` (`saola::ssr_data`).
 - Tiêu đề trang in ra khoá (`y360.auth.login_title`): `trans()` tra `messages` kiểu Laravel, server chỉ gửi `catalogs` → thêm `i18n.messages` (`saola::client_messages`).
-Còn lại (chưa sửa): khách vào trang cần đăng nhập bằng điều hướng SPA nhận 401 JSON và view báo lỗi thay vì chuyển tới `/dang-nhap`.
+Khách vào trang cần đăng nhập: HTML → 302 `/dang-nhap` (`#[laravel::auth::page(login)]`); điều hướng SPA → middleware client `auth`/`guest` theo `meta.middleware` của route (`AUTH_ROUTES`/`GUEST_ROUTES`).

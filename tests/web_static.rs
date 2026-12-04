@@ -105,3 +105,19 @@ async fn khoi_dong_client_co_ssr_data_va_ban_dich(app: Application) -> laravel::
     assert_eq!(cfg["i18n"]["messages"]["vi"]["groups"]["y360"]["auth"]["login_title"], "Đăng nhập");
     Ok(())
 }
+
+/// Khách vào trang cần đăng nhập: HTML được chuyển tới /dang-nhap (JSON vẫn 401); route client mang `meta.middleware` để SPA chuyển hướng trước khi gọi dữ liệu.
+#[laravel::test]
+async fn khach_vao_trang_can_dang_nhap_duoc_chuyen_toi_dang_nhap(app: Application) -> laravel::Result<()> {
+    app.get("/viet-bai").header("accept", "text/html").await.assert_redirect_to("/dang-nhap");
+    app.get("/viet-bai").header("accept", "application/json").await.assert_unauthorized();
+
+    let state = app.get("/_saola/context/web").await;
+    let routes = state.json()["routes"].as_array().cloned().unwrap();
+    let meta = |name: &str| routes.iter().find(|r| r["name"] == name).map(|r| r["meta"]["middleware"][0].clone());
+    assert_eq!(meta("web.blog.compose"), Some(serde_json::json!("auth")));
+    assert_eq!(meta("web.chat.index"), Some(serde_json::json!("auth")));
+    assert_eq!(meta("web.auth.login"), Some(serde_json::json!("guest")));
+    assert_eq!(meta("web.community.about"), Some(serde_json::Value::Null), "trang công khai không có middleware");
+    Ok(())
+}
