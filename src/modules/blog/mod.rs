@@ -9,6 +9,7 @@ pub mod models;
 pub mod portal_handlers;
 pub mod portal_service;
 pub mod portal_web;
+pub mod rss;
 pub mod service;
 pub mod studio_web;
 pub mod web_vm;
@@ -64,6 +65,7 @@ impl SaolaModule for BlogModule {
                 });
                 blog.get("/{username}/theme.css", portal_handlers::theme_css)
                     .name("theme.css");
+                blog.get("/{username}/rss", rss::feed).name("rss");
                 blog.get("/{username}/blog", handlers::index).name("index");
                 blog.get("/{username}/blog/{post}", handlers::show).name("show");
                 blog.get("/{username}/guestbook", handlers::guestbook)

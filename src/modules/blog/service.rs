@@ -7,7 +7,7 @@ use crate::modules::friends::{BlockService, FriendService};
 
 use super::models::{Blog, FolderCount, LinkedPost, PostDetail, PostSummary, Tag};
 
-const POST_SUMMARY: [&str; 11] = [
+pub(super) const POST_SUMMARY: [&str; 11] = [
     "id", "author_id", "folder_id", "title", "slug", "excerpt",
     "visibility", "mood", "view_count", "is_highlighted", "published_at",
 ];
