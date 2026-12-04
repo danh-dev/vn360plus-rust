@@ -5,6 +5,7 @@ pub mod models;
 pub mod reviews;
 pub mod web_handlers;
 pub mod web_home;
+pub mod web_static;
 
 use laravel::auth::Authenticate;
 use laravel::http::middleware::Throttle;
@@ -32,7 +33,13 @@ impl SaolaModule for CommunityModule {
                 web.get("/cong-dong", web_home::community)
                     .name("home");
                 web.get("/tim-kiem", web_home::search_redirect).name("search");
+                web.get("/gioi-thieu", web_static::about).name("about");
+                web.get("/dieu-khoan", web_static::terms).name("terms");
+                web.get("/chinh-sach-bao-mat", web_static::privacy).name("privacy");
+                web.get("/tai-ve", web_static::downloads).name("downloads");
+                web.get("/tai-ve/{slug}", web_static::download_app).name("downloads.app");
                 web.group(Authenticate, |auth| {
+                    auth.get("/thong-bao", web_static::notices).name("notices");
                     auth.post("/blast", web_home::blast_store).name("blast.store");
                 });
                 web.get("/nhom", web_handlers::groups_index)

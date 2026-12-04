@@ -326,7 +326,7 @@ async fn dashboard(me: &User, page: usize, origin: &str) -> laravel::Result<Map<
     out.insert("pendingRequests".into(), json!(overview.incoming.iter().map(|r| json!({
         "id": r.friendship_id, "username": r.member.username, "display_name": r.member.display_name,
     })).collect::<Vec<_>>()));
-    out.insert("activity".into(), json!(activity(me, blog.as_ref().map(|b| (b.id, home_url.as_str())), origin).await?));
+    out.insert("activity".into(), json!(activity(me, blog.as_ref().map(|b| (b.id, home_url.as_str())), origin, 6, true, None).await?));
     out.insert("feedItems".into(), json!(slice));
     out.insert("prevUrl".into(), json!(prev));
     out.insert("nextUrl".into(), json!(next));
@@ -349,7 +349,7 @@ struct BlogRow {
 }
 
 /// Hoạt động mới trên blog của tôi, suy từ dữ liệu sẵn có (không có bảng thông báo): bình luận bài, trả lời Blast, bình luận ảnh, lưu bút.
-async fn activity(me: &User, blog: Option<(i64, &str)>, origin: &str) -> laravel::Result<Vec<Value>> {
+pub(super) async fn activity(me: &User, blog: Option<(i64, &str)>, origin: &str, limit: i64, blog_only: bool, seen: Option<Timestamp>) -> laravel::Result<Vec<Value>> {
     use laravel::db;
     let uid = me.id;
     let (blog_id, home) = blog.map(|(id, h)| (id, h.to_owned())).unwrap_or((0, format!("/{}", me.username)));
@@ -368,7 +368,13 @@ async fn activity(me: &User, blog: Option<(i64, &str)>, origin: &str) -> laravel
             UNION ALL
             SELECT 'guestbook', g.id, g.created_at, g.author_id, g.body, ''
               FROM guestbook_entries g WHERE g.blog_id = {blog_id} AND g.author_id <> {uid} AND g.is_private = false
-         ) t ORDER BY at DESC LIMIT 6"
+            UNION ALL
+            SELECT 'friend_req', f.id, f.created_at, f.requester_id, '', ''
+              FROM friendships f WHERE f.addressee_id = {uid} AND f.status = 'pending'
+            UNION ALL
+            SELECT 'friend_ok', f.id, f.updated_at, f.addressee_id, '', ''
+              FROM friendships f WHERE f.requester_id = {uid} AND f.status = 'accepted'
+         ) t WHERE (NOT {blog_only} OR t.kind NOT LIKE 'friend%') ORDER BY at DESC LIMIT {limit}"
     )
     .select_as::<ActivityRow>()
     .await?;
@@ -384,11 +390,13 @@ async fn activity(me: &User, blog: Option<(i64, &str)>, origin: &str) -> laravel
                     (format!("bình luận bài “{title}”"), format!("/{path}#comments"))
                 }
                 "blast" => ("trả lời Blast của bạn".to_owned(), format!("/blast/{}", r.extra)),
+                "friend_req" => ("gửi lời mời kết bạn".to_owned(), "/ban-be".to_owned()),
+                "friend_ok" => ("đã đồng ý kết bạn".to_owned(), who.map(|m| m.profile_url.clone()).unwrap_or_else(|| "/ban-be".into())),
                 "photo" => ("bình luận ảnh của bạn".to_owned(), format!("{home}/album/{}", r.extra)),
                 _ => ("ghi vào sổ lưu bút".to_owned(), format!("{home}/guestbook")),
             };
             json!({
-                "key": format!("{}{}", r.kind, r.ref_id), "time_label": time_label(&json!(r.at)),
+                "key": format!("{}{}", r.kind, r.ref_id), "new": seen.is_none_or(|t| r.at.as_second() > t.as_second()), "time_label": time_label(&json!(r.at)),
                 "who": who.map(|m| m.display_name.clone()).unwrap_or_default(), "avatar": who.map(|m| m.avatar_url.clone()).unwrap_or_default(),
                 "action": action, "text_html": text_html(&short(&r.text)), "url": url,
             })

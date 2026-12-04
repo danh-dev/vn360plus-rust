@@ -182,6 +182,21 @@ impl ProfileService {
         Ok(rows.into_iter().collect())
     }
 
+    /// Đặt mốc "đã xem thông báo" = bây giờ (tạo bản ghi tùy chọn nếu chưa có).
+    pub async fn mark_notices_seen(&self, user_id: i64) -> laravel::Result<()> {
+        let now = laravel::now();
+        let updated = db::table("user_preferences")
+            .filter(col("user_id").eq(user_id))
+            .update(values! { notices_seen_at: &now, updated_at: &now })
+            .await?;
+        if updated == 0 {
+            db::table("user_preferences")
+                .insert(values! { user_id: user_id, show_online: true, locale: "vi", notices_seen_at: &now, created_at: &now, updated_at: &now })
+                .await?;
+        }
+        Ok(())
+    }
+
     pub async fn set_show_online(&self, user_id: i64, show_online: bool) -> laravel::Result<()> {
         let now = laravel::now();
         let exists = db::table("user_preferences")
