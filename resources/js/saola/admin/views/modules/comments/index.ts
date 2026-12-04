@@ -49,6 +49,7 @@ export interface ViewProps {
     trash?: boolean;
     comments?: Record<string, any>[];
     pager?: Record<string, any>;
+    sortLinks?: Record<string, any>;
     canDelete?: boolean;
     canRestore?: boolean;
     /** viewId server gán khi hydrate */
@@ -95,7 +96,7 @@ class ViewView extends View {
 
 
         const __UPDATE_DATA_TRAIT__: any = {};
-        let {pageTheme = 'classic', authUser = {}, csrfToken = '', flashNotice = '', formErrors = [], adminNav = [], q = '', trash = false, comments = [], pager = {}, canDelete = false, canRestore = false}: { pageTheme?: string; authUser?: Record<string, any>; csrfToken?: string; flashNotice?: string; formErrors?: string[]; adminNav?: Record<string, any>[]; q?: string; trash?: boolean; comments?: Record<string, any>[]; pager?: Record<string, any>; canDelete?: boolean; canRestore?: boolean } = __data__;
+        let {pageTheme = 'classic', authUser = {}, csrfToken = '', flashNotice = '', formErrors = [], adminNav = [], q = '', trash = false, comments = [], pager = {}, sortLinks = {}, canDelete = false, canRestore = false}: { pageTheme?: string; authUser?: Record<string, any>; csrfToken?: string; flashNotice?: string; formErrors?: string[]; adminNav?: Record<string, any>[]; q?: string; trash?: boolean; comments?: Record<string, any>[]; pager?: Record<string, any>; sortLinks?: Record<string, any>; canDelete?: boolean; canRestore?: boolean } = __data__;
         __STATE__.__.register('pageTheme', pageTheme);
         __STATE__.__.register('authUser', authUser);
         __STATE__.__.register('csrfToken', csrfToken);
@@ -106,6 +107,7 @@ class ViewView extends View {
         __STATE__.__.register('trash', trash);
         __STATE__.__.register('comments', comments);
         __STATE__.__.register('pager', pager);
+        __STATE__.__.register('sortLinks', sortLinks);
         __STATE__.__.register('canDelete', canDelete);
         __STATE__.__.register('canRestore', canRestore);
         __UPDATE_DATA_TRAIT__.pageTheme = (__next: any) => { pageTheme = __next; updateStateByKey('pageTheme', __next); };
@@ -118,9 +120,10 @@ class ViewView extends View {
         __UPDATE_DATA_TRAIT__.trash = (__next: any) => { trash = __next; updateStateByKey('trash', __next); };
         __UPDATE_DATA_TRAIT__.comments = (__next: any) => { comments = __next; updateStateByKey('comments', __next); };
         __UPDATE_DATA_TRAIT__.pager = (__next: any) => { pager = __next; updateStateByKey('pager', __next); };
+        __UPDATE_DATA_TRAIT__.sortLinks = (__next: any) => { sortLinks = __next; updateStateByKey('sortLinks', __next); };
         __UPDATE_DATA_TRAIT__.canDelete = (__next: any) => { canDelete = __next; updateStateByKey('canDelete', __next); };
         __UPDATE_DATA_TRAIT__.canRestore = (__next: any) => { canRestore = __next; updateStateByKey('canRestore', __next); };
-        const __VARIABLE_LIST__: any = ["pageTheme", "authUser", "csrfToken", "flashNotice", "formErrors", "adminNav", "q", "trash", "comments", "pager", "canDelete", "canRestore"];
+        const __VARIABLE_LIST__: any = ["pageTheme", "authUser", "csrfToken", "flashNotice", "formErrors", "adminNav", "q", "trash", "comments", "pager", "sortLinks", "canDelete", "canRestore"];
 
 
 
@@ -237,7 +240,12 @@ class ViewView extends View {
                             this.text('Bài')
                         ]),
                         this.html(`scontent-3114`, "th", parentElement, {}, (parentElement: any) => [
-                            this.text('Lúc')
+                            this.html(`scontent-31141`, "a", parentElement,
+                                { attrs: { "href": { type: 'binding', value: sortLinks['created']['url'], factory: () => sortLinks['created']['url'], stateKeys: ["sortLinks"] } } },
+                                (parentElement: any) => [
+                                this.text('Lúc'),
+                                this.output(`scontent-31141o1`, parentElement, true, ["sortLinks"], (parentElement: any) => sortLinks['created']['active'] ? (sortLinks['created']['asc'] ? ' ▲' : ' ▼') : '')
+                                ])
                         ]),
                         this.html(`scontent-3115`, "th", parentElement, {})
                     ])

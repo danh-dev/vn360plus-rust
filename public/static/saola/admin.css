@@ -40,3 +40,6 @@ body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 .adm-tab { padding: 6px 12px; border-radius: 6px; background: #e8ecf5; color: #374151; text-decoration: none; }
 .adm-tab.is-active { background: #3b82f6; color: #fff; }
 @media (max-width: 800px) { .adm { flex-direction: column; } .adm-side { width: auto; } .adm-main { padding: 14px; } }
+.adm-link { background: none; border: 0; color: #9fb4e0; cursor: pointer; padding: 0; text-align: left; font: inherit; }
+.adm-table th a { color: inherit; text-decoration: none; }
+.adm-main h1 .adm-btn { font-size: .8rem; vertical-align: middle; margin-left: 8px; text-decoration: none; }

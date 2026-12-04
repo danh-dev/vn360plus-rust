@@ -21,6 +21,14 @@ pub fn registry() -> Result<SettingsRegistry, SettingsError> {
             ),
         ],
     )?)?;
+    // Công tắc bảo trì (Admin → Hệ thống): người vào được khu quản trị vẫn dùng bình thường, còn lại nhận trang 503 (middleware `maintenance`).
+    let mut message = SettingsField::new(FieldKind::Text { max_length: 1000 }, "");
+    message.public = false;
+    registry.register(SettingsGroup::new(
+        "system",
+        1,
+        [("maintenance_mode", SettingsField::new(FieldKind::Boolean, false)), ("maintenance_message", message)],
+    )?)?;
     register_site(&mut registry)?;
     Ok(registry)
 }

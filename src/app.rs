@@ -10,7 +10,7 @@ use saola_kit::tokens::SanctumGuard;
 use saola_permission::PermissionServiceProvider;
 
 use crate::config::settings;
-use crate::http::middleware::example_middleware;
+use crate::http::middleware::maintenance;
 use crate::models::User;
 use crate::modules;
 use crate::routes;
@@ -84,7 +84,7 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_middleware(|middleware, _| {
             middleware.web(|web| {
-                web.append(example_middleware);
+                web.append(maintenance);
             });
         })
 }

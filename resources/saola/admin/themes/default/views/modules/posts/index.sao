@@ -10,6 +10,7 @@
     trash: boolean = false,
     posts: Record<string, any>[] = [],
     pager: Record<string, any> = {},
+    sortLinks: Record<string, any> = {},
     canDelete: boolean = false,
     canRestore: boolean = false,
     canUpdate: boolean = false
@@ -35,7 +36,7 @@
             <button class="adm-btn" type="submit">Lọc</button>
         </form>
         <table class="adm-table">
-            <thead><tr><th>Tiêu đề</th><th>Tác giả</th><th>Quyền xem</th><th>Xem</th><th>Đăng</th><th></th></tr></thead>
+            <thead><tr><th><a href="{{ sortLinks['title']['url'] }}">Tiêu đề{{ sortLinks['title']['active'] ? (sortLinks['title']['asc'] ? ' ▲' : ' ▼') : '' }}</a></th><th>Tác giả</th><th>Quyền xem</th><th><a href="{{ sortLinks['views']['url'] }}">Xem{{ sortLinks['views']['active'] ? (sortLinks['views']['asc'] ? ' ▲' : ' ▼') : '' }}</a></th><th><a href="{{ sortLinks['published']['url'] }}">Đăng{{ sortLinks['published']['active'] ? (sortLinks['published']['asc'] ? ' ▲' : ' ▼') : '' }}</a></th><th></th></tr></thead>
             <tbody>
                 <tr #foreach="posts as p" #key="p['id']">
                     <td><a href="{{ p['url'] }}" target="_blank" rel="noopener">{{ p['title'] }}</a> <span #if="p['highlighted']" class="adm-badge">Nổi bật</span></td>

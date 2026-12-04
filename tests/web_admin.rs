@@ -218,3 +218,62 @@ async fn cai_dat_vai_tro_va_nguoi_dung(app: Application) -> laravel::Result<()> 
     let _ = json!(null);
     Ok(())
 }
+
+#[laravel::test]
+async fn tao_nguoi_dung_sua_cong_dong_sap_xep_va_bao_tri(app: Application) -> laravel::Result<()> {
+    let admin = register(&app, "bt_chu").await;
+    let khach = register(&app, "bt_khach").await;
+    app.scope(async || {
+        let mgr = laravel::resolve::<PermissionManager>().await?;
+        let role = mgr.create_role("Quản trị", None).await?;
+        let all = [Operation::Read, Operation::Create, Operation::Update, Operation::Delete, Operation::Restore];
+        grant(&mgr, role.id, &[], &[Operation::Access]).await?;
+        for m in ["users", "posts", "community", "system"] {
+            grant(&mgr, role.id, &[m], &all).await?;
+        }
+        let a = User::find_or_fail(user_id("bt_chu").await).await?;
+        mgr.assign_roles(&a, &[RoleRef::from(&role)]).await?;
+        Ok::<_, laravel::Error>(())
+    })
+    .await?;
+
+    // tạo người dùng từ trang quản trị: mật khẩu yếu bị chặn, hợp lệ thì đăng nhập được
+    app.get("/admin/nguoi-dung-moi").with_cookies_from(&admin).header("accept", "text/html").await.assert_ok();
+    app.post("/admin/users").with_cookies_from(&admin).form([("username", "bt_moi"), ("email", "bt_moi@example.com"), ("name", "Người Mới"), ("password", "ngan"), ("password_confirmation", "ngan")]).await.assert_redirect();
+    assert!(!laravel::db::table("users").filter(laravel::db::col("username").eq("bt_moi")).exists().await?);
+    app.post("/admin/users").with_cookies_from(&admin).form([("username", "bt_moi"), ("email", "bt_moi@example.com"), ("name", "Người Mới"), ("password", "mat-khau-manh-12345"), ("password_confirmation", "mat-khau-manh-12345")]).await.assert_redirect();
+    app.post("/dang-nhap").form([("login", "bt_moi"), ("password", "mat-khau-manh-12345")]).await.assert_redirect_to("/");
+
+    // sắp xếp danh sách người dùng theo tài khoản giảm dần
+    let ds = app.get("/admin/users?sort=username&dir=desc").with_cookies_from(&admin).header("accept", "text/html").await;
+    // chỉ xét phần bảng (menu bên trái cũng in tên người đang đăng nhập)
+    let rows = |t: String| t[t.find("<tbody").unwrap()..].to_owned();
+    let p = rows(plain(&ds));
+    assert!(p.find("@bt_moi").unwrap() < p.find("@bt_chu").unwrap(), "{}", p.chars().take(1200).collect::<String>());
+    let asc = rows(plain(&app.get("/admin/users?sort=username&dir=asc").with_cookies_from(&admin).header("accept", "text/html").await));
+    assert!(asc.find("@bt_chu").unwrap() < asc.find("@bt_moi").unwrap());
+
+    // cộng đồng: thêm rồi sửa thông báo
+    app.post("/admin/community").with_cookies_from(&admin).form([("kind", "notice"), ("title", "Tiêu đề cũ")]).await.assert_redirect();
+    let pid = laravel::db::table("community_picks").select(("id",)).first::<(i64,)>().await?.unwrap().0;
+    app.put(&format!("/admin/community/{pid}")).with_cookies_from(&admin).form([("title", "Tiêu đề mới"), ("body", "Nội dung mới"), ("url", "javascript:alert(1)")]).await.assert_redirect();
+    assert!(plain(&app.get("/admin/community").with_cookies_from(&admin).header("accept", "text/html").await).contains("Tiêu đề cũ"), "liên kết nguy hiểm bị từ chối nên không đổi gì");
+    app.put(&format!("/admin/community/{pid}")).with_cookies_from(&admin).form([("title", "Tiêu đề mới"), ("body", "Nội dung mới"), ("url", "/nhom")]).await.assert_redirect_to("/admin/community");
+    assert!(plain(&app.get(&format!("/admin/community/{pid}/sua")).with_cookies_from(&admin).header("accept", "text/html").await).contains("Tiêu đề mới"));
+
+    // bảo trì: bật ở Cài đặt hệ thống → khách nhận 503, quản trị viên vẫn dùng bình thường, đăng nhập vẫn mở
+    let rev = app.get("/admin/settings/system").with_cookies_from(&admin).header("x-saola-client", "2").await.json()["data"]["revision"].as_i64().unwrap();
+    app.put("/admin/settings/system").with_cookies_from(&admin).form([("revision", rev.to_string()), ("f[maintenance_mode]", "1".to_owned()), ("f[maintenance_message]", "Đang nâng cấp hệ thống".to_owned())]).await.assert_redirect_to("/admin/settings/system");
+    let chan = app.get("/").with_cookies_from(&khach).header("accept", "text/html").await;
+    chan.assert_status(503);
+    assert!(chan.text().contains("Đang nâng cấp hệ thống"));
+    app.get("/").header("accept", "application/json").await.assert_status(503);
+    app.get("/").with_cookies_from(&admin).header("accept", "text/html").await.assert_ok();
+    app.get("/dang-nhap").header("accept", "text/html").await.assert_ok();
+    // tắt bảo trì
+    let rev2 = app.get("/admin/settings/system").with_cookies_from(&admin).header("x-saola-client", "2").await.json()["data"]["revision"].as_i64().unwrap();
+    app.put("/admin/settings/system").with_cookies_from(&admin).form([("revision", rev2.to_string()), ("f[maintenance_mode]", "0".to_owned())]).await.assert_redirect();
+    app.get("/").with_cookies_from(&khach).header("accept", "text/html").await.assert_ok();
+    let _ = json!(null);
+    Ok(())
+}

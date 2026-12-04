@@ -5,19 +5,9 @@
 {% endif %}<!--s:r:{{ __VIEW_ID__ }}-r1k1111r1-e-->                <span class="{{ __VIEW_ID__ }}-r1k11111 y360-mod-title-text"><!--s:o:{{ __VIEW_ID__ }}-r1k11111o1-s-->{{ '' if (mod['title']) is none else (mod['title']) }}<!--s:o:{{ __VIEW_ID__ }}-r1k11111o1-e--></span>
             </span>
             <!--s:r:{{ __VIEW_ID__ }}-r1k111r1-s-->{% if truthy(isOwner) %}<div class="{{ __VIEW_ID__ }}-r1k111r1k11 y360-mod-edit-controls platform-protected-island">
-                <button class="{{ __VIEW_ID__ }}-r1k111r1k111 y360-mini-btn" type="button" data-mod-action="up" title="Lên">↑</button>
-                <button class="{{ __VIEW_ID__ }}-r1k111r1k112 y360-mini-btn" type="button" data-mod-action="down" title="Xuống">↓</button>
-                <button class="{{ __VIEW_ID__ }}-r1k111r1k113 y360-mini-btn" type="button" data-mod-action="switch-col" title="Chuyển cột">⇄</button>
-                <button class="{{ __VIEW_ID__ }}-r1k111r1k114 y360-mini-btn" type="button" data-mod-action="toggle-title"><!--s:o:{{ __VIEW_ID__ }}-r1k111r1k114o1-s-->{{ '' if (('Hiện tiêu đề' if truthy(mod['hide_title']) else 'Ẩn tiêu đề')) is none else (('Hiện tiêu đề' if truthy(mod['hide_title']) else 'Ẩn tiêu đề')) }}<!--s:o:{{ __VIEW_ID__ }}-r1k111r1k114o1-e--></button>
-                <button class="{{ __VIEW_ID__ }}-r1k111r1k115 y360-mini-btn" type="button" data-mod-action="toggle-visible"><!--s:o:{{ __VIEW_ID__ }}-r1k111r1k115o1-s-->{{ '' if (('Gỡ' if truthy(mod['is_visible']) else 'Thêm lại')) is none else (('Gỡ' if truthy(mod['is_visible']) else 'Thêm lại')) }}<!--s:o:{{ __VIEW_ID__ }}-r1k111r1k115o1-e--></button>
-                <!--s:r:{{ __VIEW_ID__ }}-r1k111r1k11r1-s-->{% if (mod['module_type'] == 'custom_rich') %}<a class="{{ __VIEW_ID__ }}-r1k111r1k11r1k11 y360-mini-btn" href="/cai-dat-blog#tab-layout">Sửa</a>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-r1k111r1k11r1-e-->                <!--s:r:{{ __VIEW_ID__ }}-r1k111r1k11r2-s-->{% if (mod['module_type'] == 'custom_rich') %}<form class="{{ __VIEW_ID__ }}-r1k111r1k11r2k11" method="post" action="/cai-dat-blog/modules/{{ '' if (mod['module_key']) is none else (mod['module_key']) }}" data-layout-autosave data-confirm="Xóa hẳn module này?">
-                    <input class="{{ __VIEW_ID__ }}-r1k111r1k11r2k111" type="hidden" name="_token"{% set __a = csrfToken %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
-                    <input class="{{ __VIEW_ID__ }}-r1k111r1k11r2k112" type="hidden" name="_method" value="DELETE">
-                    <input class="{{ __VIEW_ID__ }}-r1k111r1k11r2k113" type="hidden" name="return" value="blog">
-                    <button class="{{ __VIEW_ID__ }}-r1k111r1k11r2k114 y360-mini-btn" type="submit">Xóa</button>
-                </form>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-r1k111r1k11r2-e-->            </div>
+                <span class="{{ __VIEW_ID__ }}-r1k111r1k111 y360-mod-icon {{ '' if (('is-off' if truthy(mod['hide_title']) else '')) is none else (('is-off' if truthy(mod['hide_title']) else '')) }}" role="button" tabindex="0" data-mod-action="toggle-title"{% set __a = ('Hiện tiêu đề' if truthy(mod['hide_title']) else 'Ẩn tiêu đề') %}{% if __a is not none and __a is not false %} data-tip="{{ __a }}"{% endif %}{% set __a = ('Hiện tiêu đề' if truthy(mod['hide_title']) else 'Ẩn tiêu đề') %}{% if __a is not none and __a is not false %} aria-label="{{ __a }}"{% endif %}>👁</span>
+                <span class="{{ __VIEW_ID__ }}-r1k111r1k112 y360-mod-icon" role="button" tabindex="0" data-mod-action="toggle-visible"{% set __a = ('Gỡ khỏi trang' if truthy(mod['is_visible']) else 'Thêm lại') %}{% if __a is not none and __a is not false %} data-tip="{{ __a }}"{% endif %}{% set __a = ('Gỡ khỏi trang' if truthy(mod['is_visible']) else 'Thêm lại') %}{% if __a is not none and __a is not false %} aria-label="{{ __a }}"{% endif %}><!--s:o:{{ __VIEW_ID__ }}-r1k111r1k112o1-s-->{{ '' if (('🗑' if truthy(mod['is_visible']) else '↩')) is none else (('🗑' if truthy(mod['is_visible']) else '↩')) }}<!--s:o:{{ __VIEW_ID__ }}-r1k111r1k112o1-e--></span>
+            </div>
 {% endif %}<!--s:r:{{ __VIEW_ID__ }}-r1k111r1-e-->        </div>
 
         <div class="{{ __VIEW_ID__ }}-r1k112 y360-box-body mbd bd">

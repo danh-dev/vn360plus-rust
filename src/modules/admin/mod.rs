@@ -371,6 +371,8 @@ fn register_admin_pages(ctx: &mut ContextRoutes<'_>) {
         m.group(Authenticate, |a| {
             a.get("/", web::dashboard).name("dashboard");
             a.get("/users", web::users_index).name("users.index");
+            a.get("/nguoi-dung-moi", web::users_new).name("users.new");
+            a.post("/users", web::users_create).name("users.create");
             a.get("/users/{id}", web::users_edit).name("users.edit");
             a.put("/users/{id}", web::users_update).name("users.update");
             a.delete("/users/{id}", web::users_delete).name("users.delete");
@@ -385,6 +387,8 @@ fn register_admin_pages(ctx: &mut ContextRoutes<'_>) {
             a.put("/reports/{id}", web::reports_update).name("reports.update");
             a.get("/community", web::community_index).name("community.index");
             a.post("/community", web::community_create).name("community.create");
+            a.get("/community/{id}/sua", web::community_edit).name("community.edit");
+            a.put("/community/{id}", web::community_update).name("community.update");
             a.delete("/community/{id}", web::community_delete).name("community.delete");
             a.get("/settings/{group}", web::settings_show).name("settings.show");
             a.put("/settings/{group}", web::settings_update).name("settings.update");

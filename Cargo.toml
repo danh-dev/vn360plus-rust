@@ -11,9 +11,9 @@ name = "app"
 
 [dependencies]
 laravel-rust = { version = "=0.1.4", default-features = false, features = ["minijinja", "database-postgres", "redis", "sqs", "reverb"] }
-saola-admin = { version = "0.1", features = ["database-postgres"] }
-saola-kit = { version = "0.1.1", default-features = false, features = ["context", "envelope", "i18n", "masks", "module", "repository", "smtp", "tokens", "view", "database-postgres"] }
-saola-permission = { version = "0.1", features = ["database-postgres"] }
+saola-admin = { version = "0.1.1", features = ["database-postgres"] }
+saola-kit = { version = "0.1.2", default-features = false, features = ["context", "envelope", "i18n", "masks", "module", "repository", "smtp", "tokens", "view", "database-postgres"] }
+saola-permission = { version = "0.1.1", features = ["database-postgres"] }
 ammonia = "4"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp"] }
 sha2 = "0.11"

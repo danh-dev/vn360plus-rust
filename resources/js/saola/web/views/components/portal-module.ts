@@ -195,68 +195,60 @@ class ViewView extends View {
             const __sc2 = { classes: [{ type: 'static', value: "y360-drag-grip" }] };
             const __sc3 = { classes: [{ type: 'static', value: "y360-mod-title-text" }] };
             const __sc4 = { classes: [{ type: 'static', value: "y360-mod-edit-controls" }, { type: 'static', value: "platform-protected-island" }] };
-            const __sc5 = { classes: [{ type: 'static', value: "y360-mini-btn" }], attrs: { "type": { type: 'static', value: "button" }, "data-mod-action": { type: 'static', value: "up" }, "title": { type: 'static', value: "Lên" } } };
-            const __sc6 = { classes: [{ type: 'static', value: "y360-mini-btn" }], attrs: { "type": { type: 'static', value: "button" }, "data-mod-action": { type: 'static', value: "down" }, "title": { type: 'static', value: "Xuống" } } };
-            const __sc7 = { classes: [{ type: 'static', value: "y360-mini-btn" }], attrs: { "type": { type: 'static', value: "button" }, "data-mod-action": { type: 'static', value: "switch-col" }, "title": { type: 'static', value: "Chuyển cột" } } };
-            const __sc8 = { classes: [{ type: 'static', value: "y360-mini-btn" }], attrs: { "type": { type: 'static', value: "button" }, "data-mod-action": { type: 'static', value: "toggle-title" } } };
-            const __sc9 = { classes: [{ type: 'static', value: "y360-mini-btn" }], attrs: { "type": { type: 'static', value: "button" }, "data-mod-action": { type: 'static', value: "toggle-visible" } } };
-            const __sc10 = { classes: [{ type: 'static', value: "y360-mini-btn" }], attrs: { "href": { type: 'static', value: "/cai-dat-blog#tab-layout" } } };
-            const __sc11 = { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "_method" }, "value": { type: 'static', value: "DELETE" } } };
-            const __sc12 = { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "return" }, "value": { type: 'static', value: "blog" } } };
-            const __sc13 = { classes: [{ type: 'static', value: "y360-mini-btn" }], attrs: { "type": { type: 'static', value: "submit" } } };
-            const __sc14 = { classes: [{ type: 'static', value: "y360-box-body" }, { type: 'static', value: "mbd" }, { type: 'static', value: "bd" }] };
-            const __sc15 = { attrs: { "style": { type: 'static', value: "color:var(--y360-muted);font-size:12px;" } } };
-            const __sc16 = { classes: [{ type: 'static', value: "y360-profile-card" }] };
-            const __sc17 = { classes: [{ type: 'static', value: "y360-avatar-thumbs" }] };
-            const __sc18 = { classes: [{ type: 'static', value: "y360-muted" }] };
-            const __sc19 = { classes: [{ type: 'static', value: "y360-online" }] };
-            const __sc20 = { classes: [{ type: 'static', value: "y360-badge" }] };
-            const __sc21 = { attrs: { "style": { type: 'static', value: "margin:6px 0 0;font-style:italic;" } } };
-            const __sc22 = { classes: [{ type: 'static', value: "y360-profile-actions" }] };
-            const __sc23 = { classes: [{ type: 'static', value: "y360-btn" }, { type: 'static', value: "y360-btn-secondary" }], attrs: { "href": { type: 'static', value: "/cai-dat" } } };
-            const __sc24 = { classes: [{ type: 'static', value: "y360-btn" }, { type: 'static', value: "y360-btn-secondary" }], attrs: { "type": { type: 'static', value: "submit" } } };
-            const __sc25 = { classes: [{ type: 'static', value: "y360-btn" }], attrs: { "type": { type: 'static', value: "submit" } } };
-            const __sc26 = { classes: [{ type: 'static', value: "y360-input" }], attrs: { "type": { type: 'static', value: "search" }, "name": { type: 'static', value: "q" }, "placeholder": { type: 'static', value: "Tìm bài viết..." } } };
-            const __sc27 = { classes: [{ type: 'static', value: "y360-cal-head" }] };
-            const __sc28 = { classes: [{ type: 'static', value: "y360-cal" }] };
-            const __sc29 = { attrs: { "style": { type: 'static', value: "margin:0;" } } };
-            const __sc30 = { classes: [{ type: 'static', value: "y360-bullets" }] };
-            const __sc31 = { classes: [{ type: 'static', value: "y360-clock" }], attrs: { "role": { type: 'static', value: "img" }, "aria-label": { type: 'static', value: "Đồng hồ" } } };
-            const __sc32 = { classes: [{ type: 'static', value: "is-hour" }] };
-            const __sc33 = { classes: [{ type: 'static', value: "is-minute" }] };
-            const __sc34 = { classes: [{ type: 'static', value: "is-second" }] };
-            const __sc35 = { attrs: { "style": { type: 'static', value: "margin:0;color:var(--y360-muted);" } } };
-            const __sc36 = { attrs: { "style": { type: 'static', value: "margin:0 0 8px;" } } };
-            const __sc37 = { classes: [{ type: 'static', value: "y360-moodnav" }] };
-            const __sc38 = { classes: [{ type: 'static', value: "y360-moods" }] };
-            const __sc39 = { classes: [{ type: 'static', value: "list" }, { type: 'static', value: "y360-module-list" }] };
-            const __sc40 = { attrs: { "style": { type: 'static', value: "display:flex;gap:6px;flex-wrap:wrap;" } } };
-            const __sc41 = { classes: [{ type: 'static', value: "y360-friends-grid" }] };
-            const __sc42 = { attrs: { "style": { type: 'static', value: "margin-top:0;white-space:pre-line;" } } };
-            const __sc43 = { classes: [{ type: 'static', value: "y360-interests" }] };
-            const __sc44 = { attrs: { "style": { type: 'static', value: "margin-bottom:10px;" } } };
-            const __sc45 = { attrs: { "style": { type: 'static', value: "margin:4px 0 0 18px;padding:0;" } } };
-            const __sc46 = { attrs: { "style": { type: 'static', value: "color:var(--y360-muted);" } } };
-            const __sc47 = { classes: [{ type: 'static', value: "y360-blast-banner" }], attrs: { "style": { type: 'static', value: "margin-bottom:0;" } } };
-            const __sc48 = { classes: [{ type: 'static', value: "y360-blast-icon" }] };
-            const __sc49 = { attrs: { "style": { type: 'static', value: "font-size:12px;color:var(--y360-muted);margin-top:4px;" } } };
-            const __sc50 = { attrs: { "type": { type: 'static', value: "search" }, "name": { type: 'static', value: "q" }, "aria-label": { type: 'static', value: "Tìm bài viết" } } };
-            const __sc51 = { classes: [{ type: 'static', value: "y360-gbtn" }], attrs: { "type": { type: 'static', value: "submit" } } };
-            const __sc52 = { classes: [{ type: 'static', value: "y360-entry-meta" }] };
-            const __sc53 = { classes: [{ type: 'static', value: "y360-entry-foot" }] };
-            const __sc54 = { classes: [{ type: 'static', value: "y360-pagebar" }] };
-            const __sc55 = { classes: [{ type: 'static', value: "y360-music-box" }] };
-            const __sc56 = { attrs: { "style": { type: 'static', value: "font-size:12px;color:var(--y360-muted);" } } };
-            const __sc57 = { attrs: { "style": { type: 'static', value: "margin-top:8px;" } } };
-            const __sc58 = { attrs: { "style": { type: 'static', value: "margin-top:6px;" } } };
-            const __sc59 = { attrs: { "style": { type: 'static', value: "margin:0 0 8px;color:var(--y360-muted);" } } };
-            const __sc60 = { attrs: { "style": { type: 'static', value: "margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed var(--y360-border);" } } };
-            const __sc61 = { attrs: { "style": { type: 'static', value: "font-size:12px;white-space:pre-line;" } } };
-            const __sc62 = { attrs: { "style": { type: 'static', value: "display:flex;align-items:center;gap:8px;margin-bottom:8px;" } } };
-            const __sc63 = { classes: [{ type: 'static', value: "y360-photo-thumbs" }] };
-            const __sc64 = { attrs: { "style": { type: 'static', value: "display:flex;justify-content:space-between;margin-bottom:6px;" } } };
-            const __sc65 = { attrs: { "style": { type: 'static', value: "display:flex;justify-content:space-between;" } } };
-            const __sc66 = { classes: [{ type: 'static', value: "y360-prose" }] };
+            const __sc5 = { classes: [{ type: 'static', value: "y360-box-body" }, { type: 'static', value: "mbd" }, { type: 'static', value: "bd" }] };
+            const __sc6 = { attrs: { "style": { type: 'static', value: "color:var(--y360-muted);font-size:12px;" } } };
+            const __sc7 = { classes: [{ type: 'static', value: "y360-profile-card" }] };
+            const __sc8 = { classes: [{ type: 'static', value: "y360-avatar-thumbs" }] };
+            const __sc9 = { classes: [{ type: 'static', value: "y360-muted" }] };
+            const __sc10 = { classes: [{ type: 'static', value: "y360-online" }] };
+            const __sc11 = { classes: [{ type: 'static', value: "y360-badge" }] };
+            const __sc12 = { attrs: { "style": { type: 'static', value: "margin:6px 0 0;font-style:italic;" } } };
+            const __sc13 = { classes: [{ type: 'static', value: "y360-profile-actions" }] };
+            const __sc14 = { classes: [{ type: 'static', value: "y360-btn" }, { type: 'static', value: "y360-btn-secondary" }], attrs: { "href": { type: 'static', value: "/cai-dat" } } };
+            const __sc15 = { classes: [{ type: 'static', value: "y360-btn" }, { type: 'static', value: "y360-btn-secondary" }], attrs: { "type": { type: 'static', value: "submit" } } };
+            const __sc16 = { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "_method" }, "value": { type: 'static', value: "DELETE" } } };
+            const __sc17 = { classes: [{ type: 'static', value: "y360-btn" }], attrs: { "type": { type: 'static', value: "submit" } } };
+            const __sc18 = { classes: [{ type: 'static', value: "y360-input" }], attrs: { "type": { type: 'static', value: "search" }, "name": { type: 'static', value: "q" }, "placeholder": { type: 'static', value: "Tìm bài viết..." } } };
+            const __sc19 = { classes: [{ type: 'static', value: "y360-cal-head" }] };
+            const __sc20 = { classes: [{ type: 'static', value: "y360-cal" }] };
+            const __sc21 = { attrs: { "style": { type: 'static', value: "margin:0;" } } };
+            const __sc22 = { classes: [{ type: 'static', value: "y360-bullets" }] };
+            const __sc23 = { classes: [{ type: 'static', value: "y360-clock" }], attrs: { "role": { type: 'static', value: "img" }, "aria-label": { type: 'static', value: "Đồng hồ" } } };
+            const __sc24 = { classes: [{ type: 'static', value: "is-hour" }] };
+            const __sc25 = { classes: [{ type: 'static', value: "is-minute" }] };
+            const __sc26 = { classes: [{ type: 'static', value: "is-second" }] };
+            const __sc27 = { attrs: { "style": { type: 'static', value: "margin:0;color:var(--y360-muted);" } } };
+            const __sc28 = { attrs: { "style": { type: 'static', value: "margin:0 0 8px;" } } };
+            const __sc29 = { classes: [{ type: 'static', value: "y360-moodnav" }] };
+            const __sc30 = { classes: [{ type: 'static', value: "y360-moods" }] };
+            const __sc31 = { classes: [{ type: 'static', value: "list" }, { type: 'static', value: "y360-module-list" }] };
+            const __sc32 = { attrs: { "style": { type: 'static', value: "display:flex;gap:6px;flex-wrap:wrap;" } } };
+            const __sc33 = { classes: [{ type: 'static', value: "y360-friends-grid" }] };
+            const __sc34 = { attrs: { "style": { type: 'static', value: "margin-top:0;white-space:pre-line;" } } };
+            const __sc35 = { classes: [{ type: 'static', value: "y360-interests" }] };
+            const __sc36 = { attrs: { "style": { type: 'static', value: "margin-bottom:10px;" } } };
+            const __sc37 = { attrs: { "style": { type: 'static', value: "margin:4px 0 0 18px;padding:0;" } } };
+            const __sc38 = { attrs: { "style": { type: 'static', value: "color:var(--y360-muted);" } } };
+            const __sc39 = { classes: [{ type: 'static', value: "y360-blast-banner" }], attrs: { "style": { type: 'static', value: "margin-bottom:0;" } } };
+            const __sc40 = { classes: [{ type: 'static', value: "y360-blast-icon" }] };
+            const __sc41 = { attrs: { "style": { type: 'static', value: "font-size:12px;color:var(--y360-muted);margin-top:4px;" } } };
+            const __sc42 = { attrs: { "type": { type: 'static', value: "search" }, "name": { type: 'static', value: "q" }, "aria-label": { type: 'static', value: "Tìm bài viết" } } };
+            const __sc43 = { classes: [{ type: 'static', value: "y360-gbtn" }], attrs: { "type": { type: 'static', value: "submit" } } };
+            const __sc44 = { classes: [{ type: 'static', value: "y360-entry-meta" }] };
+            const __sc45 = { classes: [{ type: 'static', value: "y360-entry-foot" }] };
+            const __sc46 = { classes: [{ type: 'static', value: "y360-pagebar" }] };
+            const __sc47 = { classes: [{ type: 'static', value: "y360-music-box" }] };
+            const __sc48 = { attrs: { "style": { type: 'static', value: "font-size:12px;color:var(--y360-muted);" } } };
+            const __sc49 = { attrs: { "style": { type: 'static', value: "margin-top:8px;" } } };
+            const __sc50 = { attrs: { "style": { type: 'static', value: "margin-top:6px;" } } };
+            const __sc51 = { attrs: { "style": { type: 'static', value: "margin:0 0 8px;color:var(--y360-muted);" } } };
+            const __sc52 = { attrs: { "style": { type: 'static', value: "margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed var(--y360-border);" } } };
+            const __sc53 = { attrs: { "style": { type: 'static', value: "font-size:12px;white-space:pre-line;" } } };
+            const __sc54 = { attrs: { "style": { type: 'static', value: "display:flex;align-items:center;gap:8px;margin-bottom:8px;" } } };
+            const __sc55 = { classes: [{ type: 'static', value: "y360-photo-thumbs" }] };
+            const __sc56 = { attrs: { "style": { type: 'static', value: "display:flex;justify-content:space-between;margin-bottom:6px;" } } };
+            const __sc57 = { attrs: { "style": { type: 'static', value: "display:flex;justify-content:space-between;" } } };
+            const __sc58 = { classes: [{ type: 'static', value: "y360-prose" }] };
             return this.wrapper((parentElement: any) => [
             this.reactive(`r1`, "if", parentReactive, parentElement, ["isOwner", "mod"], (parentReactive: any, parentElement: any) => {
                 const reactiveContents = [];
@@ -311,87 +303,19 @@ class ViewView extends View {
                                         (parentElement: any) => [
                                         this.text('\n'),
                                         this.text('                '),
-                                        this.html(`r1k111r1k111`, "button", parentElement,
-                                            __sc5,
+                                        this.html(`r1k111r1k111`, "span", parentElement,
+                                            { classes: [{ type: 'static', value: "y360-mod-icon" }, { type: 'dynamic', factory: () => `${mod['hide_title'] ? 'is-off' : ''}`, stateKeys: ["mod"] }], attrs: { "role": { type: 'static', value: "button" }, "tabindex": { type: 'static', value: "0" }, "data-mod-action": { type: 'static', value: "toggle-title" }, "data-tip": { type: 'binding', value: mod['hide_title'] ? 'Hiện tiêu đề' : 'Ẩn tiêu đề', factory: () => mod['hide_title'] ? 'Hiện tiêu đề' : 'Ẩn tiêu đề', stateKeys: ["mod"] }, "aria-label": { type: 'binding', value: mod['hide_title'] ? 'Hiện tiêu đề' : 'Ẩn tiêu đề', factory: () => mod['hide_title'] ? 'Hiện tiêu đề' : 'Ẩn tiêu đề', stateKeys: ["mod"] } } },
                                             (parentElement: any) => [
-                                            this.text('↑')
+                                            this.text('👁')
                                             ]),
                                         this.text('\n'),
                                         this.text('                '),
-                                        this.html(`r1k111r1k112`, "button", parentElement,
-                                            __sc6,
+                                        this.html(`r1k111r1k112`, "span", parentElement,
+                                            { classes: [{ type: 'static', value: "y360-mod-icon" }], attrs: { "role": { type: 'static', value: "button" }, "tabindex": { type: 'static', value: "0" }, "data-mod-action": { type: 'static', value: "toggle-visible" }, "data-tip": { type: 'binding', value: mod['is_visible'] ? 'Gỡ khỏi trang' : 'Thêm lại', factory: () => mod['is_visible'] ? 'Gỡ khỏi trang' : 'Thêm lại', stateKeys: ["mod"] }, "aria-label": { type: 'binding', value: mod['is_visible'] ? 'Gỡ khỏi trang' : 'Thêm lại', factory: () => mod['is_visible'] ? 'Gỡ khỏi trang' : 'Thêm lại', stateKeys: ["mod"] } } },
                                             (parentElement: any) => [
-                                            this.text('↓')
+                                            this.output(`r1k111r1k112o1`, parentElement, true, ["mod"], (parentElement: any) => mod['is_visible'] ? '🗑' : '↩')
                                             ]),
                                         this.text('\n'),
-                                        this.text('                '),
-                                        this.html(`r1k111r1k113`, "button", parentElement,
-                                            __sc7,
-                                            (parentElement: any) => [
-                                            this.text('⇄')
-                                            ]),
-                                        this.text('\n'),
-                                        this.text('                '),
-                                        this.html(`r1k111r1k114`, "button", parentElement,
-                                            __sc8,
-                                            (parentElement: any) => [
-                                            this.output(`r1k111r1k114o1`, parentElement, true, ["mod"], (parentElement: any) => mod['hide_title'] ? 'Hiện tiêu đề' : 'Ẩn tiêu đề')
-                                            ]),
-                                        this.text('\n'),
-                                        this.text('                '),
-                                        this.html(`r1k111r1k115`, "button", parentElement,
-                                            __sc9,
-                                            (parentElement: any) => [
-                                            this.output(`r1k111r1k115o1`, parentElement, true, ["mod"], (parentElement: any) => mod['is_visible'] ? 'Gỡ' : 'Thêm lại')
-                                            ]),
-                                        this.text('\n'),
-                                        this.text('                '),
-                                        this.reactive(`r1k111r1k11r1`, "if", parentReactive, parentElement, ["mod"], (parentReactive: any, parentElement: any) => {
-                                            const reactiveContents = [];
-                                            if (mod['module_type'] === 'custom_rich') {
-                                                reactiveContents.push(
-                                                this.html(`r1k111r1k11r1k11`, "a", parentElement,
-                                                    __sc10,
-                                                    (parentElement: any) => [
-                                                    this.text('Sửa')
-                                                    ]),
-                                                this.text('\n')
-                                                );
-                                            }
-                                            return reactiveContents;
-                                        }),
-                                        this.text('                '),
-                                        this.reactive(`r1k111r1k11r2`, "if", parentReactive, parentElement, ["mod"], (parentReactive: any, parentElement: any) => {
-                                            const reactiveContents = [];
-                                            if (mod['module_type'] === 'custom_rich') {
-                                                reactiveContents.push(
-                                                this.html(`r1k111r1k11r2k11`, "form", parentElement,
-                                                    { attrs: { "method": { type: 'static', value: "post" }, "data-layout-autosave": { type: 'static', value: true }, "data-confirm": { type: 'static', value: "Xóa hẳn module này?" }, "action": { type: 'binding', value: `/cai-dat-blog/modules/${mod['module_key']}`, factory: () => `/cai-dat-blog/modules/${mod['module_key']}`, stateKeys: ["mod"] } } },
-                                                    (parentElement: any) => [
-                                                    this.text('\n'),
-                                                    this.text('                    '),
-                                                    this.html(`r1k111r1k11r2k111`, "input", parentElement, { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "_token" }, "value": { type: 'binding', value: csrfToken, factory: () => csrfToken, stateKeys: ["csrfToken"] } } }),
-                                                    this.text('\n'),
-                                                    this.text('                    '),
-                                                    this.html(`r1k111r1k11r2k112`, "input", parentElement, __sc11),
-                                                    this.text('\n'),
-                                                    this.text('                    '),
-                                                    this.html(`r1k111r1k11r2k113`, "input", parentElement, __sc12),
-                                                    this.text('\n'),
-                                                    this.text('                    '),
-                                                    this.html(`r1k111r1k11r2k114`, "button", parentElement,
-                                                        __sc13,
-                                                        (parentElement: any) => [
-                                                        this.text('Xóa')
-                                                        ]),
-                                                    this.text('\n'),
-                                                    this.text('                ')
-                                                    ]),
-                                                this.text('\n')
-                                                );
-                                            }
-                                            return reactiveContents;
-                                        }),
                                         this.text('            ')
                                         ]),
                                     this.text('\n')
@@ -405,7 +329,7 @@ class ViewView extends View {
                         this.text('\n'),
                         this.text('        '),
                         this.html(`r1k112`, "div", parentElement,
-                            __sc14,
+                            __sc5,
                             (parentElement: any) => [
                             this.text('\n'),
                             this.text('            '),
@@ -432,7 +356,7 @@ class ViewView extends View {
                                             if ((mod['config']['image_url'] ?? '') === '') {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r1k11r2k11`, "div", parentElement,
-                                                    __sc15,
+                                                    __sc6,
                                                     (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                    '),
@@ -463,7 +387,7 @@ class ViewView extends View {
                                         this.text('\n'),
                                         this.text('                '),
                                         this.html(`r1k112r2k111`, "div", parentElement,
-                                            __sc16,
+                                            __sc7,
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                    '),
@@ -482,7 +406,7 @@ class ViewView extends View {
                                                 if (App.Helper.count(owner['extra_avatars'] ?? []) > 0) {
                                                     reactiveContents.push(
                                                     this.html(`r1k112r2k111r1k11`, "div", parentElement,
-                                                        __sc17,
+                                                        __sc8,
                                                         (parentElement: any) => [
                                                         this.text('\n'),
                                                         this.text('                        '),
@@ -519,7 +443,7 @@ class ViewView extends View {
                                             this.text('\n'),
                                             this.text('                    '),
                                             this.html(`r1k112r2k1114`, "div", parentElement,
-                                                __sc18,
+                                                __sc9,
                                                 (parentElement: any) => [
                                                 this.output(`r1k112r2k1114o1`, parentElement, true, ["owner"], (parentElement: any) => '@' + owner['username'])
                                                 ]),
@@ -530,7 +454,7 @@ class ViewView extends View {
                                                 if (ownerOnline) {
                                                     reactiveContents.push(
                                                     this.html(`r1k112r2k111r2k11`, "div", parentElement,
-                                                        __sc19,
+                                                        __sc10,
                                                         (parentElement: any) => [
                                                         this.text('Đang trực tuyến')
                                                         ]),
@@ -545,7 +469,7 @@ class ViewView extends View {
                                                 if (owner['is_plus']) {
                                                     reactiveContents.push(
                                                     this.html(`r1k112r2k111r3k11`, "span", parentElement,
-                                                        __sc20,
+                                                        __sc11,
                                                         (parentElement: any) => [
                                                         this.text(String(App.Helper.trans('y360.profile.plus_badge') ?? ''))
                                                         ]),
@@ -560,7 +484,7 @@ class ViewView extends View {
                                                 if (owner['tagline'] !== '') {
                                                     reactiveContents.push(
                                                     this.html(`r1k112r2k111r4k11`, "p", parentElement,
-                                                        __sc21,
+                                                        __sc12,
                                                         (parentElement: any) => [
                                                         this.output(`r1k112r2k111r4k11o1`, parentElement, true, ["owner"], (parentElement: any) => owner['tagline'])
                                                         ]),
@@ -574,7 +498,7 @@ class ViewView extends View {
                                         this.text('\n'),
                                         this.text('                '),
                                         this.html(`r1k112r2k112`, "div", parentElement,
-                                            __sc22,
+                                            __sc13,
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                    '),
@@ -583,7 +507,7 @@ class ViewView extends View {
                                                 if (isOwner) {
                                                     reactiveContents.push(
                                                     this.html(`r1k112r2k112r1k11`, "a", parentElement,
-                                                        __sc23,
+                                                        __sc14,
                                                         (parentElement: any) => [
                                                         this.text('Sửa hồ sơ')
                                                         ]),
@@ -606,7 +530,7 @@ class ViewView extends View {
                                                         this.text('\n'),
                                                         this.text('                        '),
                                                         this.html(`r1k112r2k112r2k112`, "button", parentElement,
-                                                            __sc24,
+                                                            __sc15,
                                                             (parentElement: any) => [
                                                             this.text('Blog ưa thích')
                                                             ]),
@@ -631,11 +555,11 @@ class ViewView extends View {
                                                         this.html(`r1k112r2k112r3k111`, "input", parentElement, { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "_token" }, "value": { type: 'binding', value: csrfToken, factory: () => csrfToken, stateKeys: ["csrfToken"] } } }),
                                                         this.text('\n'),
                                                         this.text('                        '),
-                                                        this.html(`r1k112r2k112r3k112`, "input", parentElement, __sc11),
+                                                        this.html(`r1k112r2k112r3k112`, "input", parentElement, __sc16),
                                                         this.text('\n'),
                                                         this.text('                        '),
                                                         this.html(`r1k112r2k112r3k113`, "button", parentElement,
-                                                            __sc24,
+                                                            __sc15,
                                                             (parentElement: any) => [
                                                             this.text('Bỏ chặn')
                                                             ]),
@@ -661,7 +585,7 @@ class ViewView extends View {
                                                         this.text('\n'),
                                                         this.text('                        '),
                                                         this.html(`r1k112r2k112r4k112`, "button", parentElement,
-                                                            __sc24,
+                                                            __sc15,
                                                             (parentElement: any) => [
                                                             this.text('Chặn')
                                                             ]),
@@ -687,7 +611,7 @@ class ViewView extends View {
                                                         this.text('\n'),
                                                         this.text('                        '),
                                                         this.html(`r1k112r2k112r5k112`, "button", parentElement,
-                                                            __sc25,
+                                                            __sc17,
                                                             (parentElement: any) => [
                                                             this.text(String(App.Helper.trans('y360.profile.add_friend') ?? ''))
                                                             ]),
@@ -712,11 +636,11 @@ class ViewView extends View {
                                                         this.html(`r1k112r2k112r6k111`, "input", parentElement, { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "_token" }, "value": { type: 'binding', value: csrfToken, factory: () => csrfToken, stateKeys: ["csrfToken"] } } }),
                                                         this.text('\n'),
                                                         this.text('                        '),
-                                                        this.html(`r1k112r2k112r6k112`, "input", parentElement, __sc11),
+                                                        this.html(`r1k112r2k112r6k112`, "input", parentElement, __sc16),
                                                         this.text('\n'),
                                                         this.text('                        '),
                                                         this.html(`r1k112r2k112r6k113`, "button", parentElement,
-                                                            __sc24,
+                                                            __sc15,
                                                             (parentElement: any) => [
                                                             this.text(String(App.Helper.trans('y360.profile.cancel_request') ?? ''))
                                                             ]),
@@ -742,7 +666,7 @@ class ViewView extends View {
                                                         this.text('\n'),
                                                         this.text('                        '),
                                                         this.html(`r1k112r2k112r7k112`, "button", parentElement,
-                                                            __sc25,
+                                                            __sc17,
                                                             (parentElement: any) => [
                                                             this.text(String(App.Helper.trans('y360.profile.accept_friend') ?? ''))
                                                             ]),
@@ -767,11 +691,11 @@ class ViewView extends View {
                                                         this.html(`r1k112r2k112r8k111`, "input", parentElement, { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "_token" }, "value": { type: 'binding', value: csrfToken, factory: () => csrfToken, stateKeys: ["csrfToken"] } } }),
                                                         this.text('\n'),
                                                         this.text('                        '),
-                                                        this.html(`r1k112r2k112r8k112`, "input", parentElement, __sc11),
+                                                        this.html(`r1k112r2k112r8k112`, "input", parentElement, __sc16),
                                                         this.text('\n'),
                                                         this.text('                        '),
                                                         this.html(`r1k112r2k112r8k113`, "button", parentElement,
-                                                            __sc24,
+                                                            __sc15,
                                                             (parentElement: any) => [
                                                             this.text(String(App.Helper.trans('y360.profile.unfriend') ?? ''))
                                                             ]),
@@ -807,11 +731,11 @@ class ViewView extends View {
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                    '),
-                                            this.html(`r1k112r3k1111`, "input", parentElement, __sc26),
+                                            this.html(`r1k112r3k1111`, "input", parentElement, __sc18),
                                             this.text('\n'),
                                             this.text('                    '),
                                             this.html(`r1k112r3k1112`, "button", parentElement,
-                                                __sc24,
+                                                __sc15,
                                                 (parentElement: any) => [
                                                 this.text('Tìm')
                                                 ]),
@@ -836,7 +760,7 @@ class ViewView extends View {
                                         this.text('\n'),
                                         this.text('                '),
                                         this.html(`r1k112r4k111`, "div", parentElement,
-                                            __sc27,
+                                            __sc19,
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                    '),
@@ -851,7 +775,7 @@ class ViewView extends View {
                                         this.text('\n'),
                                         this.text('                '),
                                         this.html(`r1k112r4k112`, "div", parentElement,
-                                            __sc28,
+                                            __sc20,
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                    '),
@@ -912,7 +836,7 @@ class ViewView extends View {
                                             if (App.Helper.count(posts) === 0) {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r5k11r1k11`, "p", parentElement,
-                                                    __sc29,
+                                                    __sc21,
                                                     (parentElement: any) => [
                                                     this.text('Chưa có bài.')
                                                     ]),
@@ -923,7 +847,7 @@ class ViewView extends View {
                                         }),
                                         this.text('                '),
                                         this.html(`r1k112r5k111`, "ul", parentElement,
-                                            __sc30,
+                                            __sc22,
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                    '),
@@ -959,7 +883,7 @@ class ViewView extends View {
                                         this.text('\n'),
                                         this.text('                '),
                                         this.html(`r1k112r6k111`, "div", parentElement,
-                                            __sc31,
+                                            __sc23,
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                    '),
@@ -977,9 +901,9 @@ class ViewView extends View {
                                             ]),
                                             this.text('\n'),
                                             this.text('                    '),
-                                            this.html(`r1k112r6k1115`, "i", parentElement, __sc32),
-                                            this.html(`r1k112r6k1116`, "i", parentElement, __sc33),
-                                            this.html(`r1k112r6k1117`, "i", parentElement, __sc34),
+                                            this.html(`r1k112r6k1115`, "i", parentElement, __sc24),
+                                            this.html(`r1k112r6k1116`, "i", parentElement, __sc25),
+                                            this.html(`r1k112r6k1117`, "i", parentElement, __sc26),
                                             this.text('\n'),
                                             this.text('                ')
                                             ]),
@@ -1005,7 +929,7 @@ class ViewView extends View {
                                             if (App.Helper.count(moodStrip) === 0) {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r7k11r1k11`, "p", parentElement,
-                                                    __sc35,
+                                                    __sc27,
                                                     (parentElement: any) => [
                                                     this.text('Chưa có tâm trạng nào.')
                                                     ]),
@@ -1020,7 +944,7 @@ class ViewView extends View {
                                             if (App.Helper.count(moodStrip) > 0) {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r7k11r2k11`, "p", parentElement,
-                                                    __sc36,
+                                                    __sc28,
                                                     (parentElement: any) => [
                                                     this.text('Từ '),
                                                     this.output(`r1k112r7k11r2k11o1`, parentElement, true, ["moodStrip"], (parentElement: any) => moodStrip[0]['published_day']),
@@ -1034,7 +958,7 @@ class ViewView extends View {
                                         }),
                                         this.text('                '),
                                         this.html(`r1k112r7k111`, "div", parentElement,
-                                            __sc37,
+                                            __sc29,
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                    '),
@@ -1054,7 +978,7 @@ class ViewView extends View {
                                             }),
                                             this.text('                    '),
                                             this.html(`r1k112r7k1111`, "div", parentElement,
-                                                __sc38,
+                                                __sc30,
                                                 (parentElement: any) => [
                                                 this.text('\n'),
                                                 this.text('                        '),
@@ -1110,7 +1034,7 @@ class ViewView extends View {
                                             if (App.Helper.count(folders) === 0) {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r8k11r1k11`, "p", parentElement,
-                                                    __sc35,
+                                                    __sc27,
                                                     (parentElement: any) => [
                                                     this.text('Chưa tạo thư mục phân loại nào.')
                                                     ]),
@@ -1125,7 +1049,7 @@ class ViewView extends View {
                                             if (App.Helper.count(folders) > 0) {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r8k11r2k11`, "ul", parentElement,
-                                                    __sc39,
+                                                    __sc31,
                                                     (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                    '),
@@ -1143,7 +1067,7 @@ class ViewView extends View {
                                                                 this.text('\n'),
                                                                 this.text('                        '),
                                                                 this.html(`r1k112r8k11r2k11l112-${f['id']}`, "span", parentElement,
-                                                                    __sc20,
+                                                                    __sc11,
                                                                     (parentElement: any) => [
                                                                     this.output(`r1k112r8k11r2k11l112o1-${f['id']}`, parentElement, true, [], (parentElement: any) => f['count'])
                                                                     ]),
@@ -1181,7 +1105,7 @@ class ViewView extends View {
                                             if (App.Helper.count(tags) === 0) {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r9k11r1k11`, "p", parentElement,
-                                                    __sc35,
+                                                    __sc27,
                                                     (parentElement: any) => [
                                                     this.text('Chưa có thẻ nào.')
                                                     ]),
@@ -1196,7 +1120,7 @@ class ViewView extends View {
                                             if (App.Helper.count(tags) > 0) {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r9k11r2k11`, "div", parentElement,
-                                                    __sc40,
+                                                    __sc32,
                                                     (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                    '),
@@ -1239,7 +1163,7 @@ class ViewView extends View {
                                             if (App.Helper.count(friends) === 0) {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r10_k11r1k11`, "p", parentElement,
-                                                    __sc29,
+                                                    __sc21,
                                                     (parentElement: any) => [
                                                     this.text(String(App.Helper.trans('y360.profile.no_friends') ?? ''))
                                                     ]),
@@ -1254,7 +1178,7 @@ class ViewView extends View {
                                             if (App.Helper.count(friends) > 0) {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r10_k11r2k11`, "div", parentElement,
-                                                    __sc41,
+                                                    __sc33,
                                                     (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                    '),
@@ -1305,7 +1229,7 @@ class ViewView extends View {
                                             if (owner['about'] !== '') {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r11_k11r1k11`, "p", parentElement,
-                                                    __sc42,
+                                                    __sc34,
                                                     (parentElement: any) => [
                                                     this.output(`r1k112r11_k11r1k11o1`, parentElement, true, ["owner"], (parentElement: any) => owner['about'])
                                                     ]),
@@ -1374,7 +1298,7 @@ class ViewView extends View {
                                             if (App.Helper.count(owner['interests'] ?? []) > 0) {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r11_k11r5k11`, "div", parentElement,
-                                                    __sc43,
+                                                    __sc35,
                                                     (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                    '),
@@ -1386,7 +1310,7 @@ class ViewView extends View {
                                                     this.reactive(`r1k112r11_k11r5k11l1`, "foreach", parentReactive, parentElement, ["owner"], (parentReactive: any, parentElement: any) => {
                                                         return this.__foreach(owner['interests'], (interest: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
                                                             this.html(`r1k112r11_k11r5k11l11-${__loopIdentity}`, "span", parentElement,
-                                                                __sc20,
+                                                                __sc11,
                                                                 (parentElement: any) => [
                                                                 this.output(`r1k112r11_k11r5k11l11o1-${__loopIdentity}`, parentElement, true, [], (parentElement: any) => interest)
                                                                 ]),
@@ -1421,7 +1345,7 @@ class ViewView extends View {
                                             if (App.Helper.count(lists) === 0) {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r12_k11r1k11`, "p", parentElement,
-                                                    __sc29,
+                                                    __sc21,
                                                     (parentElement: any) => [
                                                     this.text(String(App.Helper.trans('y360.profile.no_lists') ?? ''))
                                                     ]),
@@ -1434,7 +1358,7 @@ class ViewView extends View {
                                         this.reactive(`r1k112r12_k11l2`, "foreach", parentReactive, parentElement, ["lists"], (parentReactive: any, parentElement: any) => {
                                             return this.__foreach(lists, (list: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
                                                 this.html(`r1k112r12_k11l21-${list['type']}`, "div", parentElement,
-                                                    __sc44,
+                                                    __sc36,
                                                     (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                    '),
@@ -1444,7 +1368,7 @@ class ViewView extends View {
                                                     this.text('\n'),
                                                     this.text('                    '),
                                                     this.html(`r1k112r12_k11l212-${list['type']}`, "ul", parentElement,
-                                                        __sc45,
+                                                        __sc37,
                                                         (parentElement: any) => [
                                                         this.text('\n'),
                                                         this.text('                        '),
@@ -1483,7 +1407,7 @@ class ViewView extends View {
                                             if (App.Helper.count(latestBlast) === 0) {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r13_k11r1k11`, "div", parentElement,
-                                                    __sc46,
+                                                    __sc38,
                                                     (parentElement: any) => [
                                                     this.text('Chưa có Blast nào.')
                                                     ]),
@@ -1498,12 +1422,12 @@ class ViewView extends View {
                                             if (App.Helper.count(latestBlast) > 0) {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r13_k11r2k11`, "div", parentElement,
-                                                    __sc47,
+                                                    __sc39,
                                                     (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                    '),
                                                     this.html(`r1k112r13_k11r2k111`, "span", parentElement,
-                                                        __sc48,
+                                                        __sc40,
                                                         (parentElement: any) => [
                                                         this.output(`r1k112r13_k11r2k111o1`, parentElement, true, ["latestBlast"], (parentElement: any) => latestBlast['symbol'])
                                                         ]),
@@ -1516,7 +1440,7 @@ class ViewView extends View {
                                                             this.text('\n'),
                                                             this.text('                            '),
                                                             this.html(`r1k112r13_k11r2k11211`, "span", parentElement,
-                                                                __sc20,
+                                                                __sc11,
                                                                 (parentElement: any) => [
                                                                 this.output(`r1k112r13_k11r2k11211o1`, parentElement, true, ["latestBlast"], (parentElement: any) => latestBlast['mood_symbol']),
                                                                 this.text(' '),
@@ -1533,7 +1457,7 @@ class ViewView extends View {
                                                         this.text('\n'),
                                                         this.text('                        '),
                                                         this.html(`r1k112r13_k11r2k1122`, "div", parentElement,
-                                                            __sc49,
+                                                            __sc41,
                                                             (parentElement: any) => [
                                                             this.text('\n'),
                                                             this.text('                            '),
@@ -1601,11 +1525,11 @@ class ViewView extends View {
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                    '),
-                                            this.html(`r1k112r14_k1111`, "input", parentElement, __sc50),
+                                            this.html(`r1k112r14_k1111`, "input", parentElement, __sc42),
                                             this.text('\n'),
                                             this.text('                    '),
                                             this.html(`r1k112r14_k1112`, "button", parentElement,
-                                                __sc51,
+                                                __sc43,
                                                 (parentElement: any) => [
                                                 this.text('Tìm')
                                                 ]),
@@ -1678,7 +1602,7 @@ class ViewView extends View {
                                                     this.text('\n'),
                                                     this.text('                    '),
                                                     this.html(`r1k112r14_k11l212-${post['id']}`, "div", parentElement,
-                                                        __sc52,
+                                                        __sc44,
                                                         (parentElement: any) => [
                                                         this.text('\n'),
                                                         this.text('                        '),
@@ -1715,7 +1639,7 @@ class ViewView extends View {
                                                     this.text('\n'),
                                                     this.text('                    '),
                                                     this.html(`r1k112r14_k11l214-${post['id']}`, "div", parentElement,
-                                                        __sc53,
+                                                        __sc45,
                                                         (parentElement: any) => [
                                                         this.text('\n'),
                                                         this.text('                        '),
@@ -1751,7 +1675,7 @@ class ViewView extends View {
                                         }),
                                         this.text('                '),
                                         this.html(`r1k112r14_k112`, "div", parentElement,
-                                            __sc54,
+                                            __sc46,
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                    '),
@@ -1785,7 +1709,7 @@ class ViewView extends View {
                                 if (mod['module_type'] === 'music') {
                                     reactiveContents.push(
                                     this.html(`r1k112r15_k11`, "div", parentElement,
-                                        __sc55,
+                                        __sc47,
                                         (parentElement: any) => [
                                         this.text('\n'),
                                         this.text('                '),
@@ -1794,7 +1718,7 @@ class ViewView extends View {
                                             if (!audioConfig['enabled'] && blogSettings['music_title'] === '') {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r15_k11r1k11`, "div", parentElement,
-                                                    __sc15,
+                                                    __sc6,
                                                     (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                    Chưa bật nhạc nền. Chủ blog có thể chọn HTML5 Audio, Spotify, SoundCloud hoặc YouTube trong Blog Studio.'),
@@ -1827,7 +1751,7 @@ class ViewView extends View {
                                                         if ((audioConfig['artist'] ?? '') !== '') {
                                                             reactiveContents.push(
                                                             this.html(`r1k112r15_k11r2k11r1k11`, "div", parentElement,
-                                                                __sc56,
+                                                                __sc48,
                                                                 (parentElement: any) => [
                                                                 this.output(`r1k112r15_k11r2k11r1k11o1`, parentElement, true, ["audioConfig"], (parentElement: any) => audioConfig['artist'])
                                                                 ]),
@@ -1842,7 +1766,7 @@ class ViewView extends View {
                                                         if (audioConfig['provider'] === 'youtube' && audioConfig['embed_url'] !== '') {
                                                             reactiveContents.push(
                                                             this.html(`r1k112r15_k11r2k11r2k11`, "div", parentElement,
-                                                                __sc57,
+                                                                __sc49,
                                                                 (parentElement: any) => [
                                                                 this.text('\n'),
                                                                 this.text('                        '),
@@ -1861,7 +1785,7 @@ class ViewView extends View {
                                                         if (blogSettings['music_url'] !== '' && (audioConfig['provider'] ?? 'none') === 'none') {
                                                             reactiveContents.push(
                                                             this.html(`r1k112r15_k11r2k11r3k11`, "div", parentElement,
-                                                                __sc58,
+                                                                __sc50,
                                                                 (parentElement: any) => [
                                                                 this.text('\n'),
                                                                 this.text('                        '),
@@ -1906,7 +1830,7 @@ class ViewView extends View {
                                             if (App.Helper.count(guestbookEntries) === 0) {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r16_k11r1k11`, "p", parentElement,
-                                                    __sc59,
+                                                    __sc51,
                                                     (parentElement: any) => [
                                                     this.text('Chưa có lưu bút nào.')
                                                     ]),
@@ -1919,7 +1843,7 @@ class ViewView extends View {
                                         this.reactive(`r1k112r16_k11l2`, "foreach", parentReactive, parentElement, ["guestbookEntries"], (parentReactive: any, parentElement: any) => {
                                             return this.__foreach(guestbookEntries, (gb: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
                                                 this.html(`r1k112r16_k11l21-${gb['id']}`, "div", parentElement,
-                                                    __sc60,
+                                                    __sc52,
                                                     (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                    '),
@@ -1933,7 +1857,7 @@ class ViewView extends View {
                                                         ]),
                                                         this.text(' '),
                                                         this.html(`r1k112r16_k11l2112-${gb['id']}`, "small", parentElement,
-                                                            __sc46,
+                                                            __sc38,
                                                             (parentElement: any) => [
                                                             this.output(`r1k112r16_k11l2112o1-${gb['id']}`, parentElement, true, [], (parentElement: any) => gb['created_label'])
                                                             ])
@@ -1941,7 +1865,7 @@ class ViewView extends View {
                                                     this.text('\n'),
                                                     this.text('                    '),
                                                     this.html(`r1k112r16_k11l212-${gb['id']}`, "div", parentElement,
-                                                        __sc61,
+                                                        __sc53,
                                                         (parentElement: any) => [
                                                         this.output(`r1k112r16_k11l212o1-${gb['id']}`, parentElement, false, [], (parentElement: any) => gb['content_html'])
                                                         ]),
@@ -1979,7 +1903,7 @@ class ViewView extends View {
                                             if (App.Helper.count(recentComments) === 0) {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r17_k11r1k11`, "p", parentElement,
-                                                    __sc35,
+                                                    __sc27,
                                                     (parentElement: any) => [
                                                     this.text('Chưa có bình luận mới.')
                                                     ]),
@@ -1994,7 +1918,7 @@ class ViewView extends View {
                                             if (App.Helper.count(recentComments) > 0) {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r17_k11r2k11`, "ul", parentElement,
-                                                    __sc39,
+                                                    __sc31,
                                                     (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                    '),
@@ -2059,7 +1983,7 @@ class ViewView extends View {
                                         this.reactive(`r1k112r18_k11l2`, "foreach", parentReactive, parentElement, ["visitors"], (parentReactive: any, parentElement: any) => {
                                             return this.__foreach(visitors, (visitor: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
                                                 this.html(`r1k112r18_k11l21-${visitor['id']}`, "div", parentElement,
-                                                    __sc62,
+                                                    __sc54,
                                                     (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                    '),
@@ -2079,7 +2003,7 @@ class ViewView extends View {
                                                         this.text('\n'),
                                                         this.text('                        '),
                                                         this.html(`r1k112r18_k11l2122-${visitor['id']}`, "small", parentElement,
-                                                            __sc46,
+                                                            __sc38,
                                                             (parentElement: any) => [
                                                             this.output(`r1k112r18_k11l2122o1-${visitor['id']}`, parentElement, true, [], (parentElement: any) => visitor['visited_label'])
                                                             ]),
@@ -2113,7 +2037,7 @@ class ViewView extends View {
                                             if (App.Helper.count(favoriteBlogs) === 0) {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r19_k11r1k11`, "p", parentElement,
-                                                    __sc35,
+                                                    __sc27,
                                                     (parentElement: any) => [
                                                     this.text('Chưa thêm Blog yêu thích nào.')
                                                     ]),
@@ -2128,7 +2052,7 @@ class ViewView extends View {
                                             if (App.Helper.count(favoriteBlogs) > 0) {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r19_k11r2k11`, "ul", parentElement,
-                                                    __sc39,
+                                                    __sc31,
                                                     (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                    '),
@@ -2180,7 +2104,7 @@ class ViewView extends View {
                                             if (App.Helper.count(photos) === 0) {
                                                 reactiveContents.push(
                                                 this.html(`r1k112r20_k11r1k11`, "p", parentElement,
-                                                    __sc59,
+                                                    __sc51,
                                                     (parentElement: any) => [
                                                     this.text('Album chưa có ảnh.')
                                                     ]),
@@ -2191,7 +2115,7 @@ class ViewView extends View {
                                         }),
                                         this.text('                '),
                                         this.html(`r1k112r20_k111`, "div", parentElement,
-                                            __sc63,
+                                            __sc55,
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                    '),
@@ -2236,7 +2160,7 @@ class ViewView extends View {
                                         this.text('\n'),
                                         this.text('                '),
                                         this.html(`r1k112r21_k111`, "div", parentElement,
-                                            __sc64,
+                                            __sc56,
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                    '),
@@ -2257,7 +2181,7 @@ class ViewView extends View {
                                         this.reactive(`r1k112r21_k11l1`, "foreach", parentReactive, parentElement, ["blog"], (parentReactive: any, parentElement: any) => {
                                             return this.__foreach(blog['stats'] ?? [], (st: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
                                                 this.html(`r1k112r21_k11l11-${st['key']}`, "div", parentElement,
-                                                    __sc64,
+                                                    __sc56,
                                                     (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                    '),
@@ -2278,7 +2202,7 @@ class ViewView extends View {
                                         }),
                                         this.text('                '),
                                         this.html(`r1k112r21_k112`, "div", parentElement,
-                                            __sc65,
+                                            __sc57,
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                    '),
@@ -2289,7 +2213,7 @@ class ViewView extends View {
                                             this.text('\n'),
                                             this.text('                    '),
                                             this.html(`r1k112r21_k1122`, "span", parentElement,
-                                                __sc20,
+                                                __sc11,
                                                 (parentElement: any) => [
                                                 this.text('● '),
                                                 this.output(`r1k112r21_k1122o1`, parentElement, true, ["blog"], (parentElement: any) => blog['online_count']),
@@ -2313,7 +2237,7 @@ class ViewView extends View {
                                 if (mod['module_type'] === 'custom_rich') {
                                     reactiveContents.push(
                                     this.html(`r1k112r22_k11`, "div", parentElement,
-                                        __sc66,
+                                        __sc58,
                                         (parentElement: any) => [
                                         this.text('\n'),
                                         this.text('                '),

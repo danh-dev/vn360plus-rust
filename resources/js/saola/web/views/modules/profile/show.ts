@@ -514,7 +514,7 @@ class ViewView extends View {
                             this.html(`scontent-1r2k118`, "small", parentElement,
                                 __sc16,
                                 (parentElement: any) => [
-                                this.text('Module có sẵn: bấm "Gỡ" để bỏ khỏi trang, "Thêm lại" để hiện. Bấm "Lưu" để giữ vị trí và trạng thái.')
+                                this.text('Mỗi module có hai biểu tượng: 👁 ẩn/hiện tiêu đề, 🗑 gỡ khỏi trang (↩ để thêm lại); kéo thanh tiêu đề để đổi vị trí. Bấm "Lưu" để giữ vị trí và trạng thái.')
                                 ]),
                             this.text('\n'),
                             this.text('\n'),

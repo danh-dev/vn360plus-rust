@@ -91,6 +91,17 @@ fn pager(total: i64, page: i64, base: &str, extra: &str) -> Value {
     })
 }
 
+/// Liên kết sắp xếp cho tiêu đề cột: bấm lần đầu tăng dần, lần sau đảo chiều.
+fn sort_links(base: &str, extra: &str, cols: &[&str], sort: &str, asc: bool) -> Value {
+    let mut out = serde_json::Map::new();
+    for c in cols {
+        let dir = if *c == sort && asc { "desc" } else { "asc" };
+        let sep = if extra.is_empty() { "" } else { "&" };
+        out.insert((*c).to_owned(), json!({ "url": format!("{base}?{extra}{sep}sort={c}&dir={dir}"), "active": *c == sort, "asc": asc }));
+    }
+    Value::Object(out)
+}
+
 fn enc(raw: &str) -> String {
     raw.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect()
 }
@@ -143,6 +154,8 @@ pub struct ListQuery {
     pub status: Option<String>,
     pub visibility: Option<String>,
     pub trash: Option<String>,
+    pub sort: Option<String>,
+    pub dir: Option<String>,
 }
 
 #[derive(Debug, Clone, laravel::db::FromRow)]
@@ -161,6 +174,8 @@ pub async fn users_index(Authenticated(user): Authenticated<User>, Query(query):
     let pattern = like(&q);
     let page = query.page.unwrap_or(1).max(1);
     let offset = (page - 1) * PER_PAGE;
+    let sort = query.sort.clone().filter(|c| matches!(c.as_str(), "username" | "email" | "created")).unwrap_or_default();
+    let asc = query.dir.as_deref() != Some("desc");
     let total = count(
         db::query!("SELECT COUNT(*)::bigint AS total FROM users u LEFT JOIN user_profiles p ON p.user_id = u.id
                     WHERE {q} = '' OR u.username ILIKE {pattern} OR u.email ILIKE {pattern} OR COALESCE(p.display_name, '') ILIKE {pattern}")
@@ -173,7 +188,10 @@ pub async fn users_index(Authenticated(user): Authenticated<User>, Query(query):
                 (SELECT COUNT(*) FROM posts x WHERE x.author_id = u.id AND x.deleted_at IS NULL)::bigint AS posts
          FROM users u LEFT JOIN user_profiles p ON p.user_id = u.id
          WHERE {q} = '' OR u.username ILIKE {pattern} OR u.email ILIKE {pattern} OR COALESCE(p.display_name, '') ILIKE {pattern}
-         ORDER BY u.id DESC LIMIT {PER_PAGE} OFFSET {offset}"
+         ORDER BY (CASE WHEN {sort} = 'username' AND {asc} THEN u.username END) ASC, (CASE WHEN {sort} = 'username' AND NOT {asc} THEN u.username END) DESC,
+                  (CASE WHEN {sort} = 'email' AND {asc} THEN u.email END) ASC, (CASE WHEN {sort} = 'email' AND NOT {asc} THEN u.email END) DESC,
+                  (CASE WHEN {sort} = 'created' AND {asc} THEN u.created_at END) ASC, (CASE WHEN {sort} = 'created' AND NOT {asc} THEN u.created_at END) DESC,
+                  u.id DESC LIMIT {PER_PAGE} OFFSET {offset}"
     )
     .select_as::<UserRow>()
     .await?;
@@ -190,8 +208,55 @@ pub async fn users_index(Authenticated(user): Authenticated<User>, Query(query):
             "url": format!("/admin/users/{}", r.id),
         }));
     }
-    let data = json!({ "q": q, "users": items, "pager": pager(total, page, "/admin/users", &if q.is_empty() { String::new() } else { format!("q={}", enc(&q)) }) });
+    let extra = if q.is_empty() { String::new() } else { format!("q={}", enc(&q)) };
+    let keep = format!("{extra}{}{}", if extra.is_empty() || sort.is_empty() { "" } else { "&" }, if sort.is_empty() { String::new() } else { format!("sort={sort}&dir={}", if asc { "asc" } else { "desc" }) });
+    let data = json!({
+        "q": q, "users": items, "pager": pager(total, page, "/admin/users", &keep),
+        "sortLinks": sort_links("/admin/users", &extra, &["username", "email", "created"], &sort, asc),
+        "canCreate": can(&user, &["users"], Operation::Create).await?,
+    });
     render(&request, &user, "users.index", "Người dùng", "users", data).await
+}
+
+pub async fn users_new(Authenticated(user): Authenticated<User>, request: Request) -> laravel::Result<Response> {
+    ensure(&user, &["users"], Operation::Create).await?;
+    let manager = laravel::resolve::<PermissionManager>().await?;
+    let roles: Vec<Value> = manager.list_roles().await?.into_iter().map(|r| json!({ "id": r.id, "name": r.name })).collect();
+    render(&request, &user, "users.create", "Thêm người dùng", "users", json!({ "roles": roles })).await
+}
+
+#[laravel::input]
+#[serde(default)]
+#[validate(anyone)]
+#[derive(Default)]
+pub struct NewUserInput {
+    #[validate(required, max_length(30))]
+    pub username: String,
+    #[validate(required, max_length(255))]
+    pub email: String,
+    #[validate(max_length(80))]
+    pub name: Option<String>,
+    #[validate(required, max_length(255))]
+    pub password: String,
+    pub password_confirmation: Option<String>,
+    pub roles: Option<Vec<i64>>,
+}
+
+pub async fn users_create(Authenticated(user): Authenticated<User>, session: Session, request: Request) -> laravel::Result<Response> {
+    ensure(&user, &["users"], Operation::Create).await?;
+    let input = request.validate::<NewUserInput>().await?;
+    if input.password.chars().count() < 12 {
+        return Err(fail("password", "Mật khẩu phải có ít nhất 12 ký tự."));
+    }
+    if Some(input.password.as_str()) != input.password_confirmation.as_deref() {
+        return Err(fail("password", "Nhập lại mật khẩu không khớp."));
+    }
+    let created = crate::modules::auth::service::AuthService::new().create_account(&input.username, &input.email, &input.password, input.name.as_deref(), None).await?;
+    if let Some(ids) = input.roles.filter(|r| !r.is_empty()) {
+        let refs: Vec<RoleRef> = ids.iter().map(|i| RoleRef::Id(*i)).collect();
+        laravel::resolve::<PermissionManager>().await?.sync_roles(&created, &refs).await?;
+    }
+    Ok(done(&session, &format!("Đã tạo người dùng @{}.", created.username), &format!("/admin/users/{}", created.id)))
 }
 
 pub async fn users_edit(Authenticated(user): Authenticated<User>, Params(id): Params<i64>, request: Request) -> laravel::Result<Response> {
@@ -314,6 +379,8 @@ pub async fn posts_index(Authenticated(user): Authenticated<User>, Query(query):
     let trash = query.trash.as_deref().is_some_and(|t| t == "1");
     let page = query.page.unwrap_or(1).max(1);
     let offset = (page - 1) * PER_PAGE;
+    let sort = query.sort.clone().filter(|c| matches!(c.as_str(), "title" | "views" | "published")).unwrap_or_default();
+    let asc = query.dir.as_deref() != Some("desc");
     let total = count(
         db::query!("SELECT COUNT(*)::bigint AS total FROM posts p WHERE ((p.deleted_at IS NOT NULL) = {trash}) AND ({q} = '' OR p.title ILIKE {pattern}) AND ({vis} = '' OR p.visibility = {vis})")
             .select_one_as::<CountRow>()
@@ -324,7 +391,10 @@ pub async fn posts_index(Authenticated(user): Authenticated<User>, Query(query):
         "SELECT p.id, p.title, p.slug, u.username, p.visibility, p.view_count, p.is_highlighted, p.published_at, p.deleted_at
          FROM posts p JOIN users u ON u.id = p.author_id
          WHERE ((p.deleted_at IS NOT NULL) = {trash}) AND ({q} = '' OR p.title ILIKE {pattern}) AND ({vis} = '' OR p.visibility = {vis})
-         ORDER BY p.id DESC LIMIT {PER_PAGE} OFFSET {offset}"
+         ORDER BY (CASE WHEN {sort} = 'title' AND {asc} THEN p.title END) ASC, (CASE WHEN {sort} = 'title' AND NOT {asc} THEN p.title END) DESC,
+                  (CASE WHEN {sort} = 'views' AND {asc} THEN p.view_count END) ASC, (CASE WHEN {sort} = 'views' AND NOT {asc} THEN p.view_count END) DESC,
+                  (CASE WHEN {sort} = 'published' AND {asc} THEN p.published_at END) ASC, (CASE WHEN {sort} = 'published' AND NOT {asc} THEN p.published_at END) DESC,
+                  p.id DESC LIMIT {PER_PAGE} OFFSET {offset}"
     )
     .select_as::<PostRow>()
     .await?;
@@ -346,8 +416,11 @@ pub async fn posts_index(Authenticated(user): Authenticated<User>, Query(query):
     if trash {
         extra.push("trash=1".to_owned());
     }
+    let base_extra = extra.join("&");
+    let keep = format!("{base_extra}{}{}", if base_extra.is_empty() || sort.is_empty() { "" } else { "&" }, if sort.is_empty() { String::new() } else { format!("sort={sort}&dir={}", if asc { "asc" } else { "desc" }) });
     let data = json!({
-        "q": q, "visibility": vis, "trash": trash, "posts": items, "pager": pager(total, page, "/admin/posts", &extra.join("&")),
+        "sortLinks": sort_links("/admin/posts", &base_extra, &["title", "views", "published"], &sort, asc),
+        "q": q, "visibility": vis, "trash": trash, "posts": items, "pager": pager(total, page, "/admin/posts", &keep),
         "canDelete": can(&user, &["posts"], Operation::Delete).await?, "canRestore": can(&user, &["posts"], Operation::Restore).await?,
         "canUpdate": can(&user, &["posts"], Operation::Update).await?,
     });
@@ -403,6 +476,8 @@ pub async fn comments_index(Authenticated(user): Authenticated<User>, Query(quer
     let trash = query.trash.as_deref().is_some_and(|t| t == "1");
     let page = query.page.unwrap_or(1).max(1);
     let offset = (page - 1) * PER_PAGE;
+    let sort = query.sort.clone().filter(|c| c == "created").unwrap_or_default();
+    let asc = query.dir.as_deref() != Some("desc");
     let total = count(
         db::query!("SELECT COUNT(*)::bigint AS total FROM comments c WHERE ((c.deleted_at IS NOT NULL) = {trash}) AND ({q} = '' OR c.body ILIKE {pattern})").select_one_as::<CountRow>().await,
     )
@@ -411,7 +486,8 @@ pub async fn comments_index(Authenticated(user): Authenticated<User>, Query(quer
         "SELECT c.id, c.body, u.username AS author, p.title AS post_title, c.created_at, c.deleted_at
          FROM comments c JOIN users u ON u.id = c.author_id JOIN posts p ON p.id = c.post_id
          WHERE ((c.deleted_at IS NOT NULL) = {trash}) AND ({q} = '' OR c.body ILIKE {pattern})
-         ORDER BY c.id DESC LIMIT {PER_PAGE} OFFSET {offset}"
+         ORDER BY (CASE WHEN {sort} = 'created' AND {asc} THEN c.created_at END) ASC, (CASE WHEN {sort} = 'created' AND NOT {asc} THEN c.created_at END) DESC, c.id DESC
+         LIMIT {PER_PAGE} OFFSET {offset}"
     )
     .select_as::<CommentRow>()
     .await?;
@@ -429,8 +505,11 @@ pub async fn comments_index(Authenticated(user): Authenticated<User>, Query(quer
     if trash {
         extra.push("trash=1".to_owned());
     }
+    let base_extra = extra.join("&");
+    let keep = format!("{base_extra}{}{}", if base_extra.is_empty() || sort.is_empty() { "" } else { "&" }, if sort.is_empty() { String::new() } else { format!("sort={sort}&dir={}", if asc { "asc" } else { "desc" }) });
     let data = json!({
-        "q": q, "trash": trash, "comments": items, "pager": pager(total, page, "/admin/comments", &extra.join("&")),
+        "sortLinks": sort_links("/admin/comments", &base_extra, &["created"], &sort, asc),
+        "q": q, "trash": trash, "comments": items, "pager": pager(total, page, "/admin/comments", &keep),
         "canDelete": can(&user, &["comments"], Operation::Delete).await?, "canRestore": can(&user, &["comments"], Operation::Restore).await?,
     });
     render(&request, &user, "comments.index", "Bình luận", "comments", data).await
@@ -507,6 +586,7 @@ pub async fn community_index(Authenticated(user): Authenticated<User>, request: 
         .collect();
     let data = json!({
         "picks": items, "canCreate": can(&user, &["community"], Operation::Create).await?, "canDelete": can(&user, &["community"], Operation::Delete).await?,
+        "canUpdate": can(&user, &["community"], Operation::Update).await?,
     });
     render(&request, &user, "community.index", "Cộng đồng", "community", data).await
 }
@@ -516,7 +596,6 @@ pub async fn community_index(Authenticated(user): Authenticated<User>, request: 
 #[validate(anyone)]
 #[derive(Default)]
 pub struct PickInput {
-    #[validate(required)]
     pub kind: String,
     pub username: Option<String>,
     pub title: Option<String>,
@@ -527,8 +606,28 @@ pub struct PickInput {
 pub async fn community_create(Authenticated(user): Authenticated<User>, session: Session, request: Request) -> laravel::Result<Response> {
     ensure(&user, &["community"], Operation::Create).await?;
     let input = request.validate::<PickInput>().await?;
+    if input.kind.trim().is_empty() {
+        return Err(fail("kind", "Vui lòng chọn loại mục."));
+    }
     community::create_pick(&input.kind, input.username.as_deref(), input.title.as_deref(), input.body.as_deref(), input.url.as_deref()).await?;
     Ok(done(&session, "Đã thêm mục cộng đồng.", "/admin/community"))
+}
+
+pub async fn community_edit(Authenticated(user): Authenticated<User>, Params(id): Params<i64>, request: Request) -> laravel::Result<Response> {
+    ensure(&user, &["community"], Operation::Update).await?;
+    let pick = community::list_picks(None).await?.into_iter().find(|p| p.id == id).ok_or_else(|| laravel::abort(404))?;
+    let data = json!({ "pick": {
+        "id": pick.id, "kind": if pick.kind == "featured" { "Blogger nổi bật" } else { "Thông báo" }, "user": pick.username.clone().unwrap_or_default(),
+        "title": pick.title.clone().unwrap_or_default(), "body": pick.body.clone().unwrap_or_default(), "url": pick.url.clone().unwrap_or_default(),
+    } });
+    render(&request, &user, "community.edit", "Sửa mục cộng đồng", "community", data).await
+}
+
+pub async fn community_update(Authenticated(user): Authenticated<User>, Params(id): Params<i64>, session: Session, request: Request) -> laravel::Result<Response> {
+    ensure(&user, &["community"], Operation::Update).await?;
+    let input = request.validate::<PickInput>().await?;
+    community::update_pick(id, input.title.as_deref(), input.body.as_deref(), input.url.as_deref()).await?;
+    Ok(done(&session, "Đã lưu mục cộng đồng.", "/admin/community"))
 }
 
 pub async fn community_delete(Authenticated(user): Authenticated<User>, Params(id): Params<i64>, session: Session) -> laravel::Result<Response> {
@@ -542,7 +641,7 @@ pub async fn community_delete(Authenticated(user): Authenticated<User>, Params(i
 // ---------------------------------------------------------------------------
 
 const WEBSITE_GROUPS: [(&str, &str); 5] = [("general", "Thông tin chung"), ("branding", "Nhận diện"), ("seo", "SEO"), ("contact", "Liên hệ"), ("company", "Doanh nghiệp")];
-const SYSTEM_GROUPS: [(&str, &str); 2] = [("system-display", "Hiển thị & phân trang"), ("embed-code", "Mã nhúng")];
+const SYSTEM_GROUPS: [(&str, &str); 3] = [("system-display", "Hiển thị & phân trang"), ("embed-code", "Mã nhúng"), ("system", "Bảo trì")];
 const LOCALES: [(&str, &str); 2] = [("vi", "Tiếng Việt"), ("en", "English")];
 
 fn field_label(key: &str) -> String {
@@ -556,7 +655,7 @@ fn field_label(key: &str) -> String {
         "facebook_url" => "Facebook", "x_url" => "X", "youtube_url" => "YouTube", "linkedin_url" => "LinkedIn", "tiktok_url" => "TikTok",
         "company_name" => "Tên công ty", "company_legal_name" => "Tên pháp lý", "tax_code" => "Mã số thuế", "business_registration_number" => "Số đăng ký kinh doanh",
         "legal_representative" => "Người đại diện", "company_url" => "Website công ty",
-        "date_format" => "Định dạng ngày", "time_format" => "Định dạng giờ", "items_per_page" => "Số mục mỗi trang", "head" => "Mã trong <head>", "top" => "Mã đầu <body>", "bottom" => "Mã cuối <body>",
+        "maintenance_mode" => "Bật chế độ bảo trì (chặn người không có quyền quản trị)", "maintenance_message" => "Thông báo bảo trì", "date_format" => "Định dạng ngày", "time_format" => "Định dạng giờ", "items_per_page" => "Số mục mỗi trang", "head" => "Mã trong <head>", "top" => "Mã đầu <body>", "bottom" => "Mã cuối <body>",
         other => other,
     }
     .to_owned()

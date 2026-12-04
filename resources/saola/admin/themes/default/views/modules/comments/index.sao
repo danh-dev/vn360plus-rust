@@ -9,6 +9,7 @@
     trash: boolean = false,
     comments: Record<string, any>[] = [],
     pager: Record<string, any> = {},
+    sortLinks: Record<string, any> = {},
     canDelete: boolean = false,
     canRestore: boolean = false
 )
@@ -25,7 +26,7 @@
             <button class="adm-btn" type="submit">Lọc</button>
         </form>
         <table class="adm-table">
-            <thead><tr><th>Nội dung</th><th>Người viết</th><th>Bài</th><th>Lúc</th><th></th></tr></thead>
+            <thead><tr><th>Nội dung</th><th>Người viết</th><th>Bài</th><th><a href="{{ sortLinks['created']['url'] }}">Lúc{{ sortLinks['created']['active'] ? (sortLinks['created']['asc'] ? ' ▲' : ' ▼') : '' }}</a></th><th></th></tr></thead>
             <tbody>
                 <tr #foreach="comments as c" #key="c['id']">
                     <td>{{ c['body'] }}</td><td>{{ c['author'] }}</td><td>{{ c['post'] }}</td><td>{{ c['created'] }}</td>

@@ -34,10 +34,16 @@ pub struct WebRegisterInput {
     pub username: String,
     #[validate(required, max_length(255))]
     pub email: String,
-    #[validate(required, min_length(6), max_length(72))]
+    #[validate(required, min_length(8), max_length(72))]
     pub password: Password,
     #[validate(max_length(80))]
     pub display_name: Option<String>,
+    /// Ô "Họ và tên" của form web (view gốc đặt tên `name`); client JSON gửi `display_name`.
+    #[validate(max_length(80))]
+    pub name: Option<String>,
+    /// Ô "Nhập lại mật khẩu" của form web; client JSON không gửi thì bỏ qua.
+    #[serde(default)]
+    pub password_confirmation: Option<Password>,
 }
 
 #[laravel::input]
@@ -45,10 +51,15 @@ pub struct WebRegisterInput {
 pub struct GoogleSignupInput {
     #[validate(required, min_length(3), max_length(30))]
     pub username: String,
-    #[validate(required, min_length(6), max_length(72))]
+    #[validate(required, min_length(8), max_length(72))]
     pub password: Password,
     #[validate(max_length(80))]
     pub display_name: Option<String>,
+    /// Ô "Họ và tên" của form web.
+    #[validate(max_length(80))]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub password_confirmation: Option<Password>,
 }
 
 #[laravel::input]
@@ -148,6 +159,12 @@ pub async fn register(auth: Auth<User>, request: Request) -> laravel::Result<Res
     let origin = request.origin();
     let wants_json = wants_saola_json(&request);
     let input = request.validate::<WebRegisterInput>().await?;
+    if let Some(confirm) = &input.password_confirmation
+        && confirm.as_str() != input.password.as_str()
+    {
+        return Err(laravel::validation::InvalidInput::new().with("password", "Mật khẩu nhập lại không khớp.").into());
+    }
+    let display_name = input.name.clone().or(input.display_name.clone());
 
     let service = AuthService::new();
     let user = service
@@ -155,7 +172,7 @@ pub async fn register(auth: Auth<User>, request: Request) -> laravel::Result<Res
             &input.username,
             &input.email,
             input.password.as_str(),
-            input.display_name.as_deref(),
+            display_name.as_deref(),
             None,
         )
         .await?;
@@ -174,7 +191,7 @@ pub async fn register(auth: Auth<User>, request: Request) -> laravel::Result<Res
         .into_response());
     }
 
-    let app_name = laravel::config().app.name.clone();
+    let app_name = saola::site_name().await;
     Ok(Redirect::to(redirect_to)
         .with("status", format!("Chào mừng bạn đến với {app_name}!"))
         .into_response())
@@ -401,13 +418,19 @@ pub async fn google_signup(
     };
 
     let input = request.validate::<GoogleSignupInput>().await?;
+    if let Some(confirm) = &input.password_confirmation
+        && confirm.as_str() != input.password.as_str()
+    {
+        return Err(laravel::validation::InvalidInput::new().with("password", "Mật khẩu nhập lại không khớp.").into());
+    }
+    let display_name = input.name.clone().or(input.display_name.clone());
     let service = AuthService::new();
     let user = service
         .register_from_google(
             &pending,
             &input.username,
             input.password.as_str(),
-            input.display_name.as_deref(),
+            display_name.as_deref(),
         )
         .await?;
 

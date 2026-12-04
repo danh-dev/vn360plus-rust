@@ -1903,3 +1903,11 @@ body:has(> .y360-audio-dock:not([style*="display: none"])) .y360-footer .y360-fo
 /* Tin nhắn khi chưa chọn ai: chỉ còn khung trống với lời nhắc, không bày công cụ chưa dùng được. */
 .y360-chat:not(.has-active) :is(.ym-bar, .ym-panel, .ym-window .ym-title .ym-status) { display: none; }
 .y360-chat:not(.has-active) .ym-history { display: flex; flex-direction: column; justify-content: center; }
+/* Thanh sửa module trên trang 360°: chỉ hai biểu tượng trần (con mắt, thùng rác) cố định ở góc phải tiêu đề module; rê chuột hiện chú thích. */
+.y360-box-head:has(> .y360-mod-edit-controls) { position: relative; padding-right: 52px; }
+.y360-mod-edit-controls { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); display: flex; align-items: center; gap: 10px; margin: 0; z-index: 2; }
+.y360-mod-icon { position: relative; display: inline-block; cursor: pointer; font-size: 15px; line-height: 1; user-select: none; opacity: .75; }
+.y360-mod-icon:hover, .y360-mod-icon:focus-visible { opacity: 1; outline: none; }
+.y360-mod-icon.is-off { opacity: .4; text-decoration: line-through; }
+.y360-mod-icon::after { content: attr(data-tip); position: absolute; right: 0; top: calc(100% + 6px); background: #1f2937; color: #fff; font-size: 12px; line-height: 1.2; padding: 4px 8px; border-radius: 4px; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .12s; text-decoration: none; }
+.y360-mod-icon:hover::after, .y360-mod-icon:focus-visible::after { opacity: 1; visibility: visible; }

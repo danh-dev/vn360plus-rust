@@ -77,7 +77,7 @@
                 </form>
                 <button type="button" id="y360-layout-save-btn" class="y360-btn">💾 {{ trans('y360.portal.save_layout') }}</button>
                 <span id="y360-layout-save-status" style="font-size:12px;" role="status"></span>
-                <small style="flex-basis:100%;">Module có sẵn: bấm "Gỡ" để bỏ khỏi trang, "Thêm lại" để hiện. Bấm "Lưu" để giữ vị trí và trạng thái.</small>
+                <small style="flex-basis:100%;">Mỗi module có hai biểu tượng: 👁 ẩn/hiện tiêu đề, 🗑 gỡ khỏi trang (↩ để thêm lại); kéo thanh tiêu đề để đổi vị trí. Bấm "Lưu" để giữ vị trí và trạng thái.</small>
 
                 <div id="y360-dlg-layout" class="y360-dlg" popover>
                     <div class="y360-dlg-head"><span>Bố trí trang</span><button type="button" popovertarget="y360-dlg-layout" popovertargetaction="hide" aria-label="Đóng">✕</button></div>

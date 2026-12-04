@@ -202,11 +202,11 @@ class PortalLayoutEditorManager {
                 canvas.querySelectorAll('.is-drop-over').forEach((el) => el.classList.remove('is-drop-over'));
             });
 
-            const upBtn = mod.querySelector<HTMLButtonElement>('[data-mod-action="up"]');
-            const downBtn = mod.querySelector<HTMLButtonElement>('[data-mod-action="down"]');
-            const moveColBtn = mod.querySelector<HTMLButtonElement>('[data-mod-action="switch-col"]');
-            const toggleTitleBtn = mod.querySelector<HTMLButtonElement>('[data-mod-action="toggle-title"]');
-            const toggleVisBtn = mod.querySelector<HTMLButtonElement>('[data-mod-action="toggle-visible"]');
+            const upBtn = mod.querySelector<HTMLElement>('[data-mod-action="up"]');
+            const downBtn = mod.querySelector<HTMLElement>('[data-mod-action="down"]');
+            const moveColBtn = mod.querySelector<HTMLElement>('[data-mod-action="switch-col"]');
+            const toggleTitleBtn = mod.querySelector<HTMLElement>('[data-mod-action="toggle-title"]');
+            const toggleVisBtn = mod.querySelector<HTMLElement>('[data-mod-action="toggle-visible"]');
 
             upBtn?.addEventListener('click', () => {
                 const unit = unitOf(mod);
@@ -238,18 +238,31 @@ class PortalLayoutEditorManager {
                 }
             });
 
+            // biểu tượng là <span role="button">: Enter/Space cũng kích hoạt như nút
+            [toggleTitleBtn, toggleVisBtn].forEach((el) => el?.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); el.click(); }
+            }));
+
             toggleTitleBtn?.addEventListener('click', () => {
                 const hidden = mod.dataset.hideTitle === '1';
                 mod.dataset.hideTitle = hidden ? '0' : '1';
                 mod.classList.toggle('is-title-hidden', !hidden);
-                toggleTitleBtn.textContent = !hidden ? 'Hiện tiêu đề' : 'Ẩn tiêu đề';
+                // biểu tượng con mắt: mờ + gạch khi tiêu đề đang ẩn
+                toggleTitleBtn.classList.toggle('is-off', !hidden);
+                const label = !hidden ? 'Hiện tiêu đề' : 'Ẩn tiêu đề';
+                toggleTitleBtn.dataset.tip = label;
+                toggleTitleBtn.setAttribute('aria-label', label);
             });
 
             toggleVisBtn?.addEventListener('click', () => {
                 const visible = mod.dataset.isVisible !== '0';
                 mod.dataset.isVisible = visible ? '0' : '1';
                 mod.classList.toggle('is-module-hidden', visible);
-                toggleVisBtn.textContent = visible ? 'Thêm lại' : 'Gỡ';
+                // thùng rác = gỡ khỏi trang; đã gỡ thì hiện nút hoàn tác
+                toggleVisBtn.textContent = visible ? '↩' : '🗑';
+                const label = visible ? 'Thêm lại' : 'Gỡ khỏi trang';
+                toggleVisBtn.dataset.tip = label;
+                toggleVisBtn.setAttribute('aria-label', label);
             });
         });
     }

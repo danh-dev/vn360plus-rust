@@ -7,7 +7,9 @@
     adminNav: Record<string, any>[] = [],
     q: string = '',
     users: Record<string, any>[] = [],
-    pager: Record<string, any> = {}
+    pager: Record<string, any> = {},
+    sortLinks: Record<string, any> = {},
+    canCreate: boolean = false
 )
 @await
 <template>
@@ -15,13 +17,13 @@
     @section('html:lang', 'vi')
     @section('meta:title', 'Người dùng — Quản trị')
     @block('content')
-        <h1>Người dùng</h1>
+        <h1>Người dùng <a #if="canCreate" class="adm-btn adm-primary" href="/admin/nguoi-dung-moi">+ Thêm</a></h1>
         <form class="adm-filter" method="get" action="/admin/users">
             <input class="adm-input" type="search" name="q" value="{{ q }}" placeholder="Tìm tên, tài khoản, email" aria-label="Tìm người dùng">
             <button class="adm-btn" type="submit">Tìm</button>
         </form>
         <table class="adm-table">
-            <thead><tr><th>Tài khoản</th><th>Tên</th><th>Email</th><th>Bài</th><th>Vai trò</th><th>Tham gia</th></tr></thead>
+            <thead><tr><th><a href="{{ sortLinks['username']['url'] }}">Tài khoản{{ sortLinks['username']['active'] ? (sortLinks['username']['asc'] ? ' ▲' : ' ▼') : '' }}</a></th><th>Tên</th><th><a href="{{ sortLinks['email']['url'] }}">Email{{ sortLinks['email']['active'] ? (sortLinks['email']['asc'] ? ' ▲' : ' ▼') : '' }}</a></th><th>Bài</th><th>Vai trò</th><th><a href="{{ sortLinks['created']['url'] }}">Tham gia{{ sortLinks['created']['active'] ? (sortLinks['created']['asc'] ? ' ▲' : ' ▼') : '' }}</a></th></tr></thead>
             <tbody>
                 <tr #foreach="users as u" #key="u['id']">
                     <td><a href="{{ u['url'] }}">{{ '@' + u['username'] }}</a></td><td>{{ u['name'] }}</td><td>{{ u['email'] }}</td><td>{{ u['posts'] }}</td>

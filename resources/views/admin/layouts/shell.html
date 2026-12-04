@@ -7,6 +7,10 @@
                 <div class="{{ __VIEW_ID__ }}-sshell-113 adm-side-foot">
                     <a class="{{ __VIEW_ID__ }}-sshell-1131" href="/">← Về trang web</a>
                     <span class="{{ __VIEW_ID__ }}-sshell-1132"><!--s:o:{{ __VIEW_ID__ }}-sshell-1132o1-s-->{{ '' if (authUser['display_name']) is none else (authUser['display_name']) }}<!--s:o:{{ __VIEW_ID__ }}-sshell-1132o1-e--></span>
+                    <form class="{{ __VIEW_ID__ }}-sshell-1133" method="post" action="/dang-xuat">
+                        <input class="{{ __VIEW_ID__ }}-sshell-11331" type="hidden" name="_token"{% set __a = csrfToken %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
+                        <button class="{{ __VIEW_ID__ }}-sshell-11332 adm-link" type="submit">Đăng xuất</button>
+                    </form>
                 </div>
             </aside>
             <main class="{{ __VIEW_ID__ }}-sshell-12 adm-main">

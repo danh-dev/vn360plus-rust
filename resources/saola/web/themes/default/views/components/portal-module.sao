@@ -39,18 +39,8 @@
                 <span class="y360-mod-title-text">{{ mod['title'] }}</span>
             </span>
             <div #if="isOwner" class="y360-mod-edit-controls platform-protected-island">
-                <button type="button" class="y360-mini-btn" data-mod-action="up" title="Lên">↑</button>
-                <button type="button" class="y360-mini-btn" data-mod-action="down" title="Xuống">↓</button>
-                <button type="button" class="y360-mini-btn" data-mod-action="switch-col" title="Chuyển cột">⇄</button>
-                <button type="button" class="y360-mini-btn" data-mod-action="toggle-title">{{ mod['hide_title'] ? 'Hiện tiêu đề' : 'Ẩn tiêu đề' }}</button>
-                <button type="button" class="y360-mini-btn" data-mod-action="toggle-visible">{{ mod['is_visible'] ? 'Gỡ' : 'Thêm lại' }}</button>
-                <a #if="mod['module_type'] === 'custom_rich'" class="y360-mini-btn" href="/cai-dat-blog#tab-layout">Sửa</a>
-                <form #if="mod['module_type'] === 'custom_rich'" method="post" action="/cai-dat-blog/modules/{{ mod['module_key'] }}" data-layout-autosave data-confirm="Xóa hẳn module này?">
-                    <input type="hidden" name="_token" value="{{ csrfToken }}">
-                    <input type="hidden" name="_method" value="DELETE">
-                    <input type="hidden" name="return" value="blog">
-                    <button type="submit" class="y360-mini-btn">Xóa</button>
-                </form>
+                <span role="button" tabindex="0" class="y360-mod-icon {{ mod['hide_title'] ? 'is-off' : '' }}" data-mod-action="toggle-title" data-tip="{{ mod['hide_title'] ? 'Hiện tiêu đề' : 'Ẩn tiêu đề' }}" aria-label="{{ mod['hide_title'] ? 'Hiện tiêu đề' : 'Ẩn tiêu đề' }}">👁</span>
+                <span role="button" tabindex="0" class="y360-mod-icon" data-mod-action="toggle-visible" data-tip="{{ mod['is_visible'] ? 'Gỡ khỏi trang' : 'Thêm lại' }}" aria-label="{{ mod['is_visible'] ? 'Gỡ khỏi trang' : 'Thêm lại' }}">{{ mod['is_visible'] ? '🗑' : '↩' }}</span>
             </div>
         </div>
 

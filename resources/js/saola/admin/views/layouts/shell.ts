@@ -146,9 +146,11 @@ class ViewView extends View {
             const __sc4 = { attrs: { "aria-label": { type: 'static', value: "Quản trị" } } };
             const __sc5 = { classes: [{ type: 'static', value: "adm-side-foot" }] };
             const __sc6 = { attrs: { "href": { type: 'static', value: "/" } } };
-            const __sc7 = { classes: [{ type: 'static', value: "adm-main" }] };
-            const __sc8 = { classes: [{ type: 'static', value: "adm-alert" }, { type: 'static', value: "adm-ok" }], attrs: { "role": { type: 'static', value: "status" } } };
-            const __sc9 = { classes: [{ type: 'static', value: "adm-alert" }, { type: 'static', value: "adm-err" }], attrs: { "role": { type: 'static', value: "alert" } } };
+            const __sc7 = { attrs: { "method": { type: 'static', value: "post" }, "action": { type: 'static', value: "/dang-xuat" } } };
+            const __sc8 = { classes: [{ type: 'static', value: "adm-link" }], attrs: { "type": { type: 'static', value: "submit" } } };
+            const __sc9 = { classes: [{ type: 'static', value: "adm-main" }] };
+            const __sc10 = { classes: [{ type: 'static', value: "adm-alert" }, { type: 'static', value: "adm-ok" }], attrs: { "role": { type: 'static', value: "status" } } };
+            const __sc11 = { classes: [{ type: 'static', value: "adm-alert" }, { type: 'static', value: "adm-err" }], attrs: { "role": { type: 'static', value: "alert" } } };
             this.block('block-shell', 'shell', (parentElement: any) => [
             this.text('        '),
             this.html(`sshell-1`, "div", parentElement,
@@ -203,6 +205,24 @@ class ViewView extends View {
                             this.output(`sshell-1132o1`, parentElement, true, ["authUser"], (parentElement: any) => authUser['display_name'])
                         ]),
                         this.text('\n'),
+                        this.text('                    '),
+                        this.html(`sshell-1133`, "form", parentElement,
+                            __sc7,
+                            (parentElement: any) => [
+                            this.text('\n'),
+                            this.text('                        '),
+                            this.html(`sshell-11331`, "input", parentElement, { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "_token" }, "value": { type: 'binding', value: csrfToken, factory: () => csrfToken, stateKeys: ["csrfToken"] } } }),
+                            this.text('\n'),
+                            this.text('                        '),
+                            this.html(`sshell-11332`, "button", parentElement,
+                                __sc8,
+                                (parentElement: any) => [
+                                this.text('Đăng xuất')
+                                ]),
+                            this.text('\n'),
+                            this.text('                    ')
+                            ]),
+                        this.text('\n'),
                         this.text('                ')
                         ]),
                     this.text('\n'),
@@ -211,7 +231,7 @@ class ViewView extends View {
                 this.text('\n'),
                 this.text('            '),
                 this.html(`sshell-12`, "main", parentElement,
-                    __sc7,
+                    __sc9,
                     (parentElement: any) => [
                     this.text('\n'),
                     this.text('                '),
@@ -220,7 +240,7 @@ class ViewView extends View {
                         if (flashNotice !== '') {
                             reactiveContents.push(
                             this.html(`sshell-12r1k11`, "div", parentElement,
-                                __sc8,
+                                __sc10,
                                 (parentElement: any) => [
                                 this.output(`sshell-12r1k11o1`, parentElement, true, ["flashNotice"], (parentElement: any) => flashNotice)
                                 ]),
@@ -235,7 +255,7 @@ class ViewView extends View {
                         if (App.Helper.count(formErrors) > 0) {
                             reactiveContents.push(
                             this.html(`sshell-12r2k11`, "div", parentElement,
-                                __sc9,
+                                __sc11,
                                 (parentElement: any) => [
                                 this.text('\n'),
                                 this.text('                    '),

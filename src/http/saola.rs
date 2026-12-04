@@ -113,7 +113,7 @@ fn with_shared<T: Serialize>(request: &Request, data: T, user: Option<&User>, pa
     let shared = [
         ("formErrors", json!(form_errors)),
         ("oldLogin", old("login")),
-        ("oldName", old("display_name")),
+        ("oldName", Value::String(session.and_then(|s| s.old::<String>("name").or_else(|| s.old::<String>("display_name"))).unwrap_or_default())),
         ("oldUsername", old("username")),
         ("oldEmail", old("email")),
         ("authUser", auth_user),
@@ -446,7 +446,8 @@ async fn resolve_context_routing(
 }
 
 /// Route cần đăng nhập (khớp nhóm `Authenticate` ở các module): khách vào bằng SPA bị chuyển tới `/dang-nhap` thay vì nhận 401.
-const AUTH_ROUTES: [&str; 20] = [
+const AUTH_ROUTES: [&str; 22] = [
+    "admin.admin.users.new", "admin.admin.community.edit",
     "admin.admin.dashboard", "admin.admin.users.index", "admin.admin.users.edit", "admin.admin.posts.index", "admin.admin.comments.index", "admin.admin.reports.index",
     "admin.admin.community.index", "admin.admin.settings.show", "admin.admin.roles.index", "admin.admin.roles.show",
     "web.blog.compose", "web.blog.settings", "web.blog.posts.edit", "web.media.albums.manage", "web.profile.settings", "web.profile.account",
@@ -464,6 +465,8 @@ fn component_for_route(name: &str) -> String {
         "web.profile.account" => "web.modules.users.profile".to_owned(),
         "admin.admin.dashboard" => "admin.modules.dashboard.index".to_owned(),
         "admin.admin.users.index" => "admin.modules.users.index".to_owned(),
+        "admin.admin.users.new" => "admin.modules.users.create".to_owned(),
+        "admin.admin.community.edit" => "admin.modules.community.edit".to_owned(),
         "admin.admin.users.edit" => "admin.modules.users.edit".to_owned(),
         "admin.admin.posts.index" => "admin.modules.posts.index".to_owned(),
         "admin.admin.comments.index" => "admin.modules.comments.index".to_owned(),

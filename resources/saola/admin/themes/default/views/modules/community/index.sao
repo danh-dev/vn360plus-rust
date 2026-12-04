@@ -7,7 +7,8 @@
     adminNav: Record<string, any>[] = [],
     picks: Record<string, any>[] = [],
     canCreate: boolean = false,
-    canDelete: boolean = false
+    canDelete: boolean = false,
+    canUpdate: boolean = false
 )
 @await
 <template>
@@ -23,6 +24,7 @@
                 <tr #foreach="picks as p" #key="p['id']">
                     <td>{{ p['kind'] }}</td><td>{{ p['user'] }}</td><td>{{ p['title'] }}</td><td>{{ p['body'] }}</td><td>{{ p['url'] }}</td>
                     <td>
+                        <a #if="canUpdate" class="adm-btn" href="/admin/community/{{ p['id'] }}/sua">Sửa</a>
                         <form #if="canDelete" class="adm-inline" method="post" action="/admin/community/{{ p['id'] }}">
                             <input type="hidden" name="_token" value="{{ csrfToken }}"><input type="hidden" name="_method" value="DELETE">
                             <button class="adm-btn adm-danger" type="submit">Xóa</button>

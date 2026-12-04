@@ -18,6 +18,10 @@
                 <div class="adm-side-foot">
                     <a href="/">← Về trang web</a>
                     <span>{{ authUser['display_name'] }}</span>
+                    <form method="post" action="/dang-xuat">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <button class="adm-link" type="submit">Đăng xuất</button>
+                    </form>
                 </div>
             </aside>
             <main class="adm-main">

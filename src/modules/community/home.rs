@@ -691,3 +691,29 @@ pub async fn delete_pick(id: i64) -> laravel::Result<()> {
     }
     Ok(())
 }
+
+/// Sửa tiêu đề/nội dung/liên kết của một mục (loại và thành viên nổi bật giữ nguyên).
+pub async fn update_pick(id: i64, title: Option<&str>, body: Option<&str>, url: Option<&str>) -> laravel::Result<()> {
+    let pick = db::query!("SELECT c.id, c.kind, c.user_id, u.username, c.title, c.body, c.url, c.created_at FROM community_picks c LEFT JOIN users u ON u.id = c.user_id WHERE c.id = {id} AND c.deleted_at IS NULL")
+        .select_one_as::<CommunityPickDto>()
+        .await?
+        .ok_or_else(|| laravel::abort(404))?;
+    let clean_title = match title.map(str::trim).filter(|s| !s.is_empty()) {
+        Some(t) if t.chars().count() > 160 => return Err(fail("title", "Tiêu đề tối đa 160 ký tự.")),
+        Some(t) => Some(t.to_owned()),
+        None if pick.kind == "notice" => return Err(fail("title", "Thông báo cộng đồng cần có tiêu đề.")),
+        None => None,
+    };
+    let clean_body = match body.map(str::trim).filter(|s| !s.is_empty()) {
+        Some(b) if b.chars().count() > 600 => return Err(fail("body", "Nội dung tối đa 600 ký tự.")),
+        Some(b) => Some(b.to_owned()),
+        None => None,
+    };
+    let clean_url = validate_pick_url(url)?;
+    let now = laravel::now();
+    db::table("community_picks")
+        .filter(col("id").eq(id))
+        .update(values! { title: clean_title.as_deref(), body: clean_body.as_deref(), url: clean_url.as_deref(), updated_at: &now })
+        .await?;
+    Ok(())
+}

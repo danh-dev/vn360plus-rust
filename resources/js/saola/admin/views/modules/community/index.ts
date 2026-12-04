@@ -48,6 +48,7 @@ export interface ViewProps {
     picks?: Record<string, any>[];
     canCreate?: boolean;
     canDelete?: boolean;
+    canUpdate?: boolean;
     /** viewId server gán khi hydrate */
     __SSR_VIEW_ID__?: string;
     [key: string]: any;
@@ -92,7 +93,7 @@ class ViewView extends View {
 
 
         const __UPDATE_DATA_TRAIT__: any = {};
-        let {pageTheme = 'classic', authUser = {}, csrfToken = '', flashNotice = '', formErrors = [], adminNav = [], picks = [], canCreate = false, canDelete = false}: { pageTheme?: string; authUser?: Record<string, any>; csrfToken?: string; flashNotice?: string; formErrors?: string[]; adminNav?: Record<string, any>[]; picks?: Record<string, any>[]; canCreate?: boolean; canDelete?: boolean } = __data__;
+        let {pageTheme = 'classic', authUser = {}, csrfToken = '', flashNotice = '', formErrors = [], adminNav = [], picks = [], canCreate = false, canDelete = false, canUpdate = false}: { pageTheme?: string; authUser?: Record<string, any>; csrfToken?: string; flashNotice?: string; formErrors?: string[]; adminNav?: Record<string, any>[]; picks?: Record<string, any>[]; canCreate?: boolean; canDelete?: boolean; canUpdate?: boolean } = __data__;
         __STATE__.__.register('pageTheme', pageTheme);
         __STATE__.__.register('authUser', authUser);
         __STATE__.__.register('csrfToken', csrfToken);
@@ -102,6 +103,7 @@ class ViewView extends View {
         __STATE__.__.register('picks', picks);
         __STATE__.__.register('canCreate', canCreate);
         __STATE__.__.register('canDelete', canDelete);
+        __STATE__.__.register('canUpdate', canUpdate);
         __UPDATE_DATA_TRAIT__.pageTheme = (__next: any) => { pageTheme = __next; updateStateByKey('pageTheme', __next); };
         __UPDATE_DATA_TRAIT__.authUser = (__next: any) => { authUser = __next; updateStateByKey('authUser', __next); };
         __UPDATE_DATA_TRAIT__.csrfToken = (__next: any) => { csrfToken = __next; updateStateByKey('csrfToken', __next); };
@@ -111,7 +113,8 @@ class ViewView extends View {
         __UPDATE_DATA_TRAIT__.picks = (__next: any) => { picks = __next; updateStateByKey('picks', __next); };
         __UPDATE_DATA_TRAIT__.canCreate = (__next: any) => { canCreate = __next; updateStateByKey('canCreate', __next); };
         __UPDATE_DATA_TRAIT__.canDelete = (__next: any) => { canDelete = __next; updateStateByKey('canDelete', __next); };
-        const __VARIABLE_LIST__: any = ["pageTheme", "authUser", "csrfToken", "flashNotice", "formErrors", "adminNav", "picks", "canCreate", "canDelete"];
+        __UPDATE_DATA_TRAIT__.canUpdate = (__next: any) => { canUpdate = __next; updateStateByKey('canUpdate', __next); };
+        const __VARIABLE_LIST__: any = ["pageTheme", "authUser", "csrfToken", "flashNotice", "formErrors", "adminNav", "picks", "canCreate", "canDelete", "canUpdate"];
 
 
 
@@ -246,20 +249,35 @@ class ViewView extends View {
                                 this.html(`scontent-32l116-${p['id']}`, "td", parentElement, {}, (parentElement: any) => [
                                     this.text('\n'),
                                     this.text('                        '),
-                                    this.reactive(`scontent-32l116r1-${p['id']}`, "if", parentReactive, parentElement, ["canDelete"], (parentReactive: any, parentElement: any) => {
+                                    this.reactive(`scontent-32l116r1-${p['id']}`, "if", parentReactive, parentElement, ["canUpdate"], (parentReactive: any, parentElement: any) => {
+                                        const reactiveContents = [];
+                                        if (canUpdate) {
+                                            reactiveContents.push(
+                                            this.html(`scontent-32l116r1k11-${p['id']}`, "a", parentElement,
+                                                { classes: [{ type: 'static', value: "adm-btn" }], attrs: { "href": { type: 'binding', value: `/admin/community/${p['id']}/sua`, factory: () => `/admin/community/${p['id']}/sua`, stateKeys: [] } } },
+                                                (parentElement: any) => [
+                                                this.text('Sửa')
+                                                ]),
+                                            this.text('\n')
+                                            );
+                                        }
+                                        return reactiveContents;
+                                    }),
+                                    this.text('                        '),
+                                    this.reactive(`scontent-32l116r2-${p['id']}`, "if", parentReactive, parentElement, ["canDelete"], (parentReactive: any, parentElement: any) => {
                                         const reactiveContents = [];
                                         if (canDelete) {
                                             reactiveContents.push(
-                                            this.html(`scontent-32l116r1k11-${p['id']}`, "form", parentElement,
+                                            this.html(`scontent-32l116r2k11-${p['id']}`, "form", parentElement,
                                                 { classes: [{ type: 'static', value: "adm-inline" }], attrs: { "method": { type: 'static', value: "post" }, "action": { type: 'binding', value: `/admin/community/${p['id']}`, factory: () => `/admin/community/${p['id']}`, stateKeys: [] } } },
                                                 (parentElement: any) => [
                                                 this.text('\n'),
                                                 this.text('                            '),
-                                                this.html(`scontent-32l116r1k111-${p['id']}`, "input", parentElement, { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "_token" }, "value": { type: 'binding', value: csrfToken, factory: () => csrfToken, stateKeys: ["csrfToken"] } } }),
-                                                this.html(`scontent-32l116r1k112-${p['id']}`, "input", parentElement, __sc2),
+                                                this.html(`scontent-32l116r2k111-${p['id']}`, "input", parentElement, { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "_token" }, "value": { type: 'binding', value: csrfToken, factory: () => csrfToken, stateKeys: ["csrfToken"] } } }),
+                                                this.html(`scontent-32l116r2k112-${p['id']}`, "input", parentElement, __sc2),
                                                 this.text('\n'),
                                                 this.text('                            '),
-                                                this.html(`scontent-32l116r1k113-${p['id']}`, "button", parentElement,
+                                                this.html(`scontent-32l116r2k113-${p['id']}`, "button", parentElement,
                                                     __sc3,
                                                     (parentElement: any) => [
                                                     this.text('Xóa')
@@ -278,7 +296,7 @@ class ViewView extends View {
                                 this.text('                ')
                             ]),
                             this.text('\n')
-                        ], (p: any) => p['id'], true, "block-content-table-3-tbody-2-foreach-1", 1, ["canDelete", "csrfToken"])
+                        ], (p: any) => p['id'], true, "block-content-table-3-tbody-2-foreach-1", 1, ["canDelete", "canUpdate", "csrfToken"])
                     }),
                     this.text('                '),
                     this.reactive(`scontent-32r2`, "if", parentReactive, parentElement, ["picks"], (parentReactive: any, parentElement: any) => {

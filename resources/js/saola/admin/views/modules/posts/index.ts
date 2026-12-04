@@ -50,6 +50,7 @@ export interface ViewProps {
     trash?: boolean;
     posts?: Record<string, any>[];
     pager?: Record<string, any>;
+    sortLinks?: Record<string, any>;
     canDelete?: boolean;
     canRestore?: boolean;
     canUpdate?: boolean;
@@ -97,7 +98,7 @@ class ViewView extends View {
 
 
         const __UPDATE_DATA_TRAIT__: any = {};
-        let {pageTheme = 'classic', authUser = {}, csrfToken = '', flashNotice = '', formErrors = [], adminNav = [], q = '', visibility = '', trash = false, posts = [], pager = {}, canDelete = false, canRestore = false, canUpdate = false}: { pageTheme?: string; authUser?: Record<string, any>; csrfToken?: string; flashNotice?: string; formErrors?: string[]; adminNav?: Record<string, any>[]; q?: string; visibility?: string; trash?: boolean; posts?: Record<string, any>[]; pager?: Record<string, any>; canDelete?: boolean; canRestore?: boolean; canUpdate?: boolean } = __data__;
+        let {pageTheme = 'classic', authUser = {}, csrfToken = '', flashNotice = '', formErrors = [], adminNav = [], q = '', visibility = '', trash = false, posts = [], pager = {}, sortLinks = {}, canDelete = false, canRestore = false, canUpdate = false}: { pageTheme?: string; authUser?: Record<string, any>; csrfToken?: string; flashNotice?: string; formErrors?: string[]; adminNav?: Record<string, any>[]; q?: string; visibility?: string; trash?: boolean; posts?: Record<string, any>[]; pager?: Record<string, any>; sortLinks?: Record<string, any>; canDelete?: boolean; canRestore?: boolean; canUpdate?: boolean } = __data__;
         __STATE__.__.register('pageTheme', pageTheme);
         __STATE__.__.register('authUser', authUser);
         __STATE__.__.register('csrfToken', csrfToken);
@@ -109,6 +110,7 @@ class ViewView extends View {
         __STATE__.__.register('trash', trash);
         __STATE__.__.register('posts', posts);
         __STATE__.__.register('pager', pager);
+        __STATE__.__.register('sortLinks', sortLinks);
         __STATE__.__.register('canDelete', canDelete);
         __STATE__.__.register('canRestore', canRestore);
         __STATE__.__.register('canUpdate', canUpdate);
@@ -123,10 +125,11 @@ class ViewView extends View {
         __UPDATE_DATA_TRAIT__.trash = (__next: any) => { trash = __next; updateStateByKey('trash', __next); };
         __UPDATE_DATA_TRAIT__.posts = (__next: any) => { posts = __next; updateStateByKey('posts', __next); };
         __UPDATE_DATA_TRAIT__.pager = (__next: any) => { pager = __next; updateStateByKey('pager', __next); };
+        __UPDATE_DATA_TRAIT__.sortLinks = (__next: any) => { sortLinks = __next; updateStateByKey('sortLinks', __next); };
         __UPDATE_DATA_TRAIT__.canDelete = (__next: any) => { canDelete = __next; updateStateByKey('canDelete', __next); };
         __UPDATE_DATA_TRAIT__.canRestore = (__next: any) => { canRestore = __next; updateStateByKey('canRestore', __next); };
         __UPDATE_DATA_TRAIT__.canUpdate = (__next: any) => { canUpdate = __next; updateStateByKey('canUpdate', __next); };
-        const __VARIABLE_LIST__: any = ["pageTheme", "authUser", "csrfToken", "flashNotice", "formErrors", "adminNav", "q", "visibility", "trash", "posts", "pager", "canDelete", "canRestore", "canUpdate"];
+        const __VARIABLE_LIST__: any = ["pageTheme", "authUser", "csrfToken", "flashNotice", "formErrors", "adminNav", "q", "visibility", "trash", "posts", "pager", "sortLinks", "canDelete", "canRestore", "canUpdate"];
 
 
 
@@ -287,7 +290,12 @@ class ViewView extends View {
                 this.html(`scontent-31`, "thead", parentElement, {}, (parentElement: any) => [
                     this.html(`scontent-311`, "tr", parentElement, {}, (parentElement: any) => [
                         this.html(`scontent-3111`, "th", parentElement, {}, (parentElement: any) => [
-                            this.text('Tiêu đề')
+                            this.html(`scontent-31111`, "a", parentElement,
+                                { attrs: { "href": { type: 'binding', value: sortLinks['title']['url'], factory: () => sortLinks['title']['url'], stateKeys: ["sortLinks"] } } },
+                                (parentElement: any) => [
+                                this.text('Tiêu đề'),
+                                this.output(`scontent-31111o1`, parentElement, true, ["sortLinks"], (parentElement: any) => sortLinks['title']['active'] ? (sortLinks['title']['asc'] ? ' ▲' : ' ▼') : '')
+                                ])
                         ]),
                         this.html(`scontent-3112`, "th", parentElement, {}, (parentElement: any) => [
                             this.text('Tác giả')
@@ -296,10 +304,20 @@ class ViewView extends View {
                             this.text('Quyền xem')
                         ]),
                         this.html(`scontent-3114`, "th", parentElement, {}, (parentElement: any) => [
-                            this.text('Xem')
+                            this.html(`scontent-31141`, "a", parentElement,
+                                { attrs: { "href": { type: 'binding', value: sortLinks['views']['url'], factory: () => sortLinks['views']['url'], stateKeys: ["sortLinks"] } } },
+                                (parentElement: any) => [
+                                this.text('Xem'),
+                                this.output(`scontent-31141o1`, parentElement, true, ["sortLinks"], (parentElement: any) => sortLinks['views']['active'] ? (sortLinks['views']['asc'] ? ' ▲' : ' ▼') : '')
+                                ])
                         ]),
                         this.html(`scontent-3115`, "th", parentElement, {}, (parentElement: any) => [
-                            this.text('Đăng')
+                            this.html(`scontent-31151`, "a", parentElement,
+                                { attrs: { "href": { type: 'binding', value: sortLinks['published']['url'], factory: () => sortLinks['published']['url'], stateKeys: ["sortLinks"] } } },
+                                (parentElement: any) => [
+                                this.text('Đăng'),
+                                this.output(`scontent-31151o1`, parentElement, true, ["sortLinks"], (parentElement: any) => sortLinks['published']['active'] ? (sortLinks['published']['asc'] ? ' ▲' : ' ▼') : '')
+                                ])
                         ]),
                         this.html(`scontent-3116`, "th", parentElement, {})
                     ])

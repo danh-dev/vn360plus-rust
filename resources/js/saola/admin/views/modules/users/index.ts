@@ -48,6 +48,8 @@ export interface ViewProps {
     q?: string;
     users?: Record<string, any>[];
     pager?: Record<string, any>;
+    sortLinks?: Record<string, any>;
+    canCreate?: boolean;
     /** viewId server gán khi hydrate */
     __SSR_VIEW_ID__?: string;
     [key: string]: any;
@@ -92,7 +94,7 @@ class ViewView extends View {
 
 
         const __UPDATE_DATA_TRAIT__: any = {};
-        let {pageTheme = 'classic', authUser = {}, csrfToken = '', flashNotice = '', formErrors = [], adminNav = [], q = '', users = [], pager = {}}: { pageTheme?: string; authUser?: Record<string, any>; csrfToken?: string; flashNotice?: string; formErrors?: string[]; adminNav?: Record<string, any>[]; q?: string; users?: Record<string, any>[]; pager?: Record<string, any> } = __data__;
+        let {pageTheme = 'classic', authUser = {}, csrfToken = '', flashNotice = '', formErrors = [], adminNav = [], q = '', users = [], pager = {}, sortLinks = {}, canCreate = false}: { pageTheme?: string; authUser?: Record<string, any>; csrfToken?: string; flashNotice?: string; formErrors?: string[]; adminNav?: Record<string, any>[]; q?: string; users?: Record<string, any>[]; pager?: Record<string, any>; sortLinks?: Record<string, any>; canCreate?: boolean } = __data__;
         __STATE__.__.register('pageTheme', pageTheme);
         __STATE__.__.register('authUser', authUser);
         __STATE__.__.register('csrfToken', csrfToken);
@@ -102,6 +104,8 @@ class ViewView extends View {
         __STATE__.__.register('q', q);
         __STATE__.__.register('users', users);
         __STATE__.__.register('pager', pager);
+        __STATE__.__.register('sortLinks', sortLinks);
+        __STATE__.__.register('canCreate', canCreate);
         __UPDATE_DATA_TRAIT__.pageTheme = (__next: any) => { pageTheme = __next; updateStateByKey('pageTheme', __next); };
         __UPDATE_DATA_TRAIT__.authUser = (__next: any) => { authUser = __next; updateStateByKey('authUser', __next); };
         __UPDATE_DATA_TRAIT__.csrfToken = (__next: any) => { csrfToken = __next; updateStateByKey('csrfToken', __next); };
@@ -111,7 +115,9 @@ class ViewView extends View {
         __UPDATE_DATA_TRAIT__.q = (__next: any) => { q = __next; updateStateByKey('q', __next); };
         __UPDATE_DATA_TRAIT__.users = (__next: any) => { users = __next; updateStateByKey('users', __next); };
         __UPDATE_DATA_TRAIT__.pager = (__next: any) => { pager = __next; updateStateByKey('pager', __next); };
-        const __VARIABLE_LIST__: any = ["pageTheme", "authUser", "csrfToken", "flashNotice", "formErrors", "adminNav", "q", "users", "pager"];
+        __UPDATE_DATA_TRAIT__.sortLinks = (__next: any) => { sortLinks = __next; updateStateByKey('sortLinks', __next); };
+        __UPDATE_DATA_TRAIT__.canCreate = (__next: any) => { canCreate = __next; updateStateByKey('canCreate', __next); };
+        const __VARIABLE_LIST__: any = ["pageTheme", "authUser", "csrfToken", "flashNotice", "formErrors", "adminNav", "q", "users", "pager", "sortLinks", "canCreate"];
 
 
 
@@ -167,21 +173,37 @@ class ViewView extends View {
             render: function () {
             let parentElement = this.parentElement;
             let parentReactive = null;
-            const __sc1 = { classes: [{ type: 'static', value: "adm-filter" }], attrs: { "method": { type: 'static', value: "get" }, "action": { type: 'static', value: "/admin/users" } } };
-            const __sc2 = { classes: [{ type: 'static', value: "adm-btn" }], attrs: { "type": { type: 'static', value: "submit" } } };
-            const __sc3 = { classes: [{ type: 'static', value: "adm-table" }] };
-            const __sc4 = { classes: [{ type: 'static', value: "adm-badge" }] };
-            const __sc5 = { attrs: { "colspan": { type: 'static', value: "6" } } };
-            const __sc6 = { classes: [{ type: 'static', value: "adm-pager" }], attrs: { "aria-label": { type: 'static', value: "Phân trang" } } };
+            const __sc1 = { classes: [{ type: 'static', value: "adm-btn" }, { type: 'static', value: "adm-primary" }], attrs: { "href": { type: 'static', value: "/admin/nguoi-dung-moi" } } };
+            const __sc2 = { classes: [{ type: 'static', value: "adm-filter" }], attrs: { "method": { type: 'static', value: "get" }, "action": { type: 'static', value: "/admin/users" } } };
+            const __sc3 = { classes: [{ type: 'static', value: "adm-btn" }], attrs: { "type": { type: 'static', value: "submit" } } };
+            const __sc4 = { classes: [{ type: 'static', value: "adm-table" }] };
+            const __sc5 = { classes: [{ type: 'static', value: "adm-badge" }] };
+            const __sc6 = { attrs: { "colspan": { type: 'static', value: "6" } } };
+            const __sc7 = { classes: [{ type: 'static', value: "adm-pager" }], attrs: { "aria-label": { type: 'static', value: "Phân trang" } } };
             this.block('block-content', 'content', (parentElement: any) => [
             this.text('        '),
             this.html(`scontent-1`, "h1", parentElement, {}, (parentElement: any) => [
-                this.text('Người dùng')
+                this.text('Người dùng '),
+                this.text('\n'),
+                this.reactive(`scontent-1r1`, "if", parentReactive, parentElement, ["canCreate"], (parentReactive: any, parentElement: any) => {
+                    const reactiveContents = [];
+                    if (canCreate) {
+                        reactiveContents.push(
+                        this.html(`scontent-1r1k11`, "a", parentElement,
+                            __sc1,
+                            (parentElement: any) => [
+                            this.text('+ Thêm')
+                            ]),
+                        this.text('\n')
+                        );
+                    }
+                    return reactiveContents;
+                })
             ]),
             this.text('\n'),
             this.text('        '),
             this.html(`scontent-2`, "form", parentElement,
-                __sc1,
+                __sc2,
                 (parentElement: any) => [
                 this.text('\n'),
                 this.text('            '),
@@ -189,7 +211,7 @@ class ViewView extends View {
                 this.text('\n'),
                 this.text('            '),
                 this.html(`scontent-22`, "button", parentElement,
-                    __sc2,
+                    __sc3,
                     (parentElement: any) => [
                     this.text('Tìm')
                     ]),
@@ -199,20 +221,30 @@ class ViewView extends View {
             this.text('\n'),
             this.text('        '),
             this.html(`scontent-3`, "table", parentElement,
-                __sc3,
+                __sc4,
                 (parentElement: any) => [
                 this.text('\n'),
                 this.text('            '),
                 this.html(`scontent-31`, "thead", parentElement, {}, (parentElement: any) => [
                     this.html(`scontent-311`, "tr", parentElement, {}, (parentElement: any) => [
                         this.html(`scontent-3111`, "th", parentElement, {}, (parentElement: any) => [
-                            this.text('Tài khoản')
+                            this.html(`scontent-31111`, "a", parentElement,
+                                { attrs: { "href": { type: 'binding', value: sortLinks['username']['url'], factory: () => sortLinks['username']['url'], stateKeys: ["sortLinks"] } } },
+                                (parentElement: any) => [
+                                this.text('Tài khoản'),
+                                this.output(`scontent-31111o1`, parentElement, true, ["sortLinks"], (parentElement: any) => sortLinks['username']['active'] ? (sortLinks['username']['asc'] ? ' ▲' : ' ▼') : '')
+                                ])
                         ]),
                         this.html(`scontent-3112`, "th", parentElement, {}, (parentElement: any) => [
                             this.text('Tên')
                         ]),
                         this.html(`scontent-3113`, "th", parentElement, {}, (parentElement: any) => [
-                            this.text('Email')
+                            this.html(`scontent-31131`, "a", parentElement,
+                                { attrs: { "href": { type: 'binding', value: sortLinks['email']['url'], factory: () => sortLinks['email']['url'], stateKeys: ["sortLinks"] } } },
+                                (parentElement: any) => [
+                                this.text('Email'),
+                                this.output(`scontent-31131o1`, parentElement, true, ["sortLinks"], (parentElement: any) => sortLinks['email']['active'] ? (sortLinks['email']['asc'] ? ' ▲' : ' ▼') : '')
+                                ])
                         ]),
                         this.html(`scontent-3114`, "th", parentElement, {}, (parentElement: any) => [
                             this.text('Bài')
@@ -221,7 +253,12 @@ class ViewView extends View {
                             this.text('Vai trò')
                         ]),
                         this.html(`scontent-3116`, "th", parentElement, {}, (parentElement: any) => [
-                            this.text('Tham gia')
+                            this.html(`scontent-31161`, "a", parentElement,
+                                { attrs: { "href": { type: 'binding', value: sortLinks['created']['url'], factory: () => sortLinks['created']['url'], stateKeys: ["sortLinks"] } } },
+                                (parentElement: any) => [
+                                this.text('Tham gia'),
+                                this.output(`scontent-31161o1`, parentElement, true, ["sortLinks"], (parentElement: any) => sortLinks['created']['active'] ? (sortLinks['created']['asc'] ? ' ▲' : ' ▼') : '')
+                                ])
                         ])
                     ])
                 ]),
@@ -257,7 +294,7 @@ class ViewView extends View {
                                     this.text('\n'),
                                     ...this.__foreach(u['roles'], (r: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
                                             this.html(`scontent-32l115l11-${u['id']}-${__loopIdentity}`, "span", parentElement,
-                                                __sc4,
+                                                __sc5,
                                                 (parentElement: any) => [
                                                 this.output(`scontent-32l115l11o1-${u['id']}-${__loopIdentity}`, parentElement, true, [], (parentElement: any) => r)
                                                 ]),
@@ -280,7 +317,7 @@ class ViewView extends View {
                             reactiveContents.push(
                             this.html(`scontent-32r2k11`, "tr", parentElement, {}, (parentElement: any) => [
                                 this.html(`scontent-32r2k111`, "td", parentElement,
-                                    __sc5,
+                                    __sc6,
                                     (parentElement: any) => [
                                     this.text('Không có người dùng nào.')
                                     ])
@@ -302,7 +339,7 @@ class ViewView extends View {
                 if (pager['last'] > 1) {
                     reactiveContents.push(
                     this.html(`scontent-r1k11`, "nav", parentElement,
-                        __sc6,
+                        __sc7,
                         (parentElement: any) => [
                         this.text('\n'),
                         this.text('            '),
