@@ -4,6 +4,7 @@ pub mod models;
 pub mod service;
 pub mod testimonials;
 pub mod visitors;
+pub mod web_account;
 pub mod web_handlers;
 
 use laravel::auth::Authenticate;
@@ -44,6 +45,13 @@ impl SaolaModule for ProfileModule {
         if ctx.is("web") {
             ctx.module("profile", "/", |web| {
                 web.group(Authenticate, |auth| {
+                    auth.get("/users/profile", web_account::show).name("account");
+                    auth.put("/users/profile", web_account::update)
+                        .middleware(Throttle::per_minute(30).bucket("web-account-update"))
+                        .name("account.update");
+                    auth.put("/users/password", web_account::update_password)
+                        .middleware(Throttle::per_minute(10).bucket("web-account-password"))
+                        .name("account.password");
                     auth.get("/cai-dat", web_handlers::settings_page)
                         .name("settings");
                     auth.put("/cai-dat", web_handlers::update_settings)
