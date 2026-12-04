@@ -1,3 +1,4 @@
+pub mod gallery;
 pub mod api_handlers;
 pub mod comments;
 pub mod guestbook;
@@ -52,6 +53,12 @@ impl SaolaModule for BlogModule {
                     auth.post("/cai-dat-blog/folders", studio_web::folder_create).name("folders.create");
                     auth.delete("/cai-dat-blog/folders/{id}", studio_web::folder_delete).name("folders.delete");
                     auth.get("/cai-dat-blog/export", studio_web::export).name("export");
+                });
+                blog.get("/kho-giao-dien", gallery::show).name("gallery");
+                blog.group(Authenticate, |auth| {
+                    auth.post("/kho-giao-dien/xem-thu", gallery::preview_draft)
+                        .middleware(Throttle::per_minute(30).bucket("web-gallery-preview"))
+                        .name("gallery.preview");
                 });
                 blog.get("/{username}/theme.css", portal_handlers::theme_css)
                     .name("theme.css");

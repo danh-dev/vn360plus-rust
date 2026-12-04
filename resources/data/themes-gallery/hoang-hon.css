@@ -1,0 +1,39 @@
+/* name: Hoàng hôn
+   desc: Trời cam chuyển tím, hợp ảnh phong cảnh và thơ.
+   colors: #ffd9b8,#7b3f78,#a23a1c */
+body { background-color: #ffd9b8; background-image: linear-gradient(180deg, #ffe3b0 0%, #ffb59a 45%, #b58acb 100%); color: #40233a; font-family: Tahoma, Verdana, Arial, sans-serif; padding: 10px; border-radius: 10px; }
+#yblogtitle { border: 1px solid #e9a889; border-radius: 8px; background: #fff8f2; overflow: hidden; }
+#yblogtitle .mbd { background: #6d3470; padding: 48px 14px 10px; }
+#yblogtitle .y360-blog-banner-title { color: #fff0dc; }
+#yblogtitle .y360-blog-banner-desc { color: #fff0dc; }
+#yblogtitle .y360-blog-subnav { background: #fff8f2; }
+#yblogtitle .y360-blog-subnav a.is-active { color: #a23a1c !important; }
+.ycntmod { background: #fff8f2; border: 1px solid #e9a889; border-radius: 8px; color: #40233a; }
+.ycntmod .rctop { background: #6d3470; color: #fff0dc; }
+a { color: #a23a1c; }
+.ycntmod a:hover, #yblogtitle a:hover { color: #6d3470; }
+small, .y360-entry-meta, .y360-entry-foot, .y360-box-body p { color: #74546a; }
+.y360-prose, .y360-prose p, .y360-entry p { color: #40233a; }
+.y360-input, .y360-textarea { background-color: #fff8f2; color: #40233a; border-color: #e9a889; }
+.y360-pagebar { background: #6d3470; color: #fff0dc; border-radius: 4px; }
+.y360-pagebar a { color: #fff0dc; }
+.y360-entry.is-highlighted { background: transparent; border-left: 3px solid #a23a1c; }
+.y360-cal .has-post { background: #a23a1c; color: #fff8f2; border-radius: 50%; }
+[data-module-type="blast"] .y360-box-body { color: #40233a; }
+.y360-badge { background: #6d3470; color: #fff0dc; }
+a.y360-badge, a.y360-badge:hover { color: #fff0dc; }
+a.y360-gbtn, button.y360-gbtn, a.y360-gbtn:hover, button.y360-gbtn:hover { background: #6d3470; color: #fff0dc; border-color: #fff0dc; }
+.y360-profile-card div, .y360-profile-card .y360-profile-card div, [data-module-type="blast"] .y360-blast-banner div, [data-module-type="blast"] .y360-blast-banner div div { color: #74546a; }
+.y360-entry h3, .y360-entry h3 a, .y360-entry-mood { color: #a23a1c; }
+small, .y360-muted, [data-module-type="blast"] .y360-box-body div { color: #74546a !important; }
+
+/* Ảnh bìa và trang trí */
+#yblogtitle .mbd { background: url("/static/saola/decor/bia-hoang-hon.svg") center bottom no-repeat; background-size: cover; padding: 104px 14px 12px; }
+#yblogtitle .y360-blog-banner-title { color: #a23a1c; background: rgba(255, 248, 242, 0.9); border-radius: 6px; padding: 2px 10px; max-width: 460px; font-size: 21px; }
+#yblogtitle .y360-blog-banner-desc { color: #40233a; background: rgba(255, 248, 242, 0.9); border-radius: 6px; padding: 2px 10px; max-width: 460px; }
+#yblogtitle .y360-blog-subnav { border-top: 3px solid #e9a889; }
+.ycntmod { box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12); transition: box-shadow 0.2s ease; }
+.ycntmod:hover { box-shadow: 0 5px 18px rgba(0, 0, 0, 0.22); }
+[data-module-type="profile"] .y360-avatar { border: 4px solid #fff8f2; border-radius: 12px; box-shadow: 0 0 0 3px #e9a889; }
+.y360-entry h3 { border-bottom: 2px dotted #e9a889; padding-bottom: 5px; }
+.y360-prose img, .y360-photo-thumbs img { border: 3px solid #fff8f2; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }

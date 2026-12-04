@@ -1,0 +1,42 @@
+/* name: Neon
+   desc: Nền đen, viền phát sáng, chữ đơn cách kiểu dân mã.
+   colors: #0b0f14,#10202a,#35e0c8 */
+body { background-color: #0b0f14; color: #d5f7f1; font-family: "Courier New", Consolas, monospace; padding: 10px; border-radius: 10px; }
+#yblogtitle { border: 1px solid #1f6f67; border-radius: 4px; background: #111821; overflow: hidden; }
+#yblogtitle .mbd { background: #10202a; padding: 48px 14px 10px; }
+#yblogtitle .y360-blog-banner-title { color: #59f5dd; }
+#yblogtitle .y360-blog-banner-desc { color: #59f5dd; }
+#yblogtitle .y360-blog-subnav { background: #111821; }
+#yblogtitle .y360-blog-subnav a.is-active { color: #35e0c8 !important; }
+.ycntmod { background: #111821; border: 1px solid #1f6f67; border-radius: 4px; color: #d5f7f1; }
+.ycntmod .rctop { background: #10202a; color: #59f5dd; }
+a { color: #35e0c8; }
+.ycntmod a:hover, #yblogtitle a:hover { color: #ff7ad9; }
+small, .y360-entry-meta, .y360-entry-foot, .y360-box-body p { color: #86a9a5; }
+.y360-prose, .y360-prose p, .y360-entry p { color: #d5f7f1; }
+.y360-input, .y360-textarea { background-color: #111821; color: #d5f7f1; border-color: #1f6f67; }
+.y360-pagebar { background: #10202a; color: #59f5dd; border-radius: 4px; }
+.y360-pagebar a { color: #59f5dd; }
+.y360-entry.is-highlighted { background: transparent; border-left: 3px solid #35e0c8; }
+.y360-cal .has-post { background: #35e0c8; color: #111821; border-radius: 50%; }
+[data-module-type="blast"] .y360-box-body { color: #d5f7f1; }
+.ycntmod { box-shadow: 0 0 10px rgba(53, 224, 200, 0.28); }
+.y360-blog-banner-title { text-shadow: 0 0 8px #35e0c8; }
+.y360-cal .has-post { color: #08130f; }
+.y360-badge { background: #10202a; color: #59f5dd; }
+a.y360-badge, a.y360-badge:hover { color: #59f5dd; }
+a.y360-gbtn, button.y360-gbtn, a.y360-gbtn:hover, button.y360-gbtn:hover { background: #10202a; color: #59f5dd; border-color: #59f5dd; }
+.y360-profile-card div, .y360-profile-card .y360-profile-card div, [data-module-type="blast"] .y360-blast-banner div, [data-module-type="blast"] .y360-blast-banner div div { color: #86a9a5; }
+.y360-entry h3, .y360-entry h3 a, .y360-entry-mood { color: #35e0c8; }
+small, .y360-muted, [data-module-type="blast"] .y360-box-body div { color: #86a9a5 !important; }
+
+/* Ảnh bìa và trang trí */
+#yblogtitle .mbd { background: url("/static/saola/decor/bia-neon.svg") center bottom no-repeat; background-size: cover; padding: 104px 14px 12px; }
+#yblogtitle .y360-blog-banner-title { color: #35e0c8; background: rgba(17, 24, 33, 0.9); border-radius: 6px; padding: 2px 10px; max-width: 460px; font-size: 21px; }
+#yblogtitle .y360-blog-banner-desc { color: #d5f7f1; background: rgba(17, 24, 33, 0.9); border-radius: 6px; padding: 2px 10px; max-width: 460px; }
+#yblogtitle .y360-blog-subnav { border-top: 3px solid #1f6f67; }
+.ycntmod { box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12); transition: box-shadow 0.2s ease; }
+.ycntmod:hover { box-shadow: 0 5px 18px rgba(0, 0, 0, 0.22); }
+[data-module-type="profile"] .y360-avatar { border: 4px solid #111821; border-radius: 12px; box-shadow: 0 0 0 3px #1f6f67; }
+.y360-entry h3 { border-bottom: 2px dotted #1f6f67; padding-bottom: 5px; }
+.y360-prose img, .y360-photo-thumbs img { border: 3px solid #111821; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }

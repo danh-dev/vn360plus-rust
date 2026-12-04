@@ -28,6 +28,9 @@ pub struct HomeQuery {
     pub m: Option<String>,
     /// Trang của dải tâm trạng (1 = mới nhất).
     pub tam_trang: Option<u64>,
+    /// Xem thử giao diện: `mode=preview&theme=<mã|draft>` (kho giao diện).
+    pub mode: Option<String>,
+    pub theme: Option<String>,
 }
 
 pub const PRESET_LABELS: [(&str, &str); 5] = [
@@ -289,6 +292,9 @@ pub async fn home(
     data.insert("ownerOnline".into(), json!(profile.online));
     data.insert("isFavorite".into(), json!(is_favorite));
     data.insert("preview".into(), json!({}));
+    if let Some(preview) = super::gallery::previewing(query.mode.as_deref(), query.theme.as_deref(), request.session().ok()) {
+        super::gallery::apply_to_page(&mut data, &preview, blog);
+    }
     data.insert(
         "themeEditor".into(),
         json!({ "themes": [], "colors": [], "css": snapshot.theme.raw_custom_css, "current": snapshot.theme.base_preset_id }),

@@ -90,6 +90,8 @@ pub struct ReportFilterQuery {
 #[derive(Default)]
 pub struct ThemeCssQuery {
     pub v: Option<String>,
+    pub mode: Option<String>,
+    pub theme: Option<String>,
 }
 
 #[laravel::input]
@@ -127,8 +129,16 @@ async fn optional_viewer(request: &Request) -> laravel::Result<Option<i64>> {
 pub async fn theme_css(
     Params(username): Params<String>,
     Query(query): Query<ThemeCssQuery>,
+    request: Request,
 ) -> laravel::Result<Response> {
     let (resolved_blog, _owner) = blog_service::resolve_blog(&username).await?;
+    if let Some(preview) = super::gallery::previewing(query.mode.as_deref(), query.theme.as_deref(), request.session().ok()) {
+        return Ok((StatusCode::OK, super::gallery::preview_theme_css(&preview, &resolved_blog))
+            .into_response()
+            .with_header("content-type", "text/css; charset=utf-8")
+            .with_header("cache-control", "private, no-store")
+            .with_header("x-content-type-options", "nosniff"));
+    }
     let (blog, theme, _modules) = portal_service::ensure_portal_for_blog(&resolved_blog).await?;
     let css = portal_service::build_theme_css(&blog, Some(&theme));
     let etag = format!("\"{}\"", theme.css_hash.as_deref().unwrap_or("default"));

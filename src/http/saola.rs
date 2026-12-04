@@ -347,6 +347,7 @@ fn component_for_route(entry: &RouteEntry) -> String {
     match entry.full_name.as_str() {
         "web.auth.login" => "web.modules.auth.login".to_owned(),
         "web.auth.register" => "web.modules.auth.register".to_owned(),
+        "web.blog.gallery" => "web.modules.blog-portal.gallery".to_owned(),
         "web.profile.account" => "web.modules.users.profile".to_owned(),
         "web.blast.show" => "web.modules.blast.show".to_owned(),
         "web.auth.forgot" => "web.modules.auth.forgot".to_owned(),
