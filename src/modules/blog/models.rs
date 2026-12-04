@@ -121,6 +121,8 @@ pub struct BlogStatsDto {
 pub struct PortalSnapshotDto {
     pub blog: Blog,
     pub owner: MemberSummaryDto,
+    /// Ảnh bìa của chủ blog (`/storage/...`), rỗng nếu chưa có.
+    pub header_image_url: String,
     pub theme: BlogThemeDto,
     pub layout_schema: Value,
     pub modules: Vec<BlogModuleRecord>,

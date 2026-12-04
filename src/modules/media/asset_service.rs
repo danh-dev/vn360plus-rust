@@ -14,7 +14,7 @@ use super::album_service;
 use super::models::{MediaAlbum, MediaAsset, MediaAssetDto};
 
 const MAX_CURSOR_BYTES: usize = 512 * 1024;
-const MAX_AUDIO_BYTES: usize = 10 * 1024 * 1024;
+const MAX_AUDIO_BYTES: usize = 15 * 1024 * 1024;
 
 fn fail(field: &str, message: impl Into<String>) -> laravel::Error {
     InvalidInput::new().with(field, message).into()
@@ -101,7 +101,7 @@ async fn store_cursor_bytes(user_id: i64, raw: &[u8]) -> laravel::Result<StoredB
 
 async fn store_audio_bytes(user_id: i64, raw: &[u8]) -> laravel::Result<StoredBinary> {
     if raw.is_empty() || raw.len() > MAX_AUDIO_BYTES {
-        return Err(fail("file", "Tệp âm thanh phải nhỏ hơn 10 MB."));
+        return Err(fail("file", "Tệp âm thanh tối đa 15 MB."));
     }
     let (mime, ext) = detect_audio_format(raw).ok_or_else(|| {
         fail(

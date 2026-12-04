@@ -1076,6 +1076,7 @@ pub async fn public_portal_with(
     Ok(PortalSnapshotDto {
         blog,
         owner: owner_summary,
+        header_image_url: ProfileService::header_image_url(profile.as_ref()),
         theme: theme_dto,
         layout_schema,
         modules,
@@ -1099,6 +1100,7 @@ pub async fn my_portal(user: &User, origin: &str) -> laravel::Result<PortalSnaps
     Ok(PortalSnapshotDto {
         blog,
         owner: owner_summary,
+        header_image_url: ProfileService::header_image_url(profile.as_ref()),
         theme: theme_dto,
         layout_schema,
         modules,

@@ -18,6 +18,7 @@ pub struct UserProfile {
     pub intro_video: Option<String>,
     pub interests: Option<Value>,
     pub extra_avatars: Option<Value>,
+    pub header_image_path: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
@@ -125,6 +126,8 @@ pub struct PublicProfileDto {
     pub interests: Vec<String>,
     pub blog_url: String,
     pub online: bool,
+    /// Ảnh bìa của trang cá nhân/blog (tải lên ở Cài đặt); rỗng nếu chưa có.
+    pub header_image_url: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]

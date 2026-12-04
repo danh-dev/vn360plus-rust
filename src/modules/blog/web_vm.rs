@@ -47,7 +47,7 @@ pub fn chrome(snapshot: &PortalSnapshotDto, viewer: Option<&User>, page_context:
         json!({
             "blog_title": blog.title,
             "blog_description": blog.subtitle.clone().unwrap_or_default(),
-            "header_image_url": "",
+            "header_image_url": snapshot.header_image_url,
             "blog_font": token(snapshot, "blog_font", "tahoma"), "blog_bg_pattern": token(snapshot, "blog_bg_pattern", "none"), "blog_layout": layout,
             "blog_signature": blog.signature.clone().unwrap_or_default(),
             "posts_per_page": blog.posts_per_page,

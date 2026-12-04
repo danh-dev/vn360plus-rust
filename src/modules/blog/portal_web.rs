@@ -394,7 +394,7 @@ fn owner_details(snapshot: &PortalSnapshotDto, profile: &crate::modules::profile
         "interests": profile.interests, "extra_avatars": Vec::<String>::new(),
         "about": profile.about.clone().unwrap_or_default(), "location": profile.location.clone().unwrap_or_default(),
         "birthday": profile.birthday.clone().unwrap_or_default(), "gender": gender_label(profile.gender.as_deref().unwrap_or_default()),
-        "video_id": video_id(profile.intro_video.as_deref().unwrap_or_default()), "header_image_url": "",
+        "video_id": video_id(profile.intro_video.as_deref().unwrap_or_default()), "header_image_url": profile.header_image_url,
         "is_plus": false,
     })
 }

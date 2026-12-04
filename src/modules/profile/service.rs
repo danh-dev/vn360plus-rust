@@ -78,6 +78,27 @@ impl ProfileService {
         UserProfile::DEFAULT_AVATAR.to_owned()
     }
 
+    /// Đường dẫn ảnh bìa (`/storage/...`); rỗng nếu chưa có.
+    pub fn header_image_url(profile: Option<&UserProfile>) -> String {
+        profile
+            .and_then(|p| p.header_image_path.as_deref())
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|path| format!("/storage/{}", path.trim_start_matches('/')))
+            .unwrap_or_default()
+    }
+
+    /// Ba ô ảnh hiển thị phụ (ô trống là chuỗi rỗng).
+    pub fn extra_avatar_slots(profile: Option<&UserProfile>) -> [String; 3] {
+        let mut slots = [String::new(), String::new(), String::new()];
+        if let Some(Value::Array(list)) = profile.and_then(|p| p.extra_avatars.as_ref()) {
+            for (i, v) in list.iter().take(3).enumerate() {
+                slots[i] = v.as_str().unwrap_or_default().to_owned();
+            }
+        }
+        slots
+    }
+
     pub fn full_avatar_url(profile: Option<&UserProfile>, origin: &str) -> String {
         let base = origin.trim_end_matches('/');
         let rel = Self::avatar_url(profile);
@@ -510,10 +531,109 @@ impl ProfileService {
             interests,
             blog_url: format!("{base}/{}", user.username),
             online,
+            header_image_url: Self::header_image_url(profile),
         }
     }
 }
 
 fn trim_opt(val: Option<String>) -> Option<String> {
     val.map(|s| s.trim().to_owned()).filter(|s| !s.is_empty())
+}
+
+/// Thay đổi ảnh từ form Cài đặt / Cài đặt Blog (mỗi trường là tùy chọn).
+#[derive(Debug, Default)]
+pub struct ImageChanges {
+    pub avatar: Option<Vec<u8>>,
+    pub header: Option<Vec<u8>>,
+    pub remove_header: bool,
+    /// Ảnh tải lên cho từng ô phụ.
+    pub extra: [Option<Vec<u8>>; 3],
+    /// Gỡ ảnh ở ô phụ.
+    pub remove_extra: [bool; 3],
+    /// Ô phụ được chọn làm ảnh chính (ảnh chính cũ chuyển vào ô đó).
+    pub main_slot: Option<usize>,
+}
+
+impl ProfileService {
+    /// Áp dụng thay đổi ảnh như bản PHP: ảnh mới thay ảnh cũ (tệp cũ bị xóa khỏi đĩa); chọn ô phụ làm ảnh chính thì hoán đổi với ảnh chính.
+    pub async fn apply_images(&self, user_id: i64, changes: ImageChanges) -> laravel::Result<()> {
+        let profile = self.find_profile(user_id).await?;
+        let mut old_files: Vec<String> = Vec::new();
+        let disk = UserProfile::AVATAR_DISK;
+
+        let mut avatar_path = profile.as_ref().and_then(|p| p.avatar_path.clone()).filter(|s| !s.trim().is_empty());
+        let mut header_path = profile.as_ref().and_then(|p| p.header_image_path.clone()).filter(|s| !s.trim().is_empty());
+        let mut slots = Self::extra_avatar_slots(profile.as_ref());
+        let (before_avatar, before_header, before_slots) = (avatar_path.clone(), header_path.clone(), slots.clone());
+        let mut stored_now: Vec<String> = Vec::new();
+
+        let result: laravel::Result<()> = async {
+            if let Some(bytes) = &changes.avatar {
+                let s = images::store_bytes(bytes, &format!("avatars/{user_id}"), images::AVATAR_SIDE, "avatar", disk).await?;
+                stored_now.push(s.path.clone());
+                old_files.extend(avatar_path.replace(s.path));
+            }
+            if changes.remove_header {
+                old_files.extend(header_path.take());
+            }
+            if let Some(bytes) = &changes.header {
+                let s = images::store_bytes(bytes, &format!("headers/{user_id}"), images::SIDE, "header_image", disk).await?;
+                stored_now.push(s.path.clone());
+                old_files.extend(header_path.replace(s.path));
+            }
+            for i in 0..3 {
+                if let Some(bytes) = &changes.extra[i] {
+                    let field = format!("extra_avatars.{i}");
+                    let s = images::store_bytes(bytes, &format!("avatars/{user_id}"), images::AVATAR_SIDE, &field, disk).await?;
+                    stored_now.push(s.path.clone());
+                    let old = std::mem::replace(&mut slots[i], s.path);
+                    if !old.is_empty() {
+                        old_files.push(old);
+                    }
+                } else if changes.remove_extra[i] {
+                    let old = std::mem::take(&mut slots[i]);
+                    if !old.is_empty() {
+                        old_files.push(old);
+                    }
+                }
+            }
+            if let Some(i) = changes.main_slot.filter(|i| *i < 3 && !slots[*i].is_empty()) {
+                let main = avatar_path.clone().unwrap_or_default();
+                let picked = std::mem::replace(&mut slots[i], main);
+                avatar_path = Some(picked);
+            }
+            Ok(())
+        }
+        .await;
+
+        if let Err(error) = result {
+            for path in stored_now {
+                let _ = laravel::storage::disk(disk)?.delete(&path).await;
+            }
+            return Err(error);
+        }
+        if avatar_path == before_avatar && header_path == before_header && slots == before_slots {
+            return Ok(());
+        }
+
+        let now = laravel::now();
+        let extra = json!(slots);
+        let exists = db::table("user_profiles").filter(col("user_id").eq(user_id)).exists().await?;
+        if exists {
+            db::table("user_profiles")
+                .filter(col("user_id").eq(user_id))
+                .update(values! { avatar_path: avatar_path.as_deref(), header_image_path: header_path.as_deref(), extra_avatars: Some(&extra), updated_at: &now })
+                .await?;
+        } else {
+            db::table("user_profiles")
+                .insert(values! { user_id: user_id, avatar_path: avatar_path.as_deref(), header_image_path: header_path.as_deref(), extra_avatars: Some(&extra), created_at: &now, updated_at: &now })
+                .await?;
+        }
+        // tệp cũ chỉ bị xóa sau khi dữ liệu đã lưu; còn dùng ở chỗ khác (ảnh chính vừa hoán đổi) thì giữ
+        let keep: Vec<&str> = [avatar_path.as_deref(), header_path.as_deref()].into_iter().flatten().chain(slots.iter().map(String::as_str)).collect();
+        for path in old_files.into_iter().filter(|p| !keep.contains(&p.as_str())) {
+            let _ = laravel::storage::disk(disk)?.delete(&path).await;
+        }
+        Ok(())
+    }
 }

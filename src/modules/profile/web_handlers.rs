@@ -64,6 +64,20 @@ pub struct WebUpdateProfileInput {
     /// `{ books: { title, items_text }, … }`
     pub lists: Option<Value>,
     pub avatar: Option<UploadedFile>,
+    pub header_image: Option<UploadedFile>,
+    /// `extra_avatars[0..2]`: ảnh tải lên cho ba ô ảnh hiển thị phụ.
+    pub extra_avatars: Option<std::collections::HashMap<String, UploadedFile>>,
+    /// `remove_avatars[i]=1`: gỡ ảnh ở ô i.
+    pub remove_avatars: Option<std::collections::HashMap<String, String>>,
+    /// Ô phụ được đặt làm ảnh chính.
+    pub main_avatar: Option<String>,
+}
+
+async fn file_bytes(file: Option<&UploadedFile>) -> laravel::Result<Option<Vec<u8>>> {
+    match file.filter(|f| f.size() > 0) {
+        Some(f) => Ok(Some(f.bytes().await?)),
+        None => Ok(None),
+    }
 }
 
 fn checked(v: &Option<String>) -> Option<bool> {
@@ -78,11 +92,11 @@ pub async fn settings_page(
     let service = ProfileService::new();
     let me = service.my_profile(&user, &origin).await?;
     let theme = account_theme(user.id).await;
-    let slots: Vec<Value> = (0..3)
-        .map(|slot| {
-            let url = me.extra_avatars.as_ref().and_then(|v| v.get(slot)).and_then(Value::as_str).unwrap_or_default();
-            json!({ "slot": slot, "url": url })
-        })
+    let stored = service.find_profile(user.id).await?;
+    let slots: Vec<Value> = ProfileService::extra_avatar_slots(stored.as_ref())
+        .iter()
+        .enumerate()
+        .map(|(slot, path)| json!({ "slot": slot, "url": if path.is_empty() { String::new() } else { format!("/storage/{}", path.trim_start_matches('/')) } }))
         .collect();
     let lists: Vec<Value> = ListService::new()
         .editable_lists(user.id)
@@ -170,10 +184,19 @@ pub async fn update_settings(
         ListService::new().save(user.id, &Value::Object(raw)).await?;
     }
 
-    if let Some(file) = input.avatar.as_ref().filter(|f| f.size() > 0) {
-        let bytes = tokio::fs::read(file.path()).await?;
-        service.update_avatar(user.id, &bytes).await?;
+    // ảnh: ảnh chính, ảnh bìa, ba ô ảnh phụ (tải lên / gỡ / đặt làm ảnh chính)
+    let mut changes = super::service::ImageChanges {
+        avatar: file_bytes(input.avatar.as_ref()).await?,
+        header: file_bytes(input.header_image.as_ref()).await?,
+        main_slot: input.main_avatar.as_deref().and_then(|v| v.trim().parse::<usize>().ok()),
+        ..Default::default()
+    };
+    for i in 0..3 {
+        let key = i.to_string();
+        changes.extra[i] = file_bytes(input.extra_avatars.as_ref().and_then(|m| m.get(&key))).await?;
+        changes.remove_extra[i] = input.remove_avatars.as_ref().and_then(|m| m.get(&key)).is_some_and(|v| !v.is_empty() && v != "0");
     }
+    service.apply_images(user.id, changes).await?;
 
     if wants_json {
         let dto = service.my_profile(&user, &origin).await?;

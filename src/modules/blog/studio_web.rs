@@ -9,7 +9,24 @@ use serde_json::{Map, Value, json};
 use crate::http::saola;
 use crate::models::User;
 
+use laravel::http::UploadedFile;
+
+use crate::modules::media::asset_service;
+use crate::modules::profile::service::{ImageChanges, ProfileService};
+
 use super::{portal_service, service, write_service};
+
+async fn file_bytes(file: Option<&UploadedFile>) -> laravel::Result<Option<(Vec<u8>, String)>> {
+    match file.filter(|f| f.size() > 0) {
+        Some(f) => Ok(Some((f.bytes().await?, f.client_name().to_owned()))),
+        None => Ok(None),
+    }
+}
+
+/// Địa chỉ tệp media của chính ứng dụng (token chỉ nhận đường dẫn nội bộ).
+fn media_path(id: i64) -> String {
+    format!("/api/media/assets/{id}/file")
+}
 
 const FONTS: [(&str, &str); 4] = [("tahoma", "Tahoma (mặc định)"), ("georgia", "Georgia (có chân)"), ("courier", "Courier (máy chữ)"), ("system", "Phông hệ thống")];
 const PATTERNS: [(&str, &str); 5] = [("none", "Không"), ("dots", "Chấm bi"), ("grid", "Ô vuông"), ("paper", "Giấy"), ("stars", "Sao")];
@@ -77,7 +94,7 @@ pub async fn page(Authenticated(user): Authenticated<User>, session: Session, re
                 "blog_signature": blog.signature.clone().unwrap_or_default(), "posts_per_page": blog.posts_per_page,
                 "default_visibility": blog.default_visibility, "default_allow_comments": blog.default_allow_comments,
                 "theme": snapshot.theme.base_preset_id, "blog_font": tok("blog_font", "tahoma"), "blog_bg_pattern": tok("blog_bg_pattern", "none"),
-                "layout_preset": super::layout::resolve_preset(&blog.layout_preset), "header_image_url": "", "is_plus": false,
+                "layout_preset": super::layout::resolve_preset(&blog.layout_preset), "header_image_url": snapshot.header_image_url, "is_plus": false,
             },
             "blogId": blog.id, "designTokens": design, "rawCustomCss": snapshot.theme.raw_custom_css,
             "sanitizedCssPreview": snapshot.theme.sanitized_css, "audioConfig": audio, "portalModules": modules,
@@ -138,6 +155,8 @@ pub struct IdentityInput {
     pub theme: Option<String>,
     pub blog_font: Option<String>,
     pub blog_bg_pattern: Option<String>,
+    pub header_image: Option<UploadedFile>,
+    pub remove_header_image: Option<String>,
 }
 
 /// PUT /cai-dat-blog — nhận dạng (tên, đường dẫn, mô tả, chữ ký), giao diện cơ bản (mẫu, phông, hoạ tiết) và mặc định bài viết.
@@ -160,6 +179,11 @@ pub async fn update_identity(Authenticated(user): Authenticated<User>, session: 
         tokens.insert("blog_bg_pattern".into(), json!(pattern));
     }
     portal_service::update_theme(&user, input.theme.as_deref(), Some(Value::Object(tokens)), None).await?;
+    // ảnh bìa (dùng chung với trang cá nhân): tải ảnh mới hoặc gỡ ảnh hiện có
+    let header = file_bytes(input.header_image.as_ref()).await?.map(|(bytes, _)| bytes);
+    if header.is_some() || checked(&input.remove_header_image) {
+        ProfileService::new().apply_images(user.id, ImageChanges { header, remove_header: checked(&input.remove_header_image), ..Default::default() }).await?;
+    }
     back(&session, "Đã lưu cài đặt Blog.", "/cai-dat-blog").map(|r| {
         let _ = &blog;
         r
@@ -184,6 +208,9 @@ pub struct StudioThemeInput {
     pub module_opacity: Option<String>,
     pub module_backdrop_blur: Option<String>,
     pub blog_bg_attachment: Option<String>,
+    pub bg_image: Option<UploadedFile>,
+    pub remove_bg_image: Option<String>,
+    pub cursor_image: Option<UploadedFile>,
     /// Nơi quay về sau khi lưu: `blog` = trang chủ 360°, mặc định = Studio.
     pub r#return: Option<String>,
 }
@@ -217,6 +244,20 @@ pub async fn update_theme(Authenticated(user): Authenticated<User>, session: Ses
     }
     if let Some(a) = input.blog_bg_attachment.as_deref().filter(|a| matches!(*a, "scroll" | "fixed")) {
         tokens.insert("blog_bg_attachment".into(), json!(a));
+    }
+    // ảnh nền / ảnh con trỏ: lưu thành tệp media của blog rồi ghi địa chỉ vào token
+    let origin = request.origin();
+    if checked(&input.remove_bg_image) {
+        tokens.insert("blog_bg_image".into(), json!(""));
+    }
+    if let Some((bytes, name)) = file_bytes(input.bg_image.as_ref()).await? {
+        let asset = asset_service::upload_asset(&user, &bytes, &name, Some("image"), None, None, &origin).await?;
+        tokens.insert("blog_bg_image".into(), json!(media_path(asset.id)));
+    }
+    if let Some((bytes, name)) = file_bytes(input.cursor_image.as_ref()).await? {
+        let asset = asset_service::upload_asset(&user, &bytes, &name, Some("cursor"), None, None, &origin).await?;
+        tokens.insert("custom_cursor_url".into(), json!(media_path(asset.id)));
+        tokens.insert("blog_cursor".into(), json!("custom"));
     }
     let (_theme, sanitized) = portal_service::update_theme(&user, input.base_preset_id.as_deref(), Some(Value::Object(tokens)), input.raw_custom_css.as_deref()).await?;
     session.flash("css_warnings", &sanitized.warnings);
@@ -278,17 +319,34 @@ pub struct StudioAudioInput {
     pub audio_url: Option<String>,
     pub audio_title: Option<String>,
     pub audio_artist: Option<String>,
+    pub audio_file: Option<UploadedFile>,
 }
 
 /// PUT /cai-dat-blog/audio
 pub async fn update_audio(Authenticated(user): Authenticated<User>, session: Session, request: Request) -> laravel::Result<Response> {
+    let origin = request.origin();
     let input = request.validate::<StudioAudioInput>().await?;
+    let mut enabled = checked(&input.audio_enabled);
+    let mut provider = input.audio_provider.clone().unwrap_or_else(|| "none".into());
+    let mut source = input.audio_url.clone().unwrap_or_default();
+    let mut title = input.audio_title.clone().unwrap_or_default();
+    // tệp tải lên thắng mọi cấu hình khác: bật nhạc nền, nguồn "upload", tên bài lấy từ tên tệp nếu để trống
+    if let Some((bytes, name)) = file_bytes(input.audio_file.as_ref()).await? {
+        let asset = asset_service::upload_asset(&user, &bytes, &name, Some("audio"), None, None, &origin).await?;
+        enabled = true;
+        provider = "upload".into();
+        source = media_path(asset.id);
+        if title.trim().is_empty() {
+            let stem = name.rsplit_once('.').map_or(name.as_str(), |(stem, _)| stem);
+            title = if stem.trim().is_empty() { "Nhạc nền tải lên".into() } else { stem.chars().take(120).collect() };
+        }
+    }
     write_service::update_audio(
         &user,
-        checked(&input.audio_enabled),
-        input.audio_provider.as_deref().unwrap_or("none"),
-        input.audio_url.as_deref().unwrap_or_default(),
-        input.audio_title.as_deref().unwrap_or_default(),
+        enabled,
+        &provider,
+        &source,
+        &title,
         input.audio_artist.as_deref().unwrap_or_default(),
         checked(&input.audio_autoplay_opt_in),
     )
