@@ -47,5 +47,14 @@ Trạng thái trên nhánh `feat/original-sao` (04/12/2026).
 1. **View-model**: mỗi handler phải trả đúng `@vars` và đúng dạng phần tử mà view gốc đọc (vd nhóm: `members`, `owner_url`, `avatar`, `time_label`, `content_html`, `can_delete`; PHP controller dựng sẵn các trường này). SemiStrict của MiniJinja báo lỗi khi thiếu khoá → trang rơi về CSR (`data-server-rendered="false"`). Trang đã kiểm: `/nhom` lỗi vì thiếu `g['members']`.
 2. **Form/route web** (đã xong cho nhóm/đánh giá/bạn bè; còn blog, hồ sơ, album, chat…): view gốc post tới route web của PHP (`/nhom/{slug}/tham-gia`, `/nhom-chu-de/{id}` DELETE, `/viet-bai`, `/cai-dat`, …). Bản Rust mới có GET cho cộng đồng/album, còn thao tác ghi nằm ở `/api/*`.
 3. `__site` đọc từ SettingsStore (nhóm general/branding/seo/contact/company chưa đăng ký ở Rust).
-4. **chưa chuyển**: kiểm tra hydration bằng trình duyệt thật.
+4. Đã chạy bằng trình duyệt thật 04/12/2026 (xem mục "Kiểm tra trình duyệt" bên dưới) và nhập dữ liệu thật từ bản PHP (`docs/LEGACY_IMPORT.md`).
 5. Trang chưa có route Rust: profile/show (đã thay bằng `profile/web_handlers` + trang 360° ở `/{username}`).
+
+## Kiểm tra trình duyệt (04/12/2026)
+Chạy bản build thật (`npm run build` + `target/debug/vn360plus serve`) và duyệt bằng trình duyệt thật. Phát hiện và sửa (test HTTP/SSR không thấy được):
+- JS biên dịch là TypeScript nhưng ghi ra `.js` → Vite không build được: đầu ra đổi sang `.ts` (`build-sao.sh`, `app.ts`), `tsconfig` loại thư mục sinh tự động.
+- Mọi view có chung định danh `parity.view` (CLI so khớp) → client lẫn view/layout: `rust-saoc view-file --view-path=<khoá view>`.
+- Bảng route phía client chỉ có `/` (`ContextRegistry` trong container là bản chụp rỗng): lấy route có tên từ `SharedRouteIndex`, sắp đường tĩnh trước đường có tham số, sửa ánh xạ view cho các route còn thiếu/sai (`/{username}` → `profile.show`, sửa bài, quản lý album…).
+- Hydrate dựng cây DOM tách rời, SPA đổi URL nhưng không đổi nội dung: server chưa cho client biết id SSR của chuỗi layout → thêm `APP_CONFIGS.view.ssrData` (`saola::ssr_data`).
+- Tiêu đề trang in ra khoá (`y360.auth.login_title`): `trans()` tra `messages` kiểu Laravel, server chỉ gửi `catalogs` → thêm `i18n.messages` (`saola::client_messages`).
+Còn lại (chưa sửa): khách vào trang cần đăng nhập bằng điều hướng SPA nhận 401 JSON và view báo lỗi thay vì chuyển tới `/dang-nhap`.
