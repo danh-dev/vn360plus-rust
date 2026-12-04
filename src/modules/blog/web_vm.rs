@@ -27,7 +27,11 @@ pub fn chrome(snapshot: &PortalSnapshotDto, viewer: Option<&User>, page_context:
     let blog = &snapshot.blog;
     let username = snapshot.owner.username.clone();
     let home = format!("/{username}");
-    let layout = if blog.layout_preset == "3col" { "three-column" } else { "left-sidebar" };
+    let layout = match super::layout::resolve_preset(&blog.layout_preset) {
+        "2col_narrow_wide" => "left-sidebar",
+        "2col_wide_narrow" => "right-sidebar",
+        _ => "three-column",
+    };
     let mut out = Map::new();
     out.insert(
         "blog".into(),
@@ -49,11 +53,12 @@ pub fn chrome(snapshot: &PortalSnapshotDto, viewer: Option<&User>, page_context:
             "posts_per_page": blog.posts_per_page,
             "show_tags": true, "show_blast": true, "show_visitors": true,
             "show_custom_box": false, "custom_box_title": "", "custom_box_content": "",
+            "music_title": "", "music_url": "",
         }),
     );
     out.insert("author".into(), json!(snapshot.owner));
     out.insert("owner".into(), json!(snapshot.owner));
-    out.insert("audioConfig".into(), blog.audio_config.clone().unwrap_or_else(|| json!({})));
+    out.insert("audioConfig".into(), audio_config(blog.audio_config.as_ref()));
     out.insert("isOwner".into(), json!(viewer.is_some_and(|u| u.id == blog.user_id)));
     out.insert("pageContext".into(), json!(page_context));
     out
@@ -142,8 +147,11 @@ pub fn active_filters(folder: &str, tag: &str, month: &str, q: &str, folders: &[
 pub fn latest_blast(blast: Option<&Value>) -> Value {
     let Some(b) = blast else { return json!({}) };
     json!({
-        "symbol": s(b, "icon_symbol"), "mood_symbol": s(b, "mood_symbol"), "mood_label": s(b, "mood_type"),
-        "content_html": text_html(&s(b, "content")),
+        "id": b.get("id"), "symbol": s(b, "icon_symbol"), "mood_symbol": s(b, "mood_symbol"), "mood_label": s(b, "mood_type"),
+        "content_html": text_html(&s(b, "content")), "reply_count": b.get("reply_count").cloned().unwrap_or(json!(0)),
+        "created_label": time_label(b.get("created_at").unwrap_or(&Value::Null)),
+        "url": format!("/blast/{}", b.get("id").and_then(Value::as_i64).unwrap_or_default()),
+        "link": s(b, "link"),
     })
 }
 
@@ -166,7 +174,8 @@ pub fn post_rows_from_page(page: &Value, folders: &[FolderCount], tags: &std::co
                         "published_label": time_label(p.get("published_at").unwrap_or(&Value::Null)),
                         "visibility_label": visibility_label(&s(p, "visibility")),
                         "folder_name": folder,
-                        "mood": s(p, "mood"),
+                        "mood": s(p, "mood"), "mood_icon": mood_icon(&s(p, "mood")),
+                        "folder_slug": p.get("folder_id").and_then(Value::as_i64).and_then(|fid| folders.iter().find(|f| f.id == fid)).map(|f| f.slug.clone()).unwrap_or_default(),
                         "view_count": p.get("view_count").cloned().unwrap_or(json!(0)),
                         "excerpt_html": text_html(&s(p, "excerpt")),
                         "tags": tag_links(tags.get(&id).map(Vec::as_slice).unwrap_or(&[])),
@@ -208,4 +217,32 @@ pub fn post_data(base: Value, old: &dyn Fn(&str) -> Option<String>) -> Value {
         map.insert("folder_id".into(), json!(v.parse::<i64>().unwrap_or(0)));
     }
     Value::Object(map)
+}
+
+/// Biểu tượng của tâm trạng bài viết (rỗng khi không có tâm trạng).
+pub fn mood_icon(mood: &str) -> &'static str {
+    match mood {
+        "" => "",
+        "vui-ve" => "😊",
+        "hoai-niem" => "🕰️",
+        "lang-man" => "🌸",
+        "suy-tu" => "💭",
+        "hao-hung" => "🎉",
+        "met-moi" => "😮‍💨",
+        "binh-yen" => "🍃",
+        _ => "💬",
+    }
+}
+
+/// `audioConfig` đủ khoá mà view đọc (mặc định: tắt).
+pub fn audio_config(raw: Option<&Value>) -> Value {
+    let mut base = json!({ "enabled": false, "provider": "none", "title": "", "artist": "", "embed_url": "" });
+    if let (Some(map), Some(Value::Object(extra))) = (base.as_object_mut(), raw) {
+        for (k, v) in extra {
+            if !v.is_null() {
+                map.insert(k.clone(), v.clone());
+            }
+        }
+    }
+    base
 }

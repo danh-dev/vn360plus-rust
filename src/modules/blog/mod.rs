@@ -7,6 +7,7 @@ pub mod layout;
 pub mod models;
 pub mod portal_handlers;
 pub mod portal_service;
+pub mod portal_web;
 pub mod service;
 pub mod web_vm;
 pub mod write_service;
@@ -53,6 +54,17 @@ impl SaolaModule for BlogModule {
                     .name("guestbook");
                 // Thao tác ghi từ form của view gốc (cần đăng nhập)
                 blog.group(Authenticate, |auth| {
+                    auth.post("/cai-dat-blog/modules", portal_web::module_create).name("modules.create");
+                    auth.delete("/cai-dat-blog/modules/{key}", portal_web::module_delete).name("modules.delete");
+                    auth.post("/cai-dat-blog/layout/undo", portal_web::layout_undo).name("layout.undo");
+                    auth.put("/cai-dat-blog/layout", portal_web::layout_save).name("layout.save");
+                    auth.put("/cai-dat-blog/theme", portal_web::theme_update).name("theme.update");
+                    auth.post("/{slug}/loi-gioi-thieu", portal_web::testimonial_create).name("testimonials.create");
+                    auth.put("/loi-gioi-thieu/{id}", portal_web::testimonial_approve).name("testimonials.approve");
+                    auth.delete("/loi-gioi-thieu/{id}", portal_web::testimonial_delete).name("testimonials.delete");
+                    auth.post("/{slug}/yeu-thich", portal_web::favorite_add).name("favorites.add");
+                    auth.delete("/{slug}/yeu-thich", portal_web::favorite_remove).name("favorites.remove");
+                    auth.post("/{slug}/bao-cao", portal_web::report).name("report");
                     auth.get("/blog/{id}/sua", handlers::edit_post).name("posts.edit");
                     auth.put("/blog/{id}", handlers::update_post_web).name("posts.update");
                     auth.post("/blog/{id}/binh-luan", handlers::comment_create).name("comments.create");
@@ -61,7 +73,8 @@ impl SaolaModule for BlogModule {
                     auth.delete("/guestbook/{id}", handlers::guestbook_delete).name("guestbook.delete");
                     auth.delete("/blog/{id}", handlers::post_delete).name("posts.delete");
                 });
-                blog.get("/{username}", handlers::portal).name("portal");
+                blog.get("/{username}", portal_web::home).name("portal");
+                blog.get("/{username}/profile", portal_web::profile_page).name("profile");
             });
             return;
         }

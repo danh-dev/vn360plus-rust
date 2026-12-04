@@ -340,35 +340,6 @@ pub async fn update_blog_settings(
     Ok(Redirect::to("/cai-dat-blog").into_response())
 }
 
-pub async fn portal(
-    Params(username): Params<String>,
-    auth: Auth<User>,
-    request: Request,
-) -> laravel::Result<Response> {
-    let user = auth.user().await?;
-    let viewer = user.as_ref().map(|u| u.id);
-    let origin = request.origin();
-
-    let snapshot = portal_service::public_portal(&username, viewer, &origin).await?;
-    let posts = service::index(&snapshot.blog, &User::find_or_fail(snapshot.blog.user_id).await?, viewer, &service::PostFilter::default()).await?;
-    let latest_blast = blast::service::latest_for_user(snapshot.blog.user_id, &origin).await?;
-    let title = snapshot.blog.title.clone();
-
-    saola::render_hybrid_page(
-        &request,
-        "web",
-        "web.modules.blog-portal.profile",
-        &title,
-        json!({
-            "portal": snapshot,
-            "posts": posts,
-            "latest_blast": latest_blast,
-        }),
-        user.as_ref(),
-    )
-    .await
-}
-
 pub async fn guestbook(
     Params(username): Params<String>,
     auth: Auth<User>,

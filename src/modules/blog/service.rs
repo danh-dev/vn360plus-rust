@@ -238,3 +238,79 @@ pub async fn tags_for_posts(ids: &[i64]) -> Result<std::collections::HashMap<i64
     }
     Ok(map)
 }
+
+/// Số bình luận chưa xóa của từng bài (`post_id` → số).
+pub async fn comment_counts(ids: &[i64]) -> Result<std::collections::HashMap<i64, i64>> {
+    #[derive(db::FromRow)]
+    struct Row {
+        post_id: i64,
+        total: i64,
+    }
+    if ids.is_empty() {
+        return Ok(Default::default());
+    }
+    let rows = db::table("comments")
+        .select(("post_id", col("*").count().alias("total")))
+        .filter(col("post_id").is_in(ids.to_vec()) & col("deleted_at").is_null())
+        .group_by(["post_id"])
+        .get::<Row>()
+        .await?;
+    Ok(rows.into_iter().map(|r| (r.post_id, r.total)).collect())
+}
+
+/// Thời điểm đăng của các bài người xem thấy được trong `[from, to)` (để dựng lịch).
+pub async fn published_between(
+    blog: &Blog,
+    viewer: Option<i64>,
+    from: laravel::time::Timestamp,
+    to: laravel::time::Timestamp,
+) -> Result<Vec<laravel::time::Timestamp>> {
+    #[derive(db::FromRow)]
+    struct Row {
+        published_at: Option<laravel::time::Timestamp>,
+    }
+    let rows = visible_posts(blog, viewer)
+        .await?
+        .select(["published_at"])
+        .filter(col("published_at").ge(from) & col("published_at").lt(to))
+        .get::<Row>()
+        .await?;
+    Ok(rows.into_iter().filter_map(|r| r.published_at).collect())
+}
+
+/// Bài có tâm trạng, mới nhất trước (dải "Tâm trạng"); `offset` để lùi về các bài cũ hơn.
+pub async fn mood_posts(blog: &Blog, viewer: Option<i64>, limit: u64, offset: u64) -> Result<Vec<PostSummary>> {
+    visible_posts(blog, viewer)
+        .await?
+        .filter(col("mood").is_not_null())
+        .select(POST_SUMMARY)
+        .order_by(col("published_at").desc())
+        .order_by(col("id").desc())
+        .limit(limit)
+        .offset(offset)
+        .get::<PostSummary>()
+        .await
+}
+
+/// Bình luận mới nhất trên các bài (công khai, hoặc mọi bài nếu người xem là chủ blog).
+#[derive(Debug, Clone, db::FromRow, serde::Serialize)]
+pub struct RecentComment {
+    pub id: i64,
+    pub post_id: i64,
+    pub author_id: i64,
+    pub body: String,
+    pub created_at: laravel::time::Timestamp,
+    pub title: String,
+    pub slug: String,
+}
+
+pub async fn recent_comments(blog: &Blog, viewer: Option<i64>, limit: u64) -> Result<Vec<RecentComment>> {
+    let mut query = db::table("comments")
+        .select(["comments.id", "comments.post_id", "comments.author_id", "comments.body", "comments.created_at", "posts.title", "posts.slug"])
+        .join("posts", col("posts.id").eq(col("comments.post_id")))
+        .filter(col("posts.blog_id").eq(blog.id) & col("comments.deleted_at").is_null() & col("posts.deleted_at").is_null());
+    if viewer != Some(blog.user_id) {
+        query = query.filter(col("posts.visibility").eq("public") & col("posts.published_at").le(laravel::now().timestamp()));
+    }
+    query.order_by(col("comments.id").desc()).limit(limit).get::<RecentComment>().await
+}

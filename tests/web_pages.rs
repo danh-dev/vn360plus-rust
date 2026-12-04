@@ -136,15 +136,15 @@ async fn member_portal_guestbook_and_album_web_routes_work_and_respect_route_pri
         .await
         .assert_ok()
         .assert_see("id=\"app-root\"")
-        .assert_see("web.modules.blog-portal.profile")
+        .assert_see("web.modules.profile.show")
         .assert_see("/thao_vy/theme.css");
 
     app.get("/thao_vy")
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.modules.blog-portal.profile")
-        .assert_json_path("data.latest_blast.content", "Cà phê sáng thứ Bảy");
+        .assert_json_path("view", "web.modules.profile.show")
+        .assert_json_path("data.latestBlast.content_html", "Cà phê sáng thứ Bảy");
 
     // 3. Guestbook & Album web pages
     app.get("/thao_vy/guestbook")
@@ -203,8 +203,8 @@ async fn newly_registered_user_lands_on_portal_and_uses_member_web_pages(
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.modules.blog-portal.profile")
-        .assert_json_path("data.portal.owner.username", "hoang_nam");
+        .assert_json_path("view", "web.modules.profile.show")
+        .assert_json_path("data.owner.username", "hoang_nam");
 
     // 3. Account settings (/cai-dat) GET + POST update display_name
     app.get("/cai-dat")
