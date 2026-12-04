@@ -1,0 +1,61 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    hasBlog: boolean = false,
+    themes: Record<string, any>[] = [],
+    draftCss: string = ''
+)
+@await
+<template>
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Kho giao diện blog — ' + __site['general']['website_name'])
+    @section('meta:description', 'Mẫu giao diện cho blog: xem trước, sao chép CSS và thử ngay trên blog của bạn.')
+    @block('content')
+        <section class="y360-box">
+            <div class="y360-box-head"><span>Kho giao diện blog</span></div>
+            <div class="y360-box-body">
+                <p>Xem trước mẫu trên blog thật, sao chép CSS rồi dán vào <a href="/cai-dat-blog#tab-css">Thiết kế → Custom CSS</a>. Muốn tự viết CSS hoặc nhờ AI: đọc <a href="/huong-dan-css">Hướng dẫn thiết kế blog</a>.</p>
+            </div>
+        </section>
+
+        <div class="y360-gallery">
+            <article #foreach="themes as t" #key="t['slug']" class="y360-box y360-theme-card">
+                <div class="y360-theme-mock" style="background-color:{{ t['bg'] }};" aria-hidden="true">
+                    <img class="y360-theme-mock-head" src="/static/saola/decor/bia-{{ t['slug'] }}.svg" alt="" loading="lazy">
+                    <span class="y360-theme-mock-side"><i style="background-color:{{ t['bar'] }};"></i></span>
+                    <span class="y360-theme-mock-main"><i style="background-color:{{ t['bar'] }};"></i><b style="background-color:{{ t['link'] }};"></b><b></b><b></b></span>
+                    <span class="y360-theme-mock-side"><i style="background-color:{{ t['bar'] }};"></i></span>
+                </div>
+                <div class="y360-box-body">
+                    <h2>{{ t['name'] }}</h2>
+                    <p>{{ t['desc'] }}</p>
+                    <div class="y360-theme-actions">
+                        <a #if="t['mine_url'] !== ''" class="y360-btn" href="{{ t['mine_url'] }}">Thử trên blog của tôi</a>
+                        <a #if="t['sample_url'] !== ''" class="y360-btn y360-btn-secondary" href="{{ t['sample_url'] }}">Xem trước</a>
+                        <button type="button" class="y360-btn y360-btn-secondary" data-copy="#css-{{ t['slug'] }}">Sao chép CSS</button>
+                    </div>
+                    <details>
+                        <summary>Xem mã CSS</summary>
+                        <textarea id="css-{{ t['slug'] }}" class="y360-textarea y360-code" rows="10" readonly aria-label="CSS của mẫu {{ t['name'] }}">{{ t['css'] }}</textarea>
+                    </details>
+                </div>
+            </article>
+        </div>
+
+        <section class="y360-box" id="thu-css">
+            <div class="y360-box-head"><span>Xem thử CSS của bạn</span></div>
+            <div class="y360-box-body">
+                <p #if="!hasBlog"><a href="/dang-nhap">Đăng nhập</a> để thử CSS trên blog của bạn.</p>
+                <form #if="hasBlog" method="post" action="/kho-giao-dien/xem-thu">
+                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                    <p>Dán CSS tự viết hoặc do AI viết. Bạn thấy kết quả trên blog của mình, chưa lưu gì.</p>
+                    <textarea class="y360-textarea y360-code" name="css" rows="10" maxlength="32768" required aria-label="CSS muốn xem thử">{{ draftCss }}</textarea>
+                    <p><button type="submit" class="y360-btn">Xem thử trên blog của tôi</button></p>
+                </form>
+            </div>
+        </section>
+    @endblock
+</template>

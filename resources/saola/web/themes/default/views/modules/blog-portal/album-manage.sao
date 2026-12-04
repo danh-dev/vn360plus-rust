@@ -1,0 +1,76 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    albums: Record<string, any>[] = [],
+    categories: string[] = [],
+    albumUrl: string = ''
+)
+@await
+<template>
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Quản lý album')
+    @block('content')
+        <div class="y360-settings y360-classic y360-classic-green">
+        @include(__base__ + 'components.settings-nav', {username: authUser['username'] ?? '', home: authUser['username'] ?? '', current: 'albums'})
+        <div class="y360-settings-main">
+            <section class="y360-box">
+                <div class="y360-box-head"><span>Thêm album</span></div>
+                <div class="y360-box-body">
+                    <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                        <div #foreach="formErrors as err">{{ err }}</div>
+                    </div>
+                    <form method="post" action="/cai-dat-blog/quan-ly-album" class="y360-album-row">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <input class="y360-input" name="name" required maxlength="80" placeholder="Tên album" aria-label="Tên album mới">
+                        <select class="y360-select" name="category" aria-label="Thể loại album mới">
+                            <option value="">-- Thể loại --</option>
+                            <option #foreach="categories as c" value="{{ c }}">{{ c }}</option>
+                        </select>
+                        <button type="submit" class="y360-btn">Thêm album</button>
+                    </form>
+                </div>
+            </section>
+
+            <section class="y360-box">
+                <div class="y360-box-head"><span>Sắp xếp album (tổng cộng {{ count(albums) }})</span></div>
+                <div class="y360-box-body">
+                    <p #if="count(albums) === 0">Chưa có album nào.</p>
+                    <p #if="count(albums) > 0" class="y360-hint">Số thứ tự nhỏ đứng trước. <a href="{{ albumUrl }}">Xem trang album và tải ảnh lên</a></p>
+                    <div #foreach="albums as al" #key="al['key']" class="y360-album-item">
+                        <form method="post" action="/cai-dat-blog/quan-ly-album" class="y360-album-row">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <input type="hidden" name="_method" value="PUT">
+                            <input type="hidden" name="album" value="{{ al['name'] }}">
+                            <input class="y360-input y360-album-position" type="number" name="position" min="0" max="999" value="{{ al['position'] }}" aria-label="Thứ tự album {{ al['name'] }}">
+                            <input class="y360-input" name="name" required maxlength="80" value="{{ al['name'] }}" aria-label="Tên album {{ al['name'] }}">
+                            <select class="y360-select" name="category" aria-label="Thể loại album {{ al['name'] }}">
+                                <option value="" @selected(al['category'] === '')>-- Thể loại --</option>
+                                <option #foreach="categories as c" value="{{ c }}" @selected(al['category'] === c)>{{ c }}</option>
+                            </select>
+                            <select class="y360-select" name="visibility" aria-label="Quyền xem album {{ al['name'] }}">
+                                <option value="public" @selected(al['visibility'] === 'public')>{{ trans('y360.blog.visibility_public') }}</option>
+                                <option value="friends" @selected(al['visibility'] === 'friends')>{{ trans('y360.blog.visibility_friends') }}</option>
+                                <option value="family" @selected(al['visibility'] === 'family')>{{ trans('y360.blog.visibility_family') }}</option>
+                                <option value="close" @selected(al['visibility'] === 'close')>{{ trans('y360.blog.visibility_close') }}</option>
+                                <option value="private" @selected(al['visibility'] === 'private')>{{ trans('y360.blog.visibility_private') }}</option>
+                            </select>
+                            <span>{{ al['photo_count'] }} ảnh</span>
+                            <button type="submit" class="y360-btn y360-btn-secondary">Lưu</button>
+                        </form>
+                        <form #if="al['photo_count'] === 0" method="post" action="/cai-dat-blog/quan-ly-album">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <input type="hidden" name="_method" value="DELETE">
+                            <input type="hidden" name="album" value="{{ al['name'] }}">
+                            <button type="submit" class="y360-mini-btn">Xóa album trống</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+        </div>
+    @endblock
+</template>

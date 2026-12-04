@@ -1,0 +1,44 @@
+{% set pageTheme = pageTheme | default('classic') %}{% set authUser = authUser | default({}) %}{% set csrfToken = csrfToken | default('') %}{% set flashNotice = flashNotice | default('') %}{% set hasBlog = hasBlog | default(false) %}{% set themes = themes | default([]) %}{% set draftCss = draftCss | default('') %}{% set __P0d750026 = __VIEW_ID__ %}{% set __VIEW_ID__ = __VIEW_ID__ ~ '-88e25b' %}{% set pageTheme = pageTheme %}{% set authUser = authUser %}{% set csrfToken = csrfToken %}{% set flashNotice = flashNotice %}{% extends (__layout__ ~ "y360") %}{% block section__html_lang %}{% set __VIEW_ID__ = __P0d750026 %}{{ 'vi' }}{% endblock %}{% block section__meta_title %}{% set __VIEW_ID__ = __P0d750026 %}{{ ('Kho giao diện blog — ' ~ __site['general']['website_name']) }}{% endblock %}{% block section__meta_description %}{% set __VIEW_ID__ = __P0d750026 %}{{ 'Mẫu giao diện cho blog: xem trước, sao chép CSS và thử ngay trên blog của bạn.' }}{% endblock %}{% block content %}{% set __VIEW_ID__ = __P0d750026 %}<!--s:b:{{ __VIEW_ID__ }}-block-content-s-->        <section class="{{ __VIEW_ID__ }}-scontent-1 y360-box">
+            <div class="{{ __VIEW_ID__ }}-scontent-11 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-111">Kho giao diện blog</span></div>
+            <div class="{{ __VIEW_ID__ }}-scontent-12 y360-box-body">
+                <p class="{{ __VIEW_ID__ }}-scontent-121">Xem trước mẫu trên blog thật, sao chép CSS rồi dán vào <a class="{{ __VIEW_ID__ }}-scontent-1211" href="/cai-dat-blog#tab-css">Thiết kế → Custom CSS</a>. Muốn tự viết CSS hoặc nhờ AI: đọc <a class="{{ __VIEW_ID__ }}-scontent-1212" href="/huong-dan-css">Hướng dẫn thiết kế blog</a>.</p>
+            </div>
+        </section>
+
+        <div class="{{ __VIEW_ID__ }}-scontent-2 y360-gallery">
+            <!--s:r:{{ __VIEW_ID__ }}-scontent-2l1-s-->{% for t in themes %}{% set __l1 = t['slug'] %}<article class="{{ __VIEW_ID__ }}-scontent-2l11-{{ __l1 }} y360-box y360-theme-card">
+                <div class="{{ __VIEW_ID__ }}-scontent-2l111-{{ __l1 }} y360-theme-mock" style="background-color:{{ '' if (t['bg']) is none else (t['bg']) }};" aria-hidden="true">
+                    <img class="{{ __VIEW_ID__ }}-scontent-2l1111-{{ __l1 }} y360-theme-mock-head" src="/static/saola/decor/bia-{{ '' if (t['slug']) is none else (t['slug']) }}.svg" alt="" loading="lazy">
+                    <span class="{{ __VIEW_ID__ }}-scontent-2l1112-{{ __l1 }} y360-theme-mock-side"><i class="{{ __VIEW_ID__ }}-scontent-2l11121-{{ __l1 }}" style="background-color:{{ '' if (t['bar']) is none else (t['bar']) }};"></i></span>
+                    <span class="{{ __VIEW_ID__ }}-scontent-2l1113-{{ __l1 }} y360-theme-mock-main"><i class="{{ __VIEW_ID__ }}-scontent-2l11131-{{ __l1 }}" style="background-color:{{ '' if (t['bar']) is none else (t['bar']) }};"></i><b class="{{ __VIEW_ID__ }}-scontent-2l11132-{{ __l1 }}" style="background-color:{{ '' if (t['link']) is none else (t['link']) }};"></b><b class="{{ __VIEW_ID__ }}-scontent-2l11133-{{ __l1 }}"></b><b class="{{ __VIEW_ID__ }}-scontent-2l11134-{{ __l1 }}"></b></span>
+                    <span class="{{ __VIEW_ID__ }}-scontent-2l1114-{{ __l1 }} y360-theme-mock-side"><i class="{{ __VIEW_ID__ }}-scontent-2l11141-{{ __l1 }}" style="background-color:{{ '' if (t['bar']) is none else (t['bar']) }};"></i></span>
+                </div>
+                <div class="{{ __VIEW_ID__ }}-scontent-2l112-{{ __l1 }} y360-box-body">
+                    <h2 class="{{ __VIEW_ID__ }}-scontent-2l1121-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-2l1121o1-{{ __l1 }}-s-->{{ '' if (t['name']) is none else (t['name']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-2l1121o1-{{ __l1 }}-e--></h2>
+                    <p class="{{ __VIEW_ID__ }}-scontent-2l1122-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-2l1122o1-{{ __l1 }}-s-->{{ '' if (t['desc']) is none else (t['desc']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-2l1122o1-{{ __l1 }}-e--></p>
+                    <div class="{{ __VIEW_ID__ }}-scontent-2l1123-{{ __l1 }} y360-theme-actions">
+                        <!--s:r:{{ __VIEW_ID__ }}-scontent-2l1123r1-{{ __l1 }}-s-->{% if (t['mine_url'] != '') %}<a class="{{ __VIEW_ID__ }}-scontent-2l1123r1k11-{{ __l1 }} y360-btn"{% set __a = t['mine_url'] %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %}>Thử trên blog của tôi</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-2l1123r1-{{ __l1 }}-e-->                        <!--s:r:{{ __VIEW_ID__ }}-scontent-2l1123r2-{{ __l1 }}-s-->{% if (t['sample_url'] != '') %}<a class="{{ __VIEW_ID__ }}-scontent-2l1123r2k11-{{ __l1 }} y360-btn y360-btn-secondary"{% set __a = t['sample_url'] %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %}>Xem trước</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-2l1123r2-{{ __l1 }}-e-->                        <button class="{{ __VIEW_ID__ }}-scontent-2l11231-{{ __l1 }} y360-btn y360-btn-secondary" type="button" data-copy="#css-{{ '' if (t['slug']) is none else (t['slug']) }}">Sao chép CSS</button>
+                    </div>
+                    <details class="{{ __VIEW_ID__ }}-scontent-2l1124-{{ __l1 }}">
+                        <summary class="{{ __VIEW_ID__ }}-scontent-2l11241-{{ __l1 }}">Xem mã CSS</summary>
+                        <textarea class="{{ __VIEW_ID__ }}-scontent-2l11242-{{ __l1 }} y360-textarea y360-code" id="css-{{ '' if (t['slug']) is none else (t['slug']) }}" rows="10" readonly aria-label="CSS của mẫu {{ '' if (t['name']) is none else (t['name']) }}">{{ '' if (t['css']) is none else (t['css']) }}</textarea>
+                    </details>
+                </div>
+            </article>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-2l1-e-->        </div>
+
+        <section class="{{ __VIEW_ID__ }}-scontent-3 y360-box" id="thu-css">
+            <div class="{{ __VIEW_ID__ }}-scontent-31 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-311">Xem thử CSS của bạn</span></div>
+            <div class="{{ __VIEW_ID__ }}-scontent-32 y360-box-body">
+                <!--s:r:{{ __VIEW_ID__ }}-scontent-32r1-s-->{% if (not truthy(hasBlog)) %}<p class="{{ __VIEW_ID__ }}-scontent-32r1k11"><a class="{{ __VIEW_ID__ }}-scontent-32r1k111" href="/dang-nhap">Đăng nhập</a> để thử CSS trên blog của bạn.</p>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-32r1-e-->                <!--s:r:{{ __VIEW_ID__ }}-scontent-32r2-s-->{% if truthy(hasBlog) %}<form class="{{ __VIEW_ID__ }}-scontent-32r2k11" method="post" action="/kho-giao-dien/xem-thu">
+                    <input class="{{ __VIEW_ID__ }}-scontent-32r2k111" type="hidden" name="_token"{% set __a = csrfToken %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
+                    <p class="{{ __VIEW_ID__ }}-scontent-32r2k112">Dán CSS tự viết hoặc do AI viết. Bạn thấy kết quả trên blog của mình, chưa lưu gì.</p>
+                    <textarea class="{{ __VIEW_ID__ }}-scontent-32r2k113 y360-textarea y360-code" name="css" rows="10" maxlength="32768" required aria-label="CSS muốn xem thử">{{ '' if (draftCss) is none else (draftCss) }}</textarea>
+                    <p class="{{ __VIEW_ID__ }}-scontent-32r2k114"><button class="{{ __VIEW_ID__ }}-scontent-32r2k1141 y360-btn" type="submit">Xem thử trên blog của tôi</button></p>
+                </form>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-32r2-e-->            </div>
+        </section>
+    <!--s:b:{{ __VIEW_ID__ }}-block-content-e-->{% endblock %}

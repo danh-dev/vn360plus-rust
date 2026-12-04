@@ -1,0 +1,122 @@
+{% set pageTheme = pageTheme | default('classic') %}{% set authUser = authUser | default({}) %}{% set csrfToken = csrfToken | default('') %}{% set flashNotice = flashNotice | default('') %}{% set formErrors = formErrors | default([]) %}{% set isEdit = isEdit | default(false) %}{% set actionUrl = actionUrl | default('/blog') %}{% set folders = folders | default([]) %}{% set postData = postData | default({}) %}{% set moods = moods | default([]) %}{% set quoteSource = quoteSource | default({}) %}{% set albumPhotos = albumPhotos | default([]) %}{% set __P93922aa1 = __VIEW_ID__ %}{% set __VIEW_ID__ = __VIEW_ID__ ~ '-036645' %}{% set pageTheme = pageTheme %}{% set authUser = authUser %}{% set csrfToken = csrfToken %}{% set flashNotice = flashNotice %}{% extends (__layout__ ~ "y360") %}{% block section__html_lang %}{% set __VIEW_ID__ = __P93922aa1 %}{{ 'vi' }}{% endblock %}{% block section__meta_title %}{% set __VIEW_ID__ = __P93922aa1 %}{{ ((trans(('y360.blog.edit_title' if truthy(isEdit) else 'y360.blog.write_title')) ~ ' — ') ~ __site['general']['website_name']) }}{% endblock %}{% block content %}{% set __VIEW_ID__ = __P93922aa1 %}<!--s:b:{{ __VIEW_ID__ }}-block-content-s-->        <section class="{{ __VIEW_ID__ }}-scontent-1 y360-box y360-classic y360-classic-write">
+            <div class="{{ __VIEW_ID__ }}-scontent-11 y360-box-head">
+                <span class="{{ __VIEW_ID__ }}-scontent-111"><!--s:o:{{ __VIEW_ID__ }}-scontent-111o1-s-->{{ '' if ((trans('y360.blog.edit_title') if truthy(isEdit) else trans('y360.blog.write_title'))) is none else ((trans('y360.blog.edit_title') if truthy(isEdit) else trans('y360.blog.write_title'))) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-111o1-e--></span>
+            </div>
+            <div class="{{ __VIEW_ID__ }}-scontent-12 y360-box-body">
+                <!--s:r:{{ __VIEW_ID__ }}-scontent-12r1-s-->{% if (count(formErrors) > 0) %}<div class="{{ __VIEW_ID__ }}-scontent-12r1k11 y360-alert y360-alert-error" role="alert">
+                    <!--s:r:{{ __VIEW_ID__ }}-scontent-12r1k11l1-s-->{% for err in formErrors %}{% set __l1 = loop.index0 %}<div class="{{ __VIEW_ID__ }}-scontent-12r1k11l11-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-12r1k11l11o1-{{ __l1 }}-s-->{{ '' if (err) is none else (err) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-12r1k11l11o1-{{ __l1 }}-e--></div>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-12r1k11l1-e-->                </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-12r1-e-->
+                <form class="{{ __VIEW_ID__ }}-scontent-121" method="post"{% set __a = actionUrl %}{% if __a is not none and __a is not false %} action="{{ __a }}"{% endif %}>
+                    <input class="{{ __VIEW_ID__ }}-scontent-1211" type="hidden" name="_token"{% set __a = csrfToken %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
+                    <!--s:r:{{ __VIEW_ID__ }}-scontent-121r1-s-->{% if truthy(isEdit) %}<input class="{{ __VIEW_ID__ }}-scontent-121r1k11" type="hidden" name="_method" value="PUT">
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-121r1-e-->                    <input class="{{ __VIEW_ID__ }}-scontent-1212" id="y360-content-input" type="hidden" name="content_html"{% set __a = postData['content_html'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
+                    <!--s:r:{{ __VIEW_ID__ }}-scontent-121r2-s-->{% if (count(quoteSource) > 0) %}<p class="{{ __VIEW_ID__ }}-scontent-121r2k11 y360-quote-source">❝ Đang trích bài “<!--s:o:{{ __VIEW_ID__ }}-scontent-121r2k11o1-s-->{{ '' if (quoteSource['title']) is none else (quoteSource['title']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-121r2k11o1-e-->” của <!--s:o:{{ __VIEW_ID__ }}-scontent-121r2k11o2-s-->{{ '' if (quoteSource['author']) is none else (quoteSource['author']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-121r2k11o2-e-->. Viết thêm cảm nghĩ của bạn bên dưới.</p>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-121r2-e-->                    <!--s:r:{{ __VIEW_ID__ }}-scontent-121r3-s-->{% if (count(quoteSource) > 0) %}<input class="{{ __VIEW_ID__ }}-scontent-121r3k11" type="hidden" name="quoted_post_id"{% set __a = quoteSource['id'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-121r3-e-->                    <input class="{{ __VIEW_ID__ }}-scontent-1213" id="y360-blocks-input" type="hidden" name="content_blocks"{% set __a = postData['content_blocks_json'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
+                    <input class="{{ __VIEW_ID__ }}-scontent-1214" id="y360-editor-mode-input" type="hidden" name="editor_mode" value="blocks">
+
+                    <div class="{{ __VIEW_ID__ }}-scontent-1215 y360-field">
+                        <label class="{{ __VIEW_ID__ }}-scontent-12151" for="post-title">{{ '' if (trans('y360.blog.title_label')) is none else (trans('y360.blog.title_label')) }}</label>
+                        <input class="{{ __VIEW_ID__ }}-scontent-12152 y360-input" id="post-title" name="title" type="text"{% set __a = postData['title'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %} required maxlength="200">
+                    </div>
+
+                    <div class="{{ __VIEW_ID__ }}-scontent-1216 y360-field">
+                        <label class="{{ __VIEW_ID__ }}-scontent-12161" for="post-folder">{{ '' if (trans('y360.portal.folder_label')) is none else (trans('y360.portal.folder_label')) }}</label>
+                        <select class="{{ __VIEW_ID__ }}-scontent-12162 y360-select" id="post-folder" name="folder_id">
+                            <option class="{{ __VIEW_ID__ }}-scontent-121621" value="">{{ '' if (trans('y360.portal.no_folder')) is none else (trans('y360.portal.no_folder')) }}</option>
+                            <!--s:r:{{ __VIEW_ID__ }}-scontent-12162l1-s-->{% for f in folders %}{% set __l1 = f['id'] %}<option class="{{ __VIEW_ID__ }}-scontent-12162l11-{{ __l1 }}"{% set __a = f['id'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}{% if (postData['folder_id'] == f['id']) %} selected{% endif %}><!--s:o:{{ __VIEW_ID__ }}-scontent-12162l11o1-{{ __l1 }}-s-->{{ '' if (f['name']) is none else (f['name']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-12162l11o1-{{ __l1 }}-e--></option>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-12162l1-e-->                        </select>
+                    </div>
+                    <div class="{{ __VIEW_ID__ }}-scontent-1217 y360-field">
+                        <label class="{{ __VIEW_ID__ }}-scontent-12171" for="post-published">Hẹn giờ đăng (để trống: đăng ngay)</label>
+                        <input class="{{ __VIEW_ID__ }}-scontent-12172 y360-input" id="post-published" name="published_at" type="datetime-local"{% set __a = postData['published_at'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
+                    </div>
+
+                    <div class="{{ __VIEW_ID__ }}-scontent-1218 y360-field" id="y360-block-editor-root">
+                        <label class="{{ __VIEW_ID__ }}-scontent-12181">{{ '' if (trans('y360.blog.content_label')) is none else (trans('y360.blog.content_label')) }}</label>
+                        <div class="{{ __VIEW_ID__ }}-scontent-12182">
+                        <div class="{{ __VIEW_ID__ }}-scontent-121821" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                            <button class="{{ __VIEW_ID__ }}-scontent-1218211 y360-tab-link is-active" type="button" id="y360-mode-blocks-btn">Soạn theo khối</button>
+                            <button class="{{ __VIEW_ID__ }}-scontent-1218212 y360-tab-link" type="button" id="y360-mode-html-btn">Trình HTML nâng cao</button>
+                        </div>
+
+                        <div class="{{ __VIEW_ID__ }}-scontent-121822" id="y360-blocks-mode-pane">
+                            <div class="{{ __VIEW_ID__ }}-scontent-1218221 y360-editor-toolbar">
+                                <button class="{{ __VIEW_ID__ }}-scontent-12182211" type="button" data-add-block="paragraph">+ Đoạn văn</button>
+                                <button class="{{ __VIEW_ID__ }}-scontent-12182212" type="button" data-add-block="heading">+ Tiêu đề mục</button>
+                                <button class="{{ __VIEW_ID__ }}-scontent-12182213" type="button" data-add-block="quote">+ Trích dẫn</button>
+                                <button class="{{ __VIEW_ID__ }}-scontent-12182214" type="button" data-add-block="list">+ Danh sách</button>
+                                <button class="{{ __VIEW_ID__ }}-scontent-12182215" type="button" data-add-block="image">+ URL Ảnh</button>
+                                <label class="{{ __VIEW_ID__ }}-scontent-12182216 y360-mini-btn" style="display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;">
+                                    📷 Tải ảnh lên
+                                    <input class="{{ __VIEW_ID__ }}-scontent-121822161" id="y360-block-image-upload" type="file" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none;">
+                                </label>
+                                <button class="{{ __VIEW_ID__ }}-scontent-12182217" type="button" data-add-block="divider">— Ngăn cách</button>
+                            </div>
+                            <!--s:r:{{ __VIEW_ID__ }}-scontent-121822r1-s-->{% if (count(albumPhotos) > 0) %}<details class="{{ __VIEW_ID__ }}-scontent-121822r1k11 y360-album-picker">
+                                <summary class="{{ __VIEW_ID__ }}-scontent-121822r1k111">🖼 Chọn ảnh từ album</summary>
+                                <div class="{{ __VIEW_ID__ }}-scontent-121822r1k112 y360-album-picker-grid">
+                                    <!--s:r:{{ __VIEW_ID__ }}-scontent-121822r1k112l1-s-->{% for photo in albumPhotos %}{% set __l1 = photo['id'] %}<button class="{{ __VIEW_ID__ }}-scontent-121822r1k112l11-{{ __l1 }}" type="button"{% set __a = photo['url'] %}{% if __a is not none and __a is not false %} data-album-photo="{{ __a }}"{% endif %}{% set __a = photo['caption'] %}{% if __a is not none and __a is not false %} data-caption="{{ __a }}"{% endif %} title="Chèn vào bài: {{ '' if (photo['caption']) is none else (photo['caption']) }}" aria-label="Chèn ảnh {{ '' if (photo['caption']) is none else (photo['caption']) }}">
+                                        <img class="{{ __VIEW_ID__ }}-scontent-121822r1k112l111-{{ __l1 }}"{% set __a = photo['url'] %}{% if __a is not none and __a is not false %} src="{{ __a }}"{% endif %} alt="" loading="lazy">
+                                    </button>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-121822r1k112l1-e-->                                </div>
+                            </details>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-121822r1-e-->                            <div class="{{ __VIEW_ID__ }}-scontent-1218222 y360-block-list" id="y360-block-list"></div>
+                        </div>
+
+                        <div class="{{ __VIEW_ID__ }}-scontent-121823" id="y360-html-mode-pane" style="display:none;">
+                            <div class="{{ __VIEW_ID__ }}-scontent-1218231 y360-editor-toolbar">
+                                <button class="{{ __VIEW_ID__ }}-scontent-12182311" type="button"><strong class="{{ __VIEW_ID__ }}-scontent-121823111">B</strong></button>
+                                <button class="{{ __VIEW_ID__ }}-scontent-12182312" type="button"><em class="{{ __VIEW_ID__ }}-scontent-121823121">I</em></button>
+                                <button class="{{ __VIEW_ID__ }}-scontent-12182313" type="button"><u class="{{ __VIEW_ID__ }}-scontent-121823131">U</u></button>
+                                <button class="{{ __VIEW_ID__ }}-scontent-12182314" type="button"><s class="{{ __VIEW_ID__ }}-scontent-121823141">S</s></button>
+                                <button class="{{ __VIEW_ID__ }}-scontent-12182315" type="button">H2</button>
+                                <button class="{{ __VIEW_ID__ }}-scontent-12182316" type="button">Trích dẫn</button>
+                                <button class="{{ __VIEW_ID__ }}-scontent-12182317" type="button">Danh sách</button>
+                                <button class="{{ __VIEW_ID__ }}-scontent-12182318" type="button">Liên kết</button>
+                                <button class="{{ __VIEW_ID__ }}-scontent-12182319" type="button">Chèn ảnh</button>
+                                <label class="{{ __VIEW_ID__ }}-scontent-1218231e10_" style="display:inline-flex;align-items:center;gap:4px;margin:0;font-weight:400;">
+                                    Màu: <input class="{{ __VIEW_ID__ }}-scontent-1218231e10_1" type="color" value="#5b21b6">
+                                </label>
+                            </div>
+                            <div class="{{ __VIEW_ID__ }}-scontent-1218232 y360-editor-area" id="y360-editor-area" contenteditable="true"></div>
+                        </div>
+                        <p class="{{ __VIEW_ID__ }}-scontent-121824 y360-hint">Chèn video: dán link YouTube vào một đoạn văn riêng.</p>
+                        </div>
+                    </div>
+
+                    <div class="{{ __VIEW_ID__ }}-scontent-1219 y360-field">
+                        <label class="{{ __VIEW_ID__ }}-scontent-12191">{{ '' if (trans('y360.blog.mood_label')) is none else (trans('y360.blog.mood_label')) }}</label>
+                        <div class="{{ __VIEW_ID__ }}-scontent-12192 y360-moods" role="radiogroup">
+                            <label class="{{ __VIEW_ID__ }}-scontent-121921"><input class="{{ __VIEW_ID__ }}-scontent-1219211" type="radio" name="mood" value=""{% if (postData['mood'] == '') %} checked{% endif %}> Không</label>
+                            <!--s:r:{{ __VIEW_ID__ }}-scontent-12192l1-s-->{% for m in moods %}{% set __l1 = m['key'] %}<label class="{{ __VIEW_ID__ }}-scontent-12192l11-{{ __l1 }}"><input class="{{ __VIEW_ID__ }}-scontent-12192l111-{{ __l1 }}" type="radio" name="mood"{% set __a = m['key'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}{% if (postData['mood'] == m['key']) %} checked{% endif %}> <!--s:o:{{ __VIEW_ID__ }}-scontent-12192l11o1-{{ __l1 }}-s-->{{ '' if (m['label']) is none else (m['label']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-12192l11o1-{{ __l1 }}-e--></label>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-12192l1-e-->                        </div>
+                    </div>
+                    <div class="{{ __VIEW_ID__ }}-scontent-121e10_ y360-field">
+                        <label class="{{ __VIEW_ID__ }}-scontent-121e10_1" for="post-tags">{{ '' if (trans('y360.blog.tags_label')) is none else (trans('y360.blog.tags_label')) }}</label>
+                        <input class="{{ __VIEW_ID__ }}-scontent-121e10_2 y360-input" id="post-tags" name="tags" type="text"{% set __a = postData['tags'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %} placeholder="nhat-ky, saigon, am-nhac">
+                    </div>
+                    <div class="{{ __VIEW_ID__ }}-scontent-121e11_ y360-field">
+                        <label class="{{ __VIEW_ID__ }}-scontent-121e11_1">Tùy chọn</label>
+                        <div class="{{ __VIEW_ID__ }}-scontent-121e11_2 y360-moods">
+                            <label class="{{ __VIEW_ID__ }}-scontent-121e11_21"><input class="{{ __VIEW_ID__ }}-scontent-121e11_211" id="post-allow-comments" type="checkbox" name="allow_comments" value="1"{% if truthy(postData['allow_comments']) %} checked{% endif %}> {{ '' if (trans('y360.blog.allow_comments')) is none else (trans('y360.blog.allow_comments')) }}</label>
+                            <label class="{{ __VIEW_ID__ }}-scontent-121e11_22"><input class="{{ __VIEW_ID__ }}-scontent-121e11_221" id="post-highlighted" type="checkbox" name="is_highlighted" value="1"{% if truthy(postData['is_highlighted']) %} checked{% endif %}> ★ {{ '' if (trans('y360.portal.highlight_checkbox')) is none else (trans('y360.portal.highlight_checkbox')) }}</label>
+                        </div>
+                    </div>
+                    <div class="{{ __VIEW_ID__ }}-scontent-121e12_ y360-field">
+                        <label class="{{ __VIEW_ID__ }}-scontent-121e12_1" for="post-visibility">{{ '' if (trans('y360.blog.visibility_label')) is none else (trans('y360.blog.visibility_label')) }}</label>
+                        <select class="{{ __VIEW_ID__ }}-scontent-121e12_2 y360-select" id="post-visibility" name="visibility">
+                            <option class="{{ __VIEW_ID__ }}-scontent-121e12_21" value="public"{% if (postData['visibility'] == 'public') %} selected{% endif %}>{{ '' if (trans('y360.blog.visibility_public')) is none else (trans('y360.blog.visibility_public')) }}</option>
+                            <option class="{{ __VIEW_ID__ }}-scontent-121e12_22" value="friends"{% if (postData['visibility'] == 'friends') %} selected{% endif %}>{{ '' if (trans('y360.blog.visibility_friends')) is none else (trans('y360.blog.visibility_friends')) }}</option>
+                            <option class="{{ __VIEW_ID__ }}-scontent-121e12_23" value="family"{% if (postData['visibility'] == 'family') %} selected{% endif %}>{{ '' if (trans('y360.blog.visibility_family')) is none else (trans('y360.blog.visibility_family')) }}</option>
+                            <option class="{{ __VIEW_ID__ }}-scontent-121e12_24" value="close"{% if (postData['visibility'] == 'close') %} selected{% endif %}>{{ '' if (trans('y360.blog.visibility_close')) is none else (trans('y360.blog.visibility_close')) }}</option>
+                            <option class="{{ __VIEW_ID__ }}-scontent-121e12_25" value="private"{% if (postData['visibility'] == 'private') %} selected{% endif %}>{{ '' if (trans('y360.blog.visibility_private')) is none else (trans('y360.blog.visibility_private')) }}</option>
+                        </select>
+                    </div>
+
+                    <button class="{{ __VIEW_ID__ }}-scontent-121e13_ y360-btn" type="submit"><!--s:o:{{ __VIEW_ID__ }}-scontent-121e13_o1-s-->{{ '' if ((trans('y360.blog.update') if truthy(isEdit) else trans('y360.blog.publish'))) is none else ((trans('y360.blog.update') if truthy(isEdit) else trans('y360.blog.publish'))) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-121e13_o1-e--></button>
+                </form>
+            </div>
+        </section>
+    <!--s:b:{{ __VIEW_ID__ }}-block-content-e-->{% endblock %}

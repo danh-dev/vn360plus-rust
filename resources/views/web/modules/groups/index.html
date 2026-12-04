@@ -1,10 +1,47 @@
-{% set csrf_token = csrf_token | default('') %}{% set groups = groups | default([]) %}{% set __P68b520bc = __VIEW_ID__ %}{% set __VIEW_ID__ = __VIEW_ID__ ~ '-b229e4' %}{% set csrfToken = csrf_token %}{% extends (__layout__ ~ 'platform') %}{% block section__meta_title %}{% set __VIEW_ID__ = __P68b520bc %}{{ 'Nhóm sở thích' }}{% endblock %}{% block content %}{% set __VIEW_ID__ = __P68b520bc %}<!--s:b:{{ __VIEW_ID__ }}-block-content-s--><h1 class="{{ __VIEW_ID__ }}-scontent-1 text-2xl font-bold text-slate-900">Nhóm sở thích</h1>
-<!--s:r:{{ __VIEW_ID__ }}-scontent-r1-s-->{% if (count(groups) == 0) %}<p class="{{ __VIEW_ID__ }}-scontent-r1k11 mt-6 text-sm text-slate-500">Chưa có nhóm sở thích nào.</p>
-{% else %}<div class="{{ __VIEW_ID__ }}-scontent-r1k21 mt-6 grid gap-4 md:grid-cols-2">
-    <!--s:r:{{ __VIEW_ID__ }}-scontent-r1k21l1-s-->{% for g in groups %}{% set __l1 = loop.index0 %}    <div class="{{ __VIEW_ID__ }}-scontent-r1k21l11-{{ __l1 }} rounded-lg border border-slate-200 bg-white p-4">
-        <a class="{{ __VIEW_ID__ }}-scontent-r1k21l111-{{ __l1 }} text-lg font-semibold text-purple-700 hover:underline"{% set __a = (g['url'] if truthy(g['url']) else '#') %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %}><!--s:o:{{ __VIEW_ID__ }}-scontent-r1k21l111o1-{{ __l1 }}-s-->{{ '' if ((g['name'] if (g['name'] is defined and g['name'] is not none) else '')) is none else ((g['name'] if (g['name'] is defined and g['name'] is not none) else '')) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k21l111o1-{{ __l1 }}-e--></a>
-        <p class="{{ __VIEW_ID__ }}-scontent-r1k21l112-{{ __l1 }} mt-1 text-sm text-slate-600"><!--s:o:{{ __VIEW_ID__ }}-scontent-r1k21l112o1-{{ __l1 }}-s-->{{ '' if ((g['description'] if (g['description'] is defined and g['description'] is not none) else '')) is none else ((g['description'] if (g['description'] is defined and g['description'] is not none) else '')) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k21l112o1-{{ __l1 }}-e--></p>
-        <p class="{{ __VIEW_ID__ }}-scontent-r1k21l113-{{ __l1 }} mt-2 text-xs text-slate-500"><!--s:o:{{ __VIEW_ID__ }}-scontent-r1k21l113o1-{{ __l1 }}-s-->{{ '' if ((g['member_count'] if (g['member_count'] is defined and g['member_count'] is not none) else 0)) is none else ((g['member_count'] if (g['member_count'] is defined and g['member_count'] is not none) else 0)) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k21l113o1-{{ __l1 }}-e--> thành viên · <!--s:o:{{ __VIEW_ID__ }}-scontent-r1k21l113o2-{{ __l1 }}-s-->{{ '' if ((g['topic_count'] if (g['topic_count'] is defined and g['topic_count'] is not none) else 0)) is none else ((g['topic_count'] if (g['topic_count'] is defined and g['topic_count'] is not none) else 0)) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k21l113o2-{{ __l1 }}-e--> chủ đề</p>
-    </div>
-    {% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-r1k21l1-e--></div>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-r1-e--><!--s:b:{{ __VIEW_ID__ }}-block-content-e-->{% endblock %}
+{% set pageTheme = pageTheme | default('classic') %}{% set authUser = authUser | default({}) %}{% set csrfToken = csrfToken | default('') %}{% set flashNotice = flashNotice | default('') %}{% set formErrors = formErrors | default([]) %}{% set query = query | default('') %}{% set groups = groups | default([]) %}{% set myGroups = myGroups | default([]) %}{% set __P0d750026 = __VIEW_ID__ %}{% set __VIEW_ID__ = __VIEW_ID__ ~ '-88e25b' %}{% set pageTheme = pageTheme %}{% set authUser = authUser %}{% set csrfToken = csrfToken %}{% set flashNotice = flashNotice %}{% extends (__layout__ ~ "y360") %}{% block section__html_lang %}{% set __VIEW_ID__ = __P0d750026 %}{{ 'vi' }}{% endblock %}{% block section__meta_title %}{% set __VIEW_ID__ = __P0d750026 %}{{ (('Nhóm' ~ ' — ') ~ __site['general']['website_name']) }}{% endblock %}{% block section__meta_description %}{% set __VIEW_ID__ = __P0d750026 %}{{ 'Nhóm blogger cùng sở thích: tham gia, mở chủ đề và trò chuyện.' }}{% endblock %}{% block content %}{% set __VIEW_ID__ = __P0d750026 %}<!--s:b:{{ __VIEW_ID__ }}-block-content-s-->        <nav class="{{ __VIEW_ID__ }}-scontent-1 y360-subtabs" aria-label="Mục trong Cộng đồng">
+            <a class="{{ __VIEW_ID__ }}-scontent-11 y360-tab-link" href="/cong-dong">Blog</a>
+            <a class="{{ __VIEW_ID__ }}-scontent-12 y360-tab-link is-active" href="/nhom">Nhóm</a>
+            <a class="{{ __VIEW_ID__ }}-scontent-13 y360-tab-link" href="/danh-gia">Đánh giá</a>
+        </nav>
+        <div class="{{ __VIEW_ID__ }}-scontent-2 y360-community">
+            <section class="{{ __VIEW_ID__ }}-scontent-21 y360-box">
+                <div class="{{ __VIEW_ID__ }}-scontent-211 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-2111">Các nhóm</span></div>
+                <div class="{{ __VIEW_ID__ }}-scontent-212 y360-box-body">
+                    <form class="{{ __VIEW_ID__ }}-scontent-2121 y360-inline-form" method="get" action="/nhom" role="search">
+                        <input class="{{ __VIEW_ID__ }}-scontent-21211 y360-input" type="search" name="q"{% set __a = query %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %} maxlength="80" aria-label="Tìm nhóm" placeholder="Tìm nhóm theo tên">
+                        <button class="{{ __VIEW_ID__ }}-scontent-21212 y360-btn" type="submit">Tìm</button>
+                    </form>
+                    <!--s:r:{{ __VIEW_ID__ }}-scontent-212r1-s-->{% if (count(groups) == 0) %}<p class="{{ __VIEW_ID__ }}-scontent-212r1k11">Chưa có nhóm nào.</p>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-212r1-e-->                    <!--s:r:{{ __VIEW_ID__ }}-scontent-212l2-s-->{% for g in groups %}{% set __l1 = g['slug'] %}<div class="{{ __VIEW_ID__ }}-scontent-212l21-{{ __l1 }} y360-notice">
+                        <strong class="{{ __VIEW_ID__ }}-scontent-212l211-{{ __l1 }}"><a class="{{ __VIEW_ID__ }}-scontent-212l2111-{{ __l1 }}"{% set __a = g['url'] %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %}><!--s:o:{{ __VIEW_ID__ }}-scontent-212l2111o1-{{ __l1 }}-s-->{{ '' if (g['name']) is none else (g['name']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-212l2111o1-{{ __l1 }}-e--></a></strong>
+                        <!--s:r:{{ __VIEW_ID__ }}-scontent-212l21r1-{{ __l1 }}-s-->{% if (g['description'] != '') %}<p class="{{ __VIEW_ID__ }}-scontent-212l21r1k11-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-212l21r1k11o1-{{ __l1 }}-s-->{{ '' if (g['description']) is none else (g['description']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-212l21r1k11o1-{{ __l1 }}-e--></p>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-212l21r1-{{ __l1 }}-e-->                        <small class="{{ __VIEW_ID__ }}-scontent-212l212-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-212l212o1-{{ __l1 }}-s-->{{ '' if (g['members']) is none else (g['members']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-212l212o1-{{ __l1 }}-e--> thành viên · <!--s:o:{{ __VIEW_ID__ }}-scontent-212l212o2-{{ __l1 }}-s-->{{ '' if (g['topic_count']) is none else (g['topic_count']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-212l212o2-{{ __l1 }}-e--> chủ đề</small>
+                    </div>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-212l2-e-->                </div>
+            </section>
+            <aside class="{{ __VIEW_ID__ }}-scontent-22">
+                <!--s:r:{{ __VIEW_ID__ }}-scontent-22r1-s-->{% if (count(authUser) > 0) %}<section class="{{ __VIEW_ID__ }}-scontent-22r1k11 y360-box">
+                    <div class="{{ __VIEW_ID__ }}-scontent-22r1k111 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-22r1k1111">Nhóm của tôi</span></div>
+                    <div class="{{ __VIEW_ID__ }}-scontent-22r1k112 y360-box-body">
+                        <!--s:r:{{ __VIEW_ID__ }}-scontent-22r1k112r1-s-->{% if (count(myGroups) == 0) %}<p class="{{ __VIEW_ID__ }}-scontent-22r1k112r1k11">Bạn chưa vào nhóm nào.</p>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-22r1k112r1-e-->                        <!--s:r:{{ __VIEW_ID__ }}-scontent-22r1k112l2-s-->{% for m in myGroups %}{% set __l1 = m['slug'] %}<div class="{{ __VIEW_ID__ }}-scontent-22r1k112l21-{{ __l1 }} y360-notice"><a class="{{ __VIEW_ID__ }}-scontent-22r1k112l211-{{ __l1 }}"{% set __a = m['url'] %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %}><!--s:o:{{ __VIEW_ID__ }}-scontent-22r1k112l211o1-{{ __l1 }}-s-->{{ '' if (m['name']) is none else (m['name']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-22r1k112l211o1-{{ __l1 }}-e--></a></div>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-22r1k112l2-e-->                    </div>
+                </section>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-22r1-e-->                <section class="{{ __VIEW_ID__ }}-scontent-221 y360-box">
+                    <div class="{{ __VIEW_ID__ }}-scontent-2211 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-22111">Lập nhóm mới</span></div>
+                    <div class="{{ __VIEW_ID__ }}-scontent-2212 y360-box-body">
+                <!--s:r:{{ __VIEW_ID__ }}-scontent-2212r1-s-->{% if (count(formErrors) > 0) %}<div class="{{ __VIEW_ID__ }}-scontent-2212r1k11 y360-alert y360-alert-error" role="alert">
+                    <!--s:r:{{ __VIEW_ID__ }}-scontent-2212r1k11l1-s-->{% for err in formErrors %}{% set __l1 = loop.index0 %}<div class="{{ __VIEW_ID__ }}-scontent-2212r1k11l11-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-2212r1k11l11o1-{{ __l1 }}-s-->{{ '' if (err) is none else (err) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-2212r1k11l11o1-{{ __l1 }}-e--></div>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-2212r1k11l1-e-->                </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-2212r1-e-->                        <!--s:r:{{ __VIEW_ID__ }}-scontent-2212r2-s-->{% if (count(authUser) > 0) %}<form class="{{ __VIEW_ID__ }}-scontent-2212r2k11" method="post" action="/nhom">
+                            <input class="{{ __VIEW_ID__ }}-scontent-2212r2k111" type="hidden" name="_token"{% set __a = csrfToken %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
+                            <div class="{{ __VIEW_ID__ }}-scontent-2212r2k112 y360-field"><label class="{{ __VIEW_ID__ }}-scontent-2212r2k1121" for="group-name">Tên nhóm</label><input class="{{ __VIEW_ID__ }}-scontent-2212r2k1122 y360-input" id="group-name" name="name" required minlength="3" maxlength="80"></div>
+                            <div class="{{ __VIEW_ID__ }}-scontent-2212r2k113 y360-field"><label class="{{ __VIEW_ID__ }}-scontent-2212r2k1131" for="group-desc">Giới thiệu</label><textarea class="{{ __VIEW_ID__ }}-scontent-2212r2k1132 y360-textarea" id="group-desc" name="description" rows="3" maxlength="500"></textarea></div>
+                            <button class="{{ __VIEW_ID__ }}-scontent-2212r2k114 y360-btn" type="submit">Lập nhóm</button>
+                        </form>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-2212r2-e-->                        <!--s:r:{{ __VIEW_ID__ }}-scontent-2212r3-s-->{% if (count(authUser) == 0) %}<p class="{{ __VIEW_ID__ }}-scontent-2212r3k11"><a class="{{ __VIEW_ID__ }}-scontent-2212r3k111" href="/dang-nhap">Đăng nhập để lập nhóm →</a></p>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-2212r3-e-->                    </div>
+                </section>
+            </aside>
+        </div>
+    <!--s:b:{{ __VIEW_ID__ }}-block-content-e-->{% endblock %}

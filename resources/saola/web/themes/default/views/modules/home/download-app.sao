@@ -1,0 +1,86 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    pageTitle: string = 'Tải về',
+    item: Record<string, any> = {}
+)
+@await
+<template>
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', pageTitle + ' — ' + __site['general']['website_name'])
+    @section('meta:description', item['description'])
+    @block('content')
+        <div class="y360-downloads">
+            <p><a href="/tai-ve">« Tất cả phần mềm</a></p>
+
+            <section class="y360-box y360-legal">
+                <div class="y360-box-head"><span>{{ item['name'] }} {{ item['version'] }}</span></div>
+                <div class="y360-box-body">
+                    <div class="y360-dl-hero">
+                        <img class="y360-dl-icon" src="{{ item['icon'] }}" alt="" width="96" height="96">
+                        <div>
+                            <p>{{ item['description'] }}</p>
+                            <div class="y360-dl-actions">
+                                <a #foreach="item['quick'] as file" #key="file['name']" class="y360-dl-button" href="{{ file['url'] }}" download>
+                                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                    <span><strong>Tải cho {{ file['platform'] }}</strong><small>{{ file['label'] }} · {{ file['size'] }}</small></span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <h2>Giới thiệu</h2>
+                    <ul>
+                        <li #foreach="item['features'] as feature">{{ feature }}</li>
+                    </ul>
+                    <div #if="count(item['screenshots']) > 0" class="y360-dl-shots">
+                        <img #foreach="item['screenshots'] as shot" #key="shot['src']" src="{{ shot['src'] }}" alt="{{ shot['alt'] }}" loading="lazy">
+                    </div>
+                    <h2>Bắt đầu sử dụng</h2>
+                    <ol>
+                        <li #foreach="item['usage'] as step">{{ step }}</li>
+                    </ol>
+                    <p><em>{{ item['notes'] }}</em></p>
+                </div>
+            </section>
+
+            <section class="y360-box y360-legal">
+                <div class="y360-box-head"><span>Tải về và cài đặt</span></div>
+                <div class="y360-box-body">
+                    <p #if="count(item['files']) === 0">Bộ cài chưa có trên máy chủ này. Bạn tải ở <a href="{{ item['releases'] }}" target="_blank" rel="noopener">trang phiên bản trên GitHub</a>.</p>
+                    <div #foreach="item['platforms'] as platform" #key="platform['os']" class="y360-dl-platform">
+                        <h2>{{ platform['name'] }} <span #if="platform['current']" class="y360-dl-current">Máy của bạn</span></h2>
+                        <table #if="count(platform['files']) > 0">
+                            <tbody>
+                                <tr #foreach="platform['files'] as file" #key="file['name']">
+                                    <td>{{ file['label'] }}<small>{{ file['name'] }}</small><small>SHA-256: {{ file['sha256'] }}</small></td>
+                                    <td><a href="{{ file['url'] }}" download>Tải về ({{ file['size'] }})</a></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <ol>
+                            <li #foreach="platform['steps'] as step">{{ step }}</li>
+                        </ol>
+                        <div #if="count(platform['files']) > 0">
+                            <p>Hoặc cài bằng một lệnh, dán vào {{ platform['terminal'] }}:</p>
+                            <pre><code>{{ platform['command'] }}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="y360-box y360-legal">
+                <div class="y360-box-head"><span>Cách tải khác</span></div>
+                <div class="y360-box-body">
+                    <ul>
+                        <li><a href="{{ item['releases'] }}" target="_blank" rel="noopener">Mọi phiên bản trên GitHub</a>, gồm cả các bản cũ.</li>
+                        <li><a href="{{ item['github'] }}" target="_blank" rel="noopener">Mã nguồn trên GitHub</a> nếu muốn tự dựng.</li>
+                        <li>Lệnh cài kiểm mã SHA-256 trước khi cài, nên macOS không chặn bằng Gatekeeper. Chỉ chạy lệnh lấy từ trang này; bạn có thể đọc trước <a href="/install.sh" download>install.sh</a> hoặc <a href="/install.ps1" download>install.ps1</a>.</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    @endblock
+</template>

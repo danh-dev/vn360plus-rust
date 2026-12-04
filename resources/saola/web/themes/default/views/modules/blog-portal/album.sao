@@ -1,23 +1,114 @@
-<script setup>
-    @props({ csrf_token: '', album: {}, assets: [] })
-</script>
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    pageContext: string = 'album',
+    blog: Record<string, any> = {},
+    owner: Record<string, any> = {},
+    blogSettings: Record<string, any> = {},
+    audioConfig: Record<string, any> = {},
+    photos: Record<string, any>[] = [],
+    albums: Record<string, any>[] = [],
+    activeAlbum: string = '',
+    albumNames: string[] = [],
+    isOwner: boolean = false
+)
+@await
 <template>
-@extends(__layout__ + 'platform', { csrfToken: csrf_token })
-@section('meta:title', album['name'] || 'Album ảnh')
-@block('content')
-<h1 class="text-2xl font-bold text-slate-900">{{ album['name'] || 'Album ảnh' }}</h1>
-@if(album['description'])
-<p class="mt-1 text-sm text-slate-600">{{ album['description'] }}</p>
-@endif
-<div class="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-    @foreach(assets as asset)
-    <figure class="overflow-hidden rounded-lg border border-slate-200 bg-white">
-        <img src="{{ asset['url'] || '' }}" alt="{{ asset['caption'] || asset['original_name'] || 'Ảnh' }}" class="h-48 w-full object-cover">
-        @if(asset['caption'])
-        <figcaption class="p-2 text-xs text-slate-600">{{ asset['caption'] }}</figcaption>
-        @endif
-    </figure>
-    @endforeach
-</div>
-@endblock
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, blogCssUrl: blog['css_url'] })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Album ảnh — ' + blogSettings['blog_title'])
+    @section('meta:description', blogSettings['blog_description'] !== '' ? blogSettings['blog_description'] : __site['seo']['meta_description'])
+    @section('meta:og:image', blogSettings['header_image_url'] !== '' ? blogSettings['header_image_url'] : __site['seo']['og_image_url'])
+    @block('content')
+        <div
+            id="blog-canvas"
+            class="y360-blog-canvas y360-font-{{ blogSettings['blog_font'] }} y360-pattern-{{ blogSettings['blog_bg_pattern'] }}"
+            data-blog-id="{{ blog['id'] }}"
+            data-blog-slug="{{ blog['slug'] }}"
+            data-blog-title="{{ blogSettings['blog_title'] }}"
+            data-page-context="{{ pageContext }}"
+            data-theme-css-url="{{ blog['css_url'] }}"
+            data-audio-config="{{ json_encode(audioConfig) }}"
+        >
+            <div id="yblogtitle" class="y360-blog-banner">
+                <div class="y360-blog-banner-bar mbd">
+                    <div>
+                        <h1 class="y360-blog-banner-title">{{ blogSettings['blog_title'] }}</h1>
+                        <p #if="blogSettings['blog_description'] !== ''" class="y360-blog-banner-desc">{{ blogSettings['blog_description'] }}</p>
+                    </div>
+                </div>
+                <nav class="y360-blog-subnav" aria-label="Điều hướng trong Blog">
+                    <a href="{{ blog['home_url'] }}">{{ trans('y360.portal.nav_home') }}</a>
+                    <a href="{{ blog['entries_url'] }}">{{ trans('y360.portal.nav_entries') }}</a>
+                    <a class="is-active" href="{{ blog['home_url'] }}/album">Album ảnh</a>
+                    <a href="{{ blog['guestbook_url'] }}">{{ trans('y360.portal.nav_guestbook') }}</a>
+                    <a href="{{ blog['profile_url'] }}">{{ trans('y360.portal.nav_profile') }}</a>
+                </nav>
+            </div>
+
+            <section id="album_box" class="y360-box ycntmod">
+                <div class="y360-box-head rctop">
+                    <span>Album ảnh ({{ count(photos) }}) <span #if="activeAlbum !== ''">· {{ activeAlbum }}</span></span>
+                </div>
+                <div class="y360-box-body mbd bd">
+                    <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                        <div #foreach="formErrors as err">{{ err }}</div>
+                    </div>
+
+                    <form #if="isOwner" class="platform-protected-island" method="post" action="/cai-dat-blog/album" enctype="multipart/form-data" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <input type="file" name="photos[]" accept="image/png,image/jpeg,image/gif,image/webp" multiple required aria-label="Chọn ảnh (tối đa 10 ảnh, mỗi ảnh 5 MB, GIF 2 MB)">
+                        <input class="y360-input" style="max-width:200px;" name="album" maxlength="80" placeholder="Tên album" aria-label="Tên album" list="y360-album-names">
+                        <datalist id="y360-album-names">
+                            <option #foreach="albumNames as albumName" value="{{ albumName }}"></option>
+                        </datalist>
+                        <input class="y360-input" style="max-width:240px;" name="caption" maxlength="200" placeholder="Chú thích" aria-label="Chú thích">
+                        <button type="submit" class="y360-btn">Tải lên</button>
+                        <a href="/cai-dat-blog/quan-ly-album">Quản lý album</a>
+                    </form>
+
+                    <div #if="count(albums) > 0" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+                        <a class="y360-badge" href="{{ blog['home_url'] }}/album">Tất cả</a>
+                        <a #foreach="albums as al" #key="al['url']" class="y360-badge" href="{{ al['url'] }}">📁 {{ al['name'] }}</a>
+                    </div>
+
+                    <details #if="isOwner && count(albums) > 0" class="y360-album-access platform-protected-island">
+                        <summary>Quyền xem từng album</summary>
+                        <form #foreach="albums as al" #key="al['url']" method="post" action="/cai-dat-blog/album-quyen">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <input type="hidden" name="_method" value="PUT">
+                            <input type="hidden" name="album" value="{{ al['name'] }}">
+                            <strong>{{ al['name'] }}</strong>
+                            <select class="y360-select" name="visibility" aria-label="Quyền xem album {{ al['name'] }}">
+                                <option value="public" @selected(al['visibility'] === 'public')>{{ trans('y360.blog.visibility_public') }}</option>
+                                <option value="friends" @selected(al['visibility'] === 'friends')>{{ trans('y360.blog.visibility_friends') }}</option>
+                                <option value="family" @selected(al['visibility'] === 'family')>{{ trans('y360.blog.visibility_family') }}</option>
+                                <option value="close" @selected(al['visibility'] === 'close')>{{ trans('y360.blog.visibility_close') }}</option>
+                                <option value="private" @selected(al['visibility'] === 'private')>{{ trans('y360.blog.visibility_private') }}</option>
+                            </select>
+                            <button type="submit" class="y360-btn y360-btn-secondary">Lưu</button>
+                        </form>
+                    </details>
+
+                    <p #if="count(photos) === 0" style="color:var(--y360-muted);">Album chưa có ảnh.</p>
+                    <div class="y360-photo-grid">
+                        <figure #foreach="photos as ph" #key="ph['id']">
+                            <a href="{{ ph['page_url'] }}">
+                                <img src="{{ ph['url'] }}" alt="{{ ph['caption'] !== '' ? ph['caption'] : ph['album'] }}" width="{{ ph['width'] }}" height="{{ ph['height'] }}" loading="lazy">
+                            </a>
+                            <figcaption>{{ ph['caption'] !== '' ? ph['caption'] : ph['album'] }} · <a href="{{ ph['page_url'] }}">Lời bình ({{ ph['comment_count'] }})</a></figcaption>
+                            <form #if="isOwner" class="platform-protected-island" method="post" action="/cai-dat-blog/album/{{ ph['id'] }}">
+                                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                <input type="hidden" name="_method" value="DELETE">
+                                <button type="submit" class="y360-mini-btn">Xóa</button>
+                            </form>
+                        </figure>
+                    </div>
+                </div>
+            </section>
+        </div>
+    @endblock
 </template>

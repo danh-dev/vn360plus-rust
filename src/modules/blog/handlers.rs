@@ -59,7 +59,7 @@ pub async fn compose(
     saola::render_hybrid_page(
         &request,
         "web",
-        "web.modules.blog.compose",
+        "web.modules.blog.editor",
         "Viết bài mới",
         json!({
             "blog": { "slug": blog.slug, "title": blog.title },

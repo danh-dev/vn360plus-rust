@@ -1,0 +1,4 @@
+{% set lang = lang | default('none') %}{% set dark = dark | default(true) %}<!--s:v:{{ __VIEW_ID__ }}-s--><div class="{{ __VIEW_ID__ }}-e1 code-block {{ 'code-block-dark' if truthy(dark) else '' }}">
+        <pre class="{{ __VIEW_ID__ }}-e11"><code class="{{ __VIEW_ID__ }}-e111 language-{{ '' if (lang) is none else (lang) }}">{{ __ONE_CHILDREN_CONTENT__ | default('') | safe }}</code></pre>
+    </div>
+<!--s:v:{{ __VIEW_ID__ }}-e-->

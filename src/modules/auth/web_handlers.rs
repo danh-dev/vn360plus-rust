@@ -81,11 +81,11 @@ pub async fn show_login(
         "web",
         "web.modules.auth.login",
         "Đăng nhập",
+        // @vars của view gốc `auth/login`: flashNotice/csrfToken/authUser do saola::with_shared cấp
         json!({
-            "csrf_token": session.token(),
-            "google_login": GoogleOAuthService::enabled(),
-            "status": session.get::<String>("status"),
-            "google_error": session.get::<String>("google_error"),
+            "googleLogin": GoogleOAuthService::enabled(),
+            "formErrors": session.get::<String>("google_error").into_iter().collect::<Vec<_>>(),
+            "oldLogin": "",
         }),
         None,
     )
@@ -134,9 +134,11 @@ pub async fn show_register(
         "web.modules.auth.register",
         "Đăng ký",
         json!({
-            "csrf_token": session.token(),
-            "google_login": GoogleOAuthService::enabled(),
-            "status": session.get::<String>("status"),
+            "googleLogin": GoogleOAuthService::enabled(),
+            "formErrors": Vec::<String>::new(),
+            "oldName": "",
+            "oldUsername": "",
+            "oldEmail": "",
         }),
         None,
     )
@@ -359,10 +361,10 @@ pub async fn show_google_signup(
         "web.modules.auth.google",
         "Hoàn tất đăng ký Google",
         json!({
-            "google_email": pending.email,
-            "display_name": pending.name,
-            "suggested_username": suggested_username,
-            "csrf_token": session.token(),
+            "googleEmail": pending.email,
+            "oldName": pending.name,
+            "oldUsername": suggested_username,
+            "formErrors": Vec::<String>::new(),
         }),
         None,
     )

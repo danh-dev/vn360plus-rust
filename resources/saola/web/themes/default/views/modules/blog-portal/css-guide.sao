@@ -1,0 +1,28 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    guideHtml: string = ''
+)
+@await
+<template>
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Hướng dẫn thiết kế blog — ' + __site['general']['website_name'])
+    @section('meta:description', 'Cấu trúc trang blog, bộ chọn, thuộc tính được phép và ví dụ; tải tệp .md để nhờ AI viết CSS.')
+    @block('content')
+        <section class="y360-box">
+            <div class="y360-box-head"><span>Hướng dẫn thiết kế blog</span></div>
+            <div class="y360-box-body">
+                <p class="y360-guide-actions">
+                    <a class="y360-btn" href="/huong-dan-css/tai-ve" download="huong-dan-css-blog.md">Tải tệp .md</a>
+                    <button type="button" class="y360-btn y360-btn-secondary" data-copy="#y360-guide">Sao chép toàn bộ</button>
+                    <a class="y360-btn y360-btn-secondary" href="/kho-giao-dien">Kho giao diện</a>
+                </p>
+                <!-- Nội dung render từ resources/docs/huong-dan-css.md (HTML thô bị loại). -->
+                <div id="y360-guide" class="y360-prose y360-guide">{!! guideHtml !!}</div>
+            </div>
+        </section>
+    @endblock
+</template>

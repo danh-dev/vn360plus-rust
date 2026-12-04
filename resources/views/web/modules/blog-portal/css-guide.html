@@ -1,0 +1,13 @@
+{% set pageTheme = pageTheme | default('classic') %}{% set authUser = authUser | default({}) %}{% set csrfToken = csrfToken | default('') %}{% set flashNotice = flashNotice | default('') %}{% set guideHtml = guideHtml | default('') %}{% set __P0d750026 = __VIEW_ID__ %}{% set __VIEW_ID__ = __VIEW_ID__ ~ '-88e25b' %}{% set pageTheme = pageTheme %}{% set authUser = authUser %}{% set csrfToken = csrfToken %}{% set flashNotice = flashNotice %}{% extends (__layout__ ~ "y360") %}{% block section__html_lang %}{% set __VIEW_ID__ = __P0d750026 %}{{ 'vi' }}{% endblock %}{% block section__meta_title %}{% set __VIEW_ID__ = __P0d750026 %}{{ ('Hướng dẫn thiết kế blog — ' ~ __site['general']['website_name']) }}{% endblock %}{% block section__meta_description %}{% set __VIEW_ID__ = __P0d750026 %}{{ 'Cấu trúc trang blog, bộ chọn, thuộc tính được phép và ví dụ; tải tệp .md để nhờ AI viết CSS.' }}{% endblock %}{% block content %}{% set __VIEW_ID__ = __P0d750026 %}<!--s:b:{{ __VIEW_ID__ }}-block-content-s-->        <section class="{{ __VIEW_ID__ }}-scontent-1 y360-box">
+            <div class="{{ __VIEW_ID__ }}-scontent-11 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-111">Hướng dẫn thiết kế blog</span></div>
+            <div class="{{ __VIEW_ID__ }}-scontent-12 y360-box-body">
+                <p class="{{ __VIEW_ID__ }}-scontent-121 y360-guide-actions">
+                    <a class="{{ __VIEW_ID__ }}-scontent-1211 y360-btn" href="/huong-dan-css/tai-ve" download="huong-dan-css-blog.md">Tải tệp .md</a>
+                    <button class="{{ __VIEW_ID__ }}-scontent-1212 y360-btn y360-btn-secondary" type="button" data-copy="#y360-guide">Sao chép toàn bộ</button>
+                    <a class="{{ __VIEW_ID__ }}-scontent-1213 y360-btn y360-btn-secondary" href="/kho-giao-dien">Kho giao diện</a>
+                </p>
+                
+                <div class="{{ __VIEW_ID__ }}-scontent-122 y360-prose y360-guide" id="y360-guide"><!--s:o:{{ __VIEW_ID__ }}-scontent-122o1-s-->{{ '' if (guideHtml) is none else (guideHtml) | safe }}<!--s:o:{{ __VIEW_ID__ }}-scontent-122o1-e--></div>
+            </div>
+        </section>
+    <!--s:b:{{ __VIEW_ID__ }}-block-content-e-->{% endblock %}

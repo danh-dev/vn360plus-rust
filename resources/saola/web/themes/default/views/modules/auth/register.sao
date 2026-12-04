@@ -1,20 +1,70 @@
-<script setup>
-    @props({ csrf_token: '' })
-</script>
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    oldName: string = '',
+    oldUsername: string = '',
+    oldEmail: string = '',
+    googleLogin: boolean = false
+)
+@await
 <template>
-@extends(__layout__ + 'platform', { csrfToken: csrf_token })
-@section('meta:title', 'Đăng ký tài khoản')
-@block('content')
-<div class="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-    <h1 class="text-xl font-semibold text-slate-900">Đăng ký tài khoản</h1>
-    <form action="/dang-ky" method="POST" class="mt-4 space-y-4">
-        <input type="hidden" name="_token" value="{{ csrf_token }}">
-        <label class="block space-y-1"><span class="text-sm font-medium text-slate-700">Tên đăng nhập (URL blog)</span><input type="text" name="username" value="" required class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"></label>
-        <label class="block space-y-1"><span class="text-sm font-medium text-slate-700">Email</span><input type="email" name="email" value="" required class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"></label>
-        <label class="block space-y-1"><span class="text-sm font-medium text-slate-700">Tên hiển thị</span><input type="text" name="display_name" value="" class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"></label>
-        <label class="block space-y-1"><span class="text-sm font-medium text-slate-700">Mật khẩu</span><input type="password" name="password" value="" required class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"></label>
-        <button type="submit" class="w-full rounded-md bg-purple-700 px-4 py-2 text-sm font-medium text-white hover:bg-purple-800">Tạo tài khoản</button>
-    </form>
-</div>
-@endblock
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', trans('y360.auth.register_title') + ' — ' + __site['general']['website_name'])
+    @section('meta:description', 'Đăng ký miễn phí để có blog cá nhân của riêng bạn.')
+    @block('content')
+        <div class="y360-community y360-welcome">
+            <div>
+                <section class="y360-box y360-auth">
+                    <div class="y360-box-head">
+                        <span>{{ trans('y360.auth.submit_register') }}</span>
+                    </div>
+                    <div class="y360-box-body">
+                        <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                            <div #foreach="formErrors as err">{{ err }}</div>
+                        </div>
+                        <form method="post" action="/dang-ky">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <div class="y360-field">
+                                <label for="reg-name">{{ trans('y360.auth.name') }}</label>
+                                <input id="reg-name" class="y360-input" name="name" type="text" value="{{ oldName }}" required maxlength="255" autocomplete="name">
+                            </div>
+                            <div class="y360-field">
+                                <label for="reg-username">{{ trans('y360.auth.username') }}</label>
+                                <input id="reg-username" class="y360-input" name="username" type="text" value="{{ oldUsername }}" required minlength="3" maxlength="30" autocomplete="username">
+                                <small style="color:var(--y360-muted);">{{ trans('y360.auth.username_hint') }}</small>
+                            </div>
+                            <div class="y360-field">
+                                <label for="reg-email">{{ trans('y360.auth.email') }}</label>
+                                <input id="reg-email" class="y360-input" name="email" type="email" value="{{ oldEmail }}" required maxlength="255" autocomplete="email">
+                            </div>
+                            <div class="y360-field">
+                                <label for="reg-password">{{ trans('y360.auth.password') }}</label>
+                                <input id="reg-password" class="y360-input" name="password" type="password" required minlength="8" maxlength="255" autocomplete="new-password">
+                            </div>
+                            <div class="y360-field">
+                                <label for="reg-password-confirm">{{ trans('y360.auth.password_confirmation') }}</label>
+                                <input id="reg-password-confirm" class="y360-input" name="password_confirmation" type="password" required minlength="8" maxlength="255" autocomplete="new-password">
+                            </div>
+                            <div class="y360-auth-actions">
+                                <button type="submit" class="y360-btn">{{ trans('y360.auth.submit_register') }}</button>
+                                <span>{{ trans('y360.auth.has_account') }} <a href="/dang-nhap">{{ trans('y360.nav.login') }}</a></span>
+                            </div>
+                        </form>
+                        <div #if="googleLogin">
+                            <div class="y360-or">hoặc</div>
+                            @include(__base__ + 'components.google-button', {label: 'Đăng ký bằng Google'})
+                        </div>
+                        <p class="y360-agree">Khi tạo tài khoản, bạn đồng ý với <a href="/dieu-khoan">Điều khoản dịch vụ</a> và <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a>.</p>
+                    </div>
+                </section>
+            </div>
+            <aside>
+                @include(__base__ + 'components.auth-aside', {showLogin: true})
+            </aside>
+        </div>
+    @endblock
 </template>

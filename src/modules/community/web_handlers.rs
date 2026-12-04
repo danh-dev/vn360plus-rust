@@ -39,7 +39,7 @@ pub async fn community_home(auth: Auth<User>, request: Request) -> laravel::Resu
     saola::render_hybrid_page(
         &request,
         "web",
-        "web.modules.home.index",
+        "web.modules.home.community",
         &title,
         json!({
             "app_name": app_name,
@@ -69,7 +69,7 @@ pub async fn search(
     saola::render_hybrid_page(
         &request,
         "web",
-        "web.modules.home.search",
+        "web.modules.home.community",
         "Tìm kiếm cộng đồng",
         json!({
             "query": q,

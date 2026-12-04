@@ -1,0 +1,45 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = ''
+)
+@await
+<template>
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Điều khoản dịch vụ — ' + __site['general']['website_name'])
+    @section('meta:description', 'Quy định khi dùng blog và các tính năng cộng đồng trên VN 360plus.')
+    @block('content')
+        <section class="y360-box y360-legal">
+            <div class="y360-box-head"><span>Điều khoản dịch vụ</span></div>
+            <div class="y360-box-body">
+                <p><em>Cập nhật ngày 29/11/2026.</em></p>
+                <p>VN 360plus (vn360plus.com) là nơi viết blog cá nhân và kết bạn, do SaoLabs phát triển. Khi tạo tài khoản hoặc tiếp tục sử dụng, bạn đồng ý với các điều khoản dưới đây.</p>
+                <h2>1. Tài khoản</h2>
+                <p>Bạn cung cấp thông tin đúng, giữ kín mật khẩu và chịu trách nhiệm về hoạt động trên tài khoản của mình. Người dưới 16 tuổi chỉ dùng dịch vụ khi cha mẹ hoặc người giám hộ đồng ý. Tên tài khoản không được mạo danh người khác hay tổ chức khác.</p>
+                <h2>2. Nội dung của bạn</h2>
+                <p>Bài viết, ảnh, bình luận và các nội dung bạn đăng vẫn thuộc về bạn. Bạn cho phép chúng tôi lưu trữ, sao lưu và hiển thị chúng theo chế độ chia sẻ bạn chọn, chỉ để vận hành dịch vụ. Bạn phải có quyền đăng nội dung đó, kể cả nhạc, ảnh và video lấy từ nơi khác.</p>
+                <h2>3. Những điều không được làm</h2>
+                <ul>
+                    <li>Đăng nội dung vi phạm pháp luật Việt Nam, kích động thù ghét, khiêu dâm, lừa đảo hoặc xâm hại trẻ em.</li>
+                    <li>Xúc phạm, quấy rối, đe dọa người khác hoặc công khai thông tin cá nhân của họ khi chưa được phép.</li>
+                    <li>Xâm phạm bản quyền, nhãn hiệu hay quyền khác của bên thứ ba.</li>
+                    <li>Gửi thư rác, phát tán mã độc, dò quét, phá hoại hoặc tự động hóa gây quá tải hệ thống.</li>
+                </ul>
+                <h2>4. Kiểm duyệt và chấm dứt</h2>
+                <p>Chúng tôi có thể ẩn, gỡ nội dung hoặc khóa tài khoản vi phạm. Bạn có thể báo cáo blog vi phạm bằng nút báo cáo trên blog. Bạn có thể ngừng dùng dịch vụ bất cứ lúc nào và yêu cầu xóa tài khoản qua địa chỉ liên hệ bên dưới.</p>
+                <h2>5. Giới hạn trách nhiệm</h2>
+                <p>Dịch vụ được cung cấp miễn phí và theo hiện trạng. Chúng tôi cố gắng giữ hệ thống ổn định nhưng không bảo đảm không gián đoạn hoặc không mất dữ liệu. Hãy tự giữ bản sao nội dung quan trọng; chủ blog có thể xuất dữ liệu blog trong phần thiết kế. Nội dung do thành viên đăng là quan điểm và trách nhiệm của người đăng.</p>
+                <h2>6. Nhãn hiệu của bên khác</h2>
+                <p>VN 360plus được làm để gợi lại thời Yahoo! 360°. Trang không thuộc, không liên kết và không được Yahoo bảo trợ. Tên và nhãn hiệu Yahoo! thuộc về chủ sở hữu của chúng.</p>
+                <h2>7. Thay đổi điều khoản</h2>
+                <p>Điều khoản có thể được cập nhật; ngày cập nhật ghi ở đầu trang. Việc tiếp tục sử dụng sau khi cập nhật nghĩa là bạn chấp nhận bản mới. Điều khoản này áp dụng theo pháp luật Việt Nam. Cách chúng tôi xử lý dữ liệu nêu tại <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a>.</p>
+                <h2>8. Liên hệ</h2>
+                <p #if="__site.contact.support_email !== ''">Email hỗ trợ: <a href="mailto:{{ __site.contact.support_email }}">{{ __site.contact.support_email }}</a></p>
+                <p #elseif="__site.contact.contact_email !== ''">Email: <a href="mailto:{{ __site.contact.contact_email }}">{{ __site.contact.contact_email }}</a></p>
+                <p #else>Liên hệ đơn vị phát triển SaoLabs tại <a href="https://saolabs.org" target="_blank" rel="noopener">saolabs.org</a>.</p>
+            </div>
+        </section>
+    @endblock
+</template>

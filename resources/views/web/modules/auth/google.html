@@ -1,12 +1,43 @@
-{% set csrf_token = csrf_token | default('') %}{% set email = email | default('') %}{% set suggested_username = suggested_username | default('') %}{% set display_name = display_name | default('') %}{% set __P68b520bc = __VIEW_ID__ %}{% set __VIEW_ID__ = __VIEW_ID__ ~ '-b229e4' %}{% set csrfToken = csrf_token %}{% extends (__layout__ ~ 'platform') %}{% block section__meta_title %}{% set __VIEW_ID__ = __P68b520bc %}{{ 'Hoàn tất đăng ký bằng Google' }}{% endblock %}{% block content %}{% set __VIEW_ID__ = __P68b520bc %}<!--s:b:{{ __VIEW_ID__ }}-block-content-s--><div class="{{ __VIEW_ID__ }}-scontent-1 mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-    <h1 class="{{ __VIEW_ID__ }}-scontent-11 text-xl font-semibold text-slate-900">Hoàn tất đăng ký bằng Google</h1>
-    <p class="{{ __VIEW_ID__ }}-scontent-12 mt-1 text-sm text-slate-600">Email: <!--s:o:{{ __VIEW_ID__ }}-scontent-12o1-s-->{{ '' if (email) is none else (email) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-12o1-e--></p>
-    <form class="{{ __VIEW_ID__ }}-scontent-13 mt-4 space-y-4" action="/dang-ky-google" method="POST">
-        <input class="{{ __VIEW_ID__ }}-scontent-131" type="hidden" name="_token"{% set __a = csrf_token %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
-        <label class="{{ __VIEW_ID__ }}-scontent-132 block space-y-1"><span class="{{ __VIEW_ID__ }}-scontent-1321 text-sm font-medium text-slate-700">Tên đăng nhập</span><input class="{{ __VIEW_ID__ }}-scontent-1322 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900" type="text" name="username"{% set __a = suggested_username %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %} required></label>
-        <label class="{{ __VIEW_ID__ }}-scontent-133 block space-y-1"><span class="{{ __VIEW_ID__ }}-scontent-1331 text-sm font-medium text-slate-700">Tên hiển thị</span><input class="{{ __VIEW_ID__ }}-scontent-1332 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900" type="text" name="display_name"{% set __a = display_name %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}></label>
-        <label class="{{ __VIEW_ID__ }}-scontent-134 block space-y-1"><span class="{{ __VIEW_ID__ }}-scontent-1341 text-sm font-medium text-slate-700">Mật khẩu bảo vệ tài khoản</span><input class="{{ __VIEW_ID__ }}-scontent-1342 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900" type="password" name="password" value="" required></label>
-        <button class="{{ __VIEW_ID__ }}-scontent-135 w-full rounded-md bg-purple-700 px-4 py-2 text-sm font-medium text-white hover:bg-purple-800" type="submit">Hoàn tất đăng ký</button>
-    </form>
-</div>
-<!--s:b:{{ __VIEW_ID__ }}-block-content-e-->{% endblock %}
+{% set pageTheme = pageTheme | default('classic') %}{% set authUser = authUser | default({}) %}{% set csrfToken = csrfToken | default('') %}{% set flashNotice = flashNotice | default('') %}{% set formErrors = formErrors | default([]) %}{% set oldName = oldName | default('') %}{% set oldUsername = oldUsername | default('') %}{% set googleEmail = googleEmail | default('') %}{% set __P93922aa1 = __VIEW_ID__ %}{% set __VIEW_ID__ = __VIEW_ID__ ~ '-036645' %}{% set pageTheme = pageTheme %}{% set authUser = authUser %}{% set csrfToken = csrfToken %}{% set flashNotice = flashNotice %}{% extends (__layout__ ~ "y360") %}{% block section__html_lang %}{% set __VIEW_ID__ = __P93922aa1 %}{{ 'vi' }}{% endblock %}{% block section__meta_title %}{% set __VIEW_ID__ = __P93922aa1 %}{{ ('Hoàn tất đăng ký — ' ~ __site['general']['website_name']) }}{% endblock %}{% block content %}{% set __VIEW_ID__ = __P93922aa1 %}<!--s:b:{{ __VIEW_ID__ }}-block-content-s-->        <div class="{{ __VIEW_ID__ }}-scontent-1 y360-community y360-welcome">
+            <div class="{{ __VIEW_ID__ }}-scontent-11">
+                <section class="{{ __VIEW_ID__ }}-scontent-111 y360-box y360-auth">
+                    <div class="{{ __VIEW_ID__ }}-scontent-1111 y360-box-head">
+                        <span class="{{ __VIEW_ID__ }}-scontent-11111">Hoàn tất đăng ký</span>
+                    </div>
+                    <div class="{{ __VIEW_ID__ }}-scontent-1112 y360-box-body">
+                        <!--s:r:{{ __VIEW_ID__ }}-scontent-1112r1-s-->{% if (count(formErrors) > 0) %}<div class="{{ __VIEW_ID__ }}-scontent-1112r1k11 y360-alert y360-alert-error" role="alert">
+                            <!--s:r:{{ __VIEW_ID__ }}-scontent-1112r1k11l1-s-->{% for err in formErrors %}{% set __l1 = loop.index0 %}<div class="{{ __VIEW_ID__ }}-scontent-1112r1k11l11-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-1112r1k11l11o1-{{ __l1 }}-s-->{{ '' if (err) is none else (err) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-1112r1k11l11o1-{{ __l1 }}-e--></div>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-1112r1k11l1-e-->                        </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-1112r1-e-->                        <p class="{{ __VIEW_ID__ }}-scontent-11121">Google đã xác minh <strong class="{{ __VIEW_ID__ }}-scontent-111211"><!--s:o:{{ __VIEW_ID__ }}-scontent-111211o1-s-->{{ '' if (googleEmail) is none else (googleEmail) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-111211o1-e--></strong>. Đặt tên, tên đăng nhập và mật khẩu để tạo blog.</p>
+                        <form class="{{ __VIEW_ID__ }}-scontent-11122" method="post" action="/dang-ky-google">
+                            <input class="{{ __VIEW_ID__ }}-scontent-111221" type="hidden" name="_token"{% set __a = csrfToken %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
+                            <div class="{{ __VIEW_ID__ }}-scontent-111222 y360-field">
+                                <label class="{{ __VIEW_ID__ }}-scontent-1112221" for="reg-name">{{ '' if (trans('y360.auth.name')) is none else (trans('y360.auth.name')) }}</label>
+                                <input class="{{ __VIEW_ID__ }}-scontent-1112222 y360-input" id="reg-name" name="name" type="text"{% set __a = oldName %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %} required maxlength="255" autocomplete="name">
+                            </div>
+                            <div class="{{ __VIEW_ID__ }}-scontent-111223 y360-field">
+                                <label class="{{ __VIEW_ID__ }}-scontent-1112231" for="reg-username">{{ '' if (trans('y360.auth.username')) is none else (trans('y360.auth.username')) }}</label>
+                                <input class="{{ __VIEW_ID__ }}-scontent-1112232 y360-input" id="reg-username" name="username" type="text"{% set __a = oldUsername %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %} required minlength="3" maxlength="30" autocomplete="username">
+                                <small class="{{ __VIEW_ID__ }}-scontent-1112233" style="color:var(--y360-muted);">{{ '' if (trans('y360.auth.username_hint')) is none else (trans('y360.auth.username_hint')) }}</small>
+                            </div>
+                            <div class="{{ __VIEW_ID__ }}-scontent-111224 y360-field">
+                                <label class="{{ __VIEW_ID__ }}-scontent-1112241" for="reg-password">{{ '' if (trans('y360.auth.password')) is none else (trans('y360.auth.password')) }}</label>
+                                <input class="{{ __VIEW_ID__ }}-scontent-1112242 y360-input" id="reg-password" name="password" type="password" required minlength="8" maxlength="255" autocomplete="new-password">
+                            </div>
+                            <div class="{{ __VIEW_ID__ }}-scontent-111225 y360-field">
+                                <label class="{{ __VIEW_ID__ }}-scontent-1112251" for="reg-password-confirm">{{ '' if (trans('y360.auth.password_confirmation')) is none else (trans('y360.auth.password_confirmation')) }}</label>
+                                <input class="{{ __VIEW_ID__ }}-scontent-1112252 y360-input" id="reg-password-confirm" name="password_confirmation" type="password" required minlength="8" maxlength="255" autocomplete="new-password">
+                            </div>
+                            <div class="{{ __VIEW_ID__ }}-scontent-111226 y360-auth-actions">
+                                <button class="{{ __VIEW_ID__ }}-scontent-1112261 y360-btn" type="submit">{{ '' if (trans('y360.auth.submit_register')) is none else (trans('y360.auth.submit_register')) }}</button>
+                                <span class="{{ __VIEW_ID__ }}-scontent-1112262">{{ '' if (trans('y360.auth.has_account')) is none else (trans('y360.auth.has_account')) }} <a class="{{ __VIEW_ID__ }}-scontent-11122621" href="/dang-nhap">{{ '' if (trans('y360.nav.login')) is none else (trans('y360.nav.login')) }}</a></span>
+                            </div>
+                        </form>
+                        <p class="{{ __VIEW_ID__ }}-scontent-11123 y360-agree">Khi tạo tài khoản, bạn đồng ý với <a class="{{ __VIEW_ID__ }}-scontent-111231" href="/dieu-khoan">Điều khoản dịch vụ</a> và <a class="{{ __VIEW_ID__ }}-scontent-111232" href="/chinh-sach-bao-mat">Chính sách bảo mật</a>.</p>
+                    </div>
+                </section>
+            </div>
+            <aside class="{{ __VIEW_ID__ }}-scontent-12">
+                <!--s:c:{{ __VIEW_ID__ }}-scontent-12c1-s-->{% with showLogin=true, __VIEW_ID__=__VIEW_ID__ ~ '-scontent-12c1' %}{% include (__base__ ~ 'components.auth-aside') %}{% endwith %}<!--s:c:{{ __VIEW_ID__ }}-scontent-12c1-e-->            </aside>
+        </div>
+    <!--s:b:{{ __VIEW_ID__ }}-block-content-e-->{% endblock %}

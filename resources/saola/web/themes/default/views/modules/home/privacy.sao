@@ -1,0 +1,48 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = ''
+)
+@await
+<template>
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Chính sách bảo mật — ' + __site['general']['website_name'])
+    @section('meta:description', 'VN 360plus thu thập dữ liệu gì, dùng ra sao và quyền của bạn.')
+    @block('content')
+        <section class="y360-box y360-legal">
+            <div class="y360-box-head"><span>Chính sách bảo mật</span></div>
+            <div class="y360-box-body">
+                <p><em>Cập nhật ngày 29/11/2026.</em></p>
+                <p>Chính sách này cho biết VN 360plus (vn360plus.com), do SaoLabs phát triển, xử lý dữ liệu cá nhân của bạn như thế nào.</p>
+                <h2>1. Dữ liệu chúng tôi lưu</h2>
+                <ul>
+                    <li>Thông tin tài khoản: tên, tên tài khoản, email và mật khẩu đã băm (chúng tôi không lưu mật khẩu dạng đọc được).</li>
+                    <li>Hồ sơ bạn tự điền: ảnh đại diện, giới thiệu, nơi ở, ngày sinh, giới tính và các mục tương tự.</li>
+                    <li>Nội dung bạn tạo: bài viết, ảnh, Blast, bình luận, lưu bút, tin nhắn trò chuyện, danh sách bạn bè, nhóm và đánh giá. Tin nhắn trò chuyện được lưu trên máy chủ và không mã hóa đầu cuối.</li>
+                    <li>Dữ liệu kỹ thuật: địa chỉ IP, loại trình duyệt, phiên đăng nhập, thời điểm hoạt động và nhật ký lỗi.</li>
+                    <li>Lượt ghé thăm: chủ blog có thể thấy thành viên nào đã ghé trang của họ; khách chưa đăng nhập chỉ được đếm.</li>
+                </ul>
+                <h2>2. Đăng nhập bằng Google</h2>
+                <p>Nếu bạn chọn đăng nhập bằng Google, chúng tôi chỉ nhận mã định danh tài khoản Google, địa chỉ email, trạng thái xác minh email, tên và thông tin hồ sơ cơ bản mà Google gửi kèm. Chúng tôi dùng email, tên và mã định danh để tạo hoặc nhận ra tài khoản của bạn; không đọc thư, danh bạ hay tệp của bạn, và không nhận mật khẩu Google. Dữ liệu này không được bán, không dùng cho quảng cáo và không chuyển cho bên khác, trừ khi pháp luật yêu cầu. Bạn có thể thu hồi quyền truy cập trong phần quản lý tài khoản Google.</p>
+                <h2>3. Mục đích sử dụng</h2>
+                <p>Dữ liệu được dùng để vận hành blog và các tính năng cộng đồng, giữ bạn đăng nhập, gửi thư đặt lại mật khẩu, chống lạm dụng, sửa lỗi và đáp ứng yêu cầu hợp pháp của cơ quan có thẩm quyền.</p>
+                <h2>4. Ai xem được dữ liệu của bạn</h2>
+                <p>Nội dung công khai ai cũng xem được, kể cả công cụ tìm kiếm. Nội dung giới hạn chỉ hiện theo chế độ chia sẻ bạn chọn. Quản trị viên có thể truy cập dữ liệu khi cần vận hành hoặc xử lý vi phạm. Chúng tôi không bán dữ liệu cá nhân. Video, nhạc hoặc ảnh nhúng từ dịch vụ khác (ví dụ YouTube) do dịch vụ đó cung cấp và có thể ghi nhận thông tin truy cập theo chính sách riêng của họ.</p>
+                <h2>5. Cookie</h2>
+                <p>Trang dùng cookie cần thiết cho phiên đăng nhập, chống giả mạo yêu cầu và tùy chọn ghi nhớ đăng nhập. Trình duyệt cũng có thể lưu vài tùy chọn hiển thị trên máy của bạn.</p>
+                <h2>6. Lưu trữ và bảo vệ</h2>
+                <p>Kết nối tới trang được mã hóa bằng HTTPS và chúng tôi có lưu bản sao dự phòng dữ liệu. Dữ liệu được giữ trong thời gian tài khoản còn hoạt động; sau khi xóa, bản sao lưu cũ có thể còn giữ thêm một thời gian trước khi bị ghi đè. Không hệ thống nào an toàn tuyệt đối.</p>
+                <h2>7. Quyền của bạn</h2>
+                <p>Bạn có thể xem và sửa hồ sơ trong Thông tin tài khoản, xóa nội dung mình đăng, xuất dữ liệu blog, và yêu cầu cung cấp, đính chính, hạn chế xử lý hoặc xóa dữ liệu cùng tài khoản theo pháp luật Việt Nam về bảo vệ dữ liệu cá nhân. Gửi yêu cầu qua địa chỉ liên hệ bên dưới.</p>
+                <h2>8. Thay đổi chính sách</h2>
+                <p>Khi chính sách thay đổi, chúng tôi cập nhật trang này và ngày ghi ở đầu trang. Xem thêm <a href="/dieu-khoan">Điều khoản dịch vụ</a>.</p>
+                <h2>9. Liên hệ</h2>
+                <p #if="__site.contact.support_email !== ''">Email hỗ trợ: <a href="mailto:{{ __site.contact.support_email }}">{{ __site.contact.support_email }}</a></p>
+                <p #elseif="__site.contact.contact_email !== ''">Email: <a href="mailto:{{ __site.contact.contact_email }}">{{ __site.contact.contact_email }}</a></p>
+                <p #else>Liên hệ đơn vị phát triển SaoLabs tại <a href="https://saolabs.org" target="_blank" rel="noopener">saolabs.org</a>.</p>
+            </div>
+        </section>
+    @endblock
+</template>

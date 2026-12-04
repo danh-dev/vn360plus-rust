@@ -1,0 +1,1916 @@
+{
+    "y360": {
+        "app_name": "VN 360plus",
+        "tagline": "Không gian blog cá nhân & kết nối bạn bè hoài niệm Web 2.0",
+        "nav": {
+            "home": "Trang chính",
+            "my_360": "Trang 360 của tôi",
+            "blog": "Quản lý bài",
+            "friends": "Bạn bè Blog",
+            "write": "Viết blog",
+            "settings": "Tùy chọn",
+            "blog_settings": "Thiết kế",
+            "login": "Đăng nhập",
+            "register": "Đăng ký",
+            "logout": "Đăng xuất"
+        },
+        "footer": {
+            "research": "Nghiên cứu 360° & 360° Plus"
+        },
+        "home": {
+            "title": "VN 360plus — Ngôi nhà blog cá nhân thời hoàng kim",
+            "description": "Tạo trang 360 cá nhân, viết nhật ký blog, chia sẻ Blast, kết bạn và lưu giữ kỷ niệm.",
+            "hero_title": "Chào mừng trở lại ngôi nhà VN 360plus!",
+            "hero_subtitle": "Viết blog dài kỳ, cập nhật dòng trạng thái Blast, tùy biến giao diện 2 cột cổ điển và đón bạn bè ghé thăm trang nhà.",
+            "cta_register": "Tạo trang 360 miễn phí",
+            "cta_login": "Đăng nhập ngay",
+            "latest_public_posts": "Bài viết công khai mới nhất",
+            "no_posts": "Chưa có bài viết công khai nào.",
+            "dashboard_title": "Bảng tin Bạn bè",
+            "community_title": "Cộng đồng Blog",
+            "feed_heading": "Cập nhật mới từ bạn bè",
+            "feed_empty": "Bạn bè chưa có hoạt động mới. Hãy kết nối thêm bạn bè hoặc đăng bài đầu tiên!",
+            "pending_requests": "Lời mời kết bạn đang chờ",
+            "no_pending": "Không có lời mời kết bạn nào."
+        },
+        "auth": {
+            "login_title": "Đăng nhập",
+            "register_title": "Đăng ký tài khoản",
+            "username": "Tên tài khoản (username)",
+            "username_hint": "3–30 ký tự chữ thường a-z, số 0-9, dấu chấm (.) hoặc gạch dưới (_).",
+            "name": "Họ và tên",
+            "email": "Email",
+            "password": "Mật khẩu",
+            "password_confirmation": "Nhập lại mật khẩu",
+            "login_label": "Email hoặc Username",
+            "remember": "Ghi nhớ đăng nhập",
+            "submit_login": "Đăng nhập",
+            "submit_register": "Tạo tài khoản 360",
+            "invalid_credentials": "Thông tin đăng nhập không đúng.",
+            "throttled": "Bạn thử đăng nhập quá nhiều lần. Vui lòng thử lại sau ít phút.",
+            "no_account": "Chưa có trang 360?",
+            "has_account": "Đã có tài khoản?"
+        },
+        "blast": {
+            "heading": "Blast của bạn",
+            "placeholder": "Bạn đang nghĩ gì ngay lúc này? (tối đa 150 ký tự)",
+            "link_placeholder": "Liên kết kèm theo (không bắt buộc, https://...)",
+            "mood_label": "Sắc thái Blast",
+            "submit": "Đăng Blast",
+            "updated": "Đã cập nhật Blast mới!"
+        },
+        "profile": {
+            "about_me": "Giới thiệu bản thân",
+            "location": "Nơi ở",
+            "birthday": "Ngày sinh",
+            "gender": "Giới tính",
+            "friends": "Bạn bè Blog",
+            "visitors": "Khách ghé thăm gần đây",
+            "lists": "Sở thích (Lists)",
+            "recent_posts": "Bài viết blog mới nhất",
+            "view_all_posts": "Xem tất cả bài viết →",
+            "rss_feed": "RSS Feed",
+            "add_friend": "Kết bạn",
+            "request_sent": "Đã gửi lời mời kết bạn",
+            "accept_friend": "Chấp nhận kết bạn",
+            "unfriend": "Hủy kết bạn",
+            "cancel_request": "Hủy lời mời",
+            "already_friends": "Đã là bạn bè",
+            "plus_badge": "360 Plus",
+            "no_visitors": "Chưa có khách ghé thăm.",
+            "no_friends": "Chưa có bạn bè nào.",
+            "no_lists": "Chưa cập nhật danh sách sở thích.",
+            "no_posts": "Chưa có bài viết nào hiển thị với bạn.",
+            "settings_title": "Cài đặt trang 360",
+            "save_settings": "Lưu cài đặt",
+            "settings_saved": "Đã lưu cài đặt trang 360!",
+            "theme_label": "Giao diện (Theme)",
+            "avatar_label": "Ảnh đại diện (tối đa 5 MB, GIF 2 MB)",
+            "header_image_label": "Ảnh bìa đầu trang Blog (tối đa 5 MB, GIF 2 MB)"
+        },
+        "blog_settings": {
+            "title": "Cài đặt trang Blog cá nhân",
+            "tab_profile": "Hồ sơ cá nhân",
+            "tab_blog": "Cài đặt trang Blog",
+            "view_my_blog": "Xem trang Blog của tôi →",
+            "view_my_360": "Xem trang 360° →",
+            "saved": "Đã lưu cài đặt trang Blog của bạn!",
+            "save_btn": "Lưu cài đặt Blog",
+            "identity_section": "Thông tin & Nhận diện Blog",
+            "blog_title_label": "Tên trang Blog",
+            "blog_title_placeholder": "Ví dụ: Góc nhỏ Sài Gòn 360°",
+            "blog_desc_label": "Mô tả ngắn dưới tiêu đề Blog",
+            "blog_signature_label": "Chữ ký cuối mỗi bài viết",
+            "remove_header": "Xóa ảnh bìa hiện tại",
+            "appearance_section": "Giao diện, Bố cục & Phông chữ",
+            "layout_label": "Bố cục trang (Layout)",
+            "font_label": "Phông chữ Blog",
+            "pattern_label": "Họa tiết nền (Background Pattern)",
+            "plus_toggle": "Kích hoạt chế độ Yahoo! 360° Plus (mở khóa theme Hoàng Hôn & Biển Xanh)",
+            "modules_section": "Các khối (Modules) hiển thị trên trang 360 & Blog",
+            "show_blast": "Hiển thị Blast (Dòng trạng thái nhanh)",
+            "show_about": "Hiển thị Giới thiệu bản thân (About Me)",
+            "show_friends": "Hiển thị lưới Bạn bè",
+            "show_visitors": "Hiển thị Khách ghé thăm gần đây",
+            "show_lists": "Hiển thị Sở thích (Lists)",
+            "show_tags": "Hiển thị Mây thẻ (Tag Cloud) trên trang Blog",
+            "show_custom_box": "Bật hộp nội dung tự chọn (Góc chủ nhà)",
+            "custom_box_title": "Tiêu đề hộp tự chọn",
+            "custom_box_content": "Nội dung hộp tự chọn (ghi chú, câu trích dẫn, thông báo)",
+            "music_title": "Bài hát yêu thích / Đang nghe (Now Playing)",
+            "music_url": "Liên kết nghe nhạc (URL)",
+            "defaults_section": "Tùy chọn Đăng bài mặc định",
+            "posts_per_page": "Số bài viết mỗi trang",
+            "default_visibility": "Quyền xem mặc định khi tạo bài mới",
+            "default_allow_comments": "Mặc định cho phép bình luận trên bài mới"
+        },
+        "blog": {
+            "blog_of": "Blog của :name",
+            "write_title": "Viết bài mới",
+            "edit_title": "Chỉnh sửa bài viết",
+            "title_label": "Tiêu đề bài viết",
+            "content_label": "Nội dung bài viết",
+            "visibility_label": "Quyền xem",
+            "visibility_public": "Công khai (Mọi người)",
+            "visibility_friends": "Chỉ bạn bè",
+            "visibility_family": "Chỉ gia đình",
+            "visibility_close": "Chỉ bạn thân",
+            "visibility_private": "Riêng tư (Chỉ mình tôi)",
+            "mood_label": "Tâm trạng",
+            "tags_label": "Thẻ (cách nhau bằng dấu phẩy)",
+            "allow_comments": "Cho phép bình luận",
+            "publish": "Đăng bài viết",
+            "update": "Cập nhật bài viết",
+            "delete": "Xóa bài viết",
+            "edit": "Sửa bài",
+            "comments_heading": "Bình luận",
+            "comment_placeholder": "Viết bình luận của bạn...",
+            "comment_submit": "Gửi bình luận",
+            "comment_disabled": "Chủ blog đã tắt bình luận cho bài viết này.",
+            "comment_login": "Vui lòng đăng nhập để bình luận.",
+            "filter_tag": "Đang lọc theo thẻ:",
+            "clear_filter": "Xem tất cả",
+            "views": "lượt xem",
+            "saved": "Đã đăng bài viết!",
+            "updated": "Đã cập nhật bài viết!",
+            "deleted": "Đã xóa bài viết."
+        },
+        "friends": {
+            "title": "Quản lý bạn bè",
+            "incoming": "Lời mời kết bạn nhận được",
+            "outgoing": "Lời mời đã gửi",
+            "my_friends": "Danh sách bạn bè",
+            "accept": "Chấp nhận",
+            "decline": "Từ chối",
+            "cancel": "Thu hồi",
+            "unfriend": "Hủy kết bạn"
+        },
+        "portal": {
+            "studio_title": "Thiết lập giao diện",
+            "tab_identity": "Tên và địa chỉ",
+            "tab_layout": "Bố trí trang",
+            "tab_theme": "Đổi theme",
+            "tab_css": "CSS tự tạo",
+            "tab_audio": "Nhạc nền, thư mục",
+            "tab_export": "Sao lưu",
+            "edit_layout": "Bố trí",
+            "exit_layout": "Thoát Bố trí",
+            "save_layout": "Lưu bố cục",
+            "undo_layout": "Hoàn tác bố cục",
+            "layout_saved": "Đã lưu bố cục và làm mới cache trang Blog!",
+            "layout_undone": "Đã khôi phục bố cục trước đó!",
+            "theme_saved": "Đã lưu giao diện và làm sạch Custom CSS!",
+            "custom_module_added": "Đã thêm module tự thiết kế mới!",
+            "custom_module_updated": "Đã cập nhật module thành công!",
+            "custom_module_deleted": "Đã xóa module tự thiết kế!",
+            "custom_module_limit": "Mỗi blog chỉ được tạo tối đa :max module tự thiết kế.",
+            "slug_label": "Đường dẫn blog cá nhân (/...)",
+            "nav_home": "Trang chủ Blog",
+            "nav_entries": "Bài viết",
+            "nav_guestbook": "Sổ lưu bút",
+            "nav_profile": "Hồ sơ 360°",
+            "add_favorite": "Yêu thích Blog này",
+            "remove_favorite": "Đã yêu thích ★",
+            "favorite_added": "Đã thêm vào danh sách Blog yêu thích!",
+            "favorite_removed": "Đã bỏ khỏi danh sách Blog yêu thích.",
+            "report_blog": "Báo cáo vi phạm",
+            "report_sent": "Đã gửi báo cáo vi phạm tới quản trị nền tảng.",
+            "hide_title_label": "Ẩn thanh tiêu đề (dùng cho Banner Top/Bottom)",
+            "highlighted_badge": "Bài viết nổi bật",
+            "highlight_checkbox": "Đánh dấu là Bài viết nổi bật (Highlight this blog entry)",
+            "folder_label": "Thư mục phân loại",
+            "no_folder": "-- Không xếp thư mục --",
+            "folder_created": "Đã tạo thư mục mới!",
+            "folder_deleted": "Đã xóa thư mục.",
+            "audio_saved": "Đã cập nhật trình phát nhạc nền!",
+            "guestbook_title": "Sổ lưu bút (Guestbook)",
+            "guestbook_placeholder": "Viết đôi dòng lưu bút ghé thăm trang nhà...",
+            "guestbook_submit": "Ký lưu bút",
+            "guestbook_saved": "Đã ký Sổ lưu bút!",
+            "guestbook_deleted": "Đã xóa dòng lưu bút.",
+            "export_heading": "Sao lưu toàn bộ blog",
+            "export_desc": "Tải về một tệp ZIP gồm toàn bộ bài viết, bố trí trang, giao diện, thư mục và sổ lưu bút.",
+            "export_btn": "Tải gói sao lưu .ZIP",
+            "online_now": "Đang trực tuyến",
+            "pageviews": "Lượt ghé trang"
+        }
+    },
+    "site": {
+        "meta": {
+            "home": {
+                "title": "Saola — Nền tảng Web SPA Hiện đại trên Laravel",
+                "description": "Saola là hệ sinh thái web SPA đời mới dựa trên Laravel làm backend, kiến trúc đa ngữ cảnh, SSR và CSR đồng bộ.",
+                "keywords": "Laravel, SPA, PHP, JavaScript, Framework, Reactive, Saola, SSR"
+            },
+            "about": {
+                "title": "Về Saola — Nền tảng Web SPA Hiện đại trên Laravel",
+                "description": "Khám phá triết lý và sứ mệnh của Saola: Nền tảng web SPA một nguồn duy nhất (Single-Source) trên Laravel, không còn sự đánh đổi giữa SSR và CSR.",
+                "keywords": "saola, gioi thieu saola, laravel spa, ssr, single-source component, kien truc saola"
+            },
+            "contact": {
+                "title": "Liên hệ — Saola Ecosystem",
+                "description": "Liên hệ với đội ngũ phát triển Saola để trao đổi về giải pháp kiến trúc, tư vấn tích hợp SPA trên Laravel hoặc đóng góp ý kiến.",
+                "keywords": "lien he saola, contact saola, tu van kien truc laravel, ho tro saola"
+            },
+            "privacy": {
+                "title": "Chính sách Quyền riêng tư — Saola Ecosystem",
+                "description": "Chính sách quyền riêng tư minh bạch của Saola: Thu thập thông tin, mục đích sử dụng và quyền kiểm soát dữ liệu người dùng.",
+                "keywords": "chinh sach quyen rieng tu, privacy policy, saola privacy, bao mat thong tin"
+            },
+            "terms": {
+                "title": "Điều khoản Sử dụng — Saola Ecosystem",
+                "description": "Điều khoản sử dụng và quy định trải nghiệm nguyên mẫu của Saola: Phạm vi bản thử nghiệm, bảo mật dữ liệu và quyền sở hữu.",
+                "keywords": "dieu khoan su dung, terms of service, saola terms, quy dinh su dung"
+            }
+        },
+        "navigation": {
+            "docs": "Tài liệu",
+            "examples": "Ví dụ thực tế",
+            "about": "Dự án",
+            "contact": "Liên hệ",
+            "getting_started": "Bắt đầu",
+            "language": "Tiếng Việt",
+            "todo_workspace": "Todo workspace",
+            "roster_sync": "Roster sync"
+        },
+        "layout": {
+            "accessibility": {
+                "skip": "Chuyển đến nội dung chính",
+                "navigation": "Điều hướng chính",
+                "open_menu": "Mở menu",
+                "mobile_nav": "Điều hướng di động",
+                "home": "Trang chủ Saola",
+                "close": "Đóng"
+            },
+            "header": {
+                "tagline": "Hệ sinh thái web SPA đời mới trên nền Laravel",
+                "cta": "Bắt đầu"
+            },
+            "footer": {
+                "description": "Kiến trúc multi-context modular trên Laravel: module tự khai báo route, context tách middleware và bundle, view sinh cả Blade lẫn JavaScript.",
+                "sections": {
+                    "docs": "TÀI LIỆU",
+                    "practice": "THỰC HÀNH",
+                    "legal": "PHÁP LÝ"
+                },
+                "links": {
+                    "table_of_contents": "Mục lục",
+                    "getting_started": "Bắt đầu",
+                    "directives": "Directive",
+                    "limitations": "Giới hạn đã biết",
+                    "components": "Thư viện component",
+                    "examples": "Ví dụ thực tế",
+                    "roster": "Roster sync",
+                    "about": "Về Saola",
+                    "privacy": "Privacy",
+                    "terms": "Terms"
+                },
+                "copyright": "© 2026 Saola",
+                "back_to_top": "Lên đầu trang"
+            }
+        },
+        "home": {
+            "hero": {
+                "punch_one": "Một",
+                "punch_one_sub": " lõi Laravel.",
+                "punch_none": "Không",
+                "punch_none_sub": " tách rời frontend.",
+                "punch_two": "Hai",
+                "punch_two_sub": " đầu ra liền mạch.",
+                "lead": "Không phải một giải pháp chắp vá, Saola là hệ sinh thái toàn diện nâng tầm kiến trúc Laravel. Phân tách logic rành mạch với hệ thống Module và Context độc lập. Hợp nhất trải nghiệm hiển thị bằng một trình biên dịch đột phá — nơi chỉ một file .sao duy nhất tự động kiến tạo cả HTML chuẩn SEO lẫn ứng dụng SPA mượt mà. Tất cả nằm trong một luồng chảy xuyên suốt.",
+                "cta_get_started": "Bắt đầu trong 4 bước",
+                "cta_learn_more": "Tìm hiểu thêm",
+                "source_tag": "NGUỒN",
+                "server_tag": "SERVER",
+                "server_desc": "HTML đầy đủ ở lần tải đầu",
+                "client_tag": "CLIENT",
+                "client_desc": "Claim lại đúng DOM đó",
+                "strip_contexts": "context: web · admin · api · mobile",
+                "strip_routes": "file cấu hình route trung tâm cần sửa",
+                "strip_outputs": "đầu ra được biên dịch từ một file .sao",
+                "strip_directives": "directive giữ nguyên cú pháp Blade quen thuộc",
+                "figure_aria": "Một nguồn .sao sinh ra hai đầu ra"
+            },
+            "features": {
+                "kicker": "Một luồng từ request tới DOM",
+                "kicker_highlight": "BỐN LỚP",
+                "title": "Không chỉ là thư viện.",
+                "subtitle": "Là hệ sinh thái có hợp đồng rõ ràng.",
+                "description": "Mỗi lớp giải quyết một bài toán riêng và liên kết với lớp kế tiếp bằng một cấu trúc chặt chẽ (contract), chứ không dựa trên quy ước ngầm định.",
+                "item1": {
+                    "eyebrow": "APPLICATION / 01",
+                    "title": "Module tự khai báo, hệ thống tự tìm",
+                    "link": "Context & module ↗",
+                    "desc": "Mỗi thư mục trong app/Modules/ có ModuleServiceProvider được tự động nhận diện. Việc thêm hoặc lồng ghép module mới hoàn toàn không yêu cầu sửa file cấu hình trung tâm nào."
+                },
+                "item2": {
+                    "eyebrow": "APPLICATION / 02",
+                    "title": "Bốn mặt tiền, bốn bundle",
+                    "link": "Đăng ký context ↗",
+                    "desc": "Môi trường Web, Admin, API và Mobile sở hữu prefix, middleware, permission và bundle JavaScript hoàn toàn tách biệt. Trong khi đó, Model, Policy và Service layer vẫn dùng chung một lõi Laravel duy nhất."
+                },
+                "item3": {
+                    "eyebrow": "CORE / 03",
+                    "title": "Context gắn liền với request",
+                    "link": "Toàn cảnh kiến trúc ↗",
+                    "desc": "Các thành phần route được resolve theo ngữ cảnh (context) của từng request. Thiết kế này đảm bảo các worker sống lâu như Laravel Octane không bao giờ bị rò rỉ state từ request trước sang request sau."
+                },
+                "item4": {
+                    "eyebrow": "COMPILER / 04",
+                    "title": "Một cây AST, hai đầu ra",
+                    "link": "Compiler & AST ↗",
+                    "desc": "Chỉ từ một mã nguồn .sao, trình biên dịch tự động sinh ra mã Blade cho Server và TypeScript cho Client. Cả hai phiên bản đều đồng nhất về cấu trúc và marker, giúp bạn không phải viết tay mã nào hai lần."
+                },
+                "item5": {
+                    "eyebrow": "CLIENT / 05",
+                    "title": "Nhận lại DOM, không dựng lại",
+                    "link": "Vòng đời & marker ↗",
+                    "desc": "Server trả về HTML đầy đủ nội dung ngay từ byte đầu tiên để tối ưu SEO. Sau đó, Runtime phía client sử dụng marker để nhận diện và tiếp quản đúng vùng DOM đó, chỉ cập nhật những phần thay đổi thay vì dựng lại toàn bộ cây."
+                },
+                "item6": {
+                    "eyebrow": "COMPILER / 06",
+                    "title": "Giữ nguyên hình dạng Blade",
+                    "link": "Tham chiếu directive ↗",
+                    "desc": "Với 43 directive kế thừa nguyên vẹn từ Blade, cấu trúc điều khiển luồng của bạn vẫn vô cùng quen thuộc. Bạn chỉ cần làm quen thêm với cách khai báo state và ranh giới giữa giá trị phản ứng (reactive) và giá trị tĩnh."
+                }
+            },
+            "architecture": {
+                "label": "Kiến trúc hệ thống",
+                "title": "Bốn mặt tiền,",
+                "subtitle": "một lõi duy nhất.",
+                "description": "Context là ranh giới thực sự, không chỉ là thư mục. Mỗi context (web, admin, api, mobile) được trang bị prefix, middleware, hệ thống phân quyền, thư mục view và bundle asset riêng. Các module linh hoạt phục vụ cả bốn context mà không lo xung đột route hay resource.",
+                "ctx_web": "Website công khai — SSR đầy đủ rồi hydrate thành SPA.",
+                "ctx_admin": "Khu vực quản trị — tích hợp middleware auth + permission.",
+                "ctx_api": "RESTful JSON tốc độ cao, bỏ qua giai đoạn render view.",
+                "ctx_mobile": "Webview hoặc PWA, chia sẻ chung cơ chế view và state.",
+                "bundle_web": "bundle web",
+                "bundle_admin": "bundle admin",
+                "bundle_none": "không bundle",
+                "bundle_mobile": "bundle mobile",
+                "mobile_prefix": "tuỳ cấu hình",
+                "mod_title": "Module độc lập, tự động nhận diện.",
+                "mod_desc": "Kiến trúc xoay quanh app/Modules/. Mỗi module sở hữu ModuleServiceProvider.php được nạp đệ quy tự động — hỗ trợ module lồng nhau không giới hạn. Route, controller nằm gọn trong module thay vì dồn ứ tại routes/web.php.",
+                "mod_li1": "Thêm module mới không cần đụng đến file cấu hình trung tâm.",
+                "mod_li2": "Sử dụng chung Model, Policy, Service; nhưng tách biệt hoàn toàn Route, Middleware, Bundle.",
+                "mod_li3": "ViewContextService cô lập registry theo từng request — loại bỏ triệt để lỗi rò rỉ state khi chạy trên Laravel Octane.",
+                "mod_link": "Đọc chi tiết về Context & Module"
+            },
+            "how": {
+                "label": "Cơ chế hoạt động",
+                "title": "Một mã nguồn duy nhất,",
+                "subtitle": "đi qua ba trạng thái.",
+                "description": "Không có 'phép thuật' nào bị giấu kín. Bấm qua từng trạng thái để xem chính xác những gì trình biên dịch tạo ra và cách trình duyệt tiếp quản DOM.",
+                "tab1": "Mã bạn viết",
+                "tab2": "Compiler sinh ra",
+                "tab3": "Trang hoạt động",
+                "note_stage1": "State được khai báo gọn gàng ở đầu file. Hàm setter setLikes được sinh tự động từ tên state — không cần store phức tạp, không viết reducer, không cần tạo file riêng.",
+                "live_tag": "Đang chạy trên trang này",
+                "live_explain": "Crawler và người dùng đều nhận được kết quả 12 ngay từ byte đầu tiên. Runtime phía client tìm các marker, kết nối lại (hydrate) đúng element đó và tiếp quản vòng đời — hoàn toàn không gọi appendChild dư thừa, không chớp giật màn hình.",
+                "tabs_aria": "Ba trạng thái của một view",
+                "initial_html_bar": "HTML LẦN ĐẦU TẢI"
+            },
+            "usecase": {
+                "kicker": "Phù hợp và chưa phù hợp",
+                "kicker_highlight": "DÀNH CHO AI",
+                "title": "Bốn kịch bản hoàn hảo",
+                "subtitle": "để chọn Saola.",
+                "description": "Nếu dự án của bạn đã có nền móng vững chắc với Laravel và đang tìm kiếm trải nghiệm frontend mượt mà như SPA nhưng không muốn gánh vác độ phức tạp của một hệ thống tách rời, Saola chính là lựa chọn tối ưu.",
+                "item1_title": "Ứng dụng nội bộ & Admin Panel",
+                "item1_desc": "Bảng dữ liệu phức tạp, form nhiều bước, phân quyền theo vai trò. Cần tốc độ tương tác cao mà không phải xây dựng API và Frontend riêng biệt.",
+                "item2_title": "Sản phẩm cần SEO và tương tác mượt",
+                "item2_desc": "Trang thương mại điện tử, danh mục sản phẩm, blog... Crawler đọc được HTML đầy đủ, trong khi người dùng có trải nghiệm SPA không cần tải lại trang.",
+                "item3_title": "Nhiều nền tảng trên chung một Backend",
+                "item3_desc": "Web public, hệ thống Admin, Webview cho Mobile App chia sẻ chung Model và Logic, nhưng được phân tách an toàn ở tầng Route và View.",
+                "item4_title": "Đội ngũ Laravel muốn nâng cấp lên SPA",
+                "item4_desc": "Giữ nguyên kiến thức về Eloquent, Middleware, Queue. Chỉ cần học thêm cú pháp View mới — không cần vật lộn với quy trình build Frontend tách biệt.",
+                "warn_title": "Chưa phù hợp khi:",
+                "warn_desc": "Dự án yêu cầu hệ sinh thái component UI bên thứ ba đồ sộ có sẵn, hoặc team đã quá quen thuộc với React/Vue cùng các công cụ đi kèm. Trong những trường hợp này, chi phí chuyển đổi sang Saola có thể lớn hơn những lợi ích hệ thống mang lại."
+            },
+            "compare": {
+                "kicker": "Khác biệt so với các lựa chọn quen thuộc",
+                "kicker_highlight": "SO SÁNH",
+                "title": "Cùng một bài toán,",
+                "subtitle": "năm cách giải quyết.",
+                "description": "Bảng so sánh này không nhằm mục đích khẳng định giải pháp nào tốt nhất tuyệt đối. Nó đánh giá sự khác biệt ở hai khía cạnh: kiến trúc hệ thống và cơ chế hiển thị. Saola tập trung giải quyết độ khó ở trình biên dịch nội bộ và mô hình module, để đổi lấy một kiến trúc phân tách rõ ràng và loại bỏ gánh nặng bảo trì hai phiên bản template (server và client).",
+                "th_criteria": "Tiêu chí",
+                "th_saola": "Saola",
+                "th_blade_alpine": "Blade + Alpine",
+                "th_livewire": "Livewire",
+                "th_inertia": "Inertia + Vue/React",
+                "th_spa_rest": "SPA + REST API",
+                "band_arch": "Tầng kiến trúc ứng dụng",
+                "row_org": "Tổ chức code và route",
+                "row_org_saola": "Module tự nạp, route trong module",
+                "row_org_common": "Tự tổ chức, route tập trung",
+                "row_org_spa": "Tự tổ chức ở hai phía",
+                "row_multisite": "Đa mặt tiền, tách bundle",
+                "row_multisite_saola": "Sẵn bốn context",
+                "row_multisite_custom": "Tự dựng",
+                "row_octane": "Context theo request (Octane)",
+                "row_octane_saola": "Registry request-scoped",
+                "row_octane_self": "Tự lo",
+                "row_octane_na": "Không áp dụng",
+                "row_response": "Hình dạng response chung",
+                "row_response_saola": "Một controller trả được cả HTML và JSON",
+                "row_response_custom": "Tự quy ước",
+                "row_response_livewire": "Component phía server",
+                "row_response_inertia": "Props qua adapter",
+                "row_response_api": "Tự quy ước ở tầng API",
+                "band_view": "Tầng view và runtime",
+                "row_ast": "Nguồn sinh HTML và JS",
+                "row_ast_saola": "Cùng một AST",
+                "row_ast_two": "Hai nguồn viết tay",
+                "row_ast_livewire": "Server sinh HTML, JS chỉ vá DOM",
+                "row_ast_spa": "Một nguồn, chỉ ở client",
+                "row_first_load": "HTML của lần tải đầu",
+                "row_first_load_full": "Đầy đủ nội dung",
+                "row_first_load_inertia": "Đầy đủ nếu bật SSR",
+                "row_first_load_empty": "Div rỗng",
+                "row_interaction": "Tương tác sau khi tải",
+                "row_interaction_client": "Chạy tại client, không round-trip",
+                "row_interaction_alpine": "Chạy tại client, phạm vi hẹp",
+                "row_interaction_livewire": "Mỗi tương tác một request",
+                "row_interaction_spa": "Chạy tại client",
+                "row_syntax": "Ngôn ngữ viết view",
+                "row_syntax_saola": "Một cú pháp .sao",
+                "row_syntax_blade_js": "Blade cộng JavaScript rời",
+                "row_syntax_blade_php": "Blade cộng PHP class",
+                "row_syntax_vue_react": "Vue hoặc React, tách khỏi Blade",
+                "row_syntax_js_fw": "Framework JavaScript",
+                "row_api_need": "Cần tầng API riêng",
+                "row_api_optional": "Không bắt buộc",
+                "row_api_no": "Không",
+                "row_api_adapter": "Không, props đi qua adapter",
+                "row_api_required": "Bắt buộc",
+                "row_lifecycle": "Vòng đời view có contract",
+                "row_lifecycle_saola": "Bảy trạng thái, dọn dẹp theo ref-count",
+                "row_lifecycle_none": "Không có",
+                "row_lifecycle_livewire": "Theo component phía server",
+                "row_lifecycle_js": "Theo framework JavaScript",
+                "row_maturity": "Độ chín và cộng đồng",
+                "row_maturity_saola": "Đang xây dựng nền móng",
+                "row_maturity_mature": "Rất chín"
+            },
+            "principle": {
+                "kicker": "Triết lý thiết kế cốt lõi",
+                "kicker_highlight": "DESIGN PRINCIPLE",
+                "line1": "Server là chân lý.",
+                "line2": "Client là sự tiếp nối.",
+                "description": "Phản hồi đầu tiên từ server phải luôn hoàn chỉnh và mang đầy đủ nội dung. JavaScript không tồn tại để \"cứu vãn\" một trang web rỗng; nhiệm vụ của nó là tiếp nhận cấu trúc DOM đã được render và làm cho view đó trở nên sống động.",
+                "action": "Vì sao Saola tồn tại"
+            },
+            "cta": {
+                "kicker": "Không cần tin, cứ mở ra xem",
+                "kicker_highlight": "BẮT ĐẦU",
+                "title": "Tài liệu đầy đủ và component đang chạy thật.",
+                "action_steps": "Bắt đầu trong 4 bước",
+                "action_components": "Xem component"
+            },
+            "faq": {
+                "kicker": "Hỏi đáp nhanh",
+                "kicker_highlight": "FAQ",
+                "title": "Những câu hỏi thường gặp nhất.",
+                "q1": "Saola có thay thế Laravel không?",
+                "a1": "Không. Saola coi Laravel là nền tảng vững chắc. Eloquent, middleware, policy, queue vẫn giữ nguyên. Saola mang đến hai cải tiến: cách tổ chức mã nguồn (module tự động khai báo, context phân tách môi trường) và cơ chế View (một file .sao sinh mã cho cả Server và Client, biến trang web thành SPA sau lần tải đầu tiên).",
+                "q2": "Tôi có phải bỏ các file Blade hiện có không?",
+                "a2": "Không. Khi biên dịch, đầu ra phía server của file .sao chính là một file Blade template, có thể cùng tồn tại với các view cũ. Bạn có thể chuyển đổi dần từng trang mà không cần đập đi xây lại toàn bộ hệ thống.",
+                "q3": "Đã rành Blade thì học Saola mất bao lâu?",
+                "a3": "Cú pháp Saola giữ nguyên hình dạng directive quen thuộc của Blade, nên bạn gần như có thể đọc hiểu ngay lập tức. Điều duy nhất cần nắm thêm là cách khai báo state ở đầu file, các hàm setter tự sinh, và ranh giới giữa giá trị phản ứng (reactive) với giá trị tĩnh."
+            }
+        },
+        "about": {
+            "eyebrow": "Vì sao dự án tồn tại",
+            "eyebrow_tag": "PROJECT / SAOLA",
+            "title": "Web hiện đại không nên đòi hai hệ thống.",
+            "lead": "Saola bắt đầu từ một câu hỏi thực dụng: làm sao giữ độ tin cậy và năng suất của Laravel, nhưng vẫn tạo được trải nghiệm ứng dụng nhanh, liên tục và có lifecycle rõ ràng?",
+            "principles_tag": "01—04 / PRINCIPLES",
+            "p1_title": "Một nguồn là điều kiện, không phải khẩu hiệu",
+            "p1_desc": "Nếu Blade và JavaScript được viết riêng, chúng sẽ lệch nhau. Saola đặt compiler và AST ở giữa để structure, directive, children và marker được sinh từ cùng một view.",
+            "p2_title": "Server phải hoàn thành trách nhiệm trước",
+            "p2_desc": "Phản hồi đầu tiên phải có nội dung, có cấu trúc và hoạt động như một tài liệu web. Hydration nâng cấp nó thành ứng dụng; hydration không che giấu một server response rỗng.",
+            "p3_title": "Lifecycle phải nhìn thấy được",
+            "p3_desc": "Mount, active, pause, resume và destroy là những trạng thái có contract. Event, subscription, async resource và cache phải đi theo owner của chúng.",
+            "p4_title": "Đa nền tảng bắt đầu từ context đúng",
+            "p4_desc": "Web, admin và mobile có thể dùng route map và registry riêng. Context được resolve theo request để worker dài hạn như Octane không làm rò trạng thái giữa người dùng.",
+            "quote": "“Framework đáng tin khi hành vi runtime khớp với cấu trúc mà lập trình viên nhìn thấy trong source.”",
+            "quote_caption": "SAOLA DESIGN PRINCIPLE / 2026",
+            "closing_title": "Xem các nguyên tắc này chạy trên một route thật.",
+            "closing_action": "Mở interactive demo",
+            "projects": {
+                "tag": "PRODUCTION",
+                "eyebrow": "Các dự án đang chạy thật trên Saola",
+                "title": "Từ framework tới sản phẩm thực tế.",
+                "lead": "Những ứng dụng web SPA và nền tảng AI dưới đây được xây dựng trực tiếp trên kiến trúc multi-context, trình biên dịch .sao và runtime của Saola.",
+                "visit": "Truy cập trang web",
+                "gehihi": {
+                    "title": "Gehihi — Hệ thống AI Agent",
+                    "desc": "Nền tảng tạo AI agent không cần lập trình: kết hợp kỹ năng dùng lại, kho tri thức riêng, quy trình nhiều bước và đặt lịch chạy tự động.",
+                    "alt": "Giao diện trình tạo AI Agent của Gehihi"
+                },
+                "lamson": {
+                    "title": "Lam Sơn AI — Không gian làm việc số",
+                    "desc": "Trợ lý AI tích hợp không gian Lamson Work đa ngành (File Lineage, OCR tiếng Việt), bộ văn phòng GenOffice, Lamson Studio và kết nối AI Server riêng.",
+                    "alt": "Giao diện không gian làm việc Lamson Work trên Lam Sơn AI"
+                },
+                "neverseo": {
+                    "title": "NeverSEO — Nền tảng SEO & AI Search",
+                    "desc": "Quy trình làm việc toàn diện cho SEO và tìm kiếm AI: nghiên cứu từ khóa, lập kế hoạch bài viết, tự động xuất bản và theo dõi thứ hạng.",
+                    "alt": "Giao diện bảng điều khiển dự án trên NeverSEO"
+                }
+            }
+        },
+        "contact": {
+            "eyebrow": "01 Contact",
+            "title": "Hãy mang tới cho chúng tôi phần khó nhất.",
+            "lead": "Chia sẻ với chúng tôi nơi ứng dụng Laravel của bạn đang gặp trở ngại với frontend. Form liên hệ này chạy trực tiếp tại client trong bản demo.",
+            "response_window_label": "THỜI GIAN PHẢN HỒI",
+            "response_window_value": "Thường trong vòng 2 ngày làm việc",
+            "based_in_label": "ĐỊA ĐIỂM",
+            "based_in_value": "Hồ Chí Minh · Làm việc từ xa toàn cầu",
+            "name_label": "Họ và tên",
+            "name_placeholder": "Nguyễn Văn An",
+            "email_label": "Email",
+            "email_placeholder": "an@company.com",
+            "topic_label": "Chủ đề trao đổi",
+            "topic_opt_arch": "Đánh giá kiến trúc",
+            "topic_opt_hyd": "Chuyển đổi hydration",
+            "topic_opt_comp": "Tích hợp compiler",
+            "topic_opt_perf": "Kiểm toán hiệu năng",
+            "context_label": "Nội dung chi tiết",
+            "context_placeholder": "Ứng dụng hiện tại đang hoạt động thế nào và gặp khó khăn ở điểm nào?",
+            "submit": "Gửi tin nhắn",
+            "error_name_email": "Vui lòng nhập cả họ tên và địa chỉ email.",
+            "error_context": "Vui lòng cung cấp ít nhất 12 ký tự nội dung.",
+            "success_title": "Tin nhắn đã được chuẩn bị.",
+            "success_desc": "Bản demo dừng lại trước khi gửi request mạng. Trong môi trường thực tế, một API action sẽ tiếp nhận xử lý.",
+            "write_another": "Viết tin nhắn khác"
+        },
+        "privacy": {
+            "eyebrow": "01 Legal / Privacy",
+            "title": "Quyền riêng tư được trình bày rõ ràng.",
+            "updated": "Cập nhật lần cuối: 21 tháng 7, 2026 · Bản chính sách mẫu",
+            "tab_collection": "01 Thu thập thông tin",
+            "tab_use": "02 Mục đích sử dụng",
+            "tab_control": "03 Quyền kiểm soát",
+            "collection_title": "Thông tin chúng tôi thu thập",
+            "collection_p1": "Bản demo này chỉ lưu trữ các mục Todo trong view client đang hoạt động. Các form liên hệ và đăng ký nhận tin không gửi dữ liệu về máy chủ.",
+            "collection_p2": "Trong một ứng dụng thực tế, việc thu thập dữ liệu cần được nêu rõ ngay cạnh tương tác gây ra nó — chứ không giấu trong một bản chính sách dài dòng.",
+            "use_title": "Cách thông tin được sử dụng",
+            "use_p1": "Bản thân Saola không áp đặt công cụ đo lường hay theo dõi. Từng ứng dụng sẽ tự quyết định dịch vụ nào cần sử dụng và có trách nhiệm công bố rõ ràng.",
+            "use_p2": "Quá trình hydration tái sử dụng DOM đã render từ server; nó không đòi hỏi phải nhân bản dữ liệu cá nhân sang một văn bản ẩn thứ hai.",
+            "control_title": "Quyền kiểm soát của bạn",
+            "control_p1": "Người dùng cần có khả năng kiểm tra, sửa đổi và xoá thông tin đã lưu thông qua các công cụ điều khiển trực quan.",
+            "control_p2": "Trong bản demo này, việc rời khỏi route Todo sẽ huỷ instance của trang trừ khi ứng dụng chủ động bật tính năng page caching."
+        },
+        "terms": {
+            "eyebrow": "01 Legal / Terms",
+            "title": "Điều khoản cho một nguyên mẫu thực nghiệm.",
+            "lead": "Trang demo này nhằm giải thích cơ chế hoạt động; đây không phải là một hợp đồng dịch vụ môi trường thương mại.",
+            "item1_title": "Mục đích của trang web này",
+            "item1_desc": "Các trang web tồn tại nhằm thử nghiệm điều hướng route, nested layouts, state phản ứng, scoped styling và quy trình dọn dẹp tài nguyên runtime của Saola.",
+            "item2_title": "Dữ liệu và khả năng lưu trữ",
+            "item2_desc": "Các tương tác cố tình chỉ chạy cục bộ. Tải lại trình duyệt sẽ đặt lại trạng thái tác vụ và form vì không có dịch vụ lưu trữ nào được kết nối.",
+            "item3_title": "Không bảo đảm thương mại",
+            "item3_desc": "Giao diện này là công cụ kiểm thử cho nền tảng đang phát triển và cần được đánh giá dưới góc độ phần mềm đang trong giai đoạn hoàn thiện.",
+            "accept_title": "Tôi hiểu rằng đây là một bản thử nghiệm minh hoạ.",
+            "accept_sub": "Lựa chọn của bạn mang tính phản ứng và lưu cục bộ trong view này.",
+            "continue": "Tiếp tục"
+        },
+        "common": {
+            "organization": {
+                "description": "Hệ sinh thái web SPA đời mới dựa trên Laravel làm backend."
+            },
+            "of": "trên"
+        },
+        "workspace": {
+            "today": "Hôm nay",
+            "quote": "Dành chỗ<br>cho điều quan trọng.",
+            "tasks": "Tác vụ",
+            "roster": "Nhân sự",
+            "back_to_site": "Về trang chủ",
+            "philosophy": "Triết lý",
+            "note": "State nằm cục bộ trong trang. Layout giữ nguyên khi chuyển route."
+        },
+        "docs": {
+            "aria": {
+                "navigation": "Điều hướng tài liệu",
+                "toc": "Mục lục nội dung"
+            },
+            "groups": {
+                "getting_started": "Bắt đầu & Nền tảng",
+                "syntax": "Cú pháp View & Template",
+                "reactivity": "Reactivity & Client Runtime",
+                "backend": "Kiến trúc Backend Laravel",
+                "extend_admin": "Mở Rộng & Quản Trị Hệ Thống",
+                "practice": "Thực Hành & Xem Trực Tiếp",
+                "tooling": "Công cụ & Vận hành"
+            },
+            "links": {
+                "overview": "Tổng quan & Hợp đồng",
+                "getting_started": "Cài đặt & route đầu tiên",
+                "architecture": "Kiến trúc hệ thống 4 tầng",
+                "sao_file": "Cấu trúc file .sao",
+                "directives": "Tham chiếu directive (@)",
+                "tag_directives": "Directive trên thẻ (#)",
+                "system_vars": "Biến hệ thống",
+                "helpers": "Hàm dùng trong biểu thức",
+                "reactivity": "State & Reactivity",
+                "lifecycle": "Vòng đời View & Marker",
+                "runtime": "Runtime & Hydration",
+                "router": "Router & PageCache",
+                "client_services": "Dịch vụ phía client",
+                "context_packages": "Nguồn context, App & theme",
+                "contexts": "Context, module & controller",
+                "services": "Service & tầng nghiệp vụ",
+                "repository": "Repository & truy vấn",
+                "mask": "Mask, model & collection",
+                "validator": "Validator & dữ liệu vào",
+                "response": "Response & thương lượng đầu ra",
+                "core_kit": "Hạ tầng lõi Core Kit",
+                "admin": "Quản trị Admin Panel",
+                "permission": "Phân quyền (saola/permission)",
+                "user_module": "Mô đun User & Phân quyền",
+                "language": "Hệ thống Đa ngôn ngữ (i18n)",
+                "examples": "Tuyển tập ví dụ thực tế",
+                "language_demo": "Trải nghiệm đổi ngôn ngữ",
+                "profile": "Hồ sơ người dùng & Đổi MK",
+                "components": "Thư viện component",
+                "compiler": "Compiler & AST Engine",
+                "build": "Build, CLI & cấu hình",
+                "status": "Giới hạn kỹ thuật & Roadmap"
+            },
+            "toc": {
+                "title": "Trên trang này",
+                "empty": "Chưa có mục lục"
+            },
+            "index": {
+                "meta": {
+                    "title": "Tài liệu Saola - Tổng quan và Bắt đầu",
+                    "description": "Tổng quan toàn diện về tài liệu hệ sinh thái Saola: 4 gói độc lập, hợp đồng Runtime Contract, kiến trúc SPA một nguồn duy nhất trên Laravel.",
+                    "keywords": "tai lieu saola, docs saola, laravel spa docs, kien truc saola, runtime contract, huong dan saola"
+                },
+                "hero": {
+                    "kicker": "TÀI LIỆU",
+                    "title": "Bắt đầu từ đây.",
+                    "desc": "Saola biến một file <code>.sao</code> thành Blade cho lần render đầu và JavaScript cho mọi tương tác sau đó — cùng một AST, cùng marker, cùng state contract. Tài liệu này đi từ bức tranh tổng tới từng contract cụ thể."
+                },
+                "packages": {
+                    "kicker": "Sáu gói, một hệ sinh thái",
+                    "title": "Sáu mảnh ghép, một contract chung.",
+                    "desc": "Hệ sinh thái chia làm sáu gói phát hành độc lập — bốn qua Composer, hai qua npm. Điểm nối giữa chúng không phải là quy ước ngầm mà là một spec viết ra giấy: <code>RUNTIME_CONTRACT</code> mô tả chính xác compiler được phép emit gì và client phải hiểu gì.",
+                    "note": "Vì sao tách các gói: compiler, client, admin và permission có thể phát hành với chu kỳ độc lập, kết nối với nhau qua hợp đồng rõ ràng. Compiler ghi __CONTRACT_VERSION__ vào output, client kiểm tra lúc load view — lệch major thì cảnh báo rõ ràng thay vì lỗi khó lần."
+                },
+                "request": {
+                    "kicker": "Từ URL tới tương tác",
+                    "title": "Một đường đi, hai giai đoạn.",
+                    "desc": "Lần tải đầu là SSR thật: Laravel trả HTML hoàn chỉnh có sẵn nội dung. Runtime phía client không dựng lại DOM đó — nó nhận (claim) DOM có sẵn qua marker rồi gắn state và event lên. Từ lần điều hướng thứ hai trở đi, mọi thứ là CSR."
+                },
+                "toc_section": {
+                    "kicker": "Đi thẳng tới phần bạn cần",
+                    "title": "Tài liệu chia theo lớp.",
+                    "desc": "Bốn nhóm, mỗi nhóm trả lời một loại câu hỏi khác nhau. Nếu bạn mới bắt đầu, đi theo thứ tự; nếu đang tìm một directive cụ thể, nhảy thẳng vào tham chiếu.",
+                    "badge": "MỤC LỤC"
+                },
+                "live": {
+                    "kicker": "Không chỉ đọc sơ đồ",
+                    "title": "Trải nghiệm trực tiếp các trang đang chạy thật.",
+                    "desc": "Mỗi trang dưới đây là một fixture hoặc ứng dụng thực tế đang chạy trên chính repo này. Mở DevTools xem HTML lần đầu để thấy SSR hoàn chỉnh trước khi JavaScript hydrate và kích hoạt trải nghiệm SPA."
+                },
+                "next": {
+                    "label": "Tiếp theo",
+                    "title": "Cài đặt & route đầu tiên",
+                    "button": "Đọc tiếp →"
+                },
+                "package_cards": {
+                    "core": {
+                        "tag": "Composer",
+                        "title": "saola/core",
+                        "desc": "Lõi PHP: <code>System::context()</code> routing, base controller cho web/admin/api, module service provider, Authenticatable model, Repository, và ViewStorageManager — nơi duy nhất sinh marker phía server."
+                    },
+                    "compiler": {
+                        "tag": "Composer",
+                        "title": "saola/compiler",
+                        "desc": "Trình biên dịch <code>.sao</code> viết bằng PHP thuần. Một lần parse ra AST, emit song song Blade cho SSR và JavaScript/TypeScript cho CSR. Hỗ trợ directive trên thẻ kết hợp và CLI <code>saoc</code>."
+                    },
+                    "builder": {
+                        "tag": "npm",
+                        "title": "@saolabs/builder",
+                        "desc": "CLI <code>sao-compile</code>. Đọc <code>sao.config.json</code>, quét view, gọi <code>saola/compiler</code> qua <code>vendor/bin/saoc</code>, ghi output, sinh registry, hỗ trợ đa theme và cắm vào Vite."
+                    },
+                    "client": {
+                        "tag": "npm",
+                        "title": "@saolabs/client",
+                        "desc": "Runtime SPA: Application container, Router, ViewManager, ViewController, hệ element reactive, PageCache, tối ưu <code>X-Saola-Language</code> và bộ service."
+                    },
+                    "admin": {
+                        "tag": "Composer",
+                        "title": "saola/admin",
+                        "desc": "Gói quản trị backoffice SPA: ResourceStore dùng chung, form & table generator, kênh mutation <code>_api</code> (idempotent + optimistic lock), media library, ngôn ngữ và 2 theme Classic/Material."
+                    },
+                    "permission": {
+                        "tag": "Composer",
+                        "title": "saola/permission",
+                        "desc": "Phân quyền RBAC tùy chọn: ma trận route từ <code>Permission</code> enum, cache theo role/subject, middleware <code>saola.permission.route</code> và directive <code>#permission</code> / <code>canRoute()</code>."
+                    }
+                },
+                "steps": {
+                    "s1": {
+                        "title": "Route chọn context và module",
+                        "desc": "Middleware theo context chạy trước, <code>System::context()</code> match route trong phạm vi module đã đăng ký."
+                    },
+                    "s2": {
+                        "title": "Controller trả view response",
+                        "desc": "Core resolve component ứng với route, render Blade và nhúng boot payload (viewId, registry, systemData) cho đúng context."
+                    },
+                    "s3": {
+                        "title": "Blade tạo HTML hoàn chỉnh",
+                        "desc": "Layout, block, include và children đã có nội dung trước khi một dòng JavaScript nào chạy. Mỗi vùng động được bọc bằng comment marker ổn định."
+                    },
+                    "s4": {
+                        "title": "Runtime claim DOM có sẵn",
+                        "desc": "State được commit về đúng giá trị server <em>trước</em> khi render, để factory của <code class=\"directive-token\">if</code> và <code class=\"directive-token\">foreach</code> sinh đúng element claim đúng node."
+                    },
+                    "s5": {
+                        "title": "Router tiếp quản điều hướng",
+                        "desc": "Điều hướng sau đó resolve view chain, diff layout và chỉ mount lại phần thay đổi. Back/forward đọc PageCache thay vì gọi lại API."
+                    }
+                },
+                "toc_cards": {
+                    "getting_started": {
+                        "tag": "Bắt đầu",
+                        "title": "Cài đặt & route đầu tiên →",
+                        "desc": "Bốn bước từ khai báo module tới kiểm tra cả SSR lẫn SPA."
+                    },
+                    "architecture": {
+                        "tag": "Nền tảng",
+                        "title": "Kiến trúc hệ thống →",
+                        "desc": "Bốn lớp và một luồng: application, core, compiler, client."
+                    },
+                    "contexts": {
+                        "tag": "Nền tảng",
+                        "title": "Context, module & controller →",
+                        "desc": "Biên giới giữa web, admin, api; auto-discovery và fluent routing."
+                    },
+                    "compiler": {
+                        "tag": "Nền tảng",
+                        "title": "Compiler & AST →",
+                        "desc": "Một cú pháp, hai output, cơ chế include và children đồng bộ."
+                    },
+                    "sao_file": {
+                        "tag": "Viết view",
+                        "title": "Cấu trúc file .sao →",
+                        "desc": "Bốn phần của một single-file component và hai chế độ cú pháp."
+                    },
+                    "directives": {
+                        "tag": "Viết view",
+                        "title": "Tham chiếu directive →",
+                        "desc": "Bảy nhóm directive, từ khai báo tới quyền và biến ma thuật."
+                    },
+                    "tag_directives": {
+                        "tag": "Viết view",
+                        "title": "Directive trên thẻ (#) →",
+                        "desc": "Cú pháp viết thuộc tính #if, #switch, #foreach, cơ chế hạ AST và quy tắc bất biến."
+                    },
+                    "reactivity": {
+                        "tag": "Viết view",
+                        "title": "State & reactivity →",
+                        "desc": "Setter, batching theo khung hình, computed và element API."
+                    },
+                    "runtime": {
+                        "tag": "Runtime",
+                        "title": "Runtime & hydration →",
+                        "desc": "Claim DOM, reactive update, page cache và dọn tài nguyên."
+                    },
+                    "lifecycle": {
+                        "tag": "Runtime",
+                        "title": "Vòng đời & marker →",
+                        "desc": "Bảy chuyển trạng thái và hợp đồng marker giữa server với client."
+                    },
+                    "router": {
+                        "tag": "Runtime",
+                        "title": "Router & PageCache →",
+                        "desc": "Điều hướng SPA, PageCache theo LRU, Layout diffing và navigation guards."
+                    },
+                    "client_services": {
+                        "tag": "Runtime",
+                        "title": "Dịch vụ phía client →",
+                        "desc": "Hệ sinh thái dịch vụ trên container App: Event bus, Store, Storage, Http."
+                    },
+                    "admin": {
+                        "tag": "Quản trị",
+                        "title": "Quản trị Admin Panel →",
+                        "desc": "Gói saola/admin, ResourceStore dùng chung, 2 theme Classic/Material và kênh mutation _api."
+                    },
+                    "permission": {
+                        "tag": "Bảo mật & RBAC",
+                        "title": "Phân quyền (saola/permission) →",
+                        "desc": "Ma trận quyền theo context + module + thao tác, cache đa worker, #permission và canRoute()."
+                    },
+                    "user_module": {
+                        "tag": "Kiến trúc mô đun",
+                        "title": "Mô đun User & Phân quyền →",
+                        "desc": "Authenticatable model, Repository, Service, 3 ngữ cảnh và kiểm soát quyền UserPolicy."
+                    },
+                    "language": {
+                        "tag": "Quốc tế hóa",
+                        "title": "Hệ thống Đa ngôn ngữ (i18n) →",
+                        "desc": "Mảng seed PHP, DB TextResolver, client trans(), header X-Saola-Language và dirty form guard."
+                    },
+                    "build": {
+                        "tag": "Vận hành",
+                        "title": "Build, CLI & cấu hình →",
+                        "desc": "Hai chặng build, bốn file cấu hình và bộ kiểm thử."
+                    },
+                    "status": {
+                        "tag": "Vận hành",
+                        "title": "Giới hạn đã biết →",
+                        "desc": "Cái gì đang chạy đầy đủ, cái gì còn dở và cách đi vòng."
+                    }
+                },
+                "live_cards": {
+                    "examples": {
+                        "tag": "Tuyển tập",
+                        "title": "Examples Showcase →",
+                        "desc": "Tuyển tập ứng dụng thực tế: Data Grid 3.800 dòng, Kanban kéo thả, Modal CRUD, Realtime Market và SSE Stream."
+                    },
+                    "language_demo": {
+                        "tag": "Đa ngôn ngữ",
+                        "title": "Trải nghiệm Đổi Ngôn Ngữ →",
+                        "desc": "Đổi ngôn ngữ tức thì, nạp từ điển động qua API và kiểm tra dirty-form guard khi đang gõ vào ô nháp."
+                    },
+                    "profile": {
+                        "tag": "Tài khoản",
+                        "title": "Hồ sơ Cá nhân & Đổi Mật khẩu →",
+                        "desc": "Quản lý tài khoản với xác thực mật khẩu hiện tại, giao dịch database nguyên tử và hydrate SSR/CSR mượt mà."
+                    },
+                    "todo": {
+                        "tag": "Layout dùng chung",
+                        "title": "Todo workspace →",
+                        "desc": "State cục bộ của trang trong khi layout giữ nguyên qua mỗi lần đổi route."
+                    },
+                    "roster": {
+                        "tag": "Sửa đồng thời",
+                        "title": "Roster sync →",
+                        "desc": "Poll ba mươi giây, diff giữ reference, và xử lý khi người khác sửa hoặc xoá đúng bản ghi bạn đang mở form."
+                    },
+                    "ping": {
+                        "tag": "Hydration trần",
+                        "title": "Ping fixture →",
+                        "desc": "Fixture nhỏ nhất: state, event, binding và một vòng lặp — đủ để soi marker bằng mắt."
+                    }
+                }
+            }
+        },
+        "lab": {
+            "aria": {
+                "navigation": "Điều hướng trang demo"
+            },
+            "groups": {
+                "real_apps": "Examples / Ứng dụng thật",
+                "syntax_runtime": "Minh họa Cú pháp & Runtime",
+                "related_docs": "Tài liệu liên quan"
+            },
+            "links": {
+                "all": "Tất cả ví dụ thực tế",
+                "board": "Kanban — Kéo thả",
+                "grid": "Bảng dữ liệu 3.800 dòng",
+                "item_editor": "Item Editor & CRUD",
+                "market": "Biểu đồ giá Realtime",
+                "stream": "Luồng sự kiện SSE",
+                "roster": "Roster — Concurrent Sync",
+                "todo": "Todo — State & PageCache",
+                "setup": "Setup typesafe",
+                "declarations": "Khai báo State & Props",
+                "tag_directives": "Directive viết trên thẻ",
+                "foreach": "Danh sách & reconciliation",
+                "lifecycle": "Vòng đời & PageCache",
+                "await": "Nạp dữ liệu bất đồng bộ",
+                "emit": "Sự kiện con → cha",
+                "docs": "Tài liệu Saola ↗",
+                "directives": "Tham chiếu directive",
+                "status": "Giới hạn đã biết"
+            }
+        },
+        "components_page": {
+            "meta": {
+                "title": "Thư viện Component Mẫu - Saola",
+                "description": "Bộ sưu tập component giao diện mẫu trong Saola: Nút bấm, biểu mẫu, thẻ thông tin, danh sách tương tác và các pattern UI phổ biến.",
+                "keywords": "saola components, thu vien component, ui library, button card form, saola design system"
+            },
+            "hero": {
+                "kicker": "THỰC HÀNH",
+                "title": "Thư viện component.",
+                "desc": "Mỗi ví dụ dưới đây đang chạy thật trên chính trang này, kèm đúng đoạn <code>.sao</code> sinh ra nó. Bấm thử bên trái, đọc nguồn bên phải."
+            },
+            "groups": {
+                "g1": {
+                    "title": "State & sự kiện",
+                    "desc": "Khai báo state ở đầu file, mỗi key tự có setter; event gắn thẳng lên thẻ."
+                },
+                "g2": {
+                    "title": "Binding hai chiều",
+                    "desc": "Một directive cho mọi loại input: text, number, select, checkbox, radio."
+                },
+                "g3": {
+                    "title": "Ràng buộc thuộc tính",
+                    "desc": "Class, style và boolean attribute đều đọc thẳng từ state."
+                },
+                "g4": {
+                    "title": "Điều khiển luồng",
+                    "desc": "Mỗi khối là một vùng marker độc lập, chỉ render lại khi state phụ thuộc đổi."
+                },
+                "g5": {
+                    "title": "Component con",
+                    "desc": "Include tạo một view thật với ViewController và vòng đời riêng, không phải partial dán vào."
+                },
+                "g6": {
+                    "title": "Trang mẫu đầy đủ",
+                    "desc": "Ba fixture lớn hơn, mỗi cái tập trung vào một vấn đề thật.",
+                    "card1_tag": "Ví dụ thực tế",
+                    "card1_desc": "Các ứng dụng và kịch bản thực tế: Data Grid, Kanban, Modal CRUD, Realtime, SSE...",
+                    "card2_tag": "Giao diện",
+                    "card2_desc": "State cục bộ của trang trong khi layout giữ nguyên qua mỗi lần đổi route.",
+                    "card3_tag": "Đồng thời",
+                    "card3_desc": "Poll ba mươi giây và xử lý khi người khác sửa hoặc xoá bản ghi bạn đang mở."
+                }
+            },
+            "items": {
+                "counter": {
+                    "title": "Counter",
+                    "desc": "Setter sinh tự động từ tên state.",
+                    "reset": "Reset"
+                },
+                "modifier": {
+                    "title": "Modifier của event",
+                    "desc": "<code>.once</code> chỉ chạy một lần; <code>.self</code> bỏ qua click từ phần tử con.",
+                    "btn_once": "Chỉ chạy 1 lần",
+                    "remaining": "còn lại:",
+                    "box_text": "Bấm vào nền này thì đếm tăng — bấm",
+                    "inner_btn": "nút bên trong",
+                    "box_suffix": "thì không.",
+                    "note_fmt": "nền: :self · nút con: :clicks",
+                    "click_bg": "Bấm vào nền này thì đếm tăng — bấm",
+                    "btn_inside": "nút bên trong",
+                    "click_no": "thì không.",
+                    "note_bg": "nền",
+                    "note_btn": "nút con"
+                },
+                "derived": {
+                    "title": "Biểu thức dẫn xuất",
+                    "desc": "Compiler suy ra vùng này phụ thuộc <code>price</code> và <code>qty</code>, chỉ tính lại khi hai state đó đổi.",
+                    "lbl_price": "Đơn giá",
+                    "lbl_qty": "Số lượng",
+                    "out_total": "Thành tiền:"
+                },
+                "text_input": {
+                    "title": "Text input",
+                    "desc": "Gõ vào ô thì state đổi, đổi state thì ô đổi theo.",
+                    "ph_name": "Nhập tên…",
+                    "btn_reset": "Đặt lại",
+                    "out_hello": "Xin chào,"
+                },
+                "select_check": {
+                    "title": "Select & checkbox",
+                    "desc": "Cùng <code class=\"directive-token\">bind</code>, runtime tự chọn <code>value</code> hay <code>checked</code>.",
+                    "chk_agree": "Đồng ý điều khoản",
+                    "btn_send": "Gửi"
+                },
+                "dyn_class": {
+                    "title": "Class động",
+                    "desc": "Class tĩnh trộn với class có điều kiện; chỉ thuộc tính class được đụng tới, phần còn lại của thẻ giữ nguyên.",
+                    "btn_sm": "Nhỏ",
+                    "btn_md": "Vừa",
+                    "btn_lg": "Lớn",
+                    "out_size": "Cỡ chữ hiện tại:"
+                },
+                "toggle_readonly": {
+                    "title": "Ẩn hiện & readonly",
+                    "desc": "Bật tắt hiển thị bằng class có điều kiện — DOM vẫn nằm nguyên chỗ cũ.",
+                    "chk_hide": "Ẩn khối bên dưới",
+                    "chk_lock": "Khoá ô nhập",
+                    "box_hidden": "Khối này vẫn nằm trong DOM khi bị ẩn.",
+                    "ph_draft": "Ghi chú…",
+                    "btn_toggle": "Bật tắt khối"
+                },
+                "if_else": {
+                    "title": "If / elseif / else",
+                    "desc": "Compiler tự suy ra state nào khiến vùng này render lại.",
+                    "out_ready": "Sẵn sàng — bundle khớp với view registry.",
+                    "out_building": "Đang biên dịch view cho context web…",
+                    "out_error": "Có lỗi khi compile. Xem log của <code>sao-compile</code>."
+                },
+                "switch": {
+                    "title": "Switch",
+                    "desc": "Nhiều nhánh trong một vùng marker duy nhất.",
+                    "out_blade": "Server render HTML hoàn chỉnh cho request đầu.",
+                    "out_client": "Runtime claim DOM rồi tiếp quản điều hướng.",
+                    "out_api": "Chỉ trả JSON, không đụng tới view engine.",
+                    "out_default": "Context api trả JSON, không render view."
+                },
+                "foreach_key": {
+                    "title": "Foreach có @key",
+                    "desc": "Khoá quyết định slot nào được tái dùng khi danh sách đổi.",
+                    "ph_draft": "Thêm mục…",
+                    "btn_add": "Thêm",
+                    "btn_rev": "Đảo thứ tự",
+                    "btn_rot": "Xoay vòng",
+                    "btn_clear": "Xoá hết",
+                    "btn_reset": "Tải lại danh sách",
+                    "empty": "Danh sách trống.",
+                    "btn_delete": "Xoá"
+                },
+                "props_children": {
+                    "title": "Props & children",
+                    "desc": "Prop đổi theo state của trang; nội dung giữa thẻ đi qua slot.",
+                    "btn_toggle_status": "Đổi trạng thái",
+                    "btn_bump_price": "Tăng giá",
+                    "desc_text": "Component nhận props và children.",
+                    "stat_label": "Số lần bấm",
+                    "note": "Đổi counter hoặc select tone ở trên rồi nhìn thẻ này cập nhật."
+                },
+                "sample_pages": {
+                    "p_showcase": "Tuyển tập các mô hình bài toán thực tế: Data Grid 3.800 dòng, Kanban kéo thả, Realtime market, SSE Stream.",
+                    "p_todo": "Danh sách công việc có lọc, tính toán computed và lưu localStorage. Đặc biệt: giữ nguyên trạng thái khi Back/Forward nhờ PageCache.",
+                    "p_roster": "Quản lý nhân sự đồng bộ ngầm qua API định kỳ 30s. Form nháp ở component con không bị mất khi cha refetch ngầm."
+                }
+            },
+            "footer": {
+                "back": "Quay lại",
+                "docs_toc": "Mục lục tài liệu",
+                "open_docs": "Mở tài liệu →"
+            }
+        },
+        "examples_page": {
+            "meta": {
+                "title": "Ví dụ Thực tế (Examples) - Saola Ecosystem",
+                "description": "Tuyển tập các ứng dụng web thực tế xây dựng trên nền tảng Saola: Data Grid 3.800 dòng, Kanban kéo thả, Modal CRUD, Realtime Ticker, Event Stream SSE, Roster Sync và Todo Workspace.",
+                "keywords": "saola examples, vi du thuc te, kanban board, data grid, realtime market, event stream, roster sync, modal crud"
+            },
+            "hero": {
+                "kicker": "ỨNG DỤNG THỰC TẾ · SHOWCASE",
+                "title": "Tuyển tập Ví dụ Ứng dụng Thực tế",
+                "lead": "Không phải là những đoạn code demo cú pháp nhỏ lẻ, các ví dụ dưới đây là những mô hình bài toán thực tế thường gặp khi xây dựng ứng dụng web hiện đại: xử lý dữ liệu lớn, tương tác kéo thả, đồng bộ ngầm đa người dùng, và kết nối thời gian thực — tất cả vận hành trên cùng một kiến trúc <strong>Laravel Backend + Saola SPA Client</strong>."
+            },
+            "items": {
+                "g1": {
+                    "badge": "01 / DỮ LIỆU LỚN & CRUD",
+                    "title": "Quản trị Dữ liệu & Bảng biểu",
+                    "desc": "Giải quyết bài toán hiển thị và thao tác trên khối lượng dữ liệu lớn mà vẫn duy trì tốc độ tức thì."
+                },
+                "c1": {
+                    "tag": "Server-side Filtering & URL Sync",
+                    "title": "Data Grid 3.800 Dòng",
+                    "desc": "Bảng dữ liệu hàng ngàn bản ghi với bộ lọc từ khóa, lọc theo trạng thái và phân trang. SSR render tức thì cho lần tải đầu, các thao tác sau chỉ lấy JSON và cập nhật DOM mượt mà, đồng bộ state lên URL.",
+                    "spec1": "<b>Dữ liệu:</b> 3.800 packages",
+                    "spec2": "<b>Cơ chế:</b> SSR + JSON SPA update",
+                    "btn": "Mở ứng dụng Data Grid →"
+                },
+                "c2": {
+                    "tag": "Modal Popup & Two-way Binding",
+                    "title": "Item Editor & Modal CRUD",
+                    "desc": "Hệ thống quản lý danh bạ với popup modal thêm/sửa, liên kết dữ liệu hai chiều qua <code>@bind</code>, kiểm tra hợp lệ dữ liệu (validation) và cập nhật DOM tức thì với reconciliation <code>@key</code>.",
+                    "spec1": "<b>Thao tác:</b> Thêm, Sửa, Xóa, Đổi thứ tự",
+                    "spec2": "<b>Kỹ thuật:</b> Modal, @bind, @key",
+                    "btn": "Mở Item Editor →"
+                },
+                "g2": {
+                    "badge": "02 / WORKFLOW & INTERACTION",
+                    "title": "Tương tác Phức tạp & Quy trình",
+                    "desc": "Mô hình tương tác trực quan cao độ: kéo thả giữa các danh sách và bộ đệm trạng thái client."
+                },
+                "c3": {
+                    "tag": "Drag & Drop · Cross-list Reconciliation",
+                    "title": "Bảng Kanban Kéo Thả",
+                    "desc": "Bảng quản lý công việc nhiều cột kiểu Jira/Trello. Thẻ công việc di chuyển qua lại giữa các vòng lặp <code>@foreach</code> khác nhau — ca xử lý phức tạp nhất của danh sách có khoá, đồng bộ server ngầm tối ưu.",
+                    "spec1": "<b>Tương tác:</b> Kéo thả native HTML5",
+                    "spec2": "<b>Xử lý:</b> Optimistic UI + Server Commit",
+                    "btn": "Mở Bảng Kanban →"
+                },
+                "c4": {
+                    "tag": "Client State & PageCache LRU",
+                    "title": "Todo Workspace",
+                    "desc": "Ứng dụng quản lý tác vụ với lọc hoàn thành, tính toán computed và lưu trữ. Đặc biệt: bảo toàn 100% form và dữ liệu khi người dùng điều hướng sang trang khác rồi bấm Back/Forward nhờ bộ đệm PageCache.",
+                    "spec1": "<b>Trạng thái:</b> State cục bộ ở instance",
+                    "spec2": "<b>Độ bền:</b> PageCache LRU không reload",
+                    "btn": "Mở Todo Workspace →"
+                },
+                "g3": {
+                    "badge": "03 / REALTIME & STREAMING",
+                    "title": "Thời Gian Thực & Luồng Dữ Liệu",
+                    "desc": "Giao tiếp liên tục hai chiều với máy chủ, cập nhật dữ liệu tài chính và sự kiện từng giây."
+                },
+                "c5": {
+                    "tag": "Live Ticker & Order Book",
+                    "title": "Bảng Giá & Biểu Đồ Realtime",
+                    "desc": "Bảng theo dõi thị trường tài chính với biểu đồ nến thời gian thực, sổ lệnh Order Book biến động từng mili-giây, tính toán chênh lệch giá và khớp lệnh tức thì.",
+                    "spec1": "<b>Giao diện:</b> Biểu đồ Canvas + Sổ lệnh",
+                    "spec2": "<b>Tần suất:</b> Cập nhật liên tục theo tick",
+                    "btn": "Mở Thị Trường Realtime →"
+                },
+                "c6": {
+                    "tag": "Server-Sent Events (SSE)",
+                    "title": "Luồng Sự Kiện SSE Stream",
+                    "desc": "Nhận luồng tin tức liên tục từ server bằng <code>text/event-stream</code>. Tự động kết nối lại khi mất mạng, backlog SSR được render sẵn giúp trang có nội dung ngay cả khi chưa kết nối.",
+                    "spec1": "<b>Giao thức:</b> HTTP SSE EventStream",
+                    "spec2": "<b>Đặc tính:</b> Auto-reconnect & Timeline Feed",
+                    "btn": "Mở Luồng Sự Kiện SSE →"
+                },
+                "g4": {
+                    "badge": "04 / CONCURRENCY & EVENTS",
+                    "title": "Đồng Bộ Đa Người Dùng & Sự Kiện",
+                    "desc": "Giải quyết bài toán nhiều người cùng chỉnh sửa dữ liệu và kiến trúc giao tiếp phân tầng."
+                },
+                "c7": {
+                    "tag": "Concurrent Editing · Conflict Lock",
+                    "title": "Roster Concurrent Sync",
+                    "desc": "Quản lý nhân sự đồng bộ ngầm qua API định kỳ 30s. Form nháp ở component con không bị mất khi danh sách cha refetch ngầm, hỗ trợ phát hiện xung đột phiên bản (optimistic locking).",
+                    "spec1": "<b>Đồng bộ:</b> 30s background polling",
+                    "spec2": "<b>An toàn:</b> State isolation & Version check",
+                    "btn": "Mở Roster Sync →"
+                },
+                "c8": {
+                    "tag": "Child-to-Parent Event Emission",
+                    "title": "Sự Kiện Component Con → Cha",
+                    "desc": "Kiến trúc giao tiếp giữa các tầng component: component con phát sự kiện qua event emit, component cha lắng nghe và cập nhật state tổng thể, hỗ trợ cả thẻ component tự đóng và <code>@include</code>.",
+                    "spec1": "<b>Mô hình:</b> Emit dispatching",
+                    "spec2": "<b>Cú pháp:</b> Tag event handler & on$ props",
+                    "btn": "Mở Demo Emit Sự Kiện →"
+                },
+                "g5": {
+                    "badge": "05 / CÚ PHÁP & RUNTIME",
+                    "title": "Minh Họa Cú Pháp & Vòng Đời Runtime",
+                    "desc": "Các ví dụ cô đọng về script setup, khai báo typesafe, directive trên thẻ, reconciliation và nạp bất đồng bộ."
+                },
+                "c9": {
+                    "tag": "TypeScript & Script Setup",
+                    "title": "Setup typesafe",
+                    "desc": "Đặt props, state, computed và import view cạnh TypeScript trong <code>&lt;script setup&gt;</code> với kiểu dữ liệu chặt chẽ.",
+                    "spec1": "<b>Đặc tính:</b> TypeScript setup",
+                    "spec2": "<b>Cú pháp:</b> @props, @state, @computed",
+                    "btn": "Xem Setup typesafe →"
+                },
+                "c10": {
+                    "tag": "Declarations & Computed",
+                    "title": "Khai Báo State & Props",
+                    "desc": "Khai báo state, props và computed chuẩn TypeScript trong <code>&lt;script setup&gt;</code>, kèm các cú pháp tương đương.",
+                    "spec1": "<b>Kỹ thuật:</b> Phẳng & Object syntax",
+                    "spec2": "<b>Thành phần:</b> Counter component",
+                    "btn": "Xem Khai báo State & Props →"
+                },
+                "c11": {
+                    "tag": "Tag Directives (#)",
+                    "title": "Directive Viết Trên Thẻ",
+                    "desc": "#if, #foreach, #bind, #class, #attr... viết gọn trên chính thẻ HTML đơn. Compiler tự động hạ về cú pháp khối tương ứng.",
+                    "spec1": "<b>Cú pháp:</b> #if, #foreach, #bind",
+                    "spec2": "<b>Cơ chế:</b> Tự động hạ về block directive",
+                    "btn": "Xem Directive trên thẻ →"
+                },
+                "c12": {
+                    "tag": "Reconciliation & Keying",
+                    "title": "Danh Sách & Reconciliation",
+                    "desc": "Thêm, xoá, đảo thứ tự danh sách và kiểm tra bảo toàn DOM node qua cơ chế khóa @key.",
+                    "spec1": "<b>Kỹ thuật:</b> DOM reconciliation",
+                    "spec2": "<b>Tối ưu:</b> Tái dụng node chính xác",
+                    "btn": "Xem Danh sách & Reconciliation →"
+                },
+                "c13": {
+                    "tag": "Lifecycle & Cache",
+                    "title": "Vòng Đời & PageCache",
+                    "desc": "Theo dõi các hook mount, activate, deactivate, destroy của view khi điều hướng SPA và cách PageCache lưu giữ DOM.",
+                    "spec1": "<b>Cơ chế:</b> Hook vòng đời",
+                    "spec2": "<b>Hiệu năng:</b> PageCache không reload",
+                    "btn": "Xem Vòng đời & PageCache →"
+                },
+                "c14": {
+                    "tag": "Async Loading & SSR/CSR",
+                    "title": "Nạp Dữ Liệu Bất Đồng Bộ",
+                    "desc": "Cùng một URL trả HTML hoàn chỉnh cho trình duyệt (SSR) và JSON cho SPA fetch (CSR), hiển thị thời gian và nguồn sinh dữ liệu.",
+                    "spec1": "<b>Hỗ trợ:</b> @await directive",
+                    "spec2": "<b>Thương lượng:</b> SSR Blade & CSR Fetch",
+                    "btn": "Xem Nạp Dữ Liệu Bất Đồng Bộ →"
+                },
+                "g6": {
+                    "badge": "06 / QUẢN TRỊ & MÔ ĐUN",
+                    "title": "Hệ Thống Quản Trị Admin & Mô Đun Thực Tế",
+                    "desc": "Mô hình backoffice SPA dùng chung với ResourceStore, mutation an toàn và hồ sơ người dùng đa ngữ cảnh."
+                },
+                "c15": {
+                    "tag": "Shared Renderer · Idempotent _api",
+                    "title": "Bảng Quản Trị Admin Panel",
+                    "desc": "Backoffice SPA dựng bằng <code>saola/admin</code> với ResourceStore dùng chung, bảng phân trang, tìm kiếm theo cột, form thêm/sửa tự sinh và kênh mutation <code>_api</code> an toàn (requestId + revision).",
+                    "spec1": "<b>Gói:</b> saola/admin 0.1.0-alpha.11",
+                    "spec2": "<b>Theme:</b> Classic & Material",
+                    "btn": "Xem Bảng Quản Trị (Users) →"
+                },
+                "c16": {
+                    "tag": "Authenticatable · Repository Pattern",
+                    "title": "Hồ Sơ Cá Nhân & Đổi Mật Khẩu",
+                    "desc": "Mô hình quản lý tài khoản với xác minh mật khẩu cũ, reset trạng thái verify email trong transaction nguyên tử và hydrate SSR/CSR mượt mà.",
+                    "spec1": "<b>Xác thực:</b> Hash::check old password",
+                    "spec2": "<b>Transaction:</b> DB rollback nếu hook fail",
+                    "btn": "Mở Trang Hồ Sơ →"
+                },
+                "g7": {
+                    "badge": "07 / ĐA NGÔN NGỮ & GIAO DIỆN",
+                    "title": "Hệ Thống Đa Ngôn Ngữ & Thành Phần UI",
+                    "desc": "Chuyển đổi ngôn ngữ thời gian thực không tải lại trang và bộ thư viện linh kiện giao diện mẫu."
+                },
+                "c17": {
+                    "tag": "Runtime i18n · Dirty Form Guard",
+                    "title": "Trải Nghiệm Đổi Ngôn Ngữ (i18n)",
+                    "desc": "Đổi ngôn ngữ Tiếng Việt ↔ English tức thì, nạp từ điển động qua API, tối ưu băng thông với header <code>X-Saola-Language</code> và tự động chặn chuyển ngôn ngữ khi người dùng đang nhập dở vào form.",
+                    "spec1": "<b>Cơ chế:</b> Dynamic dictionary + ETag cache",
+                    "spec2": "<b>An toàn:</b> Dirty form guard bảo vệ draft",
+                    "btn": "Mở Demo Đổi Ngôn Ngữ →"
+                },
+                "c18": {
+                    "tag": "Reusable UI Components",
+                    "title": "Thư Viện Linh Kiện Giao Diện",
+                    "desc": "Các thành phần giao diện mẫu tái sử dụng cho ứng dụng Saola: khung cửa sổ mã nguồn <code>code-window</code>, thẻ thống kê <code>statcard</code>, hộp thoại và các nút bấm chuẩn hóa.",
+                    "spec1": "<b>Linh kiện:</b> code-window, code-block, statcard",
+                    "spec2": "<b>Cú pháp:</b> Component @import & @props",
+                    "btn": "Mở Thư Viện Linh Kiện →"
+                }
+            }
+        },
+        "board_page": {
+            "meta": {
+                "title": "Bảng Kanban Kéo Thả (Board) - Saola Lab",
+                "description": "Bảng Kanban kéo thả nhiều cột với reconciliation @key: Thẻ di chuyển giữa các vòng lặp @foreach khác nhau, giữ nguyên trạng thái sửa dở và đồng bộ server ngầm.",
+                "keywords": "kanban board saola, drag and drop, cross list reconciliation, optimistic ui, @key directive"
+            },
+            "hero": {
+                "kicker": "ỨNG DỤNG THẬT · KÉO THẢ GIỮA CÁC CỘT",
+                "title": "Bảng Kanban kéo thả.",
+                "lead": "Thẻ di chuyển giữa các vòng lặp <code>@foreach</code> khác nhau — ca phức tạp nhất của reconciliation có khoá. Mở form sửa trên một thẻ rồi kéo nó sang cột khác: nội dung đang gõ không bị mất."
+            },
+            "add_placeholder": "Thêm thẻ mới…",
+            "add_button": "Thêm",
+            "add_aria": "Nội dung thẻ mới",
+            "empty_drop": "Thả thẻ vào đây",
+            "aside_title": "Trang này kiểm chứng cái gì.",
+            "source_title": "Code của demo này",
+            "source_note": "Kéo thả + thẻ con báo sự kiện lên cha.",
+            "card_title_aria": "Tiêu đề thẻ",
+            "save": "Lưu",
+            "cancel": "Huỷ",
+            "edit": "Sửa",
+            "delete": "Xoá",
+            "aside_item1": "Khoá <code>@key(card['id'])</code> rời vùng <code>@foreach</code> này sang vùng khác. Runtime phải nhận ra vẫn là một thẻ, không dựng lại node mới.",
+            "aside_item2": "Instance con <strong>bị dựng lại</strong> khi thẻ đổi cột — React và Vue cũng vậy, đây không phải giới hạn của Saola. Nên bản nháp phải do <strong>cha</strong> giữ, con chỉ <code>@bind</code> vào prop và không giữ state nào. Mở ô <strong>Sửa</strong>, gõ dở, rồi kéo thẻ sang cột khác: nội dung đang gõ vẫn còn.",
+            "aside_item3": "<code>@foreach</code> lồng nhau: cột lặp ngoài, thẻ lặp trong — từng có bug thiếu spread khi lồng.",
+            "aside_item4": "Cập nhật lạc quan: bảng đổi ngay khi thả, server trả về trạng thái sau cùng; hỏng thì quay lui về ảnh chụp trước đó.",
+            "aside_item5": "Con không tự gọi API. Nó <code>$view.emit()</code> lên thẳng cha qua listener khai báo tại thẻ (<code>@edit(openEditor)</code>) — không qua event bus, nên không phải gỡ đăng ký và hai thẻ không nghe nhầm của nhau. Chỉ cha mới giữ đủ trạng thái để quay lui.",
+            "save_failed_reverted": "Không lưu được, đã hoàn tác"
+        },
+        "todo_page": {
+            "meta": {
+                "title": "Todo App Demo - State Cục bộ & Phản ứng Tức thì | Saola",
+                "description": "Trải nghiệm ứng dụng Todo mẫu xây dựng trên Saola: State cục bộ ở client instance, cập nhật tức thì với @bind, giữ nguyên qua điều hướng back/forward.",
+                "keywords": "saola todo demo, quan ly cong viec, reactive state, bind directive, pagecache"
+            },
+            "hero": {
+                "kicker": "ỨNG DỤNG THẬT · STATE CỤC BỘ",
+                "title": "Todo — State cục bộ.",
+                "lead": "State nằm trọn vẹn ở client instance, cập nhật tức thì với <code>@bind</code> và giữ nguyên qua điều hướng back/forward nhờ PageCache."
+            },
+            "form": {
+                "label": "Thêm một bước tiếp theo rõ ràng",
+                "placeholder": "Công việc nào cần bạn giải quyết?",
+                "submit": "Thêm tác vụ"
+            },
+            "filter": {
+                "all": "Tất cả",
+                "active": "Đang làm",
+                "done": "Hoàn tất",
+                "refresh": "Làm mới danh sách",
+                "clear": "Xoá đã xong"
+            },
+            "empty": {
+                "title": "Hàng chờ của bạn đang trống.",
+                "desc": "Thêm một tác vụ có ý nghĩa ở phía trên."
+            },
+            "source_title": "Code của demo này",
+            "source_note": "Tương tác hai chiều, cập nhật lạc quan và quản lý danh sách có khoá.",
+            "aside_title": "Trang này kiểm chứng cái gì.",
+            "aside_item1": "<strong>Nạp bất đồng bộ với <code>@await</code>:</strong> Lần đầu tải trang SSR trả về HTML đầy đủ từ cơ sở dữ liệu. Khi điều hướng SPA, client gọi API lấy JSON và hydrate vào view.",
+            "aside_item2": "<strong>Two-way binding (<code>@bind</code>):</strong> Ô nhập gắn trực tiếp với state <code>newTodo</code>, tự đồng bộ khi gõ.",
+            "aside_item3": "<strong>Danh sách có khoá (<code>@key(todo['id'])</code>):</strong> Thêm/xóa task chỉ thay đổi đúng DOM node tương ứng, không dựng lại cả danh sách.",
+            "aside_item4": "<strong>Lưu trữ qua PageCache:</strong> Khi điều hướng sang trang khác rồi bấm Back, trạng thái danh sách và form đang gõ dở vẫn được bảo toàn nguyên vẹn."
+        },
+        "docs_router": {
+            "meta": {
+                "title": "Router & PageCache - Điều hướng Client mượt mà | Saola Docs",
+                "description": "Hệ thống điều hướng Router và bộ đệm trang PageCache của Saola: Chuyển trang tức thì không reload, giữ nguyên trạng thái view và quản lý history.",
+                "keywords": "saola router, pagecache, dieu huong spa, client navigation, spa routing, history state"
+            },
+            "hero": {
+                "kicker": "RUNTIME",
+                "title": "Router & PageCache.",
+                "desc": "Ba cửa vào đều đổ về một hàm xử lý route: nạp trang đầu, click link SPA và lịch sử browser. PageCache LRU và Layout Diffing đảm bảo chuyển trang mượt mà không re-render dư thừa."
+            },
+            "section1": {
+                "kicker": "Điều hướng và cache",
+                "title": "Back không gọi lại API.",
+                "desc": "Ba cửa vào đều đổ về một hàm xử lý route: khởi động lần đầu, chặn click trên thẻ liên kết, và sự kiện lịch sử trình duyệt. Việc đầu tiên router làm không phải render mà là hỏi PageCache.",
+                "card1_title": "PageCache theo LRU",
+                "card1_desc": "Khoá là request URI gồm path và query, không gồm fragment. Điều hướng <code>pop</code> mà có entry thì đi đường restore: gắn lại DOM, resume, xong — không render, không fetch.",
+                "card2_title": "Diff chuỗi layout",
+                "card2_desc": "Chuỗi layout mới được so với chuỗi đang mount. Phần trùng được giữ nguyên và không render lại, chỉ phần khác biệt bị thay.",
+                "card3_title": "beforeEach · afterEach",
+                "card3_desc": "Guard chạy sau khi match route và trước khi mount, đủ để chặn hoặc chuyển hướng.",
+                "card4_title": "Bỏ qua chặn liên kết",
+                "card4_desc": "<code>target</code> khác <code>_self</code>, thuộc tính <code>download</code>, giao thức đặc biệt, hoặc <code>data-nav=\"disabled\"</code> — router để trình duyệt tự xử lý. Mục lục bên trái trang này dùng đúng cách đó."
+            },
+            "section2": {
+                "kicker": "Điều khiển chương trình",
+                "title": "Phương thức chính của <code>App.Router</code>",
+                "desc": "Trong controller hoặc hàm tương tác, bạn có thể chủ động chuyển trang hoặc can thiệp luồng điều hướng:",
+                "push": "Chuyển tới URL mới, đẩy vào lịch sử trình duyệt và kích hoạt tải/render view.",
+                "replace": "Thay thế URL hiện tại trên thanh địa chỉ mà không tạo thêm bước lùi lịch sử (history entry).",
+                "back": "Quay lại trang trước, tự động ưu tiên lấy view từ PageCache LRU.",
+                "before_each": "Đăng ký navigation guard toàn cục, nhận <code>(to, from)</code>, trả về <code>false</code> để chặn hoặc URL để redirect.",
+                "after_each": "Chạy sau khi trang đã mount/resume thành công (dùng để cuộn trang, gắn tracking hoặc đồng bộ highlight).",
+                "current": "Trả về thông tin route hiện hành: <code>path</code>, <code>params</code>, <code>query</code>."
+            },
+            "note": "Ngoài Router, runtime của Saola cung cấp sẵn các dịch vụ dùng chung như <code>App.Event</code>, <code>App.Store</code>, <code>App.Storage</code>, <code>App.Http</code>, <code>App.Head</code>... Xem danh mục đầy đủ và hướng dẫn sử dụng chi tiết ở trang kế tiếp.",
+            "next": {
+                "label": "Tiếp theo",
+                "title": "Dịch vụ phía client",
+                "button": "Đọc tiếp →"
+            }
+        },
+        "profile": {
+            "title": "Hồ sơ cá nhân — VN 360plus",
+            "heading": "Hồ sơ của bạn",
+            "name": "Họ và tên",
+            "email": "Địa chỉ email",
+            "save_profile": "Lưu hồ sơ",
+            "change_password": "Đổi mật khẩu",
+            "current_password": "Mật khẩu hiện tại",
+            "new_password": "Mật khẩu mới (tối thiểu 12 ký tự)",
+            "confirm_password": "Xác nhận mật khẩu mới",
+            "save_password": "Đổi mật khẩu"
+        },
+        "grid_page": {
+            "meta": {
+                "title": "Data Grid Server-Side Filtering - Saola Lab",
+                "description": "Bảng dữ liệu hàng ngàn bản ghi với bộ lọc, phân trang và sắp xếp phía server: SSR render tức thì, CSR cập nhật cục bộ mượt mà không tải lại trang.",
+                "keywords": "data grid saola, server side filter, phan trang server, bang du lieu, ssr csr hybrid grid"
+            },
+            "hero": {
+                "kicker": "ỨNG DỤNG THẬT · BẢNG DỮ LIỆU",
+                "title": "3.800 gói, lọc ở phía server.",
+                "lead": "Trang đầu do Blade render nên đọc được khi tắt JS. Mọi thao tác sau đó gọi JSON trên <strong>chính URL này</strong> và chỉ thay phần thân bảng."
+            },
+            "search_ph": "Tìm theo tên gói…",
+            "search_aria": "Tìm gói",
+            "filter_all": "Tất cả",
+            "col_name": "Gói",
+            "col_downloads": "Lượt tải",
+            "col_updated": "Cập nhật",
+            "col_status": "Trạng thái",
+            "empty": "Không có gói nào khớp bộ lọc hiện tại.",
+            "range_text": ":from–:to trên :total gói",
+            "prev": "‹ Trước",
+            "page_fmt": "Trang :page / :pages",
+            "next": "Sau ›",
+            "aside_title": "Trang này kiểm chứng cái gì.",
+            "source_title": "Code của demo này",
+            "source_note": "Bảng lớn: dữ liệu server, lọc/sắp/phân trang không nạp lại trang.",
+            "page_label": "Trang",
+            "aside_item1": "Lọc, sắp và phân trang chạy ở <strong>server</strong>. Gửi cả 3.800 dòng xuống rồi để client tự lo là biến bảng thành bài kiểm tra bộ nhớ, và trang đầu mất khả năng render phía server.",
+            "aside_item2": "Cùng một URL phục vụ hai đường: Blade cho lần tải đầu, JSON cho mọi thao tác sau. Tham số đi qua query string chứ không qua route tham số.",
+            "aside_item3": "Ô tìm kiếm <strong>hoãn 250ms</strong> và bỏ kết quả về trễ. Không có bước này thì gõ nhanh sẽ để một phản hồi cũ đè lên phản hồi mới.",
+            "aside_item4": "Dữ liệu sinh bằng bộ đếm có seed cố định, và mốc ngày KHÔNG lấy từ đồng hồ — nhờ vậy SSR và CSR cho ra đúng một bảng.",
+            "filter_status_aria": "Lọc theo trạng thái",
+            "fetch_failed": "Không tải được dữ liệu"
+        },
+        "market_page": {
+            "meta": {
+                "title": "Thị trường Giao dịch & Biểu đồ Realtime - Saola Lab",
+                "description": "Bảng theo dõi thị trường tài chính và biểu đồ nến thời gian thực: Cập nhật giá liên tục, tích hợp thư viện lightweight-charts bên ngoài với hydration."
+            },
+            "hero": {
+                "kicker": "ỨNG DỤNG THẬT · BIỂU ĐỒ REALTIME",
+                "title": "Giá :base theo thời gian thực.",
+                "feed_source": "Nguồn feed: :source · Cập nhật tick:",
+                "order_book": "Sổ lệnh",
+                "recent_trades": "Khớp gần nhất",
+                "waiting_ticks": "Chờ tick đầu tiên từ nguồn realtime…",
+                "stats_24h": "24 giờ",
+                "high": "Cao nhất",
+                "low": "Thấp nhất",
+                "volume": "Khối lượng",
+                "aside_title": "Trang này kiểm chứng cái gì.",
+                "source_title": "Code của demo này",
+                "source_note": "Giá realtime: state đổi liên tục, chỉ vùng phụ thuộc render lại."
+            },
+            "pair_select_aria": "Chọn cặp giao dịch",
+            "source_label": "Nguồn",
+            "snapshot_at": "ảnh chụp lúc",
+            "loading_chart_lib": "đang tải thư viện biểu đồ…",
+            "sparkline_aria": "Đường giá do server dựng",
+            "sparkline_caption": "SVG do Blade render — thay bằng biểu đồ đầy đủ khi thư viện tải xong.",
+            "preloaded_candles": "Số nến nạp sẵn",
+            "aside_item1": "Thư viện JS tự quản DOM (<code>lightweight-charts</code>) sống chung được với hydration — miễn là node của nó để rỗng ở server và không bao giờ bọc reactive marker.",
+            "aside_item2": "Nội dung dự phòng cho SSR nằm ở node <strong>anh em</strong>, không nằm trong node của thư viện: hai bên không tranh chấp khi CSR mount.",
+            "aside_item3": "Kết nối sống phải đóng trong <code>destroyed()</code>. Layout được tái dùng qua điều hướng SPA nên nếu không đóng, mỗi lần vào trang sẽ sinh thêm một kết nối ma.",
+            "aside_item4": "Chuỗi hiển thị sinh ở server (<code>number_format</code>), phía JS dùng đúng quy tắc đó — format lệch là hydrate lệch ngay từ con số đầu tiên.",
+            "aside_item5": "Đổi cặp giao dịch gọi JSON trên <strong>chính URL này</strong> chứ không điều hướng: router phía client hỗ trợ nhận data mới mà không cần re-render layout.",
+            "aside_footer_note": "Mất mạng hay bị chặn WebSocket thì feed tự chuyển sang bộ phát mô phỏng và nói rõ ở dòng “Nguồn”. Một demo thực tế không bao giờ được phép để trang bị đứng im.",
+            "candles_load_failed": "không nạp được nến",
+            "pair_load_failed": "không tải được cặp mới"
+        },
+        "stream_page": {
+            "meta": {
+                "title": "Luồng Sự Kiện SSE Stream - Saola Lab",
+                "description": "Luồng sự kiện thời gian thực bằng SSE (Server-Sent Events) trong Saola: Nhận dữ liệu đẩy từ server, kết nối lại mượt mà với Last-Event-ID và tích hợp Blade SSR."
+            },
+            "hero": {
+                "kicker": "ỨNG DỤNG THẬT · LUỒNG SỰ KIỆN",
+                "title": "Feed realtime qua SSE.",
+                "lead": "Nhận sự kiện liên tục từ máy chủ qua kết nối HTTP <code>text/event-stream</code>. Đóng tab hoặc rời trang thì kết nối tự huỷ ngay lập tức.",
+                "btn_pause": "Tạm dừng nhận tin",
+                "btn_resume": "Tiếp tục nhận tin",
+                "btn_scroll": "Cuộn lên đầu",
+                "aside_title": "Trang này kiểm chứng cái gì.",
+                "source_title": "Code của demo này",
+                "source_note": "SSE: nguồn dữ liệu ngoài, gỡ kết nối đúng lúc trong destroyed()."
+            },
+            "lead": "Server đẩy sự kiện bằng <code>text/event-stream</code>. Backlog dưới đây do Blade render nên trang có nội dung ngay cả khi tắt JS.",
+            "status": {
+                "not_connected": "chưa nối",
+                "connecting": "đang nối…",
+                "receiving": "đang nhận",
+                "reconnecting": "đang nối lại…",
+                "stopped": "đã dừng"
+            },
+            "events_received": "sự kiện đã nhận",
+            "pause": "Tạm dừng",
+            "resume": "Nối lại",
+            "new_events_up": "sự kiện mới ↑",
+            "aside_item1": "Danh sách <strong>chỉ thêm vào đầu</strong> và cắt đuôi. Khoá là <code>id</code> tăng dần nên runtime chỉ chèn node mới vào đầu và gỡ node cuối, không đụng tới phần ở giữa.",
+            "aside_item2": "Kết nối sống phải đóng trong <code>destroyed()</code>. Không đóng thì mỗi lượt điều hướng SPA vào lại trang này sẽ mở thêm một <code>EventSource</code> mới chạy ngầm.",
+            "aside_item3": "Stream <strong>có giới hạn :count sự kiện</strong> rồi tự đóng, để <code>EventSource</code> tự mở lại sau vài giây — mô phỏng hành vi ngắt/nối bình thường của mạng di động.",
+            "aside_item4": "<code>Last-Event-ID</code> gửi kèm khi nối lại, nên dải sự kiện liền mạch chứ không nhảy số.",
+            "aside_item5": "Đang cuộn xuống dưới thì sự kiện mới KHÔNG kéo trang — chỉ hiện nút “N sự kiện mới”. Feed tự nhảy khi người dùng đang ở đầu danh sách."
+        },
+        "roster_page": {
+            "meta": {
+                "title": "Roster Concurrent Sync - Saola Lab",
+                "description": "Ứng dụng mẫu Roster quản lý người dùng qua API: Đồng bộ ngầm định kỳ, xử lý xung đột cập nhật lạc quan và bảo toàn trạng thái form khi danh sách thay đổi."
+            },
+            "hero": {
+                "kicker": "ỨNG DỤNG THẬT · ĐỒNG BỘ CONCURRENT",
+                "title": "Roster — CRUD qua API.",
+                "lead": "Danh sách tự kéo lại mỗi 30 giây. Mỗi hàng có form sửa riêng — nếu người khác sửa hoặc xoá đúng bản ghi bạn đang mở, bản nháp của bạn được giữ nguyên và bạn được hỏi trước khi mất bất cứ thứ gì.",
+                "add_user": "Thêm người dùng",
+                "btn_add": "Thêm người dùng",
+                "records": "Bản ghi",
+                "btn_sync": "Đồng bộ ngay",
+                "empty": "Chưa có ai trong danh sách. Thêm người dùng đầu tiên ở form phía trên.",
+                "aside_title": "Trang này kiểm chứng cái gì.",
+                "source_title": "Code của demo này",
+                "source_note": "Parent quản lý danh sách ID, view con giữ form sửa và state riêng."
+            },
+            "item": {
+                "alert_deleted_title": "Người khác vừa xoá người dùng này",
+                "alert_deleted_desc": "Bản nháp trong form vẫn còn nguyên. Tạo lại thành người dùng mới, hay bỏ bản nháp?",
+                "btn_recreate": "Tạo lại từ bản nháp",
+                "btn_discard": "Bỏ bản nháp",
+                "alert_modified_title": "Người khác vừa sửa người dùng này",
+                "alert_modified_desc": "Bản nháp của bạn chưa bị đụng tới. Chọn bản muốn giữ:",
+                "theirs": "Của họ",
+                "mine": "Của bạn",
+                "btn_take_theirs": "Lấy bản của họ",
+                "btn_keep_mine": "Giữ bản của tôi",
+                "field_name": "Họ tên",
+                "field_email": "Email",
+                "field_gender": "Giới tính",
+                "field_birthdate": "Ngày sinh",
+                "btn_cancel": "Huỷ",
+                "btn_save": "Lưu thay đổi",
+                "record_deleted": "Bản ghi đã bị xoá",
+                "record_deleted_note": "Hàng này sẽ biến mất ở lần đồng bộ tới.",
+                "btn_edit": "Sửa",
+                "btn_delete": "Xoá",
+                "overwrite_note": "Sẽ ghi đè bản của người kia khi bạn bấm Lưu.",
+                "conflict_note": "Có người khác vừa sửa trước bạn — đối chiếu rồi lưu lại.",
+                "deleted_note": "User đã bị xoá khỏi server.",
+                "save_failed": "Lưu thất bại: ",
+                "delete_failed": "Xoá thất bại: ",
+                "recreate_failed": "Tạo lại thất bại: "
+            },
+            "lead": "Danh sách tự kéo lại mỗi 30 giây. Mỗi hàng có form sửa riêng — nếu người khác sửa hoặc xoá trong lúc bạn đang gõ, form không bị mất dữ liệu dở dang.",
+            "stats": {
+                "users": "Người dùng",
+                "sync_interval": "Nhịp đồng bộ",
+                "seconds": "giây",
+                "last_sync": "Đồng bộ lần cuối",
+                "not_run": "chưa chạy"
+            },
+            "create_form": {
+                "desc": "Bản ghi mới được server cấp uuid và mốc version.",
+                "name_label": "Họ tên",
+                "name_placeholder": "Nguyễn Văn A",
+                "gender_label": "Giới tính",
+                "birth_label": "Ngày sinh"
+            },
+            "auto_sync_30s": "Tự đồng bộ mỗi 30 giây",
+            "aside_item1": "<strong>ForeachSlotCache & Identity:</strong> Vòng lặp dựa trên <code>ids</code> với <code>@key(id)</code>, chỉ re-render hàng có dữ liệu thay đổi.",
+            "aside_item2": "<strong>Bảo toàn bản nháp (Draft Preservation):</strong> Mỗi hàng nhúng một view con mang <code>record</code> riêng. Khi cha fetch lại, nếu <code>updated_at</code> không đổi thì giữ nguyên reference, tránh đè lên form đang mở.",
+            "aside_item3": "<strong>Sự kiện vòng đời:</strong> Tự động kích hoạt timer polling 30s trong <code>started()</code>, tạm dừng khi view vào <code>paused()</code> (PageCache) và khôi phục khi <code>resumed()</code>.",
+            "aside_item4": "<strong>Optimistic Update & Conflict Handling:</strong> Cha lắng nghe sự kiện <code>roster:editing</code> và <code>roster:saved</code> từ con. Nếu server báo xoá bản ghi đang sửa, form hiển thị thông báo cảnh báo thay vì biến mất đột ngột.",
+            "errors": {
+                "fetch_failed": "Không tải được danh sách",
+                "create_failed": "Không tạo được user"
+            }
+        },
+        "item_editor_page": {
+            "meta": {
+                "title": "Modal Editor & Quản lý Item Demo - Saola",
+                "description": "Ứng dụng quản lý item thực tế với popup modal, liên kết dữ liệu hai chiều, reconciliation danh sách có khoá @key và parity SSR/CSR."
+            },
+            "hero": {
+                "kicker": "ỨNG DỤNG THẬT · MODAL EDITOR",
+                "title": "Modal Editor & Quản lý Item.",
+                "lead": "Quản lý danh sách thực tế với hộp thoại modal popup, liên kết dữ liệu hai chiều qua <code>@bind</code>, thực hiện thêm mới, cập nhật, xoá và đảo thứ tự tức thì trên DOM với reconciliation <code>@key</code>.",
+                "btn_add": "＋ Thêm người dùng",
+                "btn_reverse": "⇅ Đảo thứ tự",
+                "btn_reset": "↺ Đặt lại",
+                "modal_edit": "Chỉnh sửa người dùng",
+                "modal_new": "Thêm mới người dùng",
+                "lbl_name": "Họ và tên",
+                "lbl_email": "Địa chỉ Email",
+                "lbl_status": "Trạng thái tài khoản",
+                "opt_active": "Hoạt động",
+                "opt_inactive": "Tạm khoá",
+                "btn_cancel": "Huỷ bỏ",
+                "btn_save_edit": "Cập nhật",
+                "btn_save_new": "Lưu người dùng",
+                "btn_edit_title": "Chỉnh sửa",
+                "btn_delete_title": "Xoá",
+                "empty": "Danh sách người dùng đang rỗng.",
+                "aside_title": "Cơ chế hoạt động của Modal & State.",
+                "source_title": "Code của demo này",
+                "source_note": "Props vào, state riêng của instance, form sửa tại chỗ.",
+                "total": "Tổng:"
+            },
+            "modal": {
+                "close_aria": "Đóng",
+                "ph_name": "Ví dụ: Nguyễn Văn An",
+                "ph_email": "Ví dụ: an.nguyen@saola.dev",
+                "status_active": "Hoạt động (Active)",
+                "status_inactive": "Tạm khoá (Inactive)"
+            },
+            "table": {
+                "status_active_dot": "● Hoạt động",
+                "status_inactive_dot": "○ Tạm khoá",
+                "btn_edit": "Sửa",
+                "btn_delete": "Xoá",
+                "empty_title": "Chưa có người dùng nào",
+                "empty_desc": "Danh sách hiện đang trống. Hãy thêm người dùng mới hoặc bấm đặt lại."
+            },
+            "aside_item1": "<strong>2-Way Binding phẳng (<code>@bind</code>):</strong> Ràng buộc trực tiếp với getter/setter phẳng, không phụ thuộc object lồng nhau phức tạp.",
+            "aside_item2": "<strong>Reactivity Modal với <code>@if</code>:</strong> Modal được điều khiển bởi state boolean, render có điều kiện ở cả SSR và CSR.",
+            "aside_item3": "<strong>Danh sách Reconciliation (<code>@key</code>):</strong> Giúp theo dõi danh sách chính xác khi thêm, xóa, hoặc đảo thứ tự các item.",
+            "aside_item4": "<strong>Parity SSR và CSR:</strong> Cấu trúc view đồng bộ hoàn toàn giữa đầu ra Blade template (PHP) và TypeScript runtime.",
+            "aside_tip": "Khi sử dụng form trong modal, khuyến nghị gán flat state thay vì object lồng nhau để tận dụng tối đa cơ chế reactive phân mảnh của Saola.",
+            "errors": {
+                "name_required": "Vui lòng nhập họ và tên.",
+                "email_invalid": "Vui lòng nhập địa chỉ email hợp lệ."
+            }
+        },
+        "counter_demo": {
+            "clicks": "lần bấm",
+            "reset_title": "Đặt lại về 0",
+            "btn_reset": "↺ Đặt lại",
+            "label_quick": "Gõ nhanh ngoài script",
+            "label_flat": "Khai báo phẳng",
+            "label_object": "Bộ đếm Counter"
+        },
+        "await_page": {
+            "meta": {
+                "title": "Nạp Dữ liệu Bất đồng bộ (@await) Demo - Saola",
+                "description": "Kiểm chứng chỉ thị @await trong Saola: Render Blade sẵn phía SSR và nạp dữ liệu bất đồng bộ mượt mà phía CSR.",
+                "keywords": "saola await demo, bat dong bo, async data loading, ssr csr prerender, saola lab"
+            },
+            "kicker": "DỮ LIỆU · NẠP BẤT ĐỒNG BỘ",
+            "heading": "Trang <code>&#64;await</code>.",
+            "data_generated": "Dữ liệu sinh lúc",
+            "pipeline": "đường đi:",
+            "aside_title": "Trang này kiểm chứng cái gì.",
+            "check_url": "Tải thẳng URL: Laravel render Blade với dữ liệu sẵn, <code>&#64;await</code> là no-op phía SSR.",
+            "check_spa": "Điều hướng SPA vào: runtime dựng prerender trước, rồi <code>App.Http.get()</code> gọi lại chính URL này và nhận JSON.",
+            "check_outlet": "Khối này nằm ở outlet THỨ HAI của layout và được khai báo trong <code>prerender()</code> chứ không phải <code>render()</code> — phải có mặt ở cả hai đường.",
+            "aside_note": "Cùng một controller phục vụ cả hai: <code>$this-&gt;response($data)</code> trả HTML cho trình duyệt và JSON cho <code>fetch</code>, phân biệt bằng header <code>X-Sao-Response</code>.",
+            "source_title": "Code của demo này",
+            "source_note": "Dữ liệu bất đồng bộ: &#64;vars nhận từ controller, &#64;await bật đường fetch.",
+            "stat_views": "View .sao trong saola/",
+            "stat_helpers_ok": "Helper chạy được cả hai phía",
+            "stat_helpers_diff": "Helper lệch giữa hai phía",
+            "rendered_ssr": "SSR · Blade",
+            "rendered_csr": "CSR · fetch JSON"
+        },
+        "setup_page": {
+            "meta": {
+                "title": "Cú pháp Script Setup Demo - Saola",
+                "description": "Khám phá cú pháp script setup hiện đại trong Saola: Định nghĩa props, state, computed, imports và phương thức xử lý sự kiện tinh gọn.",
+                "keywords": "saola script setup demo, cu phap setup, modern component, props state computed, typescript setup"
+            },
+            "kicker": "CÚ PHÁP · SETUP",
+            "title": "Khai báo trong setup",
+            "lead": "Props, state, computed, asset và import view nằm trong script setup. Hằng số bước tăng được khai báo bên ngoài.",
+            "btn_increment": "＋ Tăng (count + 1)",
+            "btn_reset": "↺ Đặt lại",
+            "btn_stable": "Filter: stable",
+            "card_counter_label": "State · Counter",
+            "card_counter_hint": "Khởi tạo từ prop <code>initial: 0</code>",
+            "card_computed_label": "Computed · x2",
+            "card_computed_hint": "Tự động tính: <code>count * 2</code>",
+            "card_filter_label": "Trạng thái filter",
+            "card_filter_all": "Tất cả",
+            "card_filter_hint": "Kiểu dữ liệu <code>GridStatusFilter</code>",
+            "card_asset_label": "Asset phân giải",
+            "card_asset_hint": "Directive <code>&#64;asset('images/logo.svg')</code>",
+            "preview_label": "View được import qua biến hệ thống",
+            "preview_value": "SSR + client",
+            "source_section_title": "Mã nguồn demo",
+            "source_section_lead": "Phần trên đang chạy trực tiếp từ cấu trúc typesafe bên dưới.",
+            "aside_title": "Đặc tính typesafe trong setup",
+            "dt_props": "Khai báo tham số nhận vào với kiểu dữ liệu TypeScript và giá trị mặc định.",
+            "dt_state": "Tạo biến state kèm setter tự động (<code>setCount</code>, <code>setStatus</code>).",
+            "dt_computed": "Biến tính toán phụ thuộc state, tự động cache và cập nhật reactive.",
+            "dt_scope": "Khai báo biến cục bộ hoặc hằng số có thể dùng chung ngoài template.",
+            "dt_components": "Nạp component động qua biến hoặc tĩnh qua chuỗi namespace.",
+            "dt_assets": "Tự động phân giải đường dẫn tài nguyên tĩnh theo context hiện hành.",
+            "aside_note": "Cấu trúc <code>&lt;script setup lang=\"ts\"&gt;</code> được Saola Compiler biên dịch đồng thời: sinh ra Blade Template (SSR) an toàn không eval và TypeScript Controller (CSR) tương ứng.",
+            "source_title": "Code của demo này",
+            "source_note": "Mọi khai báo nằm gọn trong &lt;script setup&gt;, giữ nguyên kiểu TypeScript."
+        },
+        "declarations_page": {
+            "meta": {
+                "title": "Khai báo State & Props Demo - Saola",
+                "description": "Demo khai báo state, props và computed trong Saola bằng script setup với TypeScript và kiểm tra kiểu dữ liệu tĩnh type-safe.",
+                "keywords": "saola script setup, state props demo, khai bao state, type safe component, saola counter demo"
+            },
+            "kicker": "CÚ PHÁP · CƠ BẢN",
+            "heading": "Khai báo State & Props",
+            "lead": "Ví dụ cơ bản về khai báo state, props và computed trong Saola bằng <code style=\"white-space: nowrap;\">&lt;script setup lang=\"ts\"&gt;</code>. Đây là chuẩn khuyến nghị giúp code rõ ràng, trực quan và được kiểm tra kiểu dữ liệu tĩnh (type-safe) đầy đủ.",
+            "step_label": "Bước tăng (mỗi lần bấm):",
+            "title_slower": "Giảm bước tăng",
+            "title_faster": "Tăng bước tăng",
+            "badge_recommended": "★ Chuẩn khuyến nghị",
+            "badge_flat": "Cú pháp phẳng",
+            "badge_quick": "Cú pháp rút gọn",
+            "counter_label": "Bộ đếm Counter",
+            "counter_flat_label": "Khai báo phẳng",
+            "counter_quick_label": "Gõ nhanh ngoài script",
+            "note_object": "Khai báo chuẩn TypeScript trong <code>&lt;script setup lang=\"ts\"&gt;</code>: IDE kiểm tra kiểu tĩnh, báo lỗi ngay khi gõ nhầm.",
+            "note_flat": "Kiểu và mặc định khai báo trên từng biến. Thích hợp khi component chỉ có 1–2 state đơn giản.",
+            "note_quick": "Khai báo dạng object ngoài thẻ <code>&lt;script&gt;</code>. Tiện gõ nhanh khi làm prototype không cần định kiểu.",
+            "source_object_label": "Mã nguồn component (counter-object.sao):",
+            "source_flat_label": "Mã nguồn (counter-flat.sao):",
+            "source_quick_label": "Mã nguồn (counter-quick.sao):",
+            "ref_title": "Cú pháp tương đương (Tham khảo)",
+            "ref_subtitle": "Dành cho trường hợp viết nhanh hoặc component đơn giản. Compiler đều chuẩn hóa về cùng một kết quả:",
+            "aside_title": "Tóm tắt cú pháp",
+            "dt_standard": "Khai báo chuẩn trong <code>&lt;script setup lang=\"ts\"&gt;</code>. Kiểm tra kiểu tĩnh đầy đủ, sinh setter typesafe (như <code>setCount</code>).",
+            "dt_standard_badge": "Khuyến nghị",
+            "dt_flat": "Cú pháp phẳng. Kiểu và mặc định trên từng biến riêng lẻ. Hợp khi component chỉ có 1–2 biến.",
+            "dt_flat_badge": "Tham khảo",
+            "dt_quick": "Cú pháp rút gọn ngoài script. Phù hợp viết prototype nhanh không cần định nghĩa kiểu dữ liệu.",
+            "dt_quick_badge": "Gõ nhanh",
+            "aside_note": "<strong>Khuyến nghị:</strong> Luôn ưu tiên dùng cú pháp chuẩn <code>{count = 0}: {count: number}</code> trong <code>&lt;script setup lang=\"ts\"&gt;</code> để đảm bảo an toàn kiểu dữ liệu và trải nghiệm phát triển tốt nhất."
+        },
+        "foreach_page": {
+            "meta": {
+                "title": "Vòng lặp & Reconciliation (@foreach) Demo - Saola",
+                "description": "Trực quan hóa cơ chế DOM reconciliation của @foreach trong Saola: Tái sử dụng slot với @key và bảo toàn DOM marker.",
+                "keywords": "saola foreach demo, dom reconciliation, key directive, marker slot, danh sach du lieu"
+            },
+            "kicker": "RUNTIME · DANH SÁCH",
+            "heading": "Danh sách và reconciliation.",
+            "lead": "Vùng <code>&#64;foreach</code> render lại giữa cặp marker của chính nó. Slot chỉ được tái dùng khi khoá <code>&#64;key</code> khớp <em>và</em> reference của item không đổi — bấm thử từng nút để thấy chỗ nào giữ được DOM, chỗ nào dựng lại.",
+            "btn_add": "Thêm dòng",
+            "btn_shuffle": "Đảo thứ tự",
+            "btn_rename": "Đổi tên dòng đầu",
+            "btn_refetch": "Refetch (object mới)",
+            "btn_clear_log": "Xoá nhật ký",
+            "hits": "lượt",
+            "btn_delete": "Xoá",
+            "empty": "Danh sách rỗng — bấm “Thêm dòng”.",
+            "log_title": "Nhật ký thao tác",
+            "log_empty": "Chưa có thao tác nào.",
+            "aside_title": "Điều đang được chứng minh.",
+            "item1": "<strong>Thêm / xoá</strong> chỉ đụng đúng dòng bị đổi; các dòng còn lại giữ nguyên node DOM.",
+            "item2": "<strong>Đảo thứ tự</strong> với <code>&#64;key</code> thì slot được di chuyển chứ không dựng lại.",
+            "item3": "<strong>Refetch</strong> trả object MỚI cho cùng một id — khoá vẫn khớp nhưng reference đổi, nên hàng đó bị dựng lại. Đây là ràng buộc có thật, không phải lỗi: closure biên dịch đóng gói thẳng object item.",
+            "aside_note": "Muốn state của view con sống sót qua mỗi lần đồng bộ thì lặp trên danh sách <em>id ổn định</em> rồi truyền dữ liệu xuống bằng props, đừng lặp thẳng trên mảng vừa fetch về.",
+            "source_title": "Code của demo này",
+            "source_note": "Danh sách có khoá: slot chỉ được tái dùng khi &#64;key khớp VÀ reference không đổi.",
+            "notes": {
+                "add": "thêm #:id",
+                "remove": "xoá #:id",
+                "bump": "+1 cho #:id (sửa tại chỗ, giữ reference)",
+                "rename_first": "đổi tên dòng đầu (giữ reference)",
+                "shuffle": "đảo thứ tự — key khớp nên slot được di chuyển",
+                "refetch": "refetch — reference đổi, mỗi hàng bị dựng lại"
+            },
+            "new_row_name": "Dòng mới :id"
+        },
+        "lifecycle_page": {
+            "meta": {
+                "title": "Vòng đời View & PageCache Demo - Saola",
+                "description": "Theo dõi chu trình sống của ViewController trong Saola: Trực quan hóa các sự kiện created, active, paused, destroyed và bộ nhớ đệm PageCache.",
+                "keywords": "saola lifecycle demo, viewcontroller state machine, pagecache demo, active paused destroyed, spa hooks"
+            },
+            "kicker": "RUNTIME · VÒNG ĐỜI",
+            "heading": "Vòng đời và PageCache.",
+            "lead": "<code>ViewController</code> là một state machine: <code>created → active ⇄ paused → destroyed</code>. Trang này ghi lại từng hook khi nó bắn ra, và giữ state qua điều hướng back/forward để bạn thấy PageCache làm gì.",
+            "aria_dec": "Giảm",
+            "aria_inc": "Tăng",
+            "note_label": "Ghi chú (giữ qua pause/resume)",
+            "note_placeholder": "Gõ gì đó rồi bấm Rời trang",
+            "btn_leave": "Rời trang (sang Danh sách)",
+            "btn_back": "Quay lại bằng history.back()",
+            "page_note": "Đổi bộ đếm và gõ ghi chú, rời trang, rồi bấm <em>Back</em> của trình duyệt. Điều hướng <code>pop</code> mà PageCache còn entry thì view được <code>resume</code> — DOM gắn lại, state còn nguyên, không render lại và không gọi API.",
+            "hooks_title": "Hook đã bắn",
+            "hooks_empty": "Chưa có hook nào được ghi.",
+            "aside_title": "Bảy chuyển trạng thái.",
+            "st_mount": "DOM gắn vào tài liệu thật",
+            "st_start": "Subscribe reactive và gắn event",
+            "st_pause": "Rời DOM vào PageCache; state ghi dirty",
+            "st_resume": "Quay lại từ PageCache; flush dirty",
+            "st_stop": "Huỷ subscribe, DOM vẫn còn",
+            "st_unmount": "Gỡ DOM, release asset theo ref-count",
+            "st_destroy": "Dọn hết, destroy con theo thứ tự ngược",
+            "aside_note": "Nhật ký ở trên chỉ giữ được các hook xảy ra <em>trong khi view còn sống</em>. <code>destroyed</code> không bao giờ hiện ra vì lúc nó chạy thì DOM đã đi rồi — muốn thấy nó thì mở console.",
+            "source_title": "Code của demo này",
+            "source_note": "Hook vòng đời: created → active ⇄ paused → destroyed."
+        },
+        "tagdirectives_page": {
+            "meta": {
+                "title": "So sánh Directive trên Thẻ (#) & Khối (@) - Saola Lab",
+                "description": "So sánh trực quan hai phong cách viết directive trong Saola: Cú pháp khối @if/@foreach và cú pháp trực tiếp trên thẻ #if/#foreach chạy song song.",
+                "keywords": "tag directives lab, so sanh directive, #if vs @if, hashtag directives, saola lab"
+            },
+            "kicker": "DIRECTIVE VIẾT TRÊN THẺ",
+            "heading": "Cùng một nội dung, hai cách viết.",
+            "lead": "Cột trái dùng directive khối (&#64;if, &#64;switch...), cột phải dùng directive viết trực tiếp trên thẻ (#if, #switch...). Compiler tự động hạ cú pháp viết trên thẻ về dạng khối, nên hai cột hoạt động và hiển thị giống hệt nhau.",
+            "select_mode": "Chọn mode:",
+            "actions": "Tác vụ:",
+            "btn_bump": "＋ n + 1",
+            "btn_toggle": "⇄ Đảo hàng một",
+            "badge_block": "&#64; Cú pháp dạng khối",
+            "badge_tag": "★ # Cú pháp trên thẻ (Mới)",
+            "branch_a": "nhánh A",
+            "branch_b": "nhánh B",
+            "branch_other": "nhánh khác",
+            "tab_a": "tab A",
+            "tab_b": "tab B",
+            "tab_default": "tab mặc định",
+            "flag_on": "bật",
+            "source_block_label": "Mã nguồn template dạng khối (&#64;):",
+            "source_tag_label": "Mã nguồn template trên thẻ (#):",
+            "source_shared_label": "Mã nguồn logic dùng chung (&lt;script setup lang=\"ts\"&gt;):",
+            "aside_title": "Quy ước Directive trên thẻ (#)",
+            "dt_if": "Bọc cả thẻ. Chuỗi nhánh phải là các sibling liền kề, chỉ cách nhau bởi khoảng trắng.",
+            "dt_if_badge": "rẽ nhánh",
+            "dt_switch": "<code>#switch</code> bọc <strong>ruột thẻ</strong> (thẻ cha vẫn render). Các con mang <code>#case</code>/<code>#default</code>; <code>&#64;break</code> do compiler tự chèn.",
+            "dt_switch_badge": "chọn nhánh",
+            "dt_loop": "Bọc cả thẻ. Nhận kèm <code>#key</code> để định danh identity trong DOM reconciliation.",
+            "dt_loop_badge": "vòng lặp",
+            "dt_key": "Ngoại lệ duy nhất đi kèm directive lặp trên cùng một thẻ.",
+            "dt_key_badge": "khoá",
+            "aside_note": "<strong>Tập đóng:</strong> Namespace <code>#</code> là tập đóng (E-07 RFC). Gõ sai như <code>#fi=\"x\"</code> sẽ báo lỗi biên dịch ngay lập tức để tránh rò rỉ thành thuộc tính HTML rác. Dấu <code>#</code> ở thuộc tính thường như <code>style=\"color: #fff\"</code> hoặc <code>href=\"#top\"</code> không bị ảnh hưởng."
+        },
+        "emit_page": {
+            "meta": {
+                "title": "Sự kiện Component Con → Cha (Emit) - Saola Lab",
+                "description": "Truyền sự kiện từ component con lên component cha với event emit trong Saola: Hỗ trợ thẻ component tự đóng và cú pháp @include với on$.",
+                "keywords": "saola emit, su kien component, child to parent event, event handler, on$ event prop"
+            },
+            "kicker": "SỰ KIỆN CON → CHA",
+            "heading": "Con báo, cha nghe.",
+            "lead": "Cùng một view con, dựng bằng <strong>hai mặt chữ</strong>: thẻ component và <code>&#64;include</code> với khoá <code>on$</code>. Hai cột phải cư xử giống hệt nhau.",
+            "tag_comp": "Thẻ Component",
+            "tag_comp_sub": "Cú pháp &lt;emitrow&gt; với các directive &#64;event",
+            "tag_middle": "Qua tầng giữa",
+            "tag_middle_title": "Cháu → ông",
+            "tag_middle_sub": "Tầng giữa <code>&#64;pick($view.emit)</code> chuyển tiếp, không xử lý gì",
+            "tag_include": "&#64;include Helper",
+            "tag_include_title": "&#64;include với khoá on$",
+            "tag_include_sub": "Khai báo listener trong object data qua on$",
+            "log_title": "Nhật ký sự kiện (Event Log)",
+            "records": "bản ghi",
+            "aside_title": "Trang này kiểm chứng cái gì.",
+            "item1": "Handler viết được cả ba dạng: gọi (<code>&#64;pick(setPicked(event))</code>), tham chiếu trần (<code>&#64;bump(bump)</code>), và arrow tự khai báo arity.",
+            "item2": "<code>emit</code> nhiều đối số tới đủ tham số: <code>$view.emit('rename', id, title)</code> → <code>(id, title) =&gt; …</code>.",
+            "item3": "Arrow kiểu gì cũng được — gỡ rối <code>({id, tag}) =&gt; …</code>, rest <code>(...args) =&gt; …</code>, thân khối <code>=&gt; { a(); b() }</code>.",
+            "item4": "Tên sự kiện không phải định danh dùng <code>&#64;on('row:tagged', …)</code>.",
+            "item5": "<code>emit</code> TRẢ VỀ giá trị listener: hàng #3 bị cha từ chối đóng, con dừng lại và báo <code>refused</code>.",
+            "item6": "Hai cột đi hai mặt chữ khác nhau nhưng ra cùng một biểu diễn — kết quả phải trùng nhau.",
+            "source_title": "Code của demo này",
+            "source_note": "Hai mặt chữ, một cơ chế: thẻ component và &#64;include với khoá on$.",
+            "row": {
+                "btn_pick": "chọn",
+                "btn_rename": "sửa tên",
+                "btn_tag": "gắn nhãn",
+                "btn_bump": "đếm",
+                "btn_close": "đóng"
+            },
+            "empty_note": "chưa có gì",
+            "closed_hash": "đã đóng #:id"
+        },
+        "stress_page": {
+            "meta": {
+                "title": "Stress Test Harness - Kiểm thử Tải & Hiệu năng | Saola Lab",
+                "description": "Môi trường kiểm thử sức tải và độ bền của Saola: Hydration, reactive updates tần suất cao, vòng lặp phức tạp và dọn dẹp bộ nhớ tự động.",
+                "keywords": "saola stress test, kiem thu tai, hydration performance, memory cleanup, reactive benchmark"
+            },
+            "eyebrow": "Stress harness",
+            "placeholder_filter": "Lọc theo tên…",
+            "btn_filter": "Lọc",
+            "btn_refresh": "Refresh từ server",
+            "btn_once": "Chỉ chạy 1 lần",
+            "no_roles": "chưa có vai trò",
+            "roles": "vai trò",
+            "btn_open_modal": "Mở modal",
+            "modal_title": "Modal",
+            "modal_desc": "Bấm ra nền để đóng. Bấm trong hộp thì không.",
+            "btn_close": "Đóng",
+            "banner_once": "Nút này đã dùng hết lượt (.once)."
+        },
+        "abc_page": {
+            "meta_title": "Context Base Resolution Test - Saola Lab",
+            "meta_description": "Kiểm tra phân giải đường dẫn view theo context base trong Saola: Định tuyến đa ngữ cảnh và kế thừa layout linh hoạt.",
+            "meta_keywords": "context base, saola context resolution, route mapping, context test",
+            "heading": "abc/index — base mặc định <code>web</code>",
+            "desc": "Route <code>web.abc.index</code> → <code>web.themes.default.views.modules.abc.index</code>. Đổi base của context web thì trang này đổi theo mà controller không sửa gì.",
+            "sub_meta_title": "Sub-Module Context Resolution Test - Saola Lab",
+            "sub_meta_description": "Kiểm tra phân giải view của module con lồng nhau (Sub-Module) trong context hệ thống Saola.",
+            "sub_meta_keywords": "sub module test, nested context, saola sub view, route resolution",
+            "sub_heading": "abc/sub/index — base mặc định <code>web</code>",
+            "sub_desc": "Route <code>web.abc.sub.index</code> → <code>web.themes.default.views.modules.abc.sub.index</code>"
+        },
+        "ping_page": {
+            "meta_title": "Ping Module - Hydration & Reactivity Test | Saola Lab",
+            "meta_description": "Trang kiểm thử Hydration và tương tác phản ứng tối giản trong Saola: State hai chiều @bind, bộ đếm số lần bấm và vòng lặp phản hồi tức thì.",
+            "meta_keywords": "ping test, hydration test, saola ping, reactive test, minimal test bed",
+            "heading": "Ping Module — Hydration Test",
+            "hello": "Hello, :name! 👋",
+            "btn_ping": "Ping (+1)",
+            "btn_reset": "Reset",
+            "count": "Count: :count",
+            "name_label": "Your name:",
+            "name_placeholder": "Type a name...",
+            "btn_add": "Add ping to list",
+            "item": "Ping #:num"
+        },
+        "lifecycle_demo": {
+            "started": "started — event và subscription đã gắn",
+            "paused": "paused — DOM đã vào PageCache",
+            "resumed": "resumed — quay lại từ PageCache, state còn nguyên"
+        },
+        "languages": {
+            "en": "English",
+            "vi": "Tiếng Việt"
+        }
+    },
+    "saola": {
+        "save": "Lưu",
+        "auth": {
+            "keep_login": "Duy trì đăng nhập"
+        },
+        "language_demo": {
+            "title": "Bản dịch từ cơ sở dữ liệu",
+            "description": "Nạp ngôn ngữ đã công bố mà không cần build lại website.",
+            "draft": "Ghi chú chưa lưu",
+            "clear": "Bỏ ghi chú",
+            "blocked": "Hãy bỏ ghi chú chưa lưu trước khi đổi ngôn ngữ.",
+            "failed": "Không thể nạp ngôn ngữ này."
+        }
+    }
+}

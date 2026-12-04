@@ -1,35 +1,114 @@
-<script setup>
-    @props({ csrf_token: '', overview: {} })
-</script>
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    friends: Record<string, any>[] = [],
+    incoming: Record<string, any>[] = [],
+    outgoing: Record<string, any>[] = [],
+    blocked: Record<string, any>[] = []
+)
+@await
 <template>
-@extends(__layout__ + 'platform', { csrfToken: csrf_token })
-@section('meta:title', 'Bạn bè')
-@block('content')
-<h1 class="text-2xl font-bold text-slate-900">Bạn bè ({{ count(overview['friends'] ?? []) }})</h1>
-@if(count(overview['incoming_requests'] ?? []) > 0)
-<section class="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4">
-    <h2 class="text-sm font-semibold text-amber-950">Lời mời kết bạn ({{ count(overview['incoming_requests']) }})</h2>
-    <ul class="mt-2 space-y-1 text-sm">
-        @foreach(overview['incoming_requests'] as req)
-        <li>{{ req['member']?.['display_name'] || req['member']?.['username'] || '' }}</li>
-        @endforeach
-    </ul>
-</section>
-@endif
-@if(count(overview['friends'] ?? []) === 0)
-<p class="mt-5 text-sm text-slate-500">Chưa có bạn bè nào.</p>
-@else
-<div class="mt-5 grid gap-3 sm:grid-cols-2">
-    @foreach(overview['friends'] as f)
-    <div class="rounded-lg border border-slate-200 bg-white p-4">
-        <a href="/{{ f['member']?.['username'] || '' }}" class="font-semibold text-purple-700 hover:underline">{{ f['member']?.['display_name'] || f['member']?.['username'] || '' }}</a>
-        <p class="mt-1 text-xs text-slate-500">{{ f['online'] ? '🟢 Đang trực tuyến' : '⚪ Ngoại tuyến' }}{{ f['circle'] ? ' · Nhóm: ' + f['circle'] : '' }}</p>
-    </div>
-    @endforeach
-</div>
-@endif
-@if(count(overview['blocked'] ?? []) > 0)
-<p class="mt-6 text-xs text-slate-500">Đang chặn: {{ count(overview['blocked']) }} tài khoản.</p>
-@endif
-@endblock
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', trans('y360.friends.title') + ' — ' + __site['general']['website_name'])
+    @block('content')
+        <div class="y360-grid">
+            <aside>
+                <section class="y360-box">
+                    <div class="y360-box-head"><span>{{ trans('y360.friends.incoming') }} ({{ count(incoming) }})</span></div>
+                    <div class="y360-box-body">
+                        <p #if="count(incoming) === 0">{{ trans('y360.home.no_pending') }}</p>
+                        <div #foreach="incoming as req" #key="req['id']" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <img class="y360-avatar-sm" src="{{ req['avatar_url'] }}" alt="">
+                                <a href="{{ req['profile_url'] }}">{{ req['display_name'] }}</a>
+                            </div>
+                            <div style="display:flex;gap:6px;">
+                                <form method="post" action="/ban-be/{{ req['id'] }}/chap-nhan">
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <button type="submit" class="y360-btn">{{ trans('y360.friends.accept') }}</button>
+                                </form>
+                                <form method="post" action="/ban-be/{{ req['id'] }}">
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <input type="hidden" name="_method" value="DELETE">
+                                    <button type="submit" class="y360-btn y360-btn-secondary">{{ trans('y360.friends.decline') }}</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="y360-box">
+                    <div class="y360-box-head"><span>{{ trans('y360.friends.outgoing') }} ({{ count(outgoing) }})</span></div>
+                    <div class="y360-box-body">
+                        <p #if="count(outgoing) === 0">{{ trans('y360.home.no_pending') }}</p>
+                        <div #foreach="outgoing as req" #key="req['id']" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+                            <a href="{{ req['profile_url'] }}">{{ req['display_name'] }}</a>
+                            <form method="post" action="/ban-be/{{ req['id'] }}">
+                                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                <input type="hidden" name="_method" value="DELETE">
+                                <button type="submit" class="y360-btn y360-btn-secondary">{{ trans('y360.friends.cancel') }}</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="y360-box">
+                    <div class="y360-box-head"><span>Sổ đen ({{ count(blocked) }})</span></div>
+                    <div class="y360-box-body">
+                        <p #if="count(blocked) === 0">Chưa chặn ai.</p>
+                        <div #foreach="blocked as b" #key="b['id']" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+                            <a href="{{ b['profile_url'] }}">{{ b['display_name'] }}</a>
+                            <form method="post" action="/ban-be/{{ b['username'] }}/chan">
+                                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                <input type="hidden" name="_method" value="DELETE">
+                                <button type="submit" class="y360-btn y360-btn-secondary">Bỏ chặn</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+
+            <div>
+                <section class="y360-box">
+                    <div class="y360-box-head"><span>{{ trans('y360.friends.my_friends') }} ({{ count(friends) }})</span></div>
+                    <div class="y360-box-body">
+                        <p #if="count(friends) === 0">{{ trans('y360.profile.no_friends') }}</p>
+                        <div #foreach="friends as friend" #key="friend['id']" class="y360-post-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <img class="y360-avatar-sm" src="{{ friend['avatar_url'] }}" alt="">
+                                <div>
+                                    <div><a href="{{ friend['profile_url'] }}"><strong>{{ friend['display_name'] }}</strong></a> ({{ '@' + friend['username'] }}) <span #if="friend['online']" class="y360-online">Đang trực tuyến</span></div>
+                                    <div style="font-size:12px;"><a href="/{{ friend['username'] }}/blog">Xem Blog</a> · <a href="/tin-nhan?voi={{ friend['username'] }}">Nhắn tin</a></div>
+                                </div>
+                            </div>
+                            <div class="y360-friend-actions">
+                                <form method="post" action="/ban-be/{{ friend['username'] }}/nhom">
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <input type="hidden" name="_method" value="PUT">
+                                    <select class="y360-select" name="circle" aria-label="Nhóm của {{ friend['display_name'] }}">
+                                        <option value="" @selected(friend['circle'] === '')>Bạn bè</option>
+                                        <option value="family" @selected(friend['circle'] === 'family')>Gia đình</option>
+                                        <option value="close" @selected(friend['circle'] === 'close')>Bạn thân</option>
+                                    </select>
+                                    <button type="submit" class="y360-btn y360-btn-secondary">Lưu nhóm</button>
+                                </form>
+                                <form method="post" action="/ban-be/{{ friend['friendship_id'] }}">
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <input type="hidden" name="_method" value="DELETE">
+                                    <button type="submit" class="y360-btn y360-btn-secondary">{{ trans('y360.friends.unfriend') }}</button>
+                                </form>
+                                <form method="post" action="/ban-be/{{ friend['username'] }}/chan">
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <button type="submit" class="y360-btn y360-btn-secondary">Chặn</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    @endblock
 </template>

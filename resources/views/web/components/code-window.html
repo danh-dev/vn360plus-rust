@@ -1,0 +1,9 @@
+{% set label = label | default('') %}{% set title = title | default('') %}{% set lang = lang | default('none') %}{% set dark = dark | default(false) %}<!--s:v:{{ __VIEW_ID__ }}-s--><div class="{{ __VIEW_ID__ }}-e1 code-window {{ 'code-window-dark' if truthy(dark) else '' }} {{ 'code-window-plain' if ((not truthy(label)) and (not truthy(title))) else '' }}">
+        <!--s:r:{{ __VIEW_ID__ }}-e1r1-s-->{% if (truthy(label) or truthy(title)) %}<div class="{{ __VIEW_ID__ }}-e1r1k11 window-bar">
+            <span class="{{ __VIEW_ID__ }}-e1r1k111"><!--s:o:{{ __VIEW_ID__ }}-e1r1k111o1-s-->{{ '' if (label) is none else (label) }}<!--s:o:{{ __VIEW_ID__ }}-e1r1k111o1-e--></span>
+            <b class="{{ __VIEW_ID__ }}-e1r1k112"><!--s:o:{{ __VIEW_ID__ }}-e1r1k112o1-s-->{{ '' if (title) is none else (title) }}<!--s:o:{{ __VIEW_ID__ }}-e1r1k112o1-e--></b>
+            <!--s:r:{{ __VIEW_ID__ }}-e1r1k11r1-s-->{% if (not truthy(dark)) %}<i class="{{ __VIEW_ID__ }}-e1r1k11r1k11">● ● ●</i>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r1k11r1-e-->        </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r1-e-->        <pre class="{{ __VIEW_ID__ }}-e11"><code class="{{ __VIEW_ID__ }}-e111 language-{{ '' if (lang) is none else (lang) }}">{{ __ONE_CHILDREN_CONTENT__ | default('') | safe }}</code></pre>
+    </div>
+<!--s:v:{{ __VIEW_ID__ }}-e-->

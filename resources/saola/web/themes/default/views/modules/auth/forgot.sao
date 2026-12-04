@@ -1,0 +1,42 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = []
+)
+@await
+<template>
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Quên mật khẩu — ' + __site['general']['website_name'])
+    @block('content')
+        <div class="y360-community y360-welcome">
+            <div>
+                <section class="y360-box y360-auth">
+                    <div class="y360-box-head"><span>Quên mật khẩu</span></div>
+                    <div class="y360-box-body">
+                        <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                            <div #foreach="formErrors as err">{{ err }}</div>
+                        </div>
+                        <p>Nhập email bạn đã đăng ký, chúng tôi gửi liên kết để đặt mật khẩu mới.</p>
+                        <form method="post" action="/quen-mat-khau">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <div class="y360-field">
+                                <label for="forgot-email">Email</label>
+                                <input id="forgot-email" class="y360-input" type="email" name="email" required autocomplete="email">
+                            </div>
+                            <div class="y360-auth-actions">
+                                <button type="submit" class="y360-btn">Gửi liên kết</button>
+                                <a href="/dang-nhap">Quay lại đăng nhập</a>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+            </div>
+            <aside>
+                @include(__base__ + 'components.auth-aside', {showLogin: false})
+            </aside>
+        </div>
+    @endblock
+</template>

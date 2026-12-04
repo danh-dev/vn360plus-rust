@@ -1,26 +1,178 @@
-<script setup>
-    @props({ csrf_token: '', blog: {}, posts: {} })
-</script>
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    pageContext: string = 'blog',
+    blog: Record<string, any> = {},
+    audioConfig: Record<string, any> = {},
+    author: Record<string, any> = {},
+    blogSettings: Record<string, any> = {},
+    isOwner: boolean = false,
+    latestBlast: Record<string, any> = {},
+    authorTags: Record<string, any>[] = [],
+    folders: Record<string, any>[] = [],
+    recentVisitors: Record<string, any>[] = [],
+    posts: Record<string, any>[] = [],
+    activeTag: string = '',
+    activeFolder: string = '',
+    activeMonth: string = '',
+    activeQuery: string = '',
+    currentPage: number = 1,
+    lastPage: number = 1,
+    prevUrl: string = '',
+    nextUrl: string = ''
+)
+@await
 <template>
-@extends(__layout__ + 'platform', { csrfToken: csrf_token })
-@section('meta:title', blog['title'] || 'Blog')
-@block('content')
-<h1 class="text-3xl font-semibold text-slate-900">{{ blog['title'] || 'Blog' }}</h1>
-@if(blog['subtitle'])
-<p class="mt-2 text-slate-600">{{ blog['subtitle'] }}</p>
-@endif
-@if(blog['slug'])
-<nav class="mt-4 flex flex-wrap gap-4 border-b border-slate-200 pb-3 text-sm font-medium"><a href="/{{ blog['slug'] }}">Trang chính 360°</a><a href="/{{ blog['slug'] }}/blog">Bài viết</a><a href="/{{ blog['slug'] }}/album">Album ảnh</a><a href="/{{ blog['slug'] }}/guestbook">Lưu bút</a></nav>
-@endif
-<ul class="mt-6 space-y-4">
-    @foreach(posts['data'] ?? [] as post)
-    <li class="rounded-lg border border-slate-200 bg-white p-4">
-        <a href="{{ post['url'] || '#' }}" class="text-lg font-medium text-sky-700 hover:underline">{{ post['title'] || 'Untitled' }}</a>
-        @if(post['excerpt'])
-        <p class="mt-1 text-sm text-slate-600">{{ post['excerpt'] }}</p>
-        @endif
-    </li>
-    @endforeach
-</ul>
-@endblock
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, blogCssUrl: blog['css_url'] })
+    @section('html:lang', 'vi')
+    @section('meta:title', blogSettings['blog_title'] + ' — ' + __site['general']['website_name'])
+    @section('meta:description', blogSettings['blog_description'] !== '' ? blogSettings['blog_description'] : __site['seo']['meta_description'])
+    @section('meta:og:image', blogSettings['header_image_url'] !== '' ? blogSettings['header_image_url'] : __site['seo']['og_image_url'])
+    @block('content')
+        <div
+            id="blog-canvas"
+            class="y360-blog-canvas y360-font-{{ blogSettings['blog_font'] }} y360-pattern-{{ blogSettings['blog_bg_pattern'] }} y360-preset-{{ blog['layout_preset'] }} y360-layout-{{ blogSettings['blog_layout'] }}"
+            data-blog-id="{{ blog['id'] }}"
+            data-blog-slug="{{ blog['slug'] }}"
+            data-blog-title="{{ blogSettings['blog_title'] }}"
+            data-page-context="{{ pageContext }}"
+            data-theme-css-url="{{ blog['css_url'] }}"
+            data-audio-config="{{ json_encode(audioConfig) }}"
+        >
+            <div id="yblogtitle" class="y360-blog-banner">
+                <div #if="blogSettings['header_image_url'] !== ''" class="y360-profile-cover" style="background-image:url('{{ blogSettings['header_image_url'] }}')"></div>
+                <div class="y360-blog-banner-bar mbd">
+                    <div>
+                        <h1 class="y360-blog-banner-title">{{ blogSettings['blog_title'] }}</h1>
+                        <p #if="blogSettings['blog_description'] !== ''" class="y360-blog-banner-desc">{{ blogSettings['blog_description'] }}</p>
+                    </div>
+                    <div class="platform-protected-island" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <a #if="isOwner" class="y360-btn" href="/viet-bai">✍️ {{ trans('y360.nav.write') }}</a>
+                        <a #if="isOwner" class="y360-btn y360-btn-secondary" href="/cai-dat-blog">🎨 Blog Studio</a>
+                    </div>
+                </div>
+                <nav class="y360-blog-subnav" aria-label="Điều hướng trong Blog">
+                    <a href="{{ blog['home_url'] }}">{{ trans('y360.portal.nav_home') }}</a>
+                    <a class="is-active" href="{{ blog['entries_url'] }}">{{ trans('y360.portal.nav_entries') }}</a>
+                    <a href="{{ blog['home_url'] }}/album">Album ảnh</a>
+                    <a href="{{ blog['guestbook_url'] }}">{{ trans('y360.portal.nav_guestbook') }}</a>
+                    <a href="{{ blog['profile_url'] }}">{{ trans('y360.portal.nav_profile') }}</a>
+                </nav>
+            </div>
+
+            <div class="y360-layout y360-layout-{{ blogSettings['blog_layout'] }}">
+                <aside class="y360-col-primary">
+                    <section class="y360-box ycntmod">
+                        <div class="y360-box-head rctop">
+                            <span>{{ author['display_name'] }}</span>
+                            <a href="{{ blog['rss_url'] }}">{{ trans('y360.profile.rss_feed') }}</a>
+                        </div>
+                        <div class="y360-box-body mbd bd" style="display:flex;gap:10px;align-items:center;">
+                            <img class="y360-avatar-sm" src="{{ author['avatar_url'] }}" alt="">
+                            <div>
+                                <div><a href="{{ blog['home_url'] }}"><strong>{{ author['display_name'] }}</strong></a></div>
+                                <div style="color:var(--y360-muted);">{{ '@' + author['username'] }}</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="folder" #if="count(folders) > 0" class="y360-box ycntmod">
+                        <div class="y360-box-head rctop"><span>{{ trans('y360.portal.folder_label') }}</span></div>
+                        <div class="y360-box-body mbd bd">
+                            <ul class="list y360-module-list">
+                                <li #foreach="folders as f" #key="f['id']">
+                                    <a href="{{ f['url'] }}">📁 {{ f['name'] }}</a>
+                                    <span class="y360-badge">{{ f['count'] }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section #if="blogSettings['show_tags'] && count(authorTags) > 0" class="y360-box ycntmod">
+                        <div class="y360-box-head rctop"><span>Thẻ bài viết</span></div>
+                        <div class="y360-box-body mbd bd" style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <a #foreach="authorTags as tag" #key="tag['slug']" class="y360-badge" href="{{ blog['entries_url'] }}?tag={{ tag['slug'] }}">#{{ tag['name'] }}</a>
+                        </div>
+                    </section>
+                </aside>
+
+                <div class="y360-col-main">
+                    <div #if="blogSettings['show_blast'] && count(latestBlast) > 0" class="y360-blast-banner">
+                        <span class="y360-blast-icon">{{ latestBlast['symbol'] }}</span>
+                        <div>
+                            <span class="y360-badge">{{ latestBlast['mood_symbol'] }} {{ latestBlast['mood_label'] }}</span>
+                            <span>{!! latestBlast['content_html'] !!}</span>
+                        </div>
+                    </div>
+
+                    <section class="y360-box ycntmod">
+                        <div class="y360-box-head rctop">
+                            <span>Danh sách bài viết</span>
+                            <span>{{ blogSettings['posts_per_page'] }} bài/trang</span>
+                        </div>
+                        <div class="y360-box-body mbd bd">
+                            <div #if="activeTag !== '' || activeFolder !== '' || activeMonth !== '' || activeQuery !== ''" class="y360-alert y360-alert-ok" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <span>
+                                    Đang lọc:
+                                    <strong #if="activeTag !== ''">#{{ activeTag }} </strong>
+                                    <strong #if="activeFolder !== ''">📁 {{ activeFolder }} </strong>
+                                    <strong #if="activeMonth !== ''">📅 {{ activeMonth }} </strong>
+                                    <strong #if="activeQuery !== ''">"{{ activeQuery }}"</strong>
+                                </span>
+                                <a href="{{ blog['entries_url'] }}">{{ trans('y360.blog.clear_filter') }}</a>
+                            </div>
+
+                            <p #if="count(posts) === 0">{{ trans('y360.profile.no_posts') }}</p>
+
+                            <article #foreach="posts as post" #key="post['id']" class="y360-post-card {{ post['is_highlighted'] ? 'is-highlighted' : '' }}">
+                                <h2 style="margin:0 0 4px;font-size:17px;">
+                                    <span #if="post['is_highlighted']" class="y360-highlight-star" title="{{ trans('y360.portal.highlighted_badge') }}">★</span>
+                                    <a href="{{ post['url'] }}">{{ post['title'] }}</a>
+                                </h2>
+                                <div class="y360-post-meta">
+                                    <span>{{ post['published_label'] }}</span>
+                                    <span class="y360-badge">{{ post['visibility_label'] }}</span>
+                                    <span #if="post['folder_name'] !== ''" class="y360-badge">📁 {{ post['folder_name'] }}</span>
+                                    <span #if="post['mood'] !== ''" class="y360-badge">{{ post['mood'] }}</span>
+                                    <span>{{ post['view_count'] }} {{ trans('y360.blog.views') }}</span>
+                                </div>
+                                <p style="margin:0 0 8px;">{!! post['excerpt_html'] !!}</p>
+                                <div #if="count(post['tags']) > 0" style="display:flex;gap:6px;flex-wrap:wrap;">
+                                    <a #foreach="post['tags'] as tag" #key="tag['slug']" class="y360-badge" href="{{ blog['entries_url'] }}?tag={{ tag['slug'] }}">#{{ tag['name'] }}</a>
+                                </div>
+                            </article>
+
+                            <div #if="lastPage > 1" style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;">
+                                <a #if="prevUrl !== ''" class="y360-btn y360-btn-secondary" href="{{ prevUrl }}">‹ Trang trước</a>
+                                <span #if="prevUrl === ''"></span>
+                                <span>Trang {{ currentPage }} / {{ lastPage }}</span>
+                                <a #if="nextUrl !== ''" class="y360-btn y360-btn-secondary" href="{{ nextUrl }}">Trang sau ›</a>
+                                <span #if="nextUrl === ''"></span>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <aside class="y360-col-secondary">
+                    <section #if="blogSettings['show_custom_box'] && blogSettings['custom_box_content'] !== ''" class="y360-box ycntmod">
+                        <div class="y360-box-head rctop"><span>{{ blogSettings['custom_box_title'] }}</span></div>
+                        <div class="y360-box-body mbd bd" style="white-space:pre-line;">{{ blogSettings['custom_box_content'] }}</div>
+                    </section>
+
+                    <section #if="blogSettings['show_visitors']" class="y360-box ycntmod">
+                        <div class="y360-box-head rctop"><span>{{ trans('y360.profile.visitors') }}</span></div>
+                        <div class="y360-box-body mbd bd">
+                            <p #if="count(recentVisitors) === 0">{{ trans('y360.profile.no_visitors') }}</p>
+                            <div #foreach="recentVisitors as visitor" #key="visitor['id']" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                                <img class="y360-avatar-sm" src="{{ visitor['avatar_url'] }}" alt="">
+                                <a href="{{ visitor['profile_url'] }}">{{ visitor['display_name'] }}</a>
+                            </div>
+                        </div>
+                    </section>
+                </aside>
+            </div>
+        </div>
+    @endblock
 </template>

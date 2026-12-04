@@ -13,7 +13,7 @@ async fn the_welcome_page_renders_saola_shell_and_json_envelope(app: Application
         .assert_see("id=\"app-root\"")
         .assert_see("window.APP_CONFIGS")
         .assert_see("saola-initial-envelope")
-        .assert_see("web.modules.home.index")
+        .assert_see("web.modules.home.community")
         .assert_dont_see("inertia");
 
     let json_res = app.get("/").header("x-saola-client", "2").await;
@@ -21,7 +21,7 @@ async fn the_welcome_page_renders_saola_shell_and_json_envelope(app: Application
         .assert_ok()
         .assert_header(HEADER_ENVELOPE, "1")
         .assert_header(HEADER_VIEW_REVISION, "vn360plus-rust-v1")
-        .assert_json_path("view", "web.modules.home.index")
+        .assert_json_path("view", "web.modules.home.community")
         .assert_json_path("auth.version", 1);
 }
 

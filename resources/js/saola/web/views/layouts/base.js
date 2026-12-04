@@ -110,7 +110,7 @@ class ViewView extends View {
             render: function () {
             let parentElement = this.parentElement;
             let parentReactive = null;
-            const __sc1 = { classes: [{ type: 'static', value: "saola-root" }] };
+            const __sc1 = { classes: [{ type: 'static', value: "saola-demo-root" }] };
             return this.wrapper((parentElement) => [
             this.text('    '),
             this.html(`e1`, "div", parentElement,

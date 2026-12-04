@@ -9,6 +9,7 @@ use saola_kit::envelope::{
 };
 use serde::Serialize;
 use serde_json::{Map, Value, json};
+use saola_kit::i18n::ClientCatalogs;
 
 use crate::models::User;
 
@@ -24,6 +25,47 @@ pub fn auth_projection(user: Option<&User>) -> ClientAuthProjection {
         ),
         None => ClientAuthProjection::guest("web"),
     }
+}
+
+/// Đối tượng `__site` (RUNTIME_CONTRACT §10: nhóm thiết lập công khai của website). Mặc định lấy từ cấu hình ứng dụng; các nhóm
+/// general/branding/seo/contact/company của bản PHP (SiteSettings) sẽ đọc từ SettingsStore khi các nhóm đó được đăng ký.
+pub fn site_object() -> Value {
+    let name = laravel::config().app.name.clone();
+    json!({
+        "general": { "website_name": name, "description": "", "copyright": "", "about_url": "", "terms_url": "", "privacy_policy_url": "" },
+        "branding": { "logo_url": "", "logo_dark_url": "", "logo_text": "", "show_logo_text": false, "favicon_url": "" },
+        "seo": { "meta_title": "", "meta_description": "", "meta_keywords": "", "og_image_url": "", "indexable": true },
+        "contact": { "support_email": "", "contact_email": "", "contact_phone": "", "address": "", "business_hours": "",
+                     "facebook_url": "", "x_url": "", "youtube_url": "", "tiktok_url": "", "linkedin_url": "" },
+        "company": { "company_name": "", "company_legal_name": "", "company_url": "", "tax_code": "", "legal_representative": "",
+                     "business_registration_number": "" },
+    })
+}
+
+/// Dữ liệu dùng chung của mọi trang (view-share của bản PHP): `authUser` (rỗng với khách), `csrfToken`, `flashNotice`, `pageTheme`.
+/// Dữ liệu riêng của trang thắng khi trùng khoá. Cả HTML lẫn phong bì JSON đều mang các khoá này, vì client dựng view từ cùng dữ liệu.
+fn with_shared<T: Serialize>(request: &Request, data: T, user: Option<&User>) -> Value {
+    let mut map = match serde_json::to_value(&data) {
+        Ok(Value::Object(map)) => map,
+        Ok(other) => return other,
+        Err(_) => Map::new(),
+    };
+    let session = request.session().ok();
+    let auth_user = match user {
+        Some(u) => json!({ "id": u.id, "username": u.username, "email": u.email, "unread_messages": 0 }),
+        None => json!({}),
+    };
+    let notice = session.and_then(|s| s.get::<String>("status")).unwrap_or_default();
+    let shared = [
+        ("authUser", auth_user),
+        ("csrfToken", Value::String(session.map(|s| s.token()).unwrap_or_default())),
+        ("flashNotice", Value::String(notice)),
+        ("pageTheme", Value::String("classic".to_owned())),
+    ];
+    for (key, value) in shared {
+        map.entry(key).or_insert(value);
+    }
+    Value::Object(map)
 }
 
 pub async fn build_boot_config(request: &Request, context: &str) -> AppBootConfig {
@@ -43,6 +85,7 @@ pub async fn build_boot_config(request: &Request, context: &str) -> AppBootConfi
         system_data.insert(name.to_owned(), Value::String(prefix));
     }
     system_data.insert("__context__".to_owned(), Value::String(context.to_owned()));
+    system_data.insert("__site".to_owned(), site_object());
 
     boot.view = json!({
         "revision": VIEW_REVISION,
@@ -51,6 +94,13 @@ pub async fn build_boot_config(request: &Request, context: &str) -> AppBootConfi
         "systemData": system_data,
         "sharedData": shared_export,
     });
+
+    // Bản dịch cho client (phạm vi "web": y360 + vài khoá site): chỉ phần client thật sự gọi, không gửi cả từ điển.
+    if let Ok(catalogs) = laravel::resolve::<ClientCatalogs>().await
+        && let Ok(config) = catalogs.client_config("web", Some("vi"), None, None)
+    {
+        boot.i18n = serde_json::to_value(config).ok();
+    }
 
     boot.router = json!({
         "mode": "history",
@@ -124,7 +174,7 @@ async fn render_page_with<T: Serialize>(
     data: T,
     user: Option<&User>,
 ) -> laravel::Result<Response> {
-    let mut page = render(view_key, data)
+    let mut page = render(view_key, with_shared(request, data, user))
         .auth(auth_projection(user))
         .title(title)
         .locale("vi")
@@ -134,7 +184,7 @@ async fn render_page_with<T: Serialize>(
 
     // Có template SSR: render CẢ TÀI LIỆU (chuỗi @extends kết thúc ở view hệ thống `_system.app`); không thì shell `_system.app` rỗng.
     if let Some(template) = ssr_template_for(view_key) {
-        page = page.ssr_document(template);
+        page = page.ssr_document(template).ssr_site(site_object());
         for (name, prefix) in system_prefixes(context) {
             page = page.ssr_system(name, prefix);
         }
@@ -166,7 +216,7 @@ pub async fn render_hybrid_page<T: Serialize>(
         return Ok(response.with_header("cache-control", "private, no-store"));
     }
 
-    Ok(Envelope::new(data)
+    Ok(Envelope::new(with_shared(request, data, user))
         .view(view_key)
         .auth(auth_projection(user))
         .view_revision(VIEW_REVISION)
@@ -203,7 +253,7 @@ async fn resolve_context_routing(
             routes.push(json!({
                 "name": "web.home",
                 "path": "/",
-                "component": "web.modules.home.index",
+                "component": "web.modules.home.community",
             }));
         }
         for entry in registry.routes() {
@@ -246,8 +296,8 @@ fn component_for_route(entry: &RouteEntry) -> String {
         "web.auth.login" => "web.modules.auth.login".to_owned(),
         "web.auth.register" => "web.modules.auth.register".to_owned(),
         "web.auth.google" => "web.modules.auth.google".to_owned(),
-        "web.community.home" => "web.modules.home.index".to_owned(),
-        "web.community.search" => "web.modules.home.search".to_owned(),
+        "web.community.home" => "web.modules.home.community".to_owned(),
+        "web.community.search" => "web.modules.home.community".to_owned(),
         "web.community.groups.index" => "web.modules.groups.index".to_owned(),
         "web.community.groups.show" => "web.modules.groups.show".to_owned(),
         "web.community.groups.topic" => "web.modules.groups.topic".to_owned(),
@@ -256,7 +306,7 @@ fn component_for_route(entry: &RouteEntry) -> String {
         "web.media.albums.show" => "web.modules.blog-portal.album".to_owned(),
         "web.profile.settings" => "web.modules.profile.settings".to_owned(),
         "web.friends.index" => "web.modules.friends.index".to_owned(),
-        "web.blog.compose" => "web.modules.blog.compose".to_owned(),
+        "web.blog.compose" => "web.modules.blog.editor".to_owned(),
         "web.blog.settings" => "web.modules.profile.blog-settings".to_owned(),
         "web.blog.portal" => "web.modules.blog-portal.profile".to_owned(),
         "web.blog.guestbook" => "web.modules.blog-portal.guestbook".to_owned(),

@@ -39,7 +39,10 @@
 
         {# CSS riêng của trang (vd giao diện blog của chủ blog): `@section('meta:stylesheet', url)` #}
         {% if page_stylesheet %}<link rel="stylesheet" href="{{ page_stylesheet }}" data-blog-theme="1">{% endif %}
+        <meta name="saola-context" content="{{ saola_context | default('web') }}">
         {{ vite("resources/css/app.css", "resources/js/app.ts") }}
+        {# Link CSS tĩnh của layout/trang (`<link rel=stylesheet>` đứng ngoài <template>): view con nối thêm bằng {{ super() }} (tương đương @addCssLink) #}
+        {% block head_assets %}{% endblock %}
     </head>
     <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
         {# Trang đã server render: client đọc `data-ref="saola-ssr"` để hydrate thay vì dựng lại #}

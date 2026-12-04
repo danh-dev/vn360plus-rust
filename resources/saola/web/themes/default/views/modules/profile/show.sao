@@ -1,0 +1,250 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    pageContext: string = 'home',
+    blog: Record<string, any> = {},
+    layoutSchema: Record<string, any> = {},
+    zones: Record<string, any> = {},
+    layoutPresets: Record<string, any>[] = [],
+    canUndoLayout: boolean = false,
+    audioConfig: Record<string, any> = {},
+    owner: Record<string, any> = {},
+    blogSettings: Record<string, any> = {},
+    latestBlast: Record<string, any> = {},
+    posts: Record<string, any>[] = [],
+    friends: Record<string, any>[] = [],
+    visitors: Record<string, any>[] = [],
+    lists: Record<string, any>[] = [],
+    tags: Record<string, any>[] = [],
+    folders: Record<string, any>[] = [],
+    calendar: Record<string, any> = {},
+    recentComments: Record<string, any>[] = [],
+    guestbookEntries: Record<string, any>[] = [],
+    photos: Record<string, any>[] = [],
+    moodStrip: Record<string, any>[] = [],
+    favoriteBlogs: Record<string, any>[] = [],
+    relationship: Record<string, any> = {},
+    ownerOnline: boolean = false,
+    isFavorite: boolean = false,
+    isOwner: boolean = false,
+    preview: Record<string, any> = {},
+    themeEditor: Record<string, any> = {}
+)
+@await
+<template>
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, blogCssUrl: blog['css_url'] })
+    @section('html:lang', 'vi')
+    @section('meta:title', blogSettings['blog_title'] + ' — ' + __site['general']['website_name'])
+    @section('meta:description', blogSettings['blog_description'] !== '' ? blogSettings['blog_description'] : __site['seo']['meta_description'])
+    @section('meta:og:image', blogSettings['header_image_url'] !== '' ? blogSettings['header_image_url'] : __site['seo']['og_image_url'])
+    @block('content')
+        <div
+            id="blog-canvas"
+            class="y360-blog-canvas y360-font-{{ blogSettings['blog_font'] }} y360-pattern-{{ blogSettings['blog_bg_pattern'] }} y360-preset-{{ blog['layout_preset'] }} y360-layout-{{ blogSettings['blog_layout'] }}"
+            data-blog-id="{{ blog['id'] }}"
+            data-blog-slug="{{ blog['slug'] }}"
+            data-blog-title="{{ blogSettings['blog_title'] }}"
+            data-page-context="{{ pageContext }}"
+            data-layout-preset="{{ blog['layout_preset'] }}"
+            data-theme-css-url="{{ blog['css_url'] }}"
+            data-audio-config="{{ json_encode(audioConfig) }}"
+            data-is-owner="{{ isOwner ? '1' : '0' }}"
+        >
+            <div #if="count(preview) > 0" class="y360-preview-bar platform-protected-island" role="status">
+                <span><strong>Đang xem thử: {{ preview['name'] }}.</strong> Chỉ bạn thấy, chưa lưu gì vào blog.</span>
+                <button type="button" class="y360-btn" data-copy="#y360-preview-css">Sao chép CSS</button>
+                <a #if="isOwner" class="y360-btn y360-btn-secondary" href="/cai-dat-blog#tab-css">Mở trang soạn CSS</a>
+                <a class="y360-btn y360-btn-secondary" href="/kho-giao-dien">Kho giao diện</a>
+                <a class="y360-btn y360-btn-secondary" href="{{ blog['home_url'] }}">Thoát xem thử</a>
+                <ul #if="count(preview['warnings'] ?? []) > 0" class="y360-preview-warnings">
+                    <li #foreach="preview['warnings'] ?? [] as warning" #key="warning">{{ warning }}</li>
+                </ul>
+                <textarea id="y360-preview-css" hidden readonly aria-label="CSS đang xem thử">{{ preview['css'] }}</textarea>
+            </div>
+
+            <div #if="isOwner" id="y360-layout-toolbar" class="y360-layout-toolbar platform-protected-island">
+                <!-- Thanh công cụ và hộp thoại theo ảnh 360 Plus 2008; hộp thoại dùng popover của trình duyệt. -->
+                <strong class="y360-dlg-title">Sửa cách bố trí trang</strong>
+                <button type="button" class="y360-btn y360-btn-secondary" popovertarget="y360-dlg-layout">▦ Bố trí</button>
+                <button type="button" class="y360-btn y360-btn-secondary" popovertarget="y360-dlg-theme">🎨 Theme</button>
+                <button type="button" class="y360-btn y360-btn-secondary" popovertarget="y360-dlg-module">＋ Thêm module</button>
+                <button type="button" id="y360-layout-undo-local" class="y360-btn y360-btn-secondary">↶ Hoàn tác bước vừa sửa</button>
+                <form #if="canUndoLayout" method="post" action="/cai-dat-blog/layout/undo" style="display:inline;">
+                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                    <button type="submit" class="y360-btn y360-btn-secondary">{{ trans('y360.portal.undo_layout') }}</button>
+                </form>
+                <button type="button" id="y360-layout-save-btn" class="y360-btn">💾 {{ trans('y360.portal.save_layout') }}</button>
+                <span id="y360-layout-save-status" style="font-size:12px;" role="status"></span>
+                <small style="flex-basis:100%;">Module có sẵn: bấm "Gỡ" để bỏ khỏi trang, "Thêm lại" để hiện. Bấm "Lưu" để giữ vị trí và trạng thái.</small>
+
+                <div id="y360-dlg-layout" class="y360-dlg" popover>
+                    <div class="y360-dlg-head"><span>Bố trí trang</span><button type="button" popovertarget="y360-dlg-layout" popovertargetaction="hide" aria-label="Đóng">✕</button></div>
+                    <div class="y360-dlg-body">
+                        <div class="y360-presets" role="radiogroup" aria-label="Mẫu bố cục">
+                            <label #foreach="layoutPresets as p" #key="p['key']">
+                                <span><input type="radio" name="y360-preset" value="{{ p['key'] }}" @checked(blog['layout_preset'] === p['key'])> {{ p['label'] }}</span>
+                                <span class="y360-thumb y360-thumb-{{ p['key'] }}" aria-hidden="true"><i></i><i></i><i></i></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="y360-dlg-foot"><span>Chọn xong, bấm "Lưu bố cục" trên thanh công cụ.</span><button type="button" popovertarget="y360-dlg-layout" popovertargetaction="hide">Đóng</button></div>
+                </div>
+
+                <!-- Đổi theme như bản gốc: chọn cách làm, rồi chọn mẫu hoặc tự chỉnh màu và CSS. -->
+                <div id="y360-dlg-theme" class="y360-dlg" popover>
+                    <div class="y360-dlg-head"><span>Chọn theme cho blog</span><button type="button" popovertarget="y360-dlg-theme" popovertargetaction="hide" aria-label="Đóng">✕</button></div>
+                    <div class="y360-dlg-body">
+                        <div class="y360-theme-choices">
+                            <button type="button" popovertarget="y360-dlg-theme-preset"><b aria-hidden="true">🖼️</b><strong>Chọn theme có sẵn</strong><span>Chọn một mẫu trong bộ sưu tập. Người mới nên dùng cách này.</span></button>
+                            <button type="button" popovertarget="y360-dlg-theme-custom"><b aria-hidden="true">🛠️</b><strong>Chế độ tự chỉnh sửa</strong><span>Tự chọn màu từng phần và viết CSS riêng.</span></button>
+                        </div>
+                    </div>
+                    <div class="y360-dlg-foot"><button type="button" popovertarget="y360-dlg-theme" popovertargetaction="hide">Hủy</button></div>
+                </div>
+
+                <div id="y360-dlg-theme-preset" class="y360-dlg" popover>
+                    <div class="y360-dlg-head"><span>Chọn theme có sẵn</span><button type="button" popovertarget="y360-dlg-theme-preset" popovertargetaction="hide" aria-label="Đóng">✕</button></div>
+                    <form method="post" action="/cai-dat-blog/theme">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <input type="hidden" name="_method" value="PUT">
+                        <input type="hidden" name="return" value="blog">
+                        <input type="hidden" name="apply_preset_tokens" value="1">
+                        <div class="y360-dlg-body">
+                            <div class="y360-theme-grid" role="radiogroup" aria-label="Mẫu giao diện">
+                                <label #foreach="themeEditor['themes'] ?? [] as t" #key="t['key']">
+                                    <i aria-hidden="true" style="background:{{ t['bg'] }}"><u style="background:{{ t['head'] }}"></u><u style="background:{{ t['link'] }}"></u></i>
+                                    <span><input type="radio" name="base_preset_id" value="{{ t['key'] }}" required @checked(t['current']) @disabled(t['locked'])> {{ t['label'] }}</span>
+                                </label>
+                            </div>
+                            <p>CSS tự tạo (nếu có) vẫn được giữ và có thể đè lên mẫu; xóa nó ở "Chế độ tự chỉnh sửa". <a href="/kho-giao-dien">Xem thử trong Kho giao diện</a></p>
+                        </div>
+                        <div class="y360-dlg-foot"><button type="button" popovertarget="y360-dlg-theme">Trước</button><button type="submit">Xong</button><button type="button" popovertarget="y360-dlg-theme-preset" popovertargetaction="hide">Hủy</button></div>
+                    </form>
+                </div>
+
+                <div id="y360-dlg-theme-custom" class="y360-dlg" popover>
+                    <div class="y360-dlg-head"><span>Tự chỉnh giao diện</span><button type="button" popovertarget="y360-dlg-theme-custom" popovertargetaction="hide" aria-label="Đóng">✕</button></div>
+                    <form method="post" action="/cai-dat-blog/theme">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <input type="hidden" name="_method" value="PUT">
+                        <input type="hidden" name="return" value="blog">
+                        <input type="hidden" name="base_preset_id" value="{{ themeEditor['current'] ?? 'classic' }}">
+                        <div class="y360-dlg-body">
+                            <p>Bạn chỉnh màu từng phần, hoặc giữ nguyên.</p>
+                            <div class="y360-color-table">
+                                <label #foreach="themeEditor['colors'] ?? [] as c" #key="c['name']"><span>{{ c['label'] }}</span><input type="color" name="{{ c['name'] }}" value="{{ c['value'] }}"></label>
+                            </div>
+                            <label class="y360-css-box" for="y360-dlg-css">CSS tự tạo</label>
+                            <textarea id="y360-dlg-css" class="y360-textarea" name="raw_custom_css" rows="6" maxlength="40000">{{ themeEditor['css'] }}</textarea>
+                            <p><a href="/huong-dan-css">Hướng dẫn viết CSS</a></p>
+                        </div>
+                        <div class="y360-dlg-foot"><button type="submit" name="_method" value="POST" formaction="/kho-giao-dien/xem-thu">Xem trước CSS</button><button type="button" popovertarget="y360-dlg-theme">Trước</button><button type="submit">Xong</button><button type="button" popovertarget="y360-dlg-theme-custom" popovertargetaction="hide">Hủy</button></div>
+                    </form>
+                </div>
+
+                <div id="y360-dlg-module" class="y360-dlg" popover>
+                    <div class="y360-dlg-head"><span>Thêm module</span><button type="button" popovertarget="y360-dlg-module" popovertargetaction="hide" aria-label="Đóng">✕</button></div>
+                    <form method="post" action="/cai-dat-blog/modules" data-layout-autosave>
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <input type="hidden" name="return" value="blog">
+                        <div class="y360-dlg-body">
+                            <input class="y360-input" name="title" required maxlength="80" placeholder="Tên module" aria-label="Tên module">
+                            <textarea class="y360-textarea" name="content_text" rows="3" maxlength="10000" placeholder="Nội dung" aria-label="Nội dung module"></textarea>
+                            <p>Chọn chỗ muốn đặt module:</p>
+                            <div class="y360-zonemap" role="radiogroup" aria-label="Vị trí">
+                                <label class="is-top"><input type="radio" name="zone" value="top"> Đầu trang</label>
+                                <label><input type="radio" name="zone" value="col_left"> Cột trái</label>
+                                <label><input type="radio" name="zone" value="col_main"> Cột giữa</label>
+                                <label><input type="radio" name="zone" value="col_right" checked> Cột phải</label>
+                                <label class="is-bottom"><input type="radio" name="zone" value="bottom"> Cuối trang</label>
+                            </div>
+                        </div>
+                        <div class="y360-dlg-foot"><button type="submit">Đồng ý</button><button type="button" popovertarget="y360-dlg-module" popovertargetaction="hide">Hủy</button></div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="yblogtitle" class="y360-blog-banner">
+                <img
+                    #if="owner['header_image_url'] !== ''"
+                    src="{{ owner['header_image_url'] }}"
+                    alt="{{ blogSettings['blog_title'] }}"
+                    width="{{ blog['banner_width'] }}"
+                    height="{{ blog['banner_height'] }}"
+                    fetchpriority="high"
+                    class="y360-profile-cover-img"
+                >
+                <div class="y360-blog-banner-bar mbd">
+                    <div>
+                        <h1 class="y360-blog-banner-title">{{ blogSettings['blog_title'] }}</h1>
+                        <p #if="blogSettings['blog_description'] !== ''" class="y360-blog-banner-desc">{{ blogSettings['blog_description'] }}</p>
+                    </div>
+                    <div class="platform-protected-island" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <button #if="isOwner" type="button" id="y360-portal-edit-toggle" class="y360-btn y360-btn-secondary">⚙ {{ trans('y360.portal.edit_layout') }}</button>
+                        <a #if="isOwner" class="y360-btn" href="/viet-bai">✍️ {{ trans('y360.nav.write') }}</a>
+                        <a #if="isOwner" class="y360-btn y360-btn-secondary" href="/cai-dat-blog">🎨 Blog Studio</a>
+                        <form #if="!isOwner && count(authUser) > 0 && !isFavorite" method="post" action="/{{ blog['slug'] }}/yeu-thich" style="display:inline;">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <button type="submit" class="y360-btn y360-btn-secondary">☆ {{ trans('y360.portal.add_favorite') }}</button>
+                        </form>
+                        <form #if="!isOwner && count(authUser) > 0 && isFavorite" method="post" action="/{{ blog['slug'] }}/yeu-thich" style="display:inline;">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <input type="hidden" name="_method" value="DELETE">
+                            <button type="submit" class="y360-btn y360-btn-secondary">{{ trans('y360.portal.remove_favorite') }}</button>
+                        </form>
+                    </div>
+                </div>
+                <nav class="y360-blog-subnav" aria-label="Điều hướng trong Blog">
+                    <a class="is-active" href="{{ blog['home_url'] }}">{{ trans('y360.portal.nav_home') }}</a>
+                    <a href="{{ blog['entries_url'] }}">{{ trans('y360.portal.nav_entries') }}</a>
+                    <a href="{{ blog['home_url'] }}/album">Album ảnh</a>
+                    <a href="{{ blog['guestbook_url'] }}">{{ trans('y360.portal.nav_guestbook') }}</a>
+                    <a href="{{ blog['profile_url'] }}">{{ trans('y360.portal.nav_profile') }}</a>
+                </nav>
+            </div>
+
+            <div class="y360-portal-zone-top" data-portal-zone="top">
+                <div #foreach="zones['top'] as mod" #key="mod['module_key']">
+                    @include(__base__ + 'components.portal-module', {mod: mod, blog: blog, owner: owner, blogSettings: blogSettings, latestBlast: latestBlast, posts: posts, friends: friends, visitors: visitors, lists: lists, tags: tags, folders: folders, calendar: calendar, recentComments: recentComments, guestbookEntries: guestbookEntries, favoriteBlogs: favoriteBlogs, photos: photos, moodStrip: moodStrip, isFavorite: isFavorite, relationship: relationship, audioConfig: audioConfig, isOwner: isOwner, ownerOnline: ownerOnline, csrfToken: csrfToken})
+                </div>
+            </div>
+
+            <div class="y360-portal-columns">
+                <div class="y360-portal-col y360-col-left" data-portal-zone="col_left">
+                    <div #foreach="zones['col_left'] as mod" #key="mod['module_key']">
+                        @include(__base__ + 'components.portal-module', {mod: mod, blog: blog, owner: owner, blogSettings: blogSettings, latestBlast: latestBlast, posts: posts, friends: friends, visitors: visitors, lists: lists, tags: tags, folders: folders, calendar: calendar, recentComments: recentComments, guestbookEntries: guestbookEntries, favoriteBlogs: favoriteBlogs, photos: photos, moodStrip: moodStrip, isFavorite: isFavorite, relationship: relationship, audioConfig: audioConfig, isOwner: isOwner, ownerOnline: ownerOnline, csrfToken: csrfToken})
+                    </div>
+                </div>
+
+                <div class="y360-portal-col y360-col-main" data-portal-zone="col_main">
+                    <div #foreach="zones['col_main'] as mod" #key="mod['module_key']">
+                        @include(__base__ + 'components.portal-module', {mod: mod, blog: blog, owner: owner, blogSettings: blogSettings, latestBlast: latestBlast, posts: posts, friends: friends, visitors: visitors, lists: lists, tags: tags, folders: folders, calendar: calendar, recentComments: recentComments, guestbookEntries: guestbookEntries, favoriteBlogs: favoriteBlogs, photos: photos, moodStrip: moodStrip, isFavorite: isFavorite, relationship: relationship, audioConfig: audioConfig, isOwner: isOwner, ownerOnline: ownerOnline, csrfToken: csrfToken})
+                    </div>
+                </div>
+
+                <div class="y360-portal-col y360-col-right" data-portal-zone="col_right">
+                    <div #foreach="zones['col_right'] as mod" #key="mod['module_key']">
+                        @include(__base__ + 'components.portal-module', {mod: mod, blog: blog, owner: owner, blogSettings: blogSettings, latestBlast: latestBlast, posts: posts, friends: friends, visitors: visitors, lists: lists, tags: tags, folders: folders, calendar: calendar, recentComments: recentComments, guestbookEntries: guestbookEntries, favoriteBlogs: favoriteBlogs, photos: photos, moodStrip: moodStrip, isFavorite: isFavorite, relationship: relationship, audioConfig: audioConfig, isOwner: isOwner, ownerOnline: ownerOnline, csrfToken: csrfToken})
+                    </div>
+                </div>
+            </div>
+
+            <div class="y360-portal-zone-bottom" data-portal-zone="bottom">
+                <div #foreach="zones['bottom'] as mod" #key="mod['module_key']">
+                    @include(__base__ + 'components.portal-module', {mod: mod, blog: blog, owner: owner, blogSettings: blogSettings, latestBlast: latestBlast, posts: posts, friends: friends, visitors: visitors, lists: lists, tags: tags, folders: folders, calendar: calendar, recentComments: recentComments, guestbookEntries: guestbookEntries, favoriteBlogs: favoriteBlogs, photos: photos, moodStrip: moodStrip, isFavorite: isFavorite, relationship: relationship, audioConfig: audioConfig, isOwner: isOwner, ownerOnline: ownerOnline, csrfToken: csrfToken})
+                </div>
+            </div>
+
+            <div class="y360-report-bar platform-protected-island">
+                <span>{{ blogSettings['blog_title'] }} · Blog trên 360° Plus</span>
+                <form method="post" action="/{{ blog['slug'] }}/bao-cao" style="display:inline-flex;gap:6px;align-items:center;">
+                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                    <input type="hidden" name="reason" value="content_violation">
+                    <button type="submit" class="y360-mini-btn">⚑ {{ trans('y360.portal.report_blog') }}</button>
+                </form>
+            </div>
+        </div>
+    @endblock
+</template>

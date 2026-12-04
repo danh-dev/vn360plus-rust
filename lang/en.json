@@ -1,0 +1,1700 @@
+{
+    "site": {
+        "meta": {
+            "home": {
+                "title": "Saola — Advanced SPA Framework on Laravel",
+                "description": "Saola is a next-generation web SPA ecosystem built on Laravel as backend, multi-context architecture, synchronized SSR and CSR.",
+                "keywords": "Laravel, SPA, PHP, JavaScript, Framework, Reactive, Saola, SSR"
+            },
+            "about": {
+                "title": "About Saola — Modern Web SPA Platform on Laravel",
+                "description": "Explore the philosophy and mission of Saola: Single-Source component model on Laravel, no more tradeoffs between SSR and CSR.",
+                "keywords": "saola, about saola, laravel spa, ssr, single-source component, saola architecture"
+            },
+            "contact": {
+                "title": "Contact — Saola Ecosystem",
+                "description": "Connect with the Saola engineering team for architectural discussions, SPA integration on Laravel, or feedback.",
+                "keywords": "contact saola, saola inquiries, laravel spa consulting, saola support"
+            },
+            "privacy": {
+                "title": "Privacy Policy — Saola Ecosystem",
+                "description": "Transparent privacy policy for Saola: Information collection, usage purpose, and user data controls.",
+                "keywords": "privacy policy, saola privacy, data protection, privacy guidelines"
+            },
+            "terms": {
+                "title": "Terms of Service — Saola Ecosystem",
+                "description": "Terms of service and prototype testing conditions for Saola: Evaluation scope, data handling, and licensing.",
+                "keywords": "terms of service, saola terms, prototype conditions, usage agreement"
+            }
+        },
+        "navigation": {
+            "docs": "Documentation",
+            "examples": "Examples",
+            "about": "About",
+            "contact": "Contact",
+            "getting_started": "Get started",
+            "language": "English",
+            "todo_workspace": "Todo workspace",
+            "roster_sync": "Roster sync"
+        },
+        "layout": {
+            "accessibility": {
+                "skip": "Skip to content",
+                "navigation": "Main navigation",
+                "open_menu": "Open navigation",
+                "mobile_nav": "Mobile navigation",
+                "home": "Saola Home",
+                "close": "Close"
+            },
+            "header": {
+                "tagline": "Next-generation web SPA ecosystem on Laravel",
+                "cta": "Get started"
+            },
+            "footer": {
+                "description": "Multi-context modular architecture on Laravel: modules declare routes, contexts separate middleware and bundles, views compile to both Blade and JavaScript.",
+                "sections": {
+                    "docs": "DOCUMENTATION",
+                    "practice": "PRACTICE",
+                    "legal": "LEGAL"
+                },
+                "links": {
+                    "table_of_contents": "Table of contents",
+                    "getting_started": "Getting started",
+                    "directives": "Directives",
+                    "limitations": "Known limitations",
+                    "components": "Component library",
+                    "examples": "Real-world examples",
+                    "roster": "Roster sync",
+                    "about": "About Saola",
+                    "privacy": "Privacy",
+                    "terms": "Terms"
+                },
+                "copyright": "© 2026 Saola",
+                "back_to_top": "Back to top"
+            }
+        },
+        "home": {
+            "hero": {
+                "punch_one": "One",
+                "punch_one_sub": " Laravel core.",
+                "punch_none": "Zero",
+                "punch_none_sub": " detached frontend.",
+                "punch_two": "Two",
+                "punch_two_sub": " seamless outputs.",
+                "lead": "Not a makeshift patch, Saola is a comprehensive ecosystem elevating Laravel architecture. Distinct logic separation with autonomous Modules and Contexts. Unified view rendering with a breakthrough compiler — where a single .sao source creates both SEO-ready HTML and a smooth reactive SPA. All within one unified workflow.",
+                "cta_get_started": "Get started in 4 steps",
+                "cta_learn_more": "Learn more",
+                "source_tag": "SOURCE",
+                "server_tag": "SERVER",
+                "server_desc": "Complete HTML on initial load",
+                "client_tag": "CLIENT",
+                "client_desc": "Claims the exact DOM node",
+                "strip_contexts": "contexts: web · admin · api · mobile",
+                "strip_routes": "central route config files to touch",
+                "strip_outputs": "outputs compiled from a single .sao file",
+                "strip_directives": "directives keeping familiar Blade syntax",
+                "figure_aria": "Single .sao source producing two outputs"
+            },
+            "features": {
+                "kicker": "One unified flow from request to DOM",
+                "kicker_highlight": "FOUR LAYERS",
+                "title": "More than a library.",
+                "subtitle": "An ecosystem with strict contracts.",
+                "description": "Each layer addresses a dedicated concern and connects to the next via strict contracts rather than implicit assumptions.",
+                "item1": {
+                    "eyebrow": "APPLICATION / 01",
+                    "title": "Self-registering modules, auto-discovered",
+                    "link": "Context & modules ↗",
+                    "desc": "Every directory inside app/Modules/ contains a ModuleServiceProvider that is automatically discovered. Adding or nesting modules requires zero edits to central route files."
+                },
+                "item2": {
+                    "eyebrow": "APPLICATION / 02",
+                    "title": "Four facades, four bundles",
+                    "link": "Register contexts ↗",
+                    "desc": "Web, Admin, API, and Mobile environments have isolated prefixes, middleware, permissions, and JavaScript bundles, while sharing the same Eloquent Models, Policies, and Services."
+                },
+                "item3": {
+                    "eyebrow": "CORE / 03",
+                    "title": "Request-scoped contexts",
+                    "link": "System architecture ↗",
+                    "desc": "Route components resolve within the context of each individual request. This design guarantees that long-lived workers like Laravel Octane never leak state across requests."
+                },
+                "item4": {
+                    "eyebrow": "COMPILER / 04",
+                    "title": "One AST, two outputs",
+                    "link": "Compiler & AST ↗",
+                    "desc": "From a single .sao source, the compiler generates Blade code for Server rendering and TypeScript for Client hydration. Both share matching structure and markers without manual duplication."
+                },
+                "item5": {
+                    "eyebrow": "CLIENT / 05",
+                    "title": "Claim DOM, do not rebuild",
+                    "link": "Lifecycle & markers ↗",
+                    "desc": "The server delivers complete HTML from the first byte for optimal SEO. The client runtime uses markers to take ownership of existing DOM nodes, updating only mutated parts without re-rendering the tree."
+                },
+                "item6": {
+                    "eyebrow": "COMPILER / 06",
+                    "title": "Preserve Blade structure",
+                    "link": "Directive reference ↗",
+                    "desc": "With 43 directives inherited directly from Blade, control flow feels instantly familiar. You only learn concise state declarations and the clear boundary between reactive and static values."
+                }
+            },
+            "architecture": {
+                "label": "System Architecture",
+                "title": "Four facades,",
+                "subtitle": "one unified core.",
+                "description": "Contexts are real application boundaries, not just folders. Each context (web, admin, api, mobile) carries its own prefix, middleware, authorization policies, view directories, and asset bundles. Modules serve all contexts cleanly without route or resource collisions.",
+                "ctx_web": "Public website — Full SSR then hydrated into a reactive SPA.",
+                "ctx_admin": "Admin panel — Integrated auth + permission middleware.",
+                "ctx_api": "High-throughput RESTful JSON, bypassing view compilation.",
+                "ctx_mobile": "Webview or PWA, sharing identical view and state mechanics.",
+                "bundle_web": "web bundle",
+                "bundle_admin": "admin bundle",
+                "bundle_none": "no bundle",
+                "bundle_mobile": "mobile bundle",
+                "mobile_prefix": "custom prefix",
+                "mod_title": "Autonomous modules, automatically discovered.",
+                "mod_desc": "The system is organized around app/Modules/. Each module has a ModuleServiceProvider.php loaded recursively — supporting unlimited module nesting. Routes and controllers stay encapsulated inside the module instead of crowding routes/web.php.",
+                "mod_li1": "Add new modules without touching central configuration files.",
+                "mod_li2": "Share Models, Policies, and Services while strictly isolating Routes, Middleware, and Bundles.",
+                "mod_li3": "ViewContextService isolates registries per request — completely preventing state leakage on Laravel Octane.",
+                "mod_link": "Read more about Contexts & Modules"
+            },
+            "how": {
+                "label": "How It Works",
+                "title": "A single source of truth,",
+                "subtitle": "flowing through three stages.",
+                "description": "No hidden magic. Switch through each stage to observe exactly what the compiler generates and how the browser hydrates the DOM.",
+                "tab1": "Code you write",
+                "tab2": "Compiler generates",
+                "tab3": "Live runtime",
+                "note_stage1": "State is declared cleanly at the top of the file. The setter function setLikes is generated automatically from the state name — no complex stores, no reducers, no separate files.",
+                "live_tag": "Running live on this page",
+                "live_explain": "Crawlers and visitors receive the complete number 12 from the first byte. The client runtime locates markers, hydrates the element, and manages its lifecycle — with zero redundant appendChild calls and zero layout flicker.",
+                "tabs_aria": "Three states of a single view",
+                "initial_html_bar": "FIRST LOAD HTML"
+            },
+            "usecase": {
+                "kicker": "When to choose and when not to",
+                "kicker_highlight": "WHO IT IS FOR",
+                "title": "Four ideal scenarios",
+                "subtitle": "for choosing Saola.",
+                "description": "If your application is grounded in Laravel and you want the fluid interactivity of a modern SPA without carrying the weight of a decoupled frontend, Saola provides the ideal foundation.",
+                "item1_title": "Internal Tools & Admin Panels",
+                "item1_desc": "Complex data tables, multi-step forms, and role-based access. Requires high responsiveness without maintaining separate APIs and frontend codebases.",
+                "item2_title": "Products needing SEO & Fluid Interactivity",
+                "item2_desc": "E-commerce storefronts, catalogs, content hubs... Crawlers read complete HTML while users enjoy instant SPA transitions without full-page reloads.",
+                "item3_title": "Multi-Platform from a Single Backend",
+                "item3_desc": "Public sites, admin dashboards, and mobile app webviews sharing domain models and business logic while safely isolated at route and view levels.",
+                "item4_title": "Laravel Teams Upgrading to SPA",
+                "item4_desc": "Retain all existing knowledge of Eloquent, Middleware, and Queues. Only learn clean view syntax without fighting detached frontend toolchains.",
+                "warn_title": "Not ideal when:",
+                "warn_desc": "The project strictly requires an off-the-shelf third-party UI component library, or the team is heavily committed to the React/Vue ecosystem. In those cases, migration overhead may outweigh the architectural benefits."
+            },
+            "compare": {
+                "kicker": "How it differs from familiar approaches",
+                "kicker_highlight": "COMPARISON",
+                "title": "One engineering problem,",
+                "subtitle": "five different approaches.",
+                "description": "This comparison does not argue for an absolute winner. It evaluates architectural trade-offs across two dimensions: system structure and rendering mechanics. Saola concentrates complexity in its compiler and module system to provide clean separation of concerns and eliminate maintaining two template versions.",
+                "th_criteria": "Criteria",
+                "th_saola": "Saola",
+                "th_blade_alpine": "Blade + Alpine",
+                "th_livewire": "Livewire",
+                "th_inertia": "Inertia + Vue/React",
+                "th_spa_rest": "SPA + REST API",
+                "band_arch": "Application Architecture Layer",
+                "row_org": "Code & Route Organization",
+                "row_org_saola": "Self-loading modules, routes inside module",
+                "row_org_common": "Manual structure, centralized routes",
+                "row_org_spa": "Separately organized on two sides",
+                "row_multisite": "Multi-facade, isolated bundles",
+                "row_multisite_saola": "Four built-in contexts",
+                "row_multisite_custom": "Custom setup",
+                "row_octane": "Request-scoped Context (Octane)",
+                "row_octane_saola": "Request-scoped registry",
+                "row_octane_self": "Manual isolation",
+                "row_octane_na": "Not applicable",
+                "row_response": "Unified Response Format",
+                "row_response_saola": "One controller returns both HTML and JSON",
+                "row_response_custom": "Custom convention",
+                "row_response_livewire": "Server-side component",
+                "row_response_inertia": "Props via adapter",
+                "row_response_api": "Custom convention at API layer",
+                "band_view": "View & Runtime Layer",
+                "row_ast": "Source for HTML and JS",
+                "row_ast_saola": "Single unified AST",
+                "row_ast_two": "Two hand-written sources",
+                "row_ast_livewire": "Server generates HTML, JS patches DOM",
+                "row_ast_spa": "Single source, client only",
+                "row_first_load": "Initial Page Load HTML",
+                "row_first_load_full": "Complete content",
+                "row_first_load_inertia": "Complete if SSR enabled",
+                "row_first_load_empty": "Empty div container",
+                "row_interaction": "Post-load Interactivity",
+                "row_interaction_client": "Client execution, zero round-trips",
+                "row_interaction_alpine": "Client execution, local scope",
+                "row_interaction_livewire": "Round-trip request per action",
+                "row_interaction_spa": "Client execution",
+                "row_syntax": "View Authoring Language",
+                "row_syntax_saola": "Unified .sao syntax",
+                "row_syntax_blade_js": "Blade plus separate JavaScript",
+                "row_syntax_blade_php": "Blade plus PHP classes",
+                "row_syntax_vue_react": "Vue or React, detached from Blade",
+                "row_syntax_js_fw": "JavaScript framework",
+                "row_api_need": "Dedicated API Layer Required",
+                "row_api_optional": "Optional",
+                "row_api_no": "No",
+                "row_api_adapter": "No, props passed via adapter",
+                "row_api_required": "Mandatory",
+                "row_lifecycle": "Contracted View Lifecycle",
+                "row_lifecycle_saola": "Seven states, ref-count cleanup",
+                "row_lifecycle_none": "None",
+                "row_lifecycle_livewire": "Tied to server component",
+                "row_lifecycle_js": "Managed by JS framework",
+                "row_maturity": "Ecosystem Maturity",
+                "row_maturity_saola": "Active foundation phase",
+                "row_maturity_mature": "Highly mature"
+            },
+            "principle": {
+                "kicker": "Core Design Philosophy",
+                "kicker_highlight": "DESIGN PRINCIPLE",
+                "line1": "The Server is truth.",
+                "line2": "The Client is continuation.",
+                "description": "The initial response from the server must always be structurally complete and full of content. JavaScript does not exist to rescue an empty page; its purpose is to take ownership of the rendered DOM and bring that view to life.",
+                "action": "Why Saola exists"
+            },
+            "cta": {
+                "kicker": "See it in action",
+                "kicker_highlight": "GET STARTED",
+                "title": "Comprehensive documentation and real live components.",
+                "action_steps": "Get started in 4 steps",
+                "action_components": "Explore components"
+            },
+            "faq": {
+                "kicker": "Quick answers",
+                "kicker_highlight": "FAQ",
+                "title": "Frequently asked questions.",
+                "q1": "Does Saola replace Laravel?",
+                "a1": "No. Saola treats Laravel as its rock-solid foundation. Eloquent, middleware, policies, and queues remain untouched. Saola introduces two key advantages: modular structure (self-discovering modules, isolated contexts) and unified views (a single .sao file producing both Server and Client code for seamless SPA transitions).",
+                "q2": "Do I have to abandon existing Blade views?",
+                "a2": "No. When compiled, the server-side output of a .sao file is a native Blade template that coexists peacefully with your existing views. You can migrate page by page at your own pace without rewriting your entire application.",
+                "q3": "How long does it take for a Blade developer to learn Saola?",
+                "a3": "Because Saola preserves familiar Blade directive syntax, reading and writing templates is immediate. You only need to learn state declarations at the top of the file, generated setter methods, and the clear distinction between reactive and static expressions."
+            }
+        },
+        "about": {
+            "eyebrow": "Why this project exists",
+            "eyebrow_tag": "PROJECT / SAOLA",
+            "title": "Modern web software should not demand two separate systems.",
+            "lead": "Saola began from a practical question: How do we preserve the reliability and productivity of Laravel, while delivering the seamless interactivity and clear lifecycle of a modern SPA?",
+            "principles_tag": "01—04 / PRINCIPLES",
+            "p1_title": "Single-Source is a requirement, not a slogan",
+            "p1_desc": "If Blade and JavaScript are written separately, they inevitably drift apart. Saola places the compiler and AST in the middle so that structure, directives, children, and hydration markers are synthesized from one source.",
+            "p2_title": "The Server must complete its duty first",
+            "p2_desc": "The initial response must have full content and structure, functioning as a complete web document. Hydration upgrades it into an application; hydration does not cover up an empty server response.",
+            "p3_title": "Lifecycles must be transparent and observable",
+            "p3_desc": "Mount, active, pause, resume, and destroy are explicit contracted states. Events, subscriptions, asynchronous tasks, and caches remain tied to their respective owner view.",
+            "p4_title": "Multi-platform begins with correct context boundaries",
+            "p4_desc": "Web, admin, and mobile run isolated route maps and registries. Context resolves per-request so long-running workers like Octane never leak state across user sessions.",
+            "quote": "“A framework is trustworthy when runtime behavior matches the structure visible in the developer's source code.”",
+            "quote_caption": "SAOLA DESIGN PRINCIPLE / 2026",
+            "closing_title": "See these principles running on a real route.",
+            "closing_action": "Open interactive demo",
+            "projects": {
+                "tag": "PRODUCTION",
+                "eyebrow": "Live applications built with Saola",
+                "title": "From framework to production products.",
+                "lead": "These web SPAs and AI platforms run in production on Saola’s multi-context architecture, .sao compiler, and claim-DOM client runtime.",
+                "visit": "Visit website",
+                "gehihi": {
+                    "title": "Gehihi — AI Agent Platform",
+                    "desc": "Build AI agents without coding: combine reusable skills, private knowledge bases, multi-step workflows, and automated recurring schedules.",
+                    "alt": "Gehihi AI Agent Builder interface"
+                },
+                "lamson": {
+                    "title": "Lamson AI — Digital Workspace",
+                    "desc": "AI assistant platform uniting multi-industry Lamson Work folders (File Lineage, OCR), the GenOffice suite, Web Studio, and private AI Server support.",
+                    "alt": "Lamson Work folder workspace on Lamson AI"
+                },
+                "neverseo": {
+                    "title": "NeverSEO — SEO & AI Search Suite",
+                    "desc": "Systematic workspace for SEO and AI search visibility: keyword research, content planning, automated publishing, and ranking tracking.",
+                    "alt": "NeverSEO project dashboard interface"
+                }
+            }
+        },
+        "contact": {
+            "eyebrow": "01 Contact",
+            "title": "Bring us the difficult part.",
+            "lead": "Tell us where your Laravel application is fighting the frontend. This contact form operates client-side for demonstration.",
+            "response_window_label": "RESPONSE WINDOW",
+            "response_window_value": "Usually within 2 working days",
+            "based_in_label": "BASED IN",
+            "based_in_value": "Ho Chi Minh City · Remote worldwide",
+            "name_label": "Your name",
+            "name_placeholder": "Nguyen Van An",
+            "email_label": "Email",
+            "email_placeholder": "an@company.com",
+            "topic_label": "What should we discuss?",
+            "topic_opt_arch": "Architecture review",
+            "topic_opt_hyd": "Hydration migration",
+            "topic_opt_comp": "Compiler integration",
+            "topic_opt_perf": "Performance audit",
+            "context_label": "Context & Details",
+            "context_placeholder": "What is the application doing today, and where does it become difficult?",
+            "submit": "Prepare message",
+            "error_name_email": "Please provide both your name and email address.",
+            "error_context": "Please provide at least 12 characters of context.",
+            "success_title": "Message prepared.",
+            "success_desc": "The demo paused before making a network request. In production, an API action would process the submission.",
+            "write_another": "Write another message"
+        },
+        "privacy": {
+            "eyebrow": "01 Legal / Privacy",
+            "title": "Privacy in plain language.",
+            "updated": "Last updated July 21, 2026 · Demo policy",
+            "tab_collection": "01 Information",
+            "tab_use": "02 How we use it",
+            "tab_control": "03 Your control",
+            "collection_title": "Information we collect",
+            "collection_p1": "This demonstration stores Todo items only in the active client view. The contact and newsletter forms do not send data to a server.",
+            "collection_p2": "In a production application, data collection should be stated next to the interaction that causes it—not hidden in a long policy.",
+            "use_title": "How information is used",
+            "use_p1": "Saola itself does not prescribe analytics or tracking. Applications decide which services to use and must disclose those decisions.",
+            "use_p2": "Hydration reuses the server-rendered DOM; it does not require duplicating personal data in a second hidden document.",
+            "control_title": "Your control",
+            "control_p1": "People should be able to inspect, correct and remove stored information through clear product controls.",
+            "control_p2": "For this demo, leaving the Todo route destroys its page instance unless page caching is explicitly enabled by the application."
+        },
+        "terms": {
+            "eyebrow": "01 Legal / Terms",
+            "title": "Terms for a working prototype.",
+            "lead": "This demo explains behavior; it is not a production service agreement.",
+            "item1_title": "Purpose of this site",
+            "item1_desc": "The pages exist to exercise Saola route navigation, nested layouts, reactive state, scoped styling and runtime asset cleanup.",
+            "item2_title": "Data and persistence",
+            "item2_desc": "Interactions are intentionally local. Refreshing the browser resets task and form state because no persistence service is connected.",
+            "item3_title": "No warranty",
+            "item3_desc": "This interface is a test fixture for the evolving platform and should be evaluated as development software.",
+            "accept_title": "I understand this is a demonstration.",
+            "accept_sub": "Your choice is reactive and local to this view.",
+            "continue": "Continue"
+        },
+        "common": {
+            "organization": {
+                "description": "Next-generation web SPA ecosystem built on Laravel."
+            },
+            "of": "of"
+        },
+        "workspace": {
+            "today": "Today",
+            "quote": "Make room<br>for what matters.",
+            "tasks": "Tasks",
+            "roster": "Roster",
+            "back_to_site": "Back to site",
+            "philosophy": "Philosophy",
+            "note": "State stays local to the page. The layout remains stable while the route changes."
+        },
+        "docs": {
+            "aria": {
+                "navigation": "Documentation navigation",
+                "toc": "Table of contents"
+            },
+            "groups": {
+                "getting_started": "Getting Started & Fundamentals",
+                "syntax": "View Syntax & Templating",
+                "reactivity": "Reactivity & Client Runtime",
+                "backend": "Laravel Backend Architecture",
+                "extend_admin": "Extension & System Admin",
+                "practice": "Practice & Live Demos",
+                "tooling": "Tooling & Operations"
+            },
+            "links": {
+                "overview": "Overview & Contracts",
+                "getting_started": "Installation & First Route",
+                "architecture": "4-Layer System Architecture",
+                "sao_file": ".sao File Structure",
+                "directives": "Directive Reference (@)",
+                "tag_directives": "Tag Directives (#)",
+                "system_vars": "System Variables",
+                "helpers": "Expression Helpers",
+                "reactivity": "State & Reactivity",
+                "lifecycle": "View Lifecycle & Markers",
+                "runtime": "Runtime & Hydration",
+                "router": "Router & PageCache",
+                "client_services": "Client Services",
+                "context_packages": "Context, App & Theme Sources",
+                "contexts": "Context, Module & Controller",
+                "services": "Service & Business Layer",
+                "repository": "Repository & Queries",
+                "mask": "Mask, Model & Collection",
+                "validator": "Validator & Input Data",
+                "response": "Response & Content Negotiation",
+                "core_kit": "Core Kit Infrastructure",
+                "admin": "Admin Panel Backoffice",
+                "permission": "Permissions (saola/permission)",
+                "user_module": "User Module & Permissions",
+                "language": "Internationalization (i18n)",
+                "examples": "Real-world Examples Showcase",
+                "language_demo": "Language Switcher Experience",
+                "profile": "User Profile & Password",
+                "components": "Component Library",
+                "compiler": "Compiler & AST Engine",
+                "build": "Build, CLI & Configuration",
+                "status": "Technical Limits & Roadmap"
+            },
+            "toc": {
+                "title": "On this page",
+                "empty": "No table of contents"
+            },
+            "index": {
+                "meta": {
+                    "title": "Saola Documentation - Overview and Getting Started",
+                    "description": "Comprehensive overview of the Saola ecosystem documentation: 4 independent packages, Runtime Contract, and single-source SPA architecture on Laravel.",
+                    "keywords": "saola docs, laravel spa docs, saola architecture, runtime contract, saola guide"
+                },
+                "hero": {
+                    "kicker": "DOCUMENTATION",
+                    "title": "Start right here.",
+                    "desc": "Saola turns a single <code>.sao</code> file into Blade for initial rendering and JavaScript for all subsequent interactions — same AST, same markers, same state contract. This documentation covers the high-level architecture down to specific contracts."
+                },
+                "packages": {
+                    "kicker": "Six packages, one ecosystem",
+                    "title": "Six building blocks, one unified contract.",
+                    "desc": "The ecosystem is split into six independently published packages — four via Composer, two via npm. Their connection is defined by an explicit written spec: <code>RUNTIME_CONTRACT</code> specifies exactly what the compiler emits and what the client understands.",
+                    "note": "Why separate packages: compiler, client, admin, and permission can release on independent cycles while integrating across clean boundaries. The compiler writes __CONTRACT_VERSION__ to output, and the client verifies on view load."
+                },
+                "request": {
+                    "kicker": "From URL to interaction",
+                    "title": "One path, two stages.",
+                    "desc": "First load is true SSR: Laravel delivers full HTML with content. The client runtime does not re-create that DOM — it claims existing DOM via markers, then attaches state and events. All subsequent navigations are CSR."
+                },
+                "toc_section": {
+                    "kicker": "Jump straight to what you need",
+                    "title": "Layered documentation.",
+                    "desc": "Four sections, each answering a different level of questions. If you are new, follow along in order; if looking for a specific directive, jump straight into the reference.",
+                    "badge": "CONTENTS"
+                },
+                "live": {
+                    "kicker": "Beyond diagrams",
+                    "title": "Live interactive demos.",
+                    "desc": "Each page below is a live fixture or real-world application running in this repository. Inspect the initial HTML in DevTools to see complete SSR before JavaScript hydrates and activates the SPA."
+                },
+                "next": {
+                    "label": "Next up",
+                    "title": "Installation & first route",
+                    "button": "Continue reading →"
+                },
+                "package_cards": {
+                    "core": {
+                        "tag": "Composer",
+                        "title": "saola/core",
+                        "desc": "PHP Core: <code>System::context()</code> routing, base controllers for web/admin/api, module service providers, Authenticatable model, Repository, and ViewStorageManager — single source of server markers."
+                    },
+                    "compiler": {
+                        "tag": "Composer",
+                        "title": "saola/compiler",
+                        "desc": "Pure PHP <code>.sao</code> compiler. Single AST pass emits Blade for SSR and JavaScript/TypeScript for CSR in tandem. Supports tag directives and <code>saoc</code> CLI."
+                    },
+                    "builder": {
+                        "tag": "npm",
+                        "title": "@saolabs/builder",
+                        "desc": "<code>sao-compile</code> CLI. Reads <code>sao.config.json</code>, scans views, executes <code>saola/compiler</code> via <code>vendor/bin/saoc</code>, generates registry, supports multi-theming and integrates with Vite."
+                    },
+                    "client": {
+                        "tag": "npm",
+                        "title": "@saolabs/client",
+                        "desc": "SPA Runtime: Application container, Router, ViewManager, ViewController, reactive element system, PageCache, <code>X-Saola-Language</code> optimization, and service suite."
+                    },
+                    "admin": {
+                        "tag": "Composer",
+                        "title": "saola/admin",
+                        "desc": "Backoffice SPA package: Shared ResourceStore, form & table generators, <code>_api</code> mutation channel (idempotent + optimistic lock), media library, i18n, and Classic/Material themes."
+                    },
+                    "permission": {
+                        "tag": "Composer",
+                        "title": "saola/permission",
+                        "desc": "Optional RBAC package: route permission matrix from <code>Permission</code> enum, role/subject cache, <code>saola.permission.route</code> middleware, and <code>#permission</code> / <code>canRoute()</code> UI helpers."
+                    }
+                },
+                "steps": {
+                    "s1": {
+                        "title": "Route selects context and module",
+                        "desc": "Context-specific middleware executes first, then <code>System::context()</code> matches route within the registered module scope."
+                    },
+                    "s2": {
+                        "title": "Controller returns view response",
+                        "desc": "Core resolves component matching route, renders Blade, and embeds boot payload (viewId, registry, systemData) for the active context."
+                    },
+                    "s3": {
+                        "title": "Blade renders complete HTML",
+                        "desc": "Layout, blocks, includes, and children are populated before any JavaScript runs. Every dynamic zone is wrapped with stable comment markers."
+                    },
+                    "s4": {
+                        "title": "Runtime claims existing DOM",
+                        "desc": "State is committed to server values <em>before</em> render, enabling <code class=\"directive-token\">if</code> and <code class=\"directive-token\">foreach</code> factories to generate matching elements and claim DOM nodes."
+                    },
+                    "s5": {
+                        "title": "Router handles subsequent navigation",
+                        "desc": "Subsequent navigations resolve view chain, diff layouts, and mount only updated child regions. Back/forward loads from PageCache without API roundtrips."
+                    }
+                },
+                "toc_cards": {
+                    "getting_started": {
+                        "tag": "Getting Started",
+                        "title": "Installation & First Route →",
+                        "desc": "Four steps from module declaration to verifying both SSR and SPA."
+                    },
+                    "architecture": {
+                        "tag": "Foundation",
+                        "title": "System Architecture →",
+                        "desc": "Four layers and one stream: application, core, compiler, client."
+                    },
+                    "contexts": {
+                        "tag": "Foundation",
+                        "title": "Contexts, Modules & Controllers →",
+                        "desc": "Boundaries between web, admin, api; auto-discovery and fluent routing."
+                    },
+                    "compiler": {
+                        "tag": "Foundation",
+                        "title": "Compiler & AST →",
+                        "desc": "Single syntax, dual output, synchronized include and children pipeline."
+                    },
+                    "sao_file": {
+                        "tag": "Authoring",
+                        "title": ".sao File Structure →",
+                        "desc": "Four sections of a Single-File Component and dual syntax modes."
+                    },
+                    "directives": {
+                        "tag": "Authoring",
+                        "title": "Directives Reference →",
+                        "desc": "Seven directive groups, from declarations to authorization and magic variables."
+                    },
+                    "tag_directives": {
+                        "tag": "Authoring",
+                        "title": "Tag Directives (#) →",
+                        "desc": "#if, #switch, #foreach attributes, AST desugaring, and invariants."
+                    },
+                    "reactivity": {
+                        "tag": "Authoring",
+                        "title": "State & Reactivity →",
+                        "desc": "Setters, frame batching, computed values, and element APIs."
+                    },
+                    "runtime": {
+                        "tag": "Runtime",
+                        "title": "Runtime & Hydration →",
+                        "desc": "DOM claiming, reactive updates, page caching, and resource teardown."
+                    },
+                    "lifecycle": {
+                        "tag": "Runtime",
+                        "title": "Lifecycle & Markers →",
+                        "desc": "Seven state transitions and server-to-client marker contract."
+                    },
+                    "router": {
+                        "tag": "Runtime",
+                        "title": "Router & PageCache →",
+                        "desc": "SPA navigation, LRU PageCache, layout diffing, and navigation guards."
+                    },
+                    "client_services": {
+                        "tag": "Runtime",
+                        "title": "Client Services →",
+                        "desc": "Container services on App: Event bus, Store, Storage, Http."
+                    },
+                    "admin": {
+                        "tag": "Administration",
+                        "title": "Admin Panel →",
+                        "desc": "saola/admin package, shared ResourceStore, Classic/Material themes, and _api channel."
+                    },
+                    "permission": {
+                        "tag": "Security & RBAC",
+                        "title": "Permissions (saola/permission) →",
+                        "desc": "Context + module + operation matrix, multi-worker cache, #permission directive, and canRoute()."
+                    },
+                    "user_module": {
+                        "tag": "Architecture",
+                        "title": "User Module & RBAC →",
+                        "desc": "Authenticatable model, Repository, Service, 3 contexts, and UserPolicy."
+                    },
+                    "language": {
+                        "tag": "Internationalization",
+                        "title": "i18n Localization System →",
+                        "desc": "PHP seed arrays, DB TextResolver, client trans(), X-Saola-Language header, and dirty form guard."
+                    },
+                    "build": {
+                        "tag": "Operations",
+                        "title": "Build, CLI & Config →",
+                        "desc": "Two-stage build pipeline, four config files, and test suites."
+                    },
+                    "status": {
+                        "tag": "Operations",
+                        "title": "Known Limitations →",
+                        "desc": "Fully supported capabilities, pending items, and recommended workarounds."
+                    }
+                },
+                "live_cards": {
+                    "examples": {
+                        "tag": "Showcase",
+                        "title": "Examples Showcase →",
+                        "desc": "Live real-world apps: 3,800-row Data Grid, Drag & Drop Kanban, Modal CRUD, Realtime Market, and SSE Stream."
+                    },
+                    "language_demo": {
+                        "tag": "i18n",
+                        "title": "Language Switcher Demo →",
+                        "desc": "Instant locale switching, dynamic dictionary API loading, and dirty-form navigation guard check."
+                    },
+                    "profile": {
+                        "tag": "Account",
+                        "title": "User Profile & Password →",
+                        "desc": "Account management with current password verification, atomic DB transactions, and smooth SSR/CSR hydration."
+                    },
+                    "todo": {
+                        "tag": "Shared Layout",
+                        "title": "Todo Workspace →",
+                        "desc": "Local page state while maintaining outer layout integrity across route navigations."
+                    },
+                    "roster": {
+                        "tag": "Concurrent Edit",
+                        "title": "Roster Sync →",
+                        "desc": "30-second polling, reference-preserving diff, and resilient conflict resolution during concurrent record edits."
+                    },
+                    "ping": {
+                        "tag": "Bare Hydration",
+                        "title": "Ping Fixture →",
+                        "desc": "Minimal fixture: state, events, bindings, and a single loop — ideal for visual DOM marker inspection."
+                    }
+                }
+            }
+        },
+        "lab": {
+            "aria": {
+                "navigation": "Demo navigation"
+            },
+            "groups": {
+                "real_apps": "Examples / Real-World Apps",
+                "syntax_runtime": "Syntax & Runtime Demonstrations",
+                "related_docs": "Related Documentation"
+            },
+            "links": {
+                "all": "All real-world examples",
+                "board": "Kanban — Drag & Drop",
+                "grid": "Data Grid 3,800 rows",
+                "item_editor": "Item Editor & CRUD",
+                "market": "Realtime Market Chart",
+                "stream": "SSE Event Stream",
+                "roster": "Roster — Concurrent Sync",
+                "todo": "Todo — State & PageCache",
+                "setup": "Typesafe setup",
+                "declarations": "State & Props Declarations",
+                "tag_directives": "Directives on tags",
+                "foreach": "Lists & reconciliation",
+                "lifecycle": "Lifecycle & PageCache",
+                "await": "Async data loading",
+                "emit": "Child → parent events",
+                "docs": "Saola Documentation ↗",
+                "directives": "Directive reference",
+                "status": "Known limitations"
+            }
+        },
+        "components_page": {
+            "meta": {
+                "title": "Component Library - Saola",
+                "description": "Collection of sample UI components in Saola: Buttons, forms, info cards, reactive lists and common UI patterns.",
+                "keywords": "saola components, component library, ui library, button card form, saola design system"
+            },
+            "hero": {
+                "kicker": "PRACTICE",
+                "title": "Component library.",
+                "desc": "Each example below is running live on this page alongside its <code>.sao</code> source code. Try it on the left, inspect the source on the right."
+            },
+            "groups": {
+                "g1": {
+                    "title": "State & Events",
+                    "desc": "Declare state at top of file, auto-generated setters per key; events bind directly on tags."
+                },
+                "g2": {
+                    "title": "Two-Way Binding",
+                    "desc": "A single directive for all input elements: text, number, select, checkbox, radio."
+                },
+                "g3": {
+                    "title": "Attribute Binding",
+                    "desc": "Classes, styles, and boolean attributes evaluate directly from reactive state."
+                },
+                "g4": {
+                    "title": "Flow Control",
+                    "desc": "Each block forms an isolated marker boundary, re-rendering only when referenced state changes."
+                },
+                "g5": {
+                    "title": "Child Components",
+                    "desc": "Include creates a real view instance with its own ViewController and lifecycle, not a dumb string partial."
+                },
+                "g6": {
+                    "title": "Full Application Pages",
+                    "desc": "Three larger fixtures, each focusing on real architectural challenges.",
+                    "card1_tag": "Real Examples",
+                    "card1_desc": "Real-world apps and scenarios: Data Grid, Kanban, Modal CRUD, Realtime, SSE...",
+                    "card2_tag": "Workspace",
+                    "card2_desc": "Page-local state while shared layout remains persistent across route switches.",
+                    "card3_tag": "Concurrency",
+                    "card3_desc": "30-second polling and conflict resolution when records are concurrently modified or deleted."
+                }
+            },
+            "items": {
+                "counter": {
+                    "title": "Counter",
+                    "desc": "Setters generated automatically from state names.",
+                    "reset": "Reset"
+                },
+                "modifier": {
+                    "title": "Event Modifiers",
+                    "desc": "<code>.once</code> executes only once; <code>.self</code> ignores clicks bubbling from child elements.",
+                    "btn_once": "Run once only",
+                    "remaining": "remaining:",
+                    "box_text": "Clicking this background increments — clicking",
+                    "inner_btn": "inner button",
+                    "box_suffix": "does not.",
+                    "note_fmt": "container: :self · child: :clicks",
+                    "click_bg": "Clicking this background increases count — clicking",
+                    "btn_inside": "inner button",
+                    "click_no": "does not.",
+                    "note_bg": "bg",
+                    "note_btn": "child button"
+                },
+                "derived": {
+                    "title": "Derived Expressions",
+                    "desc": "The compiler infers dependencies on <code>price</code> and <code>qty</code>, computing only when they change.",
+                    "lbl_price": "Unit Price",
+                    "lbl_qty": "Quantity",
+                    "out_total": "Total Amount:"
+                },
+                "text_input": {
+                    "title": "Text input",
+                    "desc": "Typing mutates state; state updates synchronize back into input fields.",
+                    "ph_name": "Enter name…",
+                    "btn_reset": "Reset",
+                    "out_hello": "Hello,"
+                },
+                "select_check": {
+                    "title": "Select & checkbox",
+                    "desc": "With identical <code class=\"directive-token\">bind</code> syntax, runtime toggles <code>value</code> or <code>checked</code>.",
+                    "chk_agree": "Agree to terms",
+                    "btn_send": "Submit"
+                },
+                "dyn_class": {
+                    "title": "Dynamic Classes",
+                    "desc": "Static classes seamlessly merge with conditional classes; only the class attribute mutates.",
+                    "btn_sm": "Small",
+                    "btn_md": "Medium",
+                    "btn_lg": "Large",
+                    "out_size": "Current font size:"
+                },
+                "toggle_readonly": {
+                    "title": "Visibility & Readonly",
+                    "desc": "Toggle visibility via conditional classes — DOM elements remain mounted in place.",
+                    "chk_hide": "Hide block below",
+                    "chk_lock": "Lock input field",
+                    "box_hidden": "This block remains present in the DOM when hidden.",
+                    "ph_draft": "Notes…",
+                    "btn_toggle": "Toggle box"
+                },
+                "if_else": {
+                    "title": "If / elseif / else",
+                    "desc": "The compiler infers which state triggers re-rendering of this conditional zone.",
+                    "out_ready": "Ready — bundle matches view registry.",
+                    "out_building": "Compiling views for web context…",
+                    "out_error": "Compilation error. Inspect <code>sao-compile</code> output logs."
+                },
+                "switch": {
+                    "title": "Switch",
+                    "desc": "Multiple operational branches within a single comment marker pair.",
+                    "out_blade": "Server renders full initial HTML for the first request.",
+                    "out_client": "Runtime claims DOM and handles SPA navigation.",
+                    "out_api": "Pure JSON response bypassing view engines.",
+                    "out_default": "API context returns JSON without view rendering."
+                },
+                "foreach_key": {
+                    "title": "Foreach with @key",
+                    "desc": "Key determines which DOM slot is reused when list mutates.",
+                    "ph_draft": "Add item…",
+                    "btn_add": "Add",
+                    "btn_rev": "Reverse order",
+                    "btn_rot": "Rotate",
+                    "btn_clear": "Clear all",
+                    "btn_reset": "Reload sample items",
+                    "empty": "List is empty.",
+                    "btn_delete": "Delete"
+                },
+                "props_children": {
+                    "title": "Props & children",
+                    "desc": "Props update reactively with page state; inner tag content passes through slot.",
+                    "btn_toggle_status": "Toggle status",
+                    "btn_bump_price": "Increase price",
+                    "desc_text": "Component receiving props and children.",
+                    "stat_label": "Clicks Count",
+                    "note": "Change counter or tone select above to see this card update."
+                },
+                "sample_pages": {
+                    "p_showcase": "Showcase of production patterns: 3,800-row Data Grid, Kanban board, Realtime market, SSE Stream.",
+                    "p_todo": "Task manager with status filters, computed properties, and localStorage. Preserves state across Back/Forward navigation.",
+                    "p_roster": "Personnel roster with 30s background API polling. Child draft forms persist safely through parent refetches."
+                }
+            },
+            "footer": {
+                "back": "Back to",
+                "docs_toc": "Documentation TOC",
+                "open_docs": "Open Documentation →"
+            }
+        },
+        "examples_page": {
+            "meta": {
+                "title": "Real-World Examples - Saola Ecosystem",
+                "description": "Collection of real-world web apps built on Saola: Data Grid 3,800 rows, Kanban drag-and-drop, Modal CRUD, Realtime Ticker, Event Stream SSE, Roster Sync and Todo Workspace.",
+                "keywords": "saola examples, real-world examples, kanban board, data grid, realtime market, event stream, roster sync, modal crud"
+            },
+            "hero": {
+                "kicker": "REAL-WORLD APP · SHOWCASE",
+                "title": "Real-World Examples Showcase",
+                "lead": "Far from minimal syntax demos, these examples tackle realistic challenges found in modern web apps: massive data grids, drag-and-drop workflows, concurrent multi-user synchronization, and real-time streaming — all powered by a unified <strong>Laravel Backend + Saola SPA Client</strong> architecture."
+            },
+            "items": {
+                "g1": {
+                    "badge": "01 / BIG DATA & CRUD",
+                    "title": "Data Management & Data Grids",
+                    "desc": "Displaying and operating on massive record sets while maintaining instant responsiveness."
+                },
+                "c1": {
+                    "tag": "Server-side Filtering & URL Sync",
+                    "title": "3,800-Row Data Grid",
+                    "desc": "A data table handling thousands of records with keyword filtering, status tags, and server-side pagination. Instant initial Blade SSR, followed by smooth JSON micro-patches and URL state synchronization.",
+                    "spec1": "<b>Data:</b> 3,800 packages",
+                    "spec2": "<b>Engine:</b> SSR + JSON SPA update",
+                    "btn": "Open Data Grid App →"
+                },
+                "c2": {
+                    "tag": "Modal Popup & Two-way Binding",
+                    "title": "Item Editor & Modal CRUD",
+                    "desc": "Directory manager with modal create/edit popups, 2-way data binding via <code>@bind</code>, request validation, and DOM reconciliation via <code>@key</code>.",
+                    "spec1": "<b>Actions:</b> Add, Edit, Delete, Reorder",
+                    "spec2": "<b>Tech:</b> Modal, @bind, @key",
+                    "btn": "Open Item Editor →"
+                },
+                "g2": {
+                    "badge": "02 / WORKFLOW & INTERACTION",
+                    "title": "Complex Interactions & Workflows",
+                    "desc": "Rich visual interactions: Cross-list drag-and-drop and client-side view state retention."
+                },
+                "c3": {
+                    "tag": "Drag & Drop · Cross-list Reconciliation",
+                    "title": "Drag-and-Drop Kanban Board",
+                    "desc": "Multi-column Jira/Trello-style board. Cards move seamlessly between separate <code>@foreach</code> loops — the most demanding test of keyed list reconciliation with background server sync.",
+                    "spec1": "<b>Interaction:</b> Native HTML5 drag-and-drop",
+                    "spec2": "<b>Handling:</b> Optimistic UI + Server Commit",
+                    "btn": "Open Kanban Board →"
+                },
+                "c4": {
+                    "tag": "Client State & PageCache LRU",
+                    "title": "Todo Workspace",
+                    "desc": "Task manager with status filters, computed metrics, and local storage. Key feature: 100% form and state preservation when navigating away and clicking browser Back/Forward via PageCache.",
+                    "spec1": "<b>State:</b> Instance-scoped local state",
+                    "spec2": "<b>Durability:</b> Reload-free LRU PageCache",
+                    "btn": "Open Todo Workspace →"
+                },
+                "g3": {
+                    "badge": "03 / REALTIME & STREAMING",
+                    "title": "Realtime & Data Streams",
+                    "desc": "Continuous bidirectional communication, second-by-second financial ticker updates and live event streams."
+                },
+                "c5": {
+                    "tag": "Live Ticker & Order Book",
+                    "title": "Realtime Ticker & Price Charts",
+                    "desc": "Market monitoring dashboard with live candlestick charts, sub-millisecond Order Book fluctuations, spread calculations, and instant matching.",
+                    "spec1": "<b>UI:</b> Canvas Charts + Order Book",
+                    "spec2": "<b>Frequency:</b> Tick-by-tick streaming",
+                    "btn": "Open Realtime Market →"
+                },
+                "c6": {
+                    "tag": "Server-Sent Events (SSE)",
+                    "title": "SSE Event Stream Feed",
+                    "desc": "Continuous news feed via HTTP <code>text/event-stream</code>. Features automatic reconnection on packet drops and pre-rendered SSR backlog for instant content before connecting.",
+                    "spec1": "<b>Protocol:</b> HTTP SSE EventStream",
+                    "spec2": "<b>Traits:</b> Auto-reconnect & Timeline Feed",
+                    "btn": "Open SSE Event Stream →"
+                },
+                "g4": {
+                    "badge": "04 / CONCURRENCY & EVENTS",
+                    "title": "Multi-User Sync & Events",
+                    "desc": "Handling concurrent multi-user mutations and hierarchical component communication architectures."
+                },
+                "c7": {
+                    "tag": "Concurrent Editing · Conflict Lock",
+                    "title": "Roster Concurrent Sync",
+                    "desc": "Personnel roster with 30s background polling. Child draft forms persist safely through parent background refetches, with optimistic locking conflict detection.",
+                    "spec1": "<b>Sync:</b> 30s background polling",
+                    "spec2": "<b>Safety:</b> State isolation & Version check",
+                    "btn": "Open Roster Sync →"
+                },
+                "c8": {
+                    "tag": "Child-to-Parent Event Emission",
+                    "title": "Child-to-Parent Event Emission",
+                    "desc": "Decoupled component messaging: child components dispatch custom events, parent listeners react and update shared state, supporting both self-closing tags and <code>@include</code>.",
+                    "spec1": "<b>Pattern:</b> Event dispatching",
+                    "spec2": "<b>Syntax:</b> Tag event handlers & on$ props",
+                    "btn": "Open Event Emission Demo →"
+                },
+                "g5": {
+                    "badge": "05 / SYNTAX & RUNTIME",
+                    "title": "Syntax Showcase & Runtime Lifecycle",
+                    "desc": "Concise runnable examples for script setup, typesafe declarations, tag directives, reconciliation, and async loading."
+                },
+                "c9": {
+                    "tag": "TypeScript & Script Setup",
+                    "title": "Typesafe Setup",
+                    "desc": "Locate props, state, computed properties, and view imports directly alongside TypeScript inside <code>&lt;script setup&gt;</code> with strict typings.",
+                    "spec1": "<b>Trait:</b> TypeScript setup",
+                    "spec2": "<b>Syntax:</b> @props, @state, @computed",
+                    "btn": "View Typesafe Setup →"
+                },
+                "c10": {
+                    "tag": "Declarations & Computed",
+                    "title": "State & Props Declarations",
+                    "desc": "Standard TypeScript state, props, and computed declarations inside <code>&lt;script setup&gt;</code> with equivalent shorthand forms.",
+                    "spec1": "<b>Tech:</b> Flat & Object syntax",
+                    "spec2": "<b>Component:</b> Counter component",
+                    "btn": "View State & Props →"
+                },
+                "c11": {
+                    "tag": "Tag Directives (#)",
+                    "title": "Inline Tag Directives",
+                    "desc": "#if, #foreach, #bind, #class, #attr expressed directly as HTML attributes. The compiler automatically lowers them to equivalent block directives.",
+                    "spec1": "<b>Syntax:</b> #if, #foreach, #bind",
+                    "spec2": "<b>Mechanics:</b> Auto-lowers to block directives",
+                    "btn": "View Tag Directives →"
+                },
+                "c12": {
+                    "tag": "Reconciliation & Keying",
+                    "title": "Lists & Reconciliation",
+                    "desc": "Add, remove, and reorder list entries while inspecting DOM node preservation via the @key directive.",
+                    "spec1": "<b>Tech:</b> DOM reconciliation",
+                    "spec2": "<b>Optimization:</b> Exact node recycling",
+                    "btn": "View Lists & Reconciliation →"
+                },
+                "c13": {
+                    "tag": "Lifecycle & Cache",
+                    "title": "Lifecycle & PageCache",
+                    "desc": "Observe view mount, activate, deactivate, and destroy hooks during SPA navigation and how PageCache retains live DOM.",
+                    "spec1": "<b>Mechanics:</b> Lifecycle hooks",
+                    "spec2": "<b>Performance:</b> Reload-free PageCache",
+                    "btn": "View Lifecycle & Cache →"
+                },
+                "c14": {
+                    "tag": "Async Loading & SSR/CSR",
+                    "title": "Asynchronous Data Loading",
+                    "desc": "A single URL serving full HTML to browsers (SSR) and JSON to client-side fetches (CSR), illustrating load timestamps and data sources.",
+                    "spec1": "<b>Feature:</b> @await directive",
+                    "spec2": "<b>Negotiation:</b> SSR Blade & CSR Fetch",
+                    "btn": "View Async Loading →"
+                },
+                "g6": {
+                    "badge": "06 / ADMIN & REAL-WORLD MODULES",
+                    "title": "Admin Panel & Production Modules",
+                    "desc": "Shared backoffice SPA with ResourceStore, idempotent mutation pipelines, and multi-context user management."
+                },
+                "c15": {
+                    "tag": "Shared Renderer · Idempotent _api",
+                    "title": "Admin Backoffice Panel",
+                    "desc": "Full backoffice SPA powered by <code>saola/admin</code> featuring shared ResourceStore, paginated tables, column filtering, dynamic form generation, and secure <code>_api</code> channels.",
+                    "spec1": "<b>Package:</b> saola/admin 0.1.0-alpha.11",
+                    "spec2": "<b>Themes:</b> Classic & Material",
+                    "btn": "View Admin Panel (Users) →"
+                },
+                "c16": {
+                    "tag": "Authenticatable · Repository Pattern",
+                    "title": "User Profile & Password Verification",
+                    "desc": "Account management model with old password verification, atomic email verification reset, and smooth SSR/CSR hydration.",
+                    "spec1": "<b>Auth:</b> Hash::check old password",
+                    "spec2": "<b>Transaction:</b> DB rollback on hook failures",
+                    "btn": "Open Profile Page →"
+                },
+                "g7": {
+                    "badge": "07 / I18N & UI COMPONENTS",
+                    "title": "Multilingual System & UI Library",
+                    "desc": "Reload-free realtime language switching and reusable component design library."
+                },
+                "c17": {
+                    "tag": "Runtime i18n · Dirty Form Guard",
+                    "title": "Multilingual Experience (i18n)",
+                    "desc": "Instant Vietnamese ↔ English switching, dynamic dictionary API loading, <code>X-Saola-Language</code> header optimization, and automatic dirty-form loss prevention.",
+                    "spec1": "<b>Engine:</b> Dynamic dictionary + ETag cache",
+                    "spec2": "<b>Safety:</b> Dirty form draft protection",
+                    "btn": "Open Language Demo →"
+                },
+                "c18": {
+                    "tag": "Reusable UI Components",
+                    "title": "UI Component Library",
+                    "desc": "Reusable UI building blocks for Saola applications: <code>code-window</code> source containers, <code>statcard</code> metric cards, modal dialogs, and standard buttons.",
+                    "spec1": "<b>Components:</b> code-window, code-block, statcard",
+                    "spec2": "<b>Syntax:</b> Component @import & @props",
+                    "btn": "Open Component Library →"
+                }
+            }
+        },
+        "board_page": {
+            "meta": {
+                "title": "Drag-and-Drop Kanban Board - Saola Lab",
+                "description": "Multi-column drag-and-drop Kanban board with @key reconciliation: Cards move across distinct @foreach loops while preserving active drafts and syncing with the server.",
+                "keywords": "kanban board saola, drag and drop, cross list reconciliation, optimistic ui, @key directive"
+            },
+            "hero": {
+                "kicker": "PRODUCTION APP · CROSS-COLUMN DRAG & DROP",
+                "title": "Drag-and-Drop Kanban Board.",
+                "lead": "Cards move across separate <code>@foreach</code> loops — the most demanding scenario of keyed list reconciliation. Open an edit form on a card and drag it to another column: in-progress edits are preserved without loss."
+            },
+            "add_placeholder": "Add new card…",
+            "add_button": "Add",
+            "add_aria": "New card content",
+            "empty_drop": "Drop cards here",
+            "aside_title": "What this page validates.",
+            "source_title": "Source code for this demo",
+            "source_note": "Drag and drop + child component event dispatching to parent.",
+            "card_title_aria": "Card title",
+            "save": "Save",
+            "cancel": "Cancel",
+            "edit": "Edit",
+            "delete": "Delete",
+            "aside_item1": "Key <code>@key(card['id'])</code> moves across <code>@foreach</code> regions. Runtime recognizes the card identity without rebuilding nodes.",
+            "aside_item2": "Child instances are <strong>reconstructed</strong> when cards move columns — standard reactive behavior. Therefore drafts are kept on the <strong>parent</strong> while children bind to props statelessly. Editing a card and dragging across columns preserves draft text.",
+            "aside_item3": "Nested <code>@foreach</code>: outer column iteration, inner card iteration — validates nested spread reactivity.",
+            "aside_item4": "Optimistic update: board changes instantly on drop, server confirms final state; reverts to snapshot on failure.",
+            "aside_item5": "Children do not invoke APIs. They <code>$view.emit()</code> directly to the parent via element listeners (<code>@edit(openEditor)</code>) without event bus leaks or conflicts. Only parent holds rollback state.",
+            "save_failed_reverted": "Save failed, reverted changes"
+        },
+        "todo_page": {
+            "meta": {
+                "title": "Todo App Demo - Local State & Instant Reactivity | Saola",
+                "description": "Experience sample Todo app built on Saola: Local state in client instance, instant updates with @bind, preserved across back/forward navigation.",
+                "keywords": "saola todo demo, reactive state, bind directive, pagecache"
+            },
+            "hero": {
+                "kicker": "REAL-WORLD APP · LOCAL STATE",
+                "title": "Todo — Local State.",
+                "lead": "State lives entirely in the client instance, updates instantly with <code>@bind</code>, and persists across back/forward navigation via PageCache."
+            },
+            "form": {
+                "label": "Add one clear next step",
+                "placeholder": "What needs your attention?",
+                "submit": "Add task"
+            },
+            "filter": {
+                "all": "All",
+                "active": "Active",
+                "done": "Done",
+                "refresh": "Refresh list",
+                "clear": "Clear completed"
+            },
+            "empty": {
+                "title": "Your queue is clear.",
+                "desc": "Add one meaningful task above."
+            },
+            "source_title": "Source code of this demo",
+            "source_note": "Two-way binding, optimistic updates, and keyed list reconciliation.",
+            "aside_title": "What this demo validates.",
+            "aside_item1": "<strong>Async loading with <code>@await</code>:</strong> First SSR load returns full HTML from database. On SPA navigation, client fetches JSON and hydrates view.",
+            "aside_item2": "<strong>Two-way binding (<code>@bind</code>):</strong> Input binds directly to <code>newTodo</code> state, syncing automatically on typing.",
+            "aside_item3": "<strong>Keyed list (<code>@key(todo['id'])</code>):</strong> Adding/deleting tasks mutates only the targeted DOM node without full re-render.",
+            "aside_item4": "<strong>Cached via PageCache:</strong> Navigating away and hitting Back restores the exact list state and draft input intact."
+        },
+        "docs_router": {
+            "meta": {
+                "title": "Router & PageCache - Seamless Client Navigation | Saola Docs",
+                "description": "Saola router and PageCache subsystem: Instant page transitions without reload, view state retention, and browser history management.",
+                "keywords": "saola router, pagecache, spa navigation, client routing, history state"
+            },
+            "hero": {
+                "kicker": "RUNTIME",
+                "title": "Router & PageCache.",
+                "desc": "Three entry paths converge into a single route dispatch handler: initial page load, SPA link clicks, and browser history events. LRU PageCache and layout diffing ensure smooth transitions without unnecessary re-renders."
+            },
+            "section1": {
+                "kicker": "Routing & caching",
+                "title": "Back navigation makes no network calls.",
+                "desc": "Three entry paths converge into one route handler: first boot, link interceptor, and browser history events. The router checks PageCache before attempting any render or fetch.",
+                "card1_title": "LRU PageCache",
+                "card1_desc": "The cache key is the request URI consisting of path and query, excluding fragments. A <code>pop</code> navigation hitting a cache entry restores DOM, resumes state, and completes without fetch or re-render.",
+                "card2_title": "Layout chain diffing",
+                "card2_desc": "The incoming layout hierarchy is compared against the currently mounted chain. Shared layout segments are retained as-is, replacing only mutated subtrees.",
+                "card3_title": "beforeEach · afterEach",
+                "card3_desc": "Navigation guards execute after route match and before DOM mount, allowing cancellation or programmatic redirection.",
+                "card4_title": "Link bypass escapes",
+                "card4_desc": "Targets other than <code>_self</code>, <code>download</code> attributes, custom protocols, or <code>data-nav=\"disabled\"</code> let the browser handle navigation naturally."
+            },
+            "section2": {
+                "kicker": "Programmatic Control",
+                "title": "Core methods of <code>App.Router</code>",
+                "desc": "Within controllers or event handlers, you can programmatically navigate or intercept transitions:",
+                "push": "Navigates to a new URL, pushes to browser history, and triggers view fetch/render.",
+                "replace": "Replaces current URL in location bar without pushing an extra history entry.",
+                "back": "Navigates back, prioritizing restoration from LRU PageCache.",
+                "before_each": "Registers a global navigation guard receiving <code>(to, from)</code>, returning <code>false</code> to abort or a URL string to redirect.",
+                "after_each": "Fires after a view has successfully mounted or resumed (ideal for scroll restore, analytics, or TOC highlight sync).",
+                "current": "Returns active route descriptor: <code>path</code>, <code>params</code>, <code>query</code>."
+            },
+            "note": "Beyond Router, Saola runtime includes shared client services such as <code>App.Event</code>, <code>App.Store</code>, <code>App.Storage</code>, <code>App.Http</code>, and <code>App.Head</code>. Explore the full catalog in the next section.",
+            "next": {
+                "label": "Next up",
+                "title": "Client services",
+                "button": "Continue reading →"
+            }
+        },
+        "profile": {
+            "title": "Your profile | Saola",
+            "heading": "Your profile",
+            "name": "Name",
+            "email": "Email",
+            "save_profile": "Save profile",
+            "change_password": "Change password",
+            "current_password": "Current password",
+            "new_password": "New password (12 characters minimum)",
+            "confirm_password": "Confirm new password",
+            "save_password": "Change password"
+        },
+        "grid_page": {
+            "meta": {
+                "title": "Data Grid Server-Side Filtering - Saola Lab",
+                "description": "Data grid handling thousands of records with server-side filtering, pagination, and sorting: Instant SSR rendering, seamless CSR updates without page reloads.",
+                "keywords": "data grid saola, server side filter, pagination, data table, ssr csr hybrid grid"
+            },
+            "hero": {
+                "kicker": "PRODUCTION APP · DATA GRID",
+                "title": "3,800 packages, filtered on the server.",
+                "lead": "Initial view is rendered by Blade for SEO and accessibility without JS. All subsequent interactions request JSON on <strong>this exact URL</strong> and patch table rows."
+            },
+            "search_ph": "Search by package name…",
+            "search_aria": "Search packages",
+            "filter_all": "All",
+            "col_name": "Package",
+            "col_downloads": "Downloads",
+            "col_updated": "Updated",
+            "col_status": "Status",
+            "empty": "No packages match the current filter criteria.",
+            "range_text": ":from–:to of :total packages",
+            "prev": "‹ Prev",
+            "page_fmt": "Page :page / :pages",
+            "next": "Next ›",
+            "aside_title": "What this page validates.",
+            "source_title": "Source code for this demo",
+            "source_note": "Massive tables: server data, filtering/sorting/pagination without page reloads.",
+            "page_label": "Page",
+            "aside_item1": "Filtering, sorting and pagination execute on the <strong>server</strong>. Sending all 3,800 rows down burdens client memory and destroys initial server-side rendering.",
+            "aside_item2": "The same URL serves dual pathways: Blade for initial load, JSON for subsequent interactions. Parameters flow via query string.",
+            "aside_item3": "Search input is <strong>debounced by 250ms</strong> and drops stale results, preventing race conditions from out-of-order responses.",
+            "aside_item4": "Data is generated with a fixed seed and static timestamp rather than dynamic clock — ensuring isomorphic SSR and CSR parity.",
+            "filter_status_aria": "Filter by status",
+            "fetch_failed": "Failed to load data"
+        },
+        "market_page": {
+            "meta": {
+                "title": "Trading Market & Realtime Chart - Saola Lab",
+                "description": "Real-time financial market tracking and candlestick charts: Live price streaming, external lightweight-charts integration with hydration."
+            },
+            "hero": {
+                "kicker": "PRODUCTION APP · REALTIME CHARTS",
+                "title": "Realtime :base Price Ticker.",
+                "feed_source": "Feed source: :source · Tick update:",
+                "order_book": "Order Book",
+                "recent_trades": "Recent Matches",
+                "waiting_ticks": "Waiting for first tick from realtime feed…",
+                "stats_24h": "24 Hours",
+                "high": "High",
+                "low": "Low",
+                "volume": "Volume",
+                "aside_title": "What this page validates.",
+                "source_title": "Source code for this demo",
+                "source_note": "Realtime prices: state mutates continuously, only dependent nodes re-render."
+            },
+            "pair_select_aria": "Select trading pair",
+            "source_label": "Source",
+            "snapshot_at": "snapshot at",
+            "loading_chart_lib": "loading chart library…",
+            "sparkline_aria": "Server-rendered price sparkline",
+            "sparkline_caption": "SVG rendered by Blade — replaced with interactive chart when library loads.",
+            "preloaded_candles": "Preloaded candles",
+            "aside_item1": "Third-party DOM libraries (<code>lightweight-charts</code>) seamlessly coexist with hydration — provided their mount container remains clean of reactive markers.",
+            "aside_item2": "SSR fallback elements live in <strong>sibling</strong> nodes rather than inside the canvas container, avoiding collision during CSR mount.",
+            "aside_item3": "Active connections must close in <code>destroyed()</code>. Because layouts persist across SPA transitions, unclosed sockets spawn duplicate ghost feeds.",
+            "aside_item4": "Format strings generated on server (<code>number_format</code>) must match client JS rules — formatting discrepancies cause immediate hydration mismatch.",
+            "aside_item5": "Switching trading pairs fetches JSON on <strong>this exact URL</strong> without navigation: client router receives updated dataset smoothly.",
+            "aside_footer_note": "On network disconnection or blocked WebSocket, the feed automatically degrades to simulation mode and reports it under \"Source\". A production-grade demo never freezes.",
+            "candles_load_failed": "failed to load candles",
+            "pair_load_failed": "failed to load new pair"
+        },
+        "stream_page": {
+            "meta": {
+                "title": "SSE Event Stream Feed - Saola Lab",
+                "description": "Real-time Server-Sent Events (SSE) streaming in Saola: Push updates, seamless reconnection with Last-Event-ID, and Blade SSR backlog integration."
+            },
+            "hero": {
+                "kicker": "PRODUCTION APP · EVENT STREAM",
+                "title": "Realtime Feed via SSE.",
+                "lead": "Continuous event stream from server via HTTP <code>text/event-stream</code>. Connections are disposed immediately upon leaving the view.",
+                "btn_pause": "Pause Feed",
+                "btn_resume": "Resume Feed",
+                "btn_scroll": "Scroll to Top",
+                "aside_title": "What this page validates.",
+                "source_title": "Source code for this demo",
+                "source_note": "SSE: external data source, cleanly disconnecting inside destroyed()."
+            },
+            "lead": "Server pushes events via <code>text/event-stream</code>. The initial backlog is rendered by Blade, delivering instant content even without JS.",
+            "status": {
+                "not_connected": "not connected",
+                "connecting": "connecting…",
+                "receiving": "receiving",
+                "reconnecting": "reconnecting…",
+                "stopped": "stopped"
+            },
+            "events_received": "events received",
+            "pause": "Pause",
+            "resume": "Resume",
+            "new_events_up": "new events ↑",
+            "aside_item1": "List <strong>prepends only</strong> and trims the tail. Keys are incremental <code>id</code>s, so runtime only inserts new top nodes and prunes the end without touching the middle.",
+            "aside_item2": "Active connections must close in <code>destroyed()</code>. Otherwise every SPA navigation back to this page will spawn an orphan background <code>EventSource</code>.",
+            "aside_item3": "Stream <strong>limits to :count events</strong> then closes intentionally for <code>EventSource</code> auto-reconnect — simulating mobile network dropouts.",
+            "aside_item4": "<code>Last-Event-ID</code> is passed on reconnection, ensuring consecutive stream delivery without gaps or repeats.",
+            "aside_item5": "Scrolling down prevents new events from snapping scroll position — showing the \"N new events\" indicator instead. Auto-scrolls only at the very top."
+        },
+        "roster_page": {
+            "meta": {
+                "title": "Roster Concurrent Sync - Saola Lab",
+                "description": "Roster sample application: Background polling sync, optimistic update conflict resolution, and in-progress form draft preservation."
+            },
+            "hero": {
+                "kicker": "PRODUCTION APP · CONCURRENT SYNC",
+                "title": "Roster — CRUD via API.",
+                "lead": "List automatically polls every 30 seconds. Each row maintains its own edit form — if concurrent edits occur, your draft is preserved with prompt confirmations.",
+                "add_user": "Add User",
+                "btn_add": "Add User",
+                "records": "Records",
+                "btn_sync": "Sync Now",
+                "empty": "No users in the list. Add your first user in the form above.",
+                "aside_title": "What this page validates.",
+                "source_title": "Source code for this demo",
+                "source_note": "Parent manages ID collections, child views retain editing forms and private states."
+            },
+            "item": {
+                "alert_deleted_title": "Someone else just deleted this user",
+                "alert_deleted_desc": "Your form draft is still preserved. Recreate as a new user, or discard the draft?",
+                "btn_recreate": "Recreate from draft",
+                "btn_discard": "Discard draft",
+                "alert_modified_title": "Someone else just modified this user",
+                "alert_modified_desc": "Your draft has not been touched. Choose which version to keep:",
+                "theirs": "Theirs",
+                "mine": "Yours",
+                "btn_take_theirs": "Take theirs",
+                "btn_keep_mine": "Keep mine",
+                "field_name": "Full name",
+                "field_email": "Email",
+                "field_gender": "Gender",
+                "field_birthdate": "Birthdate",
+                "btn_cancel": "Cancel",
+                "btn_save": "Save changes",
+                "record_deleted": "Record has been deleted",
+                "record_deleted_note": "This row will disappear on next sync.",
+                "btn_edit": "Edit",
+                "btn_delete": "Delete",
+                "overwrite_note": "Will overwrite their version when you click Save.",
+                "conflict_note": "Someone else modified before you — resolve diff and save again.",
+                "deleted_note": "User has been removed from server.",
+                "save_failed": "Save failed: ",
+                "delete_failed": "Delete failed: ",
+                "recreate_failed": "Recreate failed: "
+            },
+            "lead": "List auto-polls every 30 seconds. Each row contains an isolated edit form — if concurrent edits or deletions occur while typing, drafts remain safe.",
+            "stats": {
+                "users": "Users",
+                "sync_interval": "Sync Interval",
+                "seconds": "sec",
+                "last_sync": "Last Synced",
+                "not_run": "not yet"
+            },
+            "create_form": {
+                "desc": "New records are provisioned with UUID and version timestamp by server.",
+                "name_label": "Full Name",
+                "name_placeholder": "Jane Doe",
+                "gender_label": "Gender",
+                "birth_label": "Birth Date"
+            },
+            "auto_sync_30s": "Auto-sync every 30 seconds",
+            "aside_item1": "<strong>ForeachSlotCache & Identity:</strong> Loop driven by <code>ids</code> with <code>@key(id)</code>, re-rendering only rows with modified data.",
+            "aside_item2": "<strong>Draft Preservation:</strong> Each row embeds a child view with its own <code>record</code>. If <code>updated_at</code> has not changed on refetch, object reference is kept intact, protecting open forms.",
+            "aside_item3": "<strong>Lifecycle Hooks:</strong> Auto-triggers 30s polling timer in <code>started()</code>, pauses during <code>paused()</code> (PageCache) and recovers on <code>resumed()</code>.",
+            "aside_item4": "<strong>Optimistic Update & Conflicts:</strong> Parent listens for <code>roster:editing</code> and <code>roster:saved</code> from children. If an actively edited record is deleted on server, a warning tombstone is shown instead of abruptly vanishing.",
+            "errors": {
+                "fetch_failed": "Failed to fetch user list",
+                "create_failed": "Failed to create user"
+            }
+        },
+        "item_editor_page": {
+            "meta": {
+                "title": "Modal Editor & Item Management Demo - Saola",
+                "description": "Real-world item editor with popup modal, two-way binding, keyed reconciliation with @key, and SSR/CSR parity."
+            },
+            "hero": {
+                "kicker": "PRODUCTION APP · MODAL EDITOR",
+                "title": "Modal Editor & Item Management.",
+                "lead": "Real-world item list with popup modal, two-way data binding with <code>@bind</code>, immediate CRUD operations and list reversal powered by <code>@key</code> reconciliation.",
+                "btn_add": "＋ Add User",
+                "btn_reverse": "⇅ Reverse order",
+                "btn_reset": "↺ Reset",
+                "modal_edit": "Edit User",
+                "modal_new": "Add New User",
+                "lbl_name": "Full Name",
+                "lbl_email": "Email Address",
+                "lbl_status": "Account Status",
+                "opt_active": "Active",
+                "opt_inactive": "Locked",
+                "btn_cancel": "Cancel",
+                "btn_save_edit": "Update",
+                "btn_save_new": "Save User",
+                "btn_edit_title": "Edit",
+                "btn_delete_title": "Delete",
+                "empty": "The user list is currently empty.",
+                "aside_title": "Modal & State Architecture.",
+                "source_title": "Source code for this demo",
+                "source_note": "Incoming props, instance-scoped state, inline modal editing.",
+                "total": "Total:"
+            },
+            "modal": {
+                "close_aria": "Close",
+                "ph_name": "e.g. Alex Rivera",
+                "ph_email": "e.g. alex.rivera@saola.dev",
+                "status_active": "Active",
+                "status_inactive": "Inactive"
+            },
+            "table": {
+                "status_active_dot": "● Active",
+                "status_inactive_dot": "○ Inactive",
+                "btn_edit": "Edit",
+                "btn_delete": "Delete",
+                "empty_title": "No users available",
+                "empty_desc": "The list is currently empty. Add a new user or reset default data."
+            },
+            "aside_item1": "<strong>Flat 2-Way Binding (<code>@bind</code>):</strong> Direct binding with flat reactive getters and setters without deep object traversal overhead.",
+            "aside_item2": "<strong>Modal Reactivity via <code>@if</code>:</strong> Modal state driven by boolean reactive flags, rendering conditionally across SSR and CSR.",
+            "aside_item3": "<strong>List Reconciliation (<code>@key</code>):</strong> Enables pinpoint node tracking when adding, removing, or reordering collection items.",
+            "aside_item4": "<strong>SSR and CSR Parity:</strong> Identical view tree fidelity between server Blade compilation and client TypeScript runtime.",
+            "aside_tip": "When working with modal forms, flat reactive states are recommended over nested objects to leverage Saola fine-grained reactivity.",
+            "errors": {
+                "name_required": "Please enter full name.",
+                "email_invalid": "Please enter a valid email address."
+            }
+        },
+        "counter_demo": {
+            "clicks": "clicks",
+            "reset_title": "Reset to 0",
+            "btn_reset": "↺ Reset",
+            "label_quick": "Quick inline declaration",
+            "label_flat": "Flat declaration",
+            "label_object": "Counter component"
+        },
+        "await_page": {
+            "meta": {
+                "title": "Async Data Loading (@await) Demo - Saola",
+                "description": "Verify the @await directive in Saola: Blade pre-rendering on SSR and seamless async data fetching on CSR.",
+                "keywords": "saola await demo, async data loading, ssr csr prerender, saola lab"
+            },
+            "kicker": "DATA · ASYNC LOADING",
+            "heading": "<code>&#64;await</code> page.",
+            "data_generated": "Data generated at",
+            "pipeline": "pipeline:",
+            "aside_title": "What this page verifies.",
+            "check_url": "Direct URL hit: Laravel renders Blade with pre-loaded data; <code>&#64;await</code> is a no-op on SSR.",
+            "check_spa": "SPA navigation: runtime builds prerender first, then <code>App.Http.get()</code> calls this URL to receive JSON.",
+            "check_outlet": "This block resides in layout second outlet declared in <code>prerender()</code> instead of <code>render()</code> — present in both SSR and CSR.",
+            "aside_note": "The same controller serves both: <code>$this-&gt;response($data)</code> returns HTML for browser and JSON for <code>fetch</code>, distinguished by <code>X-Sao-Response</code>.",
+            "source_title": "Demo source code",
+            "source_note": "Async data: &#64;vars received from controller, &#64;await enables fetch pathway.",
+            "stat_views": ".sao views in saola/",
+            "stat_helpers_ok": "Isomorphic helpers",
+            "stat_helpers_diff": "Platform-specific helpers",
+            "rendered_ssr": "SSR · Blade",
+            "rendered_csr": "CSR · fetch JSON"
+        },
+        "setup_page": {
+            "meta": {
+                "title": "Script Setup Syntax Demo - Saola",
+                "description": "Explore modern script setup syntax in Saola: Define props, state, computed, imports, and concise event handlers.",
+                "keywords": "saola script setup demo, modern component, props state computed, typescript setup"
+            },
+            "kicker": "SYNTAX · SETUP",
+            "title": "Declarations in script setup",
+            "lead": "Props, state, computed, assets, and view imports in script setup. The increment step constant is declared outside.",
+            "btn_increment": "＋ Increment (count + 1)",
+            "btn_reset": "↺ Reset",
+            "btn_stable": "Filter: stable",
+            "card_counter_label": "State · Counter",
+            "card_counter_hint": "Initialized from prop <code>initial: 0</code>",
+            "card_computed_label": "Computed · x2",
+            "card_computed_hint": "Auto-computed: <code>count * 2</code>",
+            "card_filter_label": "Filter status",
+            "card_filter_all": "All",
+            "card_filter_hint": "Type: <code>GridStatusFilter</code>",
+            "card_asset_label": "Resolved asset",
+            "card_asset_hint": "Directive <code>&#64;asset('images/logo.svg')</code>",
+            "preview_label": "View imported via system variable",
+            "preview_value": "SSR + client",
+            "source_section_title": "Demo source code",
+            "source_section_lead": "The demo above runs directly from the typesafe structure below.",
+            "aside_title": "Typesafe features in setup",
+            "dt_props": "Declare input parameters with TypeScript types and default values.",
+            "dt_state": "Create state variables with auto-generated setters (<code>setCount</code>, <code>setStatus</code>).",
+            "dt_computed": "Computed values derived from state, auto-cached and reactively updated.",
+            "dt_scope": "Declare local variables or constants reusable outside the template.",
+            "dt_components": "Dynamically import components via variables or statically via namespaces.",
+            "dt_assets": "Auto-resolve static asset URLs according to the current context.",
+            "aside_note": "The <code>&lt;script setup lang=\"ts\"&gt;</code> structure is simultaneously compiled by Saola: generating a safe Blade Template (SSR) and a matching TypeScript Controller (CSR).",
+            "source_title": "Demo source code",
+            "source_note": "All declarations encapsulated in &lt;script setup&gt;, preserving TypeScript types."
+        },
+        "declarations_page": {
+            "meta": {
+                "title": "State & Props Declarations Demo - Saola",
+                "description": "State, props, and computed declarations demo in Saola using script setup with TypeScript and type safety.",
+                "keywords": "saola script setup, state props demo, type safe component, saola counter demo"
+            },
+            "kicker": "SYNTAX · BASICS",
+            "heading": "State & Props Declarations",
+            "lead": "Basic example of declaring state, props, and computed in Saola with <code style=\"white-space: nowrap;\">&lt;script setup lang=\"ts\"&gt;</code>. Recommended pattern ensuring clear, intuitive, and fully type-safe components.",
+            "step_label": "Step increment (per click):",
+            "title_slower": "Decrease step",
+            "title_faster": "Increase step",
+            "badge_recommended": "★ Recommended standard",
+            "badge_flat": "Flat syntax",
+            "badge_quick": "Compact syntax",
+            "counter_label": "Counter component",
+            "counter_flat_label": "Flat declaration",
+            "counter_quick_label": "Quick inline declaration",
+            "note_object": "Standard TypeScript declaration in <code>&lt;script setup lang=\"ts\"&gt;</code>: IDE static type checking, immediate error feedback.",
+            "note_flat": "Types and defaults declared per variable. Ideal when component only has 1–2 simple states.",
+            "note_quick": "Object declaration outside <code>&lt;script&gt;</code>. Convenient for rapid prototyping without strict types.",
+            "source_object_label": "Component source (counter-object.sao):",
+            "source_flat_label": "Component source (counter-flat.sao):",
+            "source_quick_label": "Component source (counter-quick.sao):",
+            "ref_title": "Equivalent Syntaxes (Reference)",
+            "ref_subtitle": "For quick drafting or lightweight components. The compiler normalizes all into the same runtime output:",
+            "aside_title": "Syntax Summary",
+            "dt_standard": "Standard declaration in <code>&lt;script setup lang=\"ts\"&gt;</code>. Full static typing, auto-generated typesafe setters (e.g. <code>setCount</code>).",
+            "dt_standard_badge": "Recommended",
+            "dt_flat": "Flat syntax. Types and defaults per individual variable. Fits components with 1–2 variables.",
+            "dt_flat_badge": "Reference",
+            "dt_quick": "Compact syntax outside script. Suitable for quick prototyping without explicit typing.",
+            "dt_quick_badge": "Quick",
+            "aside_note": "<strong>Recommendation:</strong> Always prioritize standard syntax <code>{count = 0}: {count: number}</code> in <code>&lt;script setup lang=\"ts\"&gt;</code> for optimal type safety and developer experience."
+        },
+        "foreach_page": {
+            "meta": {
+                "title": "Loop & Reconciliation (@foreach) Demo - Saola",
+                "description": "Visualize DOM reconciliation of @foreach in Saola: Slot reuse with @key and DOM marker preservation.",
+                "keywords": "saola foreach demo, dom reconciliation, key directive, marker slot"
+            },
+            "kicker": "RUNTIME · LIST",
+            "heading": "Lists and reconciliation.",
+            "lead": "The <code>&#64;foreach</code> region re-renders between its own markers. Slots are only reused when <code>&#64;key</code> matches <em>and</em> the item reference is unchanged — click buttons to observe DOM preservation vs rebuilding.",
+            "btn_add": "Add row",
+            "btn_shuffle": "Shuffle order",
+            "btn_rename": "Rename first",
+            "btn_refetch": "Refetch (new object)",
+            "btn_clear_log": "Clear log",
+            "hits": "hits",
+            "btn_delete": "Delete",
+            "empty": "List is empty — click \"Add row\".",
+            "log_title": "Operation Log",
+            "log_empty": "No operations recorded yet.",
+            "aside_title": "What is being demonstrated.",
+            "item1": "<strong>Add / delete</strong> only modifies the changed row; other rows keep their DOM nodes intact.",
+            "item2": "<strong>Reordering</strong> with <code>&#64;key</code> repositions slots rather than re-creating them.",
+            "item3": "<strong>Refetch</strong> returns a NEW object for the same ID — keys match but reference changed, so row re-renders. This is an intentional constraint: compiled closures capture the item object directly.",
+            "aside_note": "To preserve child view state across syncs, iterate over a list of <em>stable IDs</em> and pass data down via props, rather than iterating directly over freshly fetched raw arrays.",
+            "source_title": "Demo source code",
+            "source_note": "Keyed list: slots are only reused when &#64;key matches AND object reference is unchanged.",
+            "notes": {
+                "add": "added #:id",
+                "remove": "deleted #:id",
+                "bump": "+1 for #:id (mutated in place, preserved reference)",
+                "rename_first": "renamed first row (preserved reference)",
+                "shuffle": "reversed order — matching keys moved DOM slots",
+                "refetch": "refetch — reference changed, every row reconstructed"
+            },
+            "new_row_name": "New Row :id"
+        },
+        "lifecycle_page": {
+            "meta": {
+                "title": "View Lifecycle & PageCache Demo - Saola",
+                "description": "Track ViewController lifecycle in Saola: Visualize created, active, paused, destroyed hooks and PageCache.",
+                "keywords": "saola lifecycle demo, viewcontroller state machine, pagecache demo, active paused destroyed, spa hooks"
+            },
+            "kicker": "RUNTIME · LIFECYCLE",
+            "heading": "Lifecycle and PageCache.",
+            "lead": "<code>ViewController</code> is a state machine: <code>created → active ⇄ paused → destroyed</code>. This page records every hook as it fires and maintains state across back/forward navigation to showcase PageCache.",
+            "aria_dec": "Decrease",
+            "aria_inc": "Increase",
+            "note_label": "Note (preserved across pause/resume)",
+            "note_placeholder": "Type something then click Leave page",
+            "btn_leave": "Leave page (to List)",
+            "btn_back": "Go back with history.back()",
+            "page_note": "Change the counter and type a note, navigate away, then hit browser <em>Back</em>. On <code>pop</code> navigation with a valid PageCache entry, the view is <code>resumed</code> — DOM re-attached, state intact, zero re-rendering and zero API calls.",
+            "hooks_title": "Fired Hooks",
+            "hooks_empty": "No hooks recorded yet.",
+            "aside_title": "Seven state transitions.",
+            "st_mount": "DOM attached to document",
+            "st_start": "Subscribe reactives and attach events",
+            "st_pause": "Detach DOM into PageCache; mark state dirty",
+            "st_resume": "Restore from PageCache; flush dirty state",
+            "st_stop": "Unsubscribe, DOM remains intact",
+            "st_unmount": "Detach DOM, release assets by ref-count",
+            "st_destroy": "Teardown everything, destroy children in reverse order",
+            "aside_note": "The log above only retains hooks fired <em>while the view is active</em>. <code>destroyed</code> never appears in DOM because it runs after unmount — open console to inspect.",
+            "source_title": "Demo source code",
+            "source_note": "Lifecycle hooks: created → active ⇄ paused → destroyed."
+        },
+        "tagdirectives_page": {
+            "meta": {
+                "title": "Tag (#) vs Block (@) Directives - Saola Lab",
+                "description": "Side-by-side comparison of two directive styles in Saola: Block syntax (@if/@foreach) vs Tag syntax (#if/#foreach).",
+                "keywords": "tag directives lab, #if vs @if, hashtag directives, saola lab"
+            },
+            "kicker": "TAG DIRECTIVES",
+            "heading": "One content, two notations.",
+            "lead": "Left column uses block directives (&#64;if, &#64;switch...), right column uses tag directives (#if, #switch...). The compiler normalizes tag syntax into block form, rendering identical outputs.",
+            "select_mode": "Select mode:",
+            "actions": "Actions:",
+            "btn_bump": "＋ n + 1",
+            "btn_toggle": "⇄ Toggle row 1",
+            "badge_block": "&#64; Block syntax",
+            "badge_tag": "★ # Tag syntax (New)",
+            "branch_a": "branch A",
+            "branch_b": "branch B",
+            "branch_other": "other branch",
+            "tab_a": "tab A",
+            "tab_b": "tab B",
+            "tab_default": "default tab",
+            "flag_on": "on",
+            "source_block_label": "Block template source code (&#64;):",
+            "source_tag_label": "Tag template source code (#):",
+            "source_shared_label": "Shared logic source code (&lt;script setup lang=\"ts\"&gt;):",
+            "aside_title": "Tag Directive Conventions (#)",
+            "dt_if": "Wraps entire tag. Branch siblings must be consecutive, separated only by whitespace.",
+            "dt_if_badge": "branching",
+            "dt_switch": "<code>#switch</code> wraps <strong>inner content</strong> (parent tag renders). Children bear <code>#case</code>/<code>#default</code>; <code>&#64;break</code> is auto-inserted.",
+            "dt_switch_badge": "switch",
+            "dt_loop": "Wraps entire tag. Accepts <code>#key</code> for DOM reconciliation identity.",
+            "dt_loop_badge": "loops",
+            "dt_key": "The only paired exception on the same tag alongside loop directives.",
+            "dt_key_badge": "key",
+            "aside_note": "<strong>Closed Set:</strong> The <code>#</code> namespace is a closed set (E-07 RFC). Typo directives like <code>#fi=\"x\"</code> trigger instant compile errors to prevent attribute leakage. Literal <code>#</code> in standard attributes like <code>style=\"color: #fff\"</code> or <code>href=\"#top\"</code> remain unaffected."
+        },
+        "emit_page": {
+            "meta": {
+                "title": "Child-to-Parent Component Events (Emit) - Saola Lab",
+                "description": "Dispatch child-to-parent events via emit in Saola: Supports component tags and @include with on$ props.",
+                "keywords": "saola emit, child to parent event, event handler, on$ event prop"
+            },
+            "kicker": "CHILD → PARENT EVENTS",
+            "heading": "Child emits, parent listens.",
+            "lead": "The same child view expressed through <strong>two syntaxes</strong>: component tags and <code>&#64;include</code> with <code>on$</code> keys. Both columns behave identically.",
+            "tag_comp": "Component Tag",
+            "tag_comp_sub": "Syntax &lt;emitrow&gt; with &#64;event directives",
+            "tag_middle": "Via Middle Tier",
+            "tag_middle_title": "Grandchild → Grandparent",
+            "tag_middle_sub": "Middle tier forwards with <code>&#64;pick($view.emit)</code>, pass-through",
+            "tag_include": "&#64;include Helper",
+            "tag_include_title": "&#64;include with on$ key",
+            "tag_include_sub": "Declare listeners within data object via on$",
+            "log_title": "Event Log",
+            "records": "records",
+            "aside_title": "What this page verifies.",
+            "item1": "Handlers support 3 forms: invocation (<code>&#64;pick(setPicked(event))</code>), bare reference (<code>&#64;bump(bump)</code>), and arity-declared arrows.",
+            "item2": "<code>emit</code> multi-arguments passed faithfully: <code>$view.emit('rename', id, title)</code> → <code>(id, title) =&gt; …</code>.",
+            "item3": "Flexible arrow signatures — destructuring <code>({id, tag}) =&gt; …</code>, rest params <code>(...args) =&gt; …</code>, block body <code>=&gt; { a(); b() }</code>.",
+            "item4": "Non-identifier event names use <code>&#64;on('row:tagged', …)</code>.",
+            "item5": "<code>emit</code> RETURNS listener value: row #3 close is refused by parent; child halts and emits <code>refused</code>.",
+            "item6": "Two different syntaxes yielding the exact same output — results must match.",
+            "source_title": "Demo source code",
+            "source_note": "Two syntaxes, one mechanism: component tags and &#64;include with on$ key.",
+            "row": {
+                "btn_pick": "pick",
+                "btn_rename": "rename",
+                "btn_tag": "tag",
+                "btn_bump": "bump",
+                "btn_close": "close"
+            },
+            "empty_note": "nothing yet",
+            "closed_hash": "closed #:id"
+        },
+        "stress_page": {
+            "meta": {
+                "title": "Stress Test Harness - Load & Performance | Saola Lab",
+                "description": "Stress testing environment for Saola: Hydration, high-frequency reactive updates, nested loops, and memory cleanup.",
+                "keywords": "saola stress test, hydration performance, memory cleanup, reactive benchmark"
+            },
+            "eyebrow": "Stress harness",
+            "placeholder_filter": "Filter by name…",
+            "btn_filter": "Filter",
+            "btn_refresh": "Refresh from server",
+            "btn_once": "Run once only",
+            "no_roles": "no roles assigned",
+            "roles": "roles",
+            "btn_open_modal": "Open modal",
+            "modal_title": "Modal",
+            "modal_desc": "Click background to close. Clicking inside preserves it.",
+            "btn_close": "Close",
+            "banner_once": "This button has used its single turn (.once)."
+        },
+        "abc_page": {
+            "meta_title": "Context Base Resolution Test - Saola Lab",
+            "meta_description": "Context base view resolution test in Saola: Multi-context routing and flexible layout inheritance.",
+            "meta_keywords": "context base, saola context resolution, route mapping, context test",
+            "heading": "abc/index — default base <code>web</code>",
+            "desc": "Route <code>web.abc.index</code> → <code>web.themes.default.views.modules.abc.index</code>. Changing context web base updates this page without modifying the controller.",
+            "sub_meta_title": "Sub-Module Context Resolution Test - Saola Lab",
+            "sub_meta_description": "Sub-module view resolution test within Saola system context.",
+            "sub_meta_keywords": "sub module test, nested context, saola sub view, route resolution",
+            "sub_heading": "abc/sub/index — default base <code>web</code>",
+            "sub_desc": "Route <code>web.abc.sub.index</code> → <code>web.themes.default.views.modules.abc.sub.index</code>"
+        },
+        "ping_page": {
+            "meta_title": "Ping Module - Hydration & Reactivity Test | Saola Lab",
+            "meta_description": "Minimal hydration and reactive testbed in Saola: Two-way @bind state, click counter, and instant reactive loops.",
+            "meta_keywords": "ping test, hydration test, saola ping, reactive test, minimal test bed",
+            "heading": "Ping Module — Hydration Test",
+            "hello": "Hello, :name! 👋",
+            "btn_ping": "Ping (+1)",
+            "btn_reset": "Reset",
+            "count": "Count: :count",
+            "name_label": "Your name:",
+            "name_placeholder": "Type a name...",
+            "btn_add": "Add ping to list",
+            "item": "Ping #:num"
+        },
+        "lifecycle_demo": {
+            "started": "started — events and subscriptions attached",
+            "paused": "paused — DOM stored in PageCache",
+            "resumed": "resumed — restored from PageCache, state intact"
+        },
+        "languages": {
+            "en": "English",
+            "vi": "Tiếng Việt"
+        }
+    },
+    "saola": {
+        "save": "Save",
+        "auth": {
+            "keep_login": "Keep me signed in"
+        },
+        "language_demo": {
+            "title": "Database translations",
+            "description": "Load a published language without rebuilding the website.",
+            "draft": "Unsaved note",
+            "clear": "Discard note",
+            "blocked": "Discard the unsaved note before changing language.",
+            "failed": "This language could not be loaded."
+        }
+    }
+}

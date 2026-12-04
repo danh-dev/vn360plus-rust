@@ -1,0 +1,94 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    pageContext: string = 'album',
+    blog: Record<string, any> = {},
+    owner: Record<string, any> = {},
+    blogSettings: Record<string, any> = {},
+    audioConfig: Record<string, any> = {},
+    photo: Record<string, any> = {},
+    photoComments: Record<string, any>[] = [],
+    canComment: boolean = false,
+    isOwner: boolean = false
+)
+@await
+<template>
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, blogCssUrl: blog['css_url'] })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Ảnh — ' + blogSettings['blog_title'])
+    @section('meta:description', photo['caption'] !== '' ? photo['caption'] : __site['seo']['meta_description'])
+    @section('meta:og:image', photo['url'] !== '' ? photo['url'] : __site['seo']['og_image_url'])
+    @block('content')
+        <div
+            id="blog-canvas"
+            class="y360-blog-canvas y360-font-{{ blogSettings['blog_font'] }} y360-pattern-{{ blogSettings['blog_bg_pattern'] }}"
+            data-blog-id="{{ blog['id'] }}"
+            data-blog-slug="{{ blog['slug'] }}"
+            data-blog-title="{{ blogSettings['blog_title'] }}"
+            data-page-context="{{ pageContext }}"
+            data-theme-css-url="{{ blog['css_url'] }}"
+            data-audio-config="{{ json_encode(audioConfig) }}"
+        >
+            <div id="yblogtitle" class="y360-blog-banner">
+                <div class="y360-blog-banner-bar mbd">
+                    <div>
+                        <h1 class="y360-blog-banner-title">{{ blogSettings['blog_title'] }}</h1>
+                        <p #if="blogSettings['blog_description'] !== ''" class="y360-blog-banner-desc">{{ blogSettings['blog_description'] }}</p>
+                    </div>
+                </div>
+                <nav class="y360-blog-subnav" aria-label="Điều hướng trong Blog">
+                    <a href="{{ blog['home_url'] }}">{{ trans('y360.portal.nav_home') }}</a>
+                    <a href="{{ blog['entries_url'] }}">{{ trans('y360.portal.nav_entries') }}</a>
+                    <a class="is-active" href="{{ blog['home_url'] }}/album">Album ảnh</a>
+                    <a href="{{ blog['guestbook_url'] }}">{{ trans('y360.portal.nav_guestbook') }}</a>
+                    <a href="{{ blog['profile_url'] }}">{{ trans('y360.portal.nav_profile') }}</a>
+                </nav>
+            </div>
+
+            <section id="photo_box" class="y360-box ycntmod">
+                <div class="y360-box-head rctop">
+                    <span><a href="{{ photo['album_url'] }}">📁 {{ photo['album'] }}</a></span>
+                </div>
+                <div class="y360-box-body mbd bd">
+                    <figure class="y360-photo-large">
+                        <a href="{{ photo['url'] }}" target="_blank" rel="noopener"><img src="{{ photo['url'] }}" alt="{{ photo['caption'] !== '' ? photo['caption'] : photo['album'] }}"></a>
+                        <figcaption #if="photo['caption'] !== ''">{{ photo['caption'] }}</figcaption>
+                    </figure>
+                    <div style="display:flex;justify-content:space-between;">
+                        <a #if="photo['prev_url'] !== ''" class="y360-btn y360-btn-secondary" href="{{ photo['prev_url'] }}">‹ Ảnh trước</a>
+                        <span #if="photo['prev_url'] === ''"></span>
+                        <a #if="photo['next_url'] !== ''" class="y360-btn y360-btn-secondary" href="{{ photo['next_url'] }}">Ảnh sau ›</a>
+                    </div>
+                </div>
+            </section>
+
+            <section class="y360-box ycntmod">
+                <div class="y360-box-head rctop"><span>Lời bình ({{ count(photoComments) }})</span></div>
+                <div class="y360-box-body mbd bd">
+                    <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                        <div #foreach="formErrors as err">{{ err }}</div>
+                    </div>
+                    <p #if="count(photoComments) === 0" style="color:var(--y360-muted);">Chưa có lời bình nào.</p>
+                    <div #foreach="photoComments as c" #key="c['id']" class="y360-activity">
+                        <a href="{{ c['url'] }}"><img src="{{ c['avatar'] }}" alt="{{ c['name'] }}"></a>
+                        <span style="flex:1;"><strong><a href="{{ c['url'] }}">{{ c['name'] }}</a></strong> <span>{!! c['content_html'] !!}</span><small>{{ c['time_label'] }}</small></span>
+                        <form #if="c['can_delete']" class="platform-protected-island" method="post" action="/anh-binh-luan/{{ c['id'] }}">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <input type="hidden" name="_method" value="DELETE">
+                            <button type="submit" class="y360-mini-btn">Xóa</button>
+                        </form>
+                    </div>
+                    <form #if="canComment" method="post" action="/{{ blog['slug'] }}/album/{{ photo['id'] }}/binh-luan" style="margin-top:10px;">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <div class="y360-field"><textarea class="y360-textarea" name="content" rows="2" maxlength="600" required aria-label="Lời bình ảnh" placeholder="Viết lời bình…"></textarea></div>
+                        <button type="submit" class="y360-btn">Gửi lời bình</button>
+                    </form>
+                    <p #if="count(authUser) === 0"><a href="/dang-nhap">Đăng nhập để bình luận →</a></p>
+                </div>
+            </section>
+        </div>
+    @endblock
+</template>

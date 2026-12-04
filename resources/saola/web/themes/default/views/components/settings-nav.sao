@@ -1,0 +1,25 @@
+@vars(
+    username: string = '',
+    home: string = '',
+    current: string = ''
+)
+<template>
+    <!-- Cột trái trang thiết lập như bản gốc: khung "cơ bản" xanh ngọc, khung "nâng cao" xám. -->
+    <nav class="y360-setnav" aria-label="Thiết lập">
+        <div>
+            <strong>Thiết lập cơ bản</strong>
+            <a href="/cai-dat" @attr({'aria-current': current === 'profile' ? 'page' : 'false'})>Thông tin riêng</a>
+            <a href="/cai-dat#doi-mat-khau">Đổi mật khẩu</a>
+            <a href="/cai-dat-blog" @attr({'aria-current': current === 'blog' ? 'page' : 'false'})>Thiết lập blog</a>
+            <a href="/{{ username }}">Tạo blast</a>
+        </div>
+        <div>
+            <strong>Nâng cao</strong>
+            <a href="/{{ home }}?edit_layout=1">Bố trí trang</a>
+            <a href="/kho-giao-dien">Kho giao diện</a>
+            <a href="/{{ username }}/blog">Bài viết của tôi</a>
+            <a href="/cai-dat-blog/quan-ly-album" @attr({'aria-current': current === 'albums' ? 'page' : 'false'})>Quản lý album</a>
+            <a href="/ban-be">Sổ bạn bè, sổ đen</a>
+        </div>
+    </nav>
+</template>

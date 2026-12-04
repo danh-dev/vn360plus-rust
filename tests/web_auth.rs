@@ -21,7 +21,7 @@ async fn web_session_register_login_change_password_and_logout_flow(
         .await
         .assert_ok()
         .assert_json_path("view", "web.modules.auth.register")
-        .assert_json_path("data.google_login", false);
+        .assert_json_path("data.googleLogin", false);
 
     // 2. Register via web session route -> redirects to /{username} and sets session cookie
     let reg = app

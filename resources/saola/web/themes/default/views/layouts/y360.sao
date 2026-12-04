@@ -1,0 +1,171 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    blogCssUrl: string = '',
+    searchQuery: string = '',
+    searchType: string = 'post'
+)
+<template>
+    @extends(__layout__ + "base")
+    @block('shell')
+        <div class="y360-shell theme-{{ pageTheme }}">
+            <header class="y360-topbar platform-shell platform-protected-island">
+                <div class="y360-container y360-topbar-inner">
+                    <a #if="__site.branding.logo_url !== '' || __site.branding.logo_dark_url !== ''" class="y360-brand" href="/" aria-label="{{ __site.general.website_name }}">
+                        <img class="y360-brand-logo" src="{{ __site.branding.logo_dark_url !== '' ? __site.branding.logo_dark_url : __site.branding.logo_url }}" alt="{{ __site.general.website_name }}">
+                    </a>
+                    <a #elseif="__site.branding.logo_text !== '' && __site.branding.show_logo_text" class="y360-brand" href="/">
+                        <span class="y360-brand-360">{{ __site.branding.logo_text }}</span>
+                    </a>
+                    <a #else class="y360-brand" href="/">
+                        <img class="y360-brand-logo" src="/static/saola/decor/classic/360plus_w.png" alt="Yahoo! Việt Nam 360plus" width="250" height="38">
+                    </a>
+                    <button type="button" class="y360-navbtn" data-navtoggle aria-expanded="false" aria-label="Mở menu"><span></span><span></span><span></span></button>
+                    <div #if="count(authUser) > 0" class="y360-greeting">
+                        <span>Xin chào, <strong>{{ authUser['username'] }}</strong></span>
+                        <span>[</span>
+                        <form method="post" action="/dang-xuat">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <button type="submit">{{ trans('y360.nav.logout') }}</button>
+                        </form>
+                        <span>|</span>
+                        <a href="/cai-dat">Thông tin tài khoản</a>
+                        <span>]</span>
+                    </div>
+                    <div class="y360-toplinks">
+                        <a #if="count(authUser) > 0" href="/tin-nhan">Tin nhắn<b class="y360-msgcount" data-unread-messages="{{ authUser['unread_messages'] }}" title="Tin nhắn chưa đọc"></b></a>
+                        <a #if="count(authUser) === 0" href="/dang-nhap">{{ trans('y360.nav.login') }}</a>
+                        <a #if="count(authUser) === 0" href="/dang-ky">{{ trans('y360.nav.register') }}</a>
+                        <a href="/gioi-thieu">Giới thiệu</a>
+                        <a href="/huong-dan-css">Hướng dẫn</a>
+                    </div>
+                </div>
+                <div class="y360-menubar">
+                    <div class="y360-container">
+                        <!-- Bố trí menu và mục con theo bản gốc 2011; dáng thanh menu theo bản 2009. -->
+                        <nav class="y360-nav y360-homenav" aria-label="Điều hướng chính">
+                            <div class="y360-navgroup">
+                                <a class="y360-nav-home" href="/">{{ trans('y360.nav.home') }}</a>
+                                <div class="y360-menu">
+                                    <a href="{{ count(authUser) > 0 ? '/' + authUser['username'] : '/cai-dat-blog' }}">Blog của tôi <i aria-hidden="true">▾</i></a>
+                                    <div #if="count(authUser) > 0" class="y360-submenu">
+                                        <a href="/">Cập nhật</a>
+                                        <a href="/">Đổi câu blast</a>
+                                        <hr>
+                                        <a href="/{{ authUser['username'] }}?edit_layout=1&dlg=module">Thêm module</a>
+                                        <a href="/{{ authUser['username'] }}?edit_layout=1">Sửa trang</a>
+                                        <a href="/{{ authUser['username'] }}?edit_layout=1&dlg=theme">Đổi theme</a>
+                                        <a href="/{{ authUser['username'] }}?edit_layout=1&dlg=layout">Dàn trang lại</a>
+                                        <hr>
+                                        <a href="/cai-dat">Sửa hồ sơ</a>
+                                        <a href="/cai-dat">Đổi ảnh hiển thị</a>
+                                        <a href="/cai-dat-blog#tab-identity">Sửa URL</a>
+                                        <hr>
+                                        <a href="/{{ authUser['username'] }}">Xem thống kê</a>
+                                    </div>
+                                    <div #else class="y360-submenu">
+                                        <a href="/dang-nhap">{{ trans('y360.nav.login') }}</a>
+                                        <a href="/dang-ky">{{ trans('y360.nav.register') }}</a>
+                                    </div>
+                                </div>
+                                <div class="y360-menu">
+                                    <a href="/viet-bai">{{ trans('y360.nav.write') }} <i aria-hidden="true">▾</i></a>
+                                    <div class="y360-submenu">
+                                        <a href="/viet-bai">Viết bài mới</a>
+                                        <a #if="count(authUser) > 0" href="/cai-dat-blog#tab-audio">Quản lý thư mục</a>
+                                        <a #if="count(authUser) > 0" href="/{{ authUser['username'] }}/profile">Blog về tôi</a>
+                                    </div>
+                                </div>
+                                <div class="y360-menu">
+                                    <a href="{{ count(authUser) > 0 ? '/' + authUser['username'] + '/album' : '/cai-dat-blog/quan-ly-album' }}">Hình ảnh <i aria-hidden="true">▾</i></a>
+                                    <div #if="count(authUser) > 0" class="y360-submenu">
+                                        <a href="/{{ authUser['username'] }}/album">Tải ảnh</a>
+                                        <a href="/cai-dat-blog/quan-ly-album">Quản lý album</a>
+                                    </div>
+                                </div>
+                                <div class="y360-menu">
+                                    <a href="/cong-dong">Kết nối <i aria-hidden="true">▾</i></a>
+                                    <div class="y360-submenu">
+                                        <a #if="count(authUser) > 0" href="/tin-nhan">Tin nhắn</a>
+                                        <a #if="count(authUser) > 0" href="/ban-be">Ai kết mình</a>
+                                        <a #if="count(authUser) > 0" href="/{{ authUser['username'] }}#mod-mod_favorite_blogs">Blog ưa thích</a>
+                                        <a #if="count(authUser) > 0" href="/{{ authUser['username'] }}#mod-mod_visitors">Khách mới vào</a>
+                                        <hr #if="count(authUser) > 0">
+                                        <a #if="count(authUser) > 0" href="/ban-be">Sổ đen</a>
+                                        <hr #if="count(authUser) > 0">
+                                        <a href="/cong-dong">Mạng lưới blog</a>
+                                        <a href="/nhom">Nhóm sở thích</a>
+                                        <a href="/danh-gia">Đánh giá</a>
+                                    </div>
+                                </div>
+                                <div class="y360-menu">
+                                    <a href="/tai-ve">Tải về</a>
+                                </div>
+                            </div>
+                        </nav>
+                        <form class="y360-search y360-homesearch" method="get" action="/cong-dong" role="search">
+                            <select name="type" aria-label="Tìm theo">
+                                <option value="post" @selected(searchType === 'post')>Bài viết</option>
+                                <option value="blog" @selected(searchType === 'blog')>Tên blog</option>
+                                <option value="image" @selected(searchType === 'image')>Hình ảnh</option>
+                                <option value="nickname" @selected(searchType === 'nickname')>Nickname</option>
+                            </select>
+                            <input type="search" name="q" value="{{ searchQuery }}" maxlength="80" required aria-label="Tìm trong 360°plus">
+                            <button type="submit">Tìm</button>
+                        </form>
+                    </div>
+                </div>
+            </header>
+
+            <main class="y360-main">
+                <div class="y360-container">
+                    <div #if="flashNotice !== ''" class="y360-alert y360-alert-ok y360-flash platform-shell platform-protected-island" role="status">{{ flashNotice }}</div>
+                    @useBlock('content')
+                </div>
+            </main>
+
+            <footer class="y360-footer platform-shell platform-protected-island">
+                <!-- Admin → Thiết lập → Website. Ô nào trống thì không hiện. Hàng liên kết ở trên; dưới là bản quyền và nền tảng. -->
+                <div class="y360-footer-card">
+                    <div class="y360-footer-site">
+                    <address #if="__site.company.company_name !== '' || __site.company.tax_code !== ''">
+                        <strong #if="__site.company.company_name !== ''">{{ __site.company.company_name }}</strong>
+                        <span #if="__site.company.company_legal_name !== ''">{{ __site.company.company_legal_name }}</span>
+                        <span #if="__site.company.tax_code !== ''">Mã số thuế: {{ __site.company.tax_code }}</span>
+                        <span #if="__site.company.business_registration_number !== ''">Đăng ký kinh doanh: {{ __site.company.business_registration_number }}</span>
+                        <span #if="__site.company.legal_representative !== ''">Đại diện: {{ __site.company.legal_representative }}</span>
+                        <a #if="__site.company.company_url !== ''" href="{{ __site.company.company_url }}" target="_blank" rel="noopener">Trang công ty</a>
+                    </address>
+                    <address #if="__site.contact.contact_email !== '' || __site.contact.contact_phone !== '' || __site.contact.address !== '' || __site.contact.support_email !== ''">
+                        <span #if="__site.contact.address !== ''">{{ __site.contact.address }}</span>
+                        <span #if="__site.contact.contact_phone !== ''">Điện thoại: {{ __site.contact.contact_phone }}</span>
+                        <span #if="__site.contact.contact_email !== ''">Email: <a href="mailto:{{ __site.contact.contact_email }}">{{ __site.contact.contact_email }}</a></span>
+                        <span #if="__site.contact.support_email !== ''">Hỗ trợ: <a href="mailto:{{ __site.contact.support_email }}">{{ __site.contact.support_email }}</a></span>
+                        <span #if="__site.contact.business_hours !== ''">Giờ làm việc: {{ __site.contact.business_hours }}</span>
+                    </address>
+                    </div>
+                    <nav class="y360-footer-links" aria-label="Liên kết cuối trang">
+                        <a href="{{ __site.general.about_url !== '' ? __site.general.about_url : '/gioi-thieu' }}">Giới thiệu</a>
+                        <a href="{{ __site.general.privacy_policy_url !== '' ? __site.general.privacy_policy_url : '/chinh-sach-bao-mat' }}">Chính sách Quyền Riêng tư</a>
+                        <a href="{{ __site.general.terms_url !== '' ? __site.general.terms_url : '/dieu-khoan' }}">Điều khoản Sử dụng Dịch vụ</a>
+                        <a #if="__site.contact.facebook_url !== ''" href="{{ __site.contact.facebook_url }}" target="_blank" rel="noopener">Facebook</a>
+                        <a #if="__site.contact.x_url !== ''" href="{{ __site.contact.x_url }}" target="_blank" rel="noopener">X</a>
+                        <a #if="__site.contact.youtube_url !== ''" href="{{ __site.contact.youtube_url }}" target="_blank" rel="noopener">YouTube</a>
+                        <a #if="__site.contact.linkedin_url !== ''" href="{{ __site.contact.linkedin_url }}" target="_blank" rel="noopener">LinkedIn</a>
+                        <a #if="__site.contact.tiktok_url !== ''" href="{{ __site.contact.tiktok_url }}" target="_blank" rel="noopener">TikTok</a>
+                    </nav>
+                    <div class="y360-footer-inner">
+                        <!-- Bản quyền do server lọc (RichText) trước khi lưu. -->
+                        <div #if="__site.general.copyright !== ''">{!! __site.general.copyright !!}</div>
+                        <div #else>VN 360plus - Cộng đồng Blogger được phát triển bởi <a href="https://saolabs.org" target="_blank" rel="noopener">SaoLabs</a></div>
+                        <div>Được xây dựng trên nền tảng <a href="https://saola.saolabs.org" target="_blank" rel="noopener">Saola Framework</a></div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    @endblock
+</template>
+
+<link rel="stylesheet" href="/static/saola/y360.css?v=20261201h">

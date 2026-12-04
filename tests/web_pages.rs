@@ -51,14 +51,14 @@ async fn community_groups_reviews_and_search_web_pages_serve_html_and_envelopes(
         .await
         .assert_ok()
         .assert_header(HEADER_VIEW_REVISION, "vn360plus-rust-v1")
-        .assert_see("web.modules.home.index");
+        .assert_see("web.modules.home.community");
 
     app.get("/tim-kiem?q=S%C3%A0i+G%C3%B2n")
         .header("x-saola-client", "2")
         .await
         .assert_ok()
         .assert_header(HEADER_ENVELOPE, "1")
-        .assert_json_path("view", "web.modules.home.search")
+        .assert_json_path("view", "web.modules.home.community")
         .assert_json_count_at("data.results", 1);
 
     app.get("/nhom")
@@ -252,7 +252,7 @@ async fn newly_registered_user_lands_on_portal_and_uses_member_web_pages(
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.modules.blog.compose");
+        .assert_json_path("view", "web.modules.blog.editor");
 
     let compose_res = app
         .post("/viet-bai")

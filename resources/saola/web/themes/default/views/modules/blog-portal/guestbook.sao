@@ -1,25 +1,98 @@
-<script setup>
-    @props({ csrf_token: '', blog: {}, entries: [] })
-</script>
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    pageContext: string = 'guestbook',
+    blog: Record<string, any> = {},
+    owner: Record<string, any> = {},
+    blogSettings: Record<string, any> = {},
+    audioConfig: Record<string, any> = {},
+    guestbookEntries: Record<string, any>[] = [],
+    isOwner: boolean = false
+)
+@await
 <template>
-@extends(__layout__ + 'platform', { csrfToken: csrf_token })
-@section('meta:title', 'Lưu bút - ' + (blog['title'] || ''))
-@block('content')
-<h1 class="text-2xl font-bold text-slate-900">Lưu bút — {{ blog['title'] || 'Lưu bút' }}</h1>
-@if(blog['slug'])
-<nav class="mt-4 flex flex-wrap gap-4 border-b border-slate-200 pb-3 text-sm font-medium"><a href="/{{ blog['slug'] }}">Trang chính 360°</a><a href="/{{ blog['slug'] }}/blog">Bài viết</a><a href="/{{ blog['slug'] }}/album">Album ảnh</a><a href="/{{ blog['slug'] }}/guestbook">Lưu bút</a></nav>
-@endif
-@if(count(entries) === 0)
-<p class="mt-6 text-sm text-slate-500">Chưa có lưu bút nào.</p>
-@else
-<ul class="mt-6 space-y-3">
-    @foreach(entries as entry)
-    <li class="rounded-lg border border-slate-200 bg-white p-4">
-        <p class="text-sm font-semibold text-slate-900">{{ entry['author']?.['display_name'] || entry['author']?.['username'] || 'Thành viên' }}</p>
-        <p class="mt-1 text-sm text-slate-700">{{ entry['body'] || '' }}</p>
-    </li>
-    @endforeach
-</ul>
-@endif
-@endblock
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, blogCssUrl: blog['css_url'] })
+    @section('html:lang', 'vi')
+    @section('meta:title', trans('y360.portal.guestbook_title') + ' — ' + blogSettings['blog_title'])
+    @section('meta:description', blogSettings['blog_description'] !== '' ? blogSettings['blog_description'] : __site['seo']['meta_description'])
+    @section('meta:og:image', blogSettings['header_image_url'] !== '' ? blogSettings['header_image_url'] : __site['seo']['og_image_url'])
+    @block('content')
+        <div
+            id="blog-canvas"
+            class="y360-blog-canvas y360-font-{{ blogSettings['blog_font'] }} y360-pattern-{{ blogSettings['blog_bg_pattern'] }}"
+            data-blog-id="{{ blog['id'] }}"
+            data-blog-slug="{{ blog['slug'] }}"
+            data-blog-title="{{ blogSettings['blog_title'] }}"
+            data-page-context="{{ pageContext }}"
+            data-theme-css-url="{{ blog['css_url'] }}"
+            data-audio-config="{{ json_encode(audioConfig) }}"
+        >
+            <div id="yblogtitle" class="y360-blog-banner">
+                <div class="y360-blog-banner-bar mbd">
+                    <div>
+                        <h1 class="y360-blog-banner-title">{{ blogSettings['blog_title'] }}</h1>
+                        <p #if="blogSettings['blog_description'] !== ''" class="y360-blog-banner-desc">{{ blogSettings['blog_description'] }}</p>
+                    </div>
+                </div>
+                <nav class="y360-blog-subnav" aria-label="Điều hướng trong Blog">
+                    <a href="{{ blog['home_url'] }}">{{ trans('y360.portal.nav_home') }}</a>
+                    <a href="{{ blog['entries_url'] }}">{{ trans('y360.portal.nav_entries') }}</a>
+                    <a href="{{ blog['home_url'] }}/album">Album ảnh</a>
+                    <a class="is-active" href="{{ blog['guestbook_url'] }}">{{ trans('y360.portal.nav_guestbook') }}</a>
+                    <a href="{{ blog['profile_url'] }}">{{ trans('y360.portal.nav_profile') }}</a>
+                </nav>
+            </div>
+
+            <section id="guestbook_box" class="y360-box ycntmod">
+                <div class="y360-box-head rctop">
+                    <span>{{ trans('y360.portal.guestbook_title') }} ({{ count(guestbookEntries) }})</span>
+                </div>
+                <div class="y360-box-body mbd bd">
+                    <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                        <div #foreach="formErrors as err">{{ err }}</div>
+                    </div>
+
+                    <form #if="count(authUser) > 0" method="post" action="/{{ blog['slug'] }}/guestbook" style="margin-bottom:16px;">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <div class="y360-field">
+                            <textarea class="y360-textarea" name="content" rows="3" maxlength="600" required placeholder="{{ trans('y360.portal.guestbook_placeholder') }}"></textarea>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                            <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:400;">
+                                <input type="checkbox" name="is_private" value="1">
+                                <span>Gửi riêng cho chủ nhà</span>
+                            </label>
+                            <button type="submit" class="y360-btn">{{ trans('y360.portal.guestbook_submit') }}</button>
+                        </div>
+                    </form>
+
+                    <p #if="count(authUser) === 0"><a href="/dang-nhap">Đăng nhập để ký Sổ lưu bút →</a></p>
+
+                    <p #if="count(guestbookEntries) === 0" style="color:var(--y360-muted);">Chưa có lời nhắn nào trong Sổ lưu bút.</p>
+
+                    <div #foreach="guestbookEntries as entry" #key="entry['id']" class="y360-post-card" style="display:flex;gap:10px;align-items:flex-start;">
+                        <img class="y360-avatar-sm" src="{{ entry['author_avatar'] }}" alt="">
+                        <div style="flex:1;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                                <div>
+                                    <strong><a href="{{ entry['author_url'] }}">{{ entry['author_name'] }}</a></strong>
+                                    <span #if="entry['is_private']" class="y360-badge">Riêng tư</span>
+                                    <small style="color:var(--y360-muted);margin-left:6px;">{{ entry['created_label'] }}</small>
+                                </div>
+                                <form #if="entry['can_delete']" method="post" action="/guestbook/{{ entry['id'] }}">
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <input type="hidden" name="_method" value="DELETE">
+                                    <button type="submit" class="y360-btn y360-btn-secondary">Xóa</button>
+                                </form>
+                            </div>
+                            <p style="margin:6px 0 0;white-space:pre-line;">{!! entry['content_html'] !!}</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    @endblock
 </template>

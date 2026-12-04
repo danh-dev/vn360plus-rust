@@ -1,38 +1,158 @@
-<script setup>
-    @props({ csrf_token: '', title: 'Post', content_html: '', blog: {}, tags: [], comments: [] })
-</script>
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    pageContext: string = 'blog',
+    blog: Record<string, any> = {},
+    audioConfig: Record<string, any> = {},
+    author: Record<string, any> = {},
+    blogSettings: Record<string, any> = {},
+    post: Record<string, any> = {},
+    comments: Record<string, any>[] = [],
+    quoted: Record<string, any> = {},
+    quoteUrl: string = '',
+    canManage: boolean = false,
+    canComment: boolean = false
+)
+@await
 <template>
-@extends(__layout__ + 'platform', { csrfToken: csrf_token })
-@section('meta:title', title || 'Post')
-@block('content')
-@if(blog['slug'])
-<nav class="mt-4 flex flex-wrap gap-4 border-b border-slate-200 pb-3 text-sm font-medium"><a href="/{{ blog['slug'] }}">Trang chính 360°</a><a href="/{{ blog['slug'] }}/blog">Bài viết</a><a href="/{{ blog['slug'] }}/album">Album ảnh</a><a href="/{{ blog['slug'] }}/guestbook">Lưu bút</a></nav>
-@endif
-<article class="mt-4 rounded-xl border border-slate-200 bg-white p-6">
-    <h1 class="text-3xl font-semibold text-slate-900">{{ title || 'Post' }}</h1>
-    @if(count(tags) > 0)
-    <div class="mt-3 flex flex-wrap gap-2">
-        @foreach(tags as tag)
-        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs text-slate-700">#{{ tag['name'] || '' }}</span>
-        @endforeach
-    </div>
-    @endif
-    <div class="y360-prose mt-6 text-slate-800">{!! content_html !!}</div>
-</article>
-<section class="mt-6 rounded-xl border border-slate-200 bg-white p-6">
-    <h2 class="text-lg font-semibold text-slate-900">Bình luận ({{ count(comments) }})</h2>
-    @if(count(comments) === 0)
-    <p class="mt-3 text-sm text-slate-500">Chưa có bình luận nào.</p>
-    @else
-    <ul class="mt-4 space-y-3">
-        @foreach(comments as c)
-        <li class="{{ c['parent_id'] ? 'ml-6 rounded-lg border border-slate-100 bg-slate-50 p-3' : 'rounded-lg border border-slate-200 bg-white p-3' }}">
-            <p class="text-xs font-semibold text-slate-700">{{ c['author']?.['display_name'] || c['author']?.['username'] || 'Thành viên' }}</p>
-            <p class="mt-1 text-sm text-slate-800">{{ c['body'] || '' }}</p>
-        </li>
-        @endforeach
-    </ul>
-    @endif
-</section>
-@endblock
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, blogCssUrl: blog['css_url'] })
+    @section('html:lang', 'vi')
+    @section('meta:title', post['title'] + ' — ' + blogSettings['blog_title'])
+    @section('meta:description', post['excerpt'] !== '' ? post['excerpt'] : __site['seo']['meta_description'])
+    @section('meta:og:type', 'article')
+    @section('meta:og:image', post['cover_url'] !== '' ? post['cover_url'] : __site['seo']['og_image_url'])
+    @block('content')
+        <div
+            id="blog-canvas"
+            class="y360-blog-canvas y360-font-{{ blogSettings['blog_font'] }} y360-pattern-{{ blogSettings['blog_bg_pattern'] }}"
+            data-blog-id="{{ blog['id'] }}"
+            data-blog-slug="{{ blog['slug'] }}"
+            data-blog-title="{{ blogSettings['blog_title'] }}"
+            data-page-context="{{ pageContext }}"
+            data-theme-css-url="{{ blog['css_url'] }}"
+            data-audio-config="{{ json_encode(audioConfig) }}"
+        >
+            <div id="yblogtitle" class="y360-blog-banner">
+                <div #if="blogSettings['header_image_url'] !== ''" class="y360-profile-cover" style="background-image:url('{{ blogSettings['header_image_url'] }}')"></div>
+                <div class="y360-blog-banner-bar mbd">
+                    <div>
+                        <div class="y360-blog-banner-title">{{ blogSettings['blog_title'] }}</div>
+                        <p #if="blogSettings['blog_description'] !== ''" class="y360-blog-banner-desc">{{ blogSettings['blog_description'] }}</p>
+                    </div>
+                </div>
+                <nav class="y360-blog-subnav" aria-label="Điều hướng trong Blog">
+                    <a href="{{ blog['home_url'] }}">{{ trans('y360.portal.nav_home') }}</a>
+                    <a class="is-active" href="{{ blog['entries_url'] }}">{{ trans('y360.portal.nav_entries') }}</a>
+                    <a href="{{ blog['home_url'] }}/album">Album ảnh</a>
+                    <a href="{{ blog['guestbook_url'] }}">{{ trans('y360.portal.nav_guestbook') }}</a>
+                    <a href="{{ blog['profile_url'] }}">{{ trans('y360.portal.nav_profile') }}</a>
+                </nav>
+            </div>
+
+            <article class="y360-box ycntmod">
+                <div class="y360-box-head rctop">
+                    <span>{{ post['title'] }}</span>
+                    <span>{{ post['published_label'] }}</span>
+                </div>
+                <div class="y360-box-body mbd bd">
+                    <h1 style="margin:0 0 6px;font-size:22px;">
+                        <span #if="post['is_highlighted']" class="y360-highlight-star">★</span>
+                        {{ post['title'] }}
+                    </h1>
+                    <div class="y360-post-meta">
+                        <span>Tác giả: <a href="{{ blog['home_url'] }}">{{ author['display_name'] }}</a></span>
+                        <span>{{ post['published_label'] }}</span>
+                        <span class="y360-badge">{{ post['visibility_label'] }}</span>
+                        <span #if="post['is_scheduled']" class="y360-badge">⏰ Đang hẹn giờ</span>
+                        <span #if="(post['folder_name'] ?? '') !== ''" class="y360-badge">📁 {{ post['folder_name'] }}</span>
+                        <span #if="post['mood'] !== ''" class="y360-badge">{{ post['mood'] }}</span>
+                        <span>{{ post['view_count'] }} {{ trans('y360.blog.views') }}</span>
+                    </div>
+
+                    <div #if="canManage" class="platform-protected-island" style="display:flex;gap:8px;margin-bottom:14px;">
+                        <a class="y360-btn y360-btn-secondary" href="{{ post['edit_url'] }}">{{ trans('y360.blog.edit') }}</a>
+                        <a class="y360-btn y360-btn-secondary" href="/cai-dat-blog">🎨 Blog Studio</a>
+                        <form method="post" action="/blog/{{ post['id'] }}">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <input type="hidden" name="_method" value="DELETE">
+                            <button type="submit" class="y360-btn y360-btn-danger">{{ trans('y360.blog.delete') }}</button>
+                        </form>
+                    </div>
+
+                    <div class="y360-prose">
+                        {!! post['content_html'] !!}
+                    </div>
+
+                    <p #if="count(quoted) > 0" class="y360-quote-source">
+                        ❝
+                        <span #if="quoted['url'] !== ''">Trích từ bài <a href="{{ quoted['url'] }}">{{ quoted['title'] }}</a> của {{ quoted['author'] }}</span>
+                        <span #if="quoted['url'] === ''">Bài được trích dẫn không còn xem được.</span>
+                    </p>
+                    <p #if="quoteUrl !== ''" class="platform-protected-island"><a class="y360-btn y360-btn-secondary" href="{{ quoteUrl }}">❝ Trích dẫn về blog</a></p>
+
+                    <div #if="blogSettings['blog_signature'] !== ''" class="y360-signature">
+                        {{ blogSettings['blog_signature'] }}
+                    </div>
+
+                    <div #if="count(post['tags']) > 0" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:16px;">
+                        <a #foreach="post['tags'] as tag" #key="tag['slug']" class="y360-badge" href="{{ blog['entries_url'] }}?tag={{ tag['slug'] }}">#{{ tag['name'] }}</a>
+                    </div>
+                </div>
+            </article>
+
+            <section id="comments" class="y360-box ycntmod">
+                <div class="y360-box-head rctop">
+                    <span>{{ trans('y360.blog.comments_heading') }} ({{ count(comments) }})</span>
+                </div>
+                <div class="y360-box-body mbd bd">
+                    <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                        <div #foreach="formErrors as err">{{ err }}</div>
+                    </div>
+
+                    <div #foreach="comments as comment" #key="comment['id']" class="y360-post-card {{ comment['is_reply'] ? 'y360-comment-reply' : '' }}" style="display:flex;gap:10px;align-items:flex-start;">
+                        <img class="y360-avatar-sm" src="{{ comment['author_avatar'] }}" alt="">
+                        <div style="flex:1;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                                <div>
+                                    <strong><a href="{{ comment['author_url'] }}">{{ comment['author_name'] }}</a></strong>
+                                    <small style="color:var(--y360-muted);margin-left:6px;">{{ comment['created_label'] }}</small>
+                                </div>
+                                <form #if="comment['can_delete']" method="post" action="/binh-luan/{{ comment['id'] }}">
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <input type="hidden" name="_method" value="DELETE">
+                                    <button type="submit" class="y360-btn y360-btn-secondary">Xóa</button>
+                                </form>
+                            </div>
+                            <p style="margin:6px 0 0;white-space:pre-line;">{!! comment['content_html'] !!}</p>
+                            <details #if="canComment && !comment['is_reply']" style="margin-top:6px;">
+                                <summary style="cursor:pointer;font-size:12px;">Trả lời</summary>
+                                <form method="post" action="/blog/{{ post['id'] }}/binh-luan" style="margin-top:6px;">
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <input type="hidden" name="parent_id" value="{{ comment['id'] }}">
+                                    <textarea class="y360-textarea" name="content" rows="2" maxlength="2000" required aria-label="Nội dung trả lời"></textarea>
+                                    <button type="submit" class="y360-btn">Gửi trả lời</button>
+                                </form>
+                            </details>
+                        </div>
+                    </div>
+
+                    <form #if="canComment" method="post" action="/blog/{{ post['id'] }}/binh-luan" style="margin-top:14px;">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <div class="y360-field">
+                            <textarea class="y360-textarea" name="content" rows="3" maxlength="2000" required placeholder="{{ trans('y360.blog.comment_placeholder') }}"></textarea>
+                        </div>
+                        <button type="submit" class="y360-btn">{{ trans('y360.blog.comment_submit') }}</button>
+                    </form>
+
+                    <p #if="!post['allow_comments']" style="color:var(--y360-muted);margin-top:10px;">{{ trans('y360.blog.comment_disabled') }}</p>
+                    <p #if="post['allow_comments'] && count(authUser) === 0" style="margin-top:10px;">
+                        <a href="/dang-nhap">{{ trans('y360.blog.comment_login') }}</a>
+                    </p>
+                </div>
+            </section>
+        </div>
+    @endblock
 </template>

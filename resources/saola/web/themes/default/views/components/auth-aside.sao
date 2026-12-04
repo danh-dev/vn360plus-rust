@@ -1,0 +1,13 @@
+@vars(showLogin: boolean = false)
+<template>
+    <!-- Cột phụ của đăng nhập/đăng ký: cùng ô chào với trang chủ. -->
+    <section class="y360-box">
+        <div class="y360-box-head"><span>Hãy cùng blog thật vui!</span></div>
+        <div class="y360-box-body y360-hero-join">
+            <img src="/static/saola/decor/classic/joinus.jpg" alt="" width="96" height="96">
+            <span>Nhiều tính năng tùy chỉnh hấp dẫn<br>Kết nối với nhiều bạn bè hơn<br>Thêm nhiều module thú vị vào trang</span>
+            <a #if="showLogin" class="y360-btn" href="/dang-nhap">Đăng nhập</a>
+            <a #else class="y360-btn" href="/dang-ky">Đăng ký!</a>
+        </div>
+    </section>
+</template>

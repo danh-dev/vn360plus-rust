@@ -1,0 +1,72 @@
+{% set pageTheme = pageTheme | default('classic') %}{% set authUser = authUser | default({}) %}{% set csrfToken = csrfToken | default('') %}{% set flashNotice = flashNotice | default('') %}{% set pageTitle = pageTitle | default('Tải về') %}{% set item = item | default({}) %}{% set __P0d750026 = __VIEW_ID__ %}{% set __VIEW_ID__ = __VIEW_ID__ ~ '-88e25b' %}{% set pageTheme = pageTheme %}{% set authUser = authUser %}{% set csrfToken = csrfToken %}{% set flashNotice = flashNotice %}{% extends (__layout__ ~ "y360") %}{% block section__html_lang %}{% set __VIEW_ID__ = __P0d750026 %}{{ 'vi' }}{% endblock %}{% block section__meta_title %}{% set __VIEW_ID__ = __P0d750026 %}{{ ((pageTitle ~ ' — ') ~ __site['general']['website_name']) }}{% endblock %}{% block section__meta_description %}{% set __VIEW_ID__ = __P0d750026 %}{{ item['description'] }}{% endblock %}{% block content %}{% set __VIEW_ID__ = __P0d750026 %}<!--s:b:{{ __VIEW_ID__ }}-block-content-s-->        <div class="{{ __VIEW_ID__ }}-scontent-1 y360-downloads">
+            <p class="{{ __VIEW_ID__ }}-scontent-11"><a class="{{ __VIEW_ID__ }}-scontent-111" href="/tai-ve">« Tất cả phần mềm</a></p>
+
+            <section class="{{ __VIEW_ID__ }}-scontent-12 y360-box y360-legal">
+                <div class="{{ __VIEW_ID__ }}-scontent-121 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-1211"><!--s:o:{{ __VIEW_ID__ }}-scontent-1211o1-s-->{{ '' if (item['name']) is none else (item['name']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-1211o1-e--> <!--s:o:{{ __VIEW_ID__ }}-scontent-1211o2-s-->{{ '' if (item['version']) is none else (item['version']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-1211o2-e--></span></div>
+                <div class="{{ __VIEW_ID__ }}-scontent-122 y360-box-body">
+                    <div class="{{ __VIEW_ID__ }}-scontent-1221 y360-dl-hero">
+                        <img class="{{ __VIEW_ID__ }}-scontent-12211 y360-dl-icon"{% set __a = item['icon'] %}{% if __a is not none and __a is not false %} src="{{ __a }}"{% endif %} alt="" width="96" height="96">
+                        <div class="{{ __VIEW_ID__ }}-scontent-12212">
+                            <p class="{{ __VIEW_ID__ }}-scontent-122121"><!--s:o:{{ __VIEW_ID__ }}-scontent-122121o1-s-->{{ '' if (item['description']) is none else (item['description']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-122121o1-e--></p>
+                            <div class="{{ __VIEW_ID__ }}-scontent-122122 y360-dl-actions">
+                                <!--s:r:{{ __VIEW_ID__ }}-scontent-122122l1-s-->{% for file in item['quick'] %}{% set __l1 = file['name'] %}<a class="{{ __VIEW_ID__ }}-scontent-122122l11-{{ __l1 }} y360-dl-button"{% set __a = file['url'] %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %} download>
+                                    <svg class="{{ __VIEW_ID__ }}-scontent-122122l111-{{ __l1 }}" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="{{ __VIEW_ID__ }}-scontent-122122l1111-{{ __l1 }}" d="M12 3v12m-5-5 5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></svg>
+                                    <span class="{{ __VIEW_ID__ }}-scontent-122122l112-{{ __l1 }}"><strong class="{{ __VIEW_ID__ }}-scontent-122122l1121-{{ __l1 }}">Tải cho <!--s:o:{{ __VIEW_ID__ }}-scontent-122122l1121o1-{{ __l1 }}-s-->{{ '' if (file['platform']) is none else (file['platform']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-122122l1121o1-{{ __l1 }}-e--></strong><small class="{{ __VIEW_ID__ }}-scontent-122122l1122-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-122122l1122o1-{{ __l1 }}-s-->{{ '' if (file['label']) is none else (file['label']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-122122l1122o1-{{ __l1 }}-e--> · <!--s:o:{{ __VIEW_ID__ }}-scontent-122122l1122o2-{{ __l1 }}-s-->{{ '' if (file['size']) is none else (file['size']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-122122l1122o2-{{ __l1 }}-e--></small></span>
+                                </a>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-122122l1-e-->                            </div>
+                        </div>
+                    </div>
+                    <h2 class="{{ __VIEW_ID__ }}-scontent-1222">Giới thiệu</h2>
+                    <ul class="{{ __VIEW_ID__ }}-scontent-1223">
+                        <!--s:r:{{ __VIEW_ID__ }}-scontent-1223l1-s-->{% for feature in item['features'] %}{% set __l1 = loop.index0 %}<li class="{{ __VIEW_ID__ }}-scontent-1223l11-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-1223l11o1-{{ __l1 }}-s-->{{ '' if (feature) is none else (feature) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-1223l11o1-{{ __l1 }}-e--></li>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-1223l1-e-->                    </ul>
+                    <!--s:r:{{ __VIEW_ID__ }}-scontent-122r1-s-->{% if (count(item['screenshots']) > 0) %}<div class="{{ __VIEW_ID__ }}-scontent-122r1k11 y360-dl-shots">
+                        <!--s:r:{{ __VIEW_ID__ }}-scontent-122r1k11l1-s-->{% for shot in item['screenshots'] %}{% set __l1 = shot['src'] %}<img class="{{ __VIEW_ID__ }}-scontent-122r1k11l11-{{ __l1 }}"{% set __a = shot['src'] %}{% if __a is not none and __a is not false %} src="{{ __a }}"{% endif %}{% set __a = shot['alt'] %}{% if __a is not none and __a is not false %} alt="{{ __a }}"{% endif %} loading="lazy">
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-122r1k11l1-e-->                    </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-122r1-e-->                    <h2 class="{{ __VIEW_ID__ }}-scontent-1224">Bắt đầu sử dụng</h2>
+                    <ol class="{{ __VIEW_ID__ }}-scontent-1225">
+                        <!--s:r:{{ __VIEW_ID__ }}-scontent-1225l1-s-->{% for step in item['usage'] %}{% set __l1 = loop.index0 %}<li class="{{ __VIEW_ID__ }}-scontent-1225l11-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-1225l11o1-{{ __l1 }}-s-->{{ '' if (step) is none else (step) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-1225l11o1-{{ __l1 }}-e--></li>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-1225l1-e-->                    </ol>
+                    <p class="{{ __VIEW_ID__ }}-scontent-1226"><em class="{{ __VIEW_ID__ }}-scontent-12261"><!--s:o:{{ __VIEW_ID__ }}-scontent-12261o1-s-->{{ '' if (item['notes']) is none else (item['notes']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-12261o1-e--></em></p>
+                </div>
+            </section>
+
+            <section class="{{ __VIEW_ID__ }}-scontent-13 y360-box y360-legal">
+                <div class="{{ __VIEW_ID__ }}-scontent-131 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-1311">Tải về và cài đặt</span></div>
+                <div class="{{ __VIEW_ID__ }}-scontent-132 y360-box-body">
+                    <!--s:r:{{ __VIEW_ID__ }}-scontent-132r1-s-->{% if (count(item['files']) == 0) %}<p class="{{ __VIEW_ID__ }}-scontent-132r1k11">Bộ cài chưa có trên máy chủ này. Bạn tải ở <a class="{{ __VIEW_ID__ }}-scontent-132r1k111"{% set __a = item['releases'] %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %} target="_blank" rel="noopener">trang phiên bản trên GitHub</a>.</p>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-132r1-e-->                    <!--s:r:{{ __VIEW_ID__ }}-scontent-132l2-s-->{% for platform in item['platforms'] %}{% set __l1 = platform['os'] %}<div class="{{ __VIEW_ID__ }}-scontent-132l21-{{ __l1 }} y360-dl-platform">
+                        <h2 class="{{ __VIEW_ID__ }}-scontent-132l211-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-132l211o1-{{ __l1 }}-s-->{{ '' if (platform['name']) is none else (platform['name']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-132l211o1-{{ __l1 }}-e--> 
+<!--s:r:{{ __VIEW_ID__ }}-scontent-132l211r1-{{ __l1 }}-s-->{% if truthy(platform['current']) %}<span class="{{ __VIEW_ID__ }}-scontent-132l211r1k11-{{ __l1 }} y360-dl-current">Máy của bạn</span>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-132l211r1-{{ __l1 }}-e--></h2>
+                        <!--s:r:{{ __VIEW_ID__ }}-scontent-132l21r1-{{ __l1 }}-s-->{% if (count(platform['files']) > 0) %}<table class="{{ __VIEW_ID__ }}-scontent-132l21r1k11-{{ __l1 }}">
+                            <tbody class="{{ __VIEW_ID__ }}-scontent-132l21r1k111-{{ __l1 }}">
+                                {% for file in platform['files'] %}{% set __l2 = file['name'] %}<tr class="{{ __VIEW_ID__ }}-scontent-132l21r1k111l11-{{ __l1 }}-{{ __l2 }}">
+                                    <td class="{{ __VIEW_ID__ }}-scontent-132l21r1k111l111-{{ __l1 }}-{{ __l2 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-132l21r1k111l111o1-{{ __l1 }}-{{ __l2 }}-s-->{{ '' if (file['label']) is none else (file['label']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-132l21r1k111l111o1-{{ __l1 }}-{{ __l2 }}-e--><small class="{{ __VIEW_ID__ }}-scontent-132l21r1k111l1111-{{ __l1 }}-{{ __l2 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-132l21r1k111l1111o1-{{ __l1 }}-{{ __l2 }}-s-->{{ '' if (file['name']) is none else (file['name']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-132l21r1k111l1111o1-{{ __l1 }}-{{ __l2 }}-e--></small><small class="{{ __VIEW_ID__ }}-scontent-132l21r1k111l1112-{{ __l1 }}-{{ __l2 }}">SHA-256: <!--s:o:{{ __VIEW_ID__ }}-scontent-132l21r1k111l1112o1-{{ __l1 }}-{{ __l2 }}-s-->{{ '' if (file['sha256']) is none else (file['sha256']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-132l21r1k111l1112o1-{{ __l1 }}-{{ __l2 }}-e--></small></td>
+                                    <td class="{{ __VIEW_ID__ }}-scontent-132l21r1k111l112-{{ __l1 }}-{{ __l2 }}"><a class="{{ __VIEW_ID__ }}-scontent-132l21r1k111l1121-{{ __l1 }}-{{ __l2 }}"{% set __a = file['url'] %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %} download>Tải về (<!--s:o:{{ __VIEW_ID__ }}-scontent-132l21r1k111l1121o1-{{ __l1 }}-{{ __l2 }}-s-->{{ '' if (file['size']) is none else (file['size']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-132l21r1k111l1121o1-{{ __l1 }}-{{ __l2 }}-e-->)</a></td>
+                                </tr>
+{% endfor %}                            </tbody>
+                        </table>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-132l21r1-{{ __l1 }}-e-->                        <ol class="{{ __VIEW_ID__ }}-scontent-132l212-{{ __l1 }}">
+                            {% for step in platform['steps'] %}{% set __l2 = loop.index0 %}<li class="{{ __VIEW_ID__ }}-scontent-132l212l11-{{ __l1 }}-{{ __l2 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-132l212l11o1-{{ __l1 }}-{{ __l2 }}-s-->{{ '' if (step) is none else (step) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-132l212l11o1-{{ __l1 }}-{{ __l2 }}-e--></li>
+{% endfor %}                        </ol>
+                        <!--s:r:{{ __VIEW_ID__ }}-scontent-132l21r2-{{ __l1 }}-s-->{% if (count(platform['files']) > 0) %}<div class="{{ __VIEW_ID__ }}-scontent-132l21r2k11-{{ __l1 }}">
+                            <p class="{{ __VIEW_ID__ }}-scontent-132l21r2k111-{{ __l1 }}">Hoặc cài bằng một lệnh, dán vào <!--s:o:{{ __VIEW_ID__ }}-scontent-132l21r2k111o1-{{ __l1 }}-s-->{{ '' if (platform['terminal']) is none else (platform['terminal']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-132l21r2k111o1-{{ __l1 }}-e-->:</p>
+                            <pre class="{{ __VIEW_ID__ }}-scontent-132l21r2k112-{{ __l1 }}"><code class="{{ __VIEW_ID__ }}-scontent-132l21r2k1121-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-132l21r2k1121o1-{{ __l1 }}-s-->{{ '' if (platform['command']) is none else (platform['command']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-132l21r2k1121o1-{{ __l1 }}-e--></code></pre>
+                        </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-132l21r2-{{ __l1 }}-e-->                    </div>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-132l2-e-->                </div>
+            </section>
+
+            <section class="{{ __VIEW_ID__ }}-scontent-14 y360-box y360-legal">
+                <div class="{{ __VIEW_ID__ }}-scontent-141 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-1411">Cách tải khác</span></div>
+                <div class="{{ __VIEW_ID__ }}-scontent-142 y360-box-body">
+                    <ul class="{{ __VIEW_ID__ }}-scontent-1421">
+                        <li class="{{ __VIEW_ID__ }}-scontent-14211"><a class="{{ __VIEW_ID__ }}-scontent-142111"{% set __a = item['releases'] %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %} target="_blank" rel="noopener">Mọi phiên bản trên GitHub</a>, gồm cả các bản cũ.</li>
+                        <li class="{{ __VIEW_ID__ }}-scontent-14212"><a class="{{ __VIEW_ID__ }}-scontent-142121"{% set __a = item['github'] %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %} target="_blank" rel="noopener">Mã nguồn trên GitHub</a> nếu muốn tự dựng.</li>
+                        <li class="{{ __VIEW_ID__ }}-scontent-14213">Lệnh cài kiểm mã SHA-256 trước khi cài, nên macOS không chặn bằng Gatekeeper. Chỉ chạy lệnh lấy từ trang này; bạn có thể đọc trước <a class="{{ __VIEW_ID__ }}-scontent-142131" href="/install.sh" download>install.sh</a> hoặc <a class="{{ __VIEW_ID__ }}-scontent-142132" href="/install.ps1" download>install.ps1</a>.</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    <!--s:b:{{ __VIEW_ID__ }}-block-content-e-->{% endblock %}

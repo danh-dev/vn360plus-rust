@@ -1,0 +1,63 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    blast: Record<string, any> = {},
+    owner: Record<string, any> = {},
+    replies: Record<string, any>[] = [],
+    canReply: boolean = false
+)
+@await
+<template>
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Blast — ' + __site['general']['website_name'])
+    @block('content')
+        <section class="y360-box" style="max-width:640px;margin:0 auto 10px;">
+            <div class="y360-box-head"><span>Blast của {{ owner['name'] }}</span></div>
+            <div class="y360-box-body">
+                <div class="y360-activity">
+                    <a href="{{ owner['url'] }}"><img src="{{ owner['avatar'] }}" alt="{{ owner['name'] }}"></a>
+                    <span>
+                        <span class="y360-badge">{{ blast['mood_symbol'] }} {{ blast['mood_label'] }}</span>
+                        {{ blast['symbol'] }} <span>{!! blast['content_html'] !!}</span>
+                        <small>{{ blast['created_label'] }}</small>
+                        <small #if="blast['link'] !== ''"><a href="{{ blast['link'] }}" target="_blank" rel="noopener noreferrer">{{ blast['link'] }}</a></small>
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <section class="y360-box" style="max-width:640px;margin:0 auto;">
+            <div class="y360-box-head"><span>Trả lời ({{ count(replies) }})</span></div>
+            <div class="y360-box-body">
+                <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                    <div #foreach="formErrors as err">{{ err }}</div>
+                </div>
+                <p #if="count(replies) === 0">Chưa có ai trả lời.</p>
+                <div #foreach="replies as r" #key="r['id']" class="y360-activity">
+                    <a href="{{ r['url'] }}"><img src="{{ r['avatar'] }}" alt="{{ r['name'] }}"></a>
+                    <span style="flex:1;">
+                        <strong><a href="{{ r['url'] }}">{{ r['name'] }}</a></strong> <span>{!! r['content_html'] !!}</span>
+                        <small>{{ r['time_label'] }}</small>
+                    </span>
+                    <form #if="r['can_delete']" method="post" action="/blast-tra-loi/{{ r['id'] }}">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <input type="hidden" name="_method" value="DELETE">
+                        <button type="submit" class="y360-btn y360-btn-secondary">Xóa</button>
+                    </form>
+                </div>
+                <form #if="canReply" method="post" action="/blast/{{ blast['id'] }}/tra-loi" style="margin-top:10px;">
+                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                    <div class="y360-field">
+                        <textarea class="y360-textarea" name="content" rows="2" maxlength="300" required aria-label="Câu trả lời" placeholder="Viết câu trả lời…"></textarea>
+                    </div>
+                    <button type="submit" class="y360-btn">Trả lời</button>
+                </form>
+                <p #if="count(authUser) === 0"><a href="/dang-nhap">Đăng nhập để trả lời →</a></p>
+            </div>
+        </section>
+    @endblock
+</template>

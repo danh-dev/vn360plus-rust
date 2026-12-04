@@ -1,0 +1,11 @@
+{% set showLogin = showLogin | default(false) %}<!--s:v:{{ __VIEW_ID__ }}-s-->
+    <section class="{{ __VIEW_ID__ }}-e1 y360-box">
+        <div class="{{ __VIEW_ID__ }}-e11 y360-box-head"><span class="{{ __VIEW_ID__ }}-e111">Hãy cùng blog thật vui!</span></div>
+        <div class="{{ __VIEW_ID__ }}-e12 y360-box-body y360-hero-join">
+            <img class="{{ __VIEW_ID__ }}-e121" src="/static/saola/decor/classic/joinus.jpg" alt="" width="96" height="96">
+            <span class="{{ __VIEW_ID__ }}-e122">Nhiều tính năng tùy chỉnh hấp dẫn<br class="{{ __VIEW_ID__ }}-e1221">Kết nối với nhiều bạn bè hơn<br class="{{ __VIEW_ID__ }}-e1222">Thêm nhiều module thú vị vào trang</span>
+            <!--s:r:{{ __VIEW_ID__ }}-e12r1-s-->{% if truthy(showLogin) %}<a class="{{ __VIEW_ID__ }}-e12r1k11 y360-btn" href="/dang-nhap">Đăng nhập</a>
+            {% else %}<a class="{{ __VIEW_ID__ }}-e12r1k21 y360-btn" href="/dang-ky">Đăng ký!</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e12r1-e-->        </div>
+    </section>
+<!--s:v:{{ __VIEW_ID__ }}-e-->

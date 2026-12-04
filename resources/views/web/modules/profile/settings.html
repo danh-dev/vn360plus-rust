@@ -1,14 +1,149 @@
-{% set csrf_token = csrf_token | default('') %}{% set profile = profile | default({}) %}{% set status = status | default('') %}{% set __P68b520bc = __VIEW_ID__ %}{% set __VIEW_ID__ = __VIEW_ID__ ~ '-b229e4' %}{% set csrfToken = csrf_token %}{% extends (__layout__ ~ 'platform') %}{% block section__meta_title %}{% set __VIEW_ID__ = __P68b520bc %}{{ 'Cài đặt tài khoản' }}{% endblock %}{% block content %}{% set __VIEW_ID__ = __P68b520bc %}<!--s:b:{{ __VIEW_ID__ }}-block-content-s--><div class="{{ __VIEW_ID__ }}-scontent-1 mx-auto max-w-2xl rounded-xl border border-slate-200 bg-white p-6">
-    <h1 class="{{ __VIEW_ID__ }}-scontent-11 text-2xl font-bold text-slate-900">Cài đặt tài khoản & Hồ sơ</h1>
-    <p class="{{ __VIEW_ID__ }}-scontent-12 mt-1 text-sm text-slate-600"><!--s:o:{{ __VIEW_ID__ }}-scontent-12o1-s-->{{ '' if (('@' ~ (((profile['profile']['username'] if (profile['profile'] is defined and profile['profile'] is not none) else none) if truthy((profile['profile']['username'] if (profile['profile'] is defined and profile['profile'] is not none) else none)) else '')))) is none else (('@' ~ (((profile['profile']['username'] if (profile['profile'] is defined and profile['profile'] is not none) else none) if truthy((profile['profile']['username'] if (profile['profile'] is defined and profile['profile'] is not none) else none)) else '')))) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-12o1-e--> · <!--s:o:{{ __VIEW_ID__ }}-scontent-12o2-s-->{{ '' if ((profile['email'] if truthy(profile['email']) else '')) is none else ((profile['email'] if truthy(profile['email']) else '')) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-12o2-e--></p>
-    <!--s:r:{{ __VIEW_ID__ }}-scontent-1r1-s-->{% if truthy(status) %}    <div class="{{ __VIEW_ID__ }}-scontent-1r1k11 mt-3 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"><!--s:o:{{ __VIEW_ID__ }}-scontent-1r1k11o1-s-->{{ '' if (status) is none else (status) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-1r1k11o1-e--></div>
-    {% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-1r1-e-->    <form class="{{ __VIEW_ID__ }}-scontent-13 mt-5 space-y-4" action="/cai-dat" method="POST">
-        <input class="{{ __VIEW_ID__ }}-scontent-131" type="hidden" name="_token"{% set __a = csrf_token %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
-        <label class="{{ __VIEW_ID__ }}-scontent-132 block space-y-1"><span class="{{ __VIEW_ID__ }}-scontent-1321 text-sm font-medium text-slate-700">Tên hiển thị</span><input class="{{ __VIEW_ID__ }}-scontent-1322 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" type="text" name="display_name"{% set __a = ((profile['profile']['display_name'] if (profile['profile'] is defined and profile['profile'] is not none) else none) if truthy((profile['profile']['display_name'] if (profile['profile'] is defined and profile['profile'] is not none) else none)) else '') %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}></label>
-        <label class="{{ __VIEW_ID__ }}-scontent-133 block space-y-1"><span class="{{ __VIEW_ID__ }}-scontent-1331 text-sm font-medium text-slate-700">Câu giới thiệu ngắn (tagline)</span><input class="{{ __VIEW_ID__ }}-scontent-1332 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" type="text" name="tagline"{% set __a = ((profile['profile']['tagline'] if (profile['profile'] is defined and profile['profile'] is not none) else none) if truthy((profile['profile']['tagline'] if (profile['profile'] is defined and profile['profile'] is not none) else none)) else '') %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}></label>
-        <label class="{{ __VIEW_ID__ }}-scontent-134 block space-y-1"><span class="{{ __VIEW_ID__ }}-scontent-1341 text-sm font-medium text-slate-700">Nơi ở</span><input class="{{ __VIEW_ID__ }}-scontent-1342 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" type="text" name="location"{% set __a = ((profile['profile']['location'] if (profile['profile'] is defined and profile['profile'] is not none) else none) if truthy((profile['profile']['location'] if (profile['profile'] is defined and profile['profile'] is not none) else none)) else '') %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}></label>
-        <label class="{{ __VIEW_ID__ }}-scontent-135 block space-y-1"><span class="{{ __VIEW_ID__ }}-scontent-1351 text-sm font-medium text-slate-700">Giới thiệu bản thân</span><textarea class="{{ __VIEW_ID__ }}-scontent-1352 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" name="about" rows="4">{{ '' if (((profile['profile']['about'] if (profile['profile'] is defined and profile['profile'] is not none) else none) if truthy((profile['profile']['about'] if (profile['profile'] is defined and profile['profile'] is not none) else none)) else '')) is none else (((profile['profile']['about'] if (profile['profile'] is defined and profile['profile'] is not none) else none) if truthy((profile['profile']['about'] if (profile['profile'] is defined and profile['profile'] is not none) else none)) else '')) }}</textarea></label>
-        <button class="{{ __VIEW_ID__ }}-scontent-136 rounded-md bg-purple-700 px-5 py-2 text-sm font-medium text-white hover:bg-purple-800" type="submit">Lưu hồ sơ</button>
-    </form>
-</div>
-<!--s:b:{{ __VIEW_ID__ }}-block-content-e-->{% endblock %}
+{% set pageTheme = pageTheme | default('classic') %}{% set authUser = authUser | default({}) %}{% set csrfToken = csrfToken | default('') %}{% set flashNotice = flashNotice | default('') %}{% set formErrors = formErrors | default([]) %}{% set profile = profile | default({}) %}{% set themes = themes | default([]) %}{% set lists = lists | default([]) %}{% set googleLogin = googleLogin | default(false) %}{% set googleLinked = googleLinked | default(false) %}{% set interests = interests | default([]) %}{% set __P93922aa1 = __VIEW_ID__ %}{% set __VIEW_ID__ = __VIEW_ID__ ~ '-036645' %}{% set pageTheme = pageTheme %}{% set authUser = authUser %}{% set csrfToken = csrfToken %}{% set flashNotice = flashNotice %}{% extends (__layout__ ~ "y360") %}{% block section__html_lang %}{% set __VIEW_ID__ = __P93922aa1 %}{{ 'vi' }}{% endblock %}{% block section__meta_title %}{% set __VIEW_ID__ = __P93922aa1 %}{{ trans('y360.profile.settings_title') }}{% endblock %}{% block content %}{% set __VIEW_ID__ = __P93922aa1 %}<!--s:b:{{ __VIEW_ID__ }}-block-content-s-->        <div class="{{ __VIEW_ID__ }}-scontent-1 y360-settings y360-classic y360-classic-green">
+        <!--s:c:{{ __VIEW_ID__ }}-scontent-1c1-s-->{% with username=(authUser['username'] if (authUser['username'] is defined and authUser['username'] is not none) else ''), home=(authUser['username'] if (authUser['username'] is defined and authUser['username'] is not none) else ''), current='profile', __VIEW_ID__=__VIEW_ID__ ~ '-scontent-1c1' %}{% include (__base__ ~ 'components.settings-nav') %}{% endwith %}<!--s:c:{{ __VIEW_ID__ }}-scontent-1c1-e-->        <div class="{{ __VIEW_ID__ }}-scontent-11 y360-settings-main">
+        <section class="{{ __VIEW_ID__ }}-scontent-111 y360-box">
+            <div class="{{ __VIEW_ID__ }}-scontent-1111 y360-box-head">
+                <span class="{{ __VIEW_ID__ }}-scontent-11111">{{ '' if (trans('y360.profile.settings_title')) is none else (trans('y360.profile.settings_title')) }}</span>
+                <!--s:r:{{ __VIEW_ID__ }}-scontent-1111r1-s-->{% if truthy(profile['is_plus']) %}<span class="{{ __VIEW_ID__ }}-scontent-1111r1k11 y360-badge">{{ '' if (trans('y360.profile.plus_badge')) is none else (trans('y360.profile.plus_badge')) }}</span>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-1111r1-e-->            </div>
+            <div class="{{ __VIEW_ID__ }}-scontent-1112 y360-box-body">
+                <!--s:r:{{ __VIEW_ID__ }}-scontent-1112r1-s-->{% if (count(formErrors) > 0) %}<div class="{{ __VIEW_ID__ }}-scontent-1112r1k11 y360-alert y360-alert-error" role="alert">
+                    <!--s:r:{{ __VIEW_ID__ }}-scontent-1112r1k11l1-s-->{% for err in formErrors %}{% set __l1 = loop.index0 %}<div class="{{ __VIEW_ID__ }}-scontent-1112r1k11l11-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-1112r1k11l11o1-{{ __l1 }}-s-->{{ '' if (err) is none else (err) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-1112r1k11l11o1-{{ __l1 }}-e--></div>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-1112r1k11l1-e-->                </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-1112r1-e-->
+                <form class="{{ __VIEW_ID__ }}-scontent-11121" method="post" action="/cai-dat" enctype="multipart/form-data">
+                    <input class="{{ __VIEW_ID__ }}-scontent-111211" type="hidden" name="_token"{% set __a = csrfToken %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
+                    <input class="{{ __VIEW_ID__ }}-scontent-111212" type="hidden" name="_method" value="PUT">
+
+                    <div class="{{ __VIEW_ID__ }}-scontent-111213 y360-grid">
+                        <div class="{{ __VIEW_ID__ }}-scontent-1112131">
+                            <div class="{{ __VIEW_ID__ }}-scontent-11121311 y360-field">
+                                <label class="{{ __VIEW_ID__ }}-scontent-111213111">Ảnh đại diện hiện tại</label>
+                                <img class="{{ __VIEW_ID__ }}-scontent-111213112 y360-avatar"{% set __a = profile['avatar_url'] %}{% if __a is not none and __a is not false %} src="{{ __a }}"{% endif %} alt="">
+                            </div>
+                            <div class="{{ __VIEW_ID__ }}-scontent-11121312 y360-field">
+                                <label class="{{ __VIEW_ID__ }}-scontent-111213121" for="settings-avatar">{{ '' if (trans('y360.profile.avatar_label')) is none else (trans('y360.profile.avatar_label')) }}</label>
+                                <input class="{{ __VIEW_ID__ }}-scontent-111213122 y360-input" id="settings-avatar" type="file" name="avatar" accept="image/png,image/jpeg,image/gif,image/webp">
+                            </div>
+                            <div class="{{ __VIEW_ID__ }}-scontent-11121313 y360-field" role="group" aria-labelledby="settings-group-1">
+                                <label class="{{ __VIEW_ID__ }}-scontent-111213131" id="settings-group-1">Ảnh hiển thị khác (tối đa 3, mỗi ảnh 5 MB, GIF 2 MB)</label>
+                                <div class="{{ __VIEW_ID__ }}-scontent-111213132 y360-set-body">
+                                    <!--s:r:{{ __VIEW_ID__ }}-scontent-111213132l1-s-->{% for slot in (profile['extra_avatars'] if (profile['extra_avatars'] is defined and profile['extra_avatars'] is not none) else []) %}{% set __l1 = slot['slot'] %}<div class="{{ __VIEW_ID__ }}-scontent-111213132l11-{{ __l1 }} y360-avatar-slot">
+                                        <!--s:r:{{ __VIEW_ID__ }}-scontent-111213132l11r1-{{ __l1 }}-s-->{% if (slot['url'] != '') %}<img class="{{ __VIEW_ID__ }}-scontent-111213132l11r1k11-{{ __l1 }}"{% set __a = slot['url'] %}{% if __a is not none and __a is not false %} src="{{ __a }}"{% endif %} alt="Ảnh hiển thị {{ '' if ((slot['slot'] + 2)) is none else ((slot['slot'] + 2)) }}">
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-111213132l11r1-{{ __l1 }}-e-->                                        <input class="{{ __VIEW_ID__ }}-scontent-111213132l111-{{ __l1 }} y360-input" type="file" name="extra_avatars[{{ '' if (slot['slot']) is none else (slot['slot']) }}]" accept="image/png,image/jpeg,image/gif,image/webp" aria-label="Ảnh hiển thị {{ '' if ((slot['slot'] + 2)) is none else ((slot['slot'] + 2)) }}">
+                                        <!--s:r:{{ __VIEW_ID__ }}-scontent-111213132l11r2-{{ __l1 }}-s-->{% if (slot['url'] != '') %}<label class="{{ __VIEW_ID__ }}-scontent-111213132l11r2k11-{{ __l1 }}"><input class="{{ __VIEW_ID__ }}-scontent-111213132l11r2k111-{{ __l1 }}" type="radio" name="main_avatar"{% set __a = slot['slot'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}> Đặt làm ảnh chính</label>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-111213132l11r2-{{ __l1 }}-e-->                                        <!--s:r:{{ __VIEW_ID__ }}-scontent-111213132l11r3-{{ __l1 }}-s-->{% if (slot['url'] != '') %}<label class="{{ __VIEW_ID__ }}-scontent-111213132l11r3k11-{{ __l1 }}"><input class="{{ __VIEW_ID__ }}-scontent-111213132l11r3k111-{{ __l1 }}" type="checkbox" name="remove_avatars[{{ '' if (slot['slot']) is none else (slot['slot']) }}]" value="1"> Gỡ ảnh</label>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-111213132l11r3-{{ __l1 }}-e-->                                    </div>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-111213132l1-e-->                                </div>
+                            </div>
+                            <div class="{{ __VIEW_ID__ }}-scontent-11121314 y360-field">
+                                <label class="{{ __VIEW_ID__ }}-scontent-111213141" for="settings-theme">{{ '' if (trans('y360.profile.theme_label')) is none else (trans('y360.profile.theme_label')) }}</label>
+                                <select class="{{ __VIEW_ID__ }}-scontent-111213142 y360-select" id="settings-theme" name="theme">
+                                    <!--s:r:{{ __VIEW_ID__ }}-scontent-111213142l1-s-->{% for item in themes %}{% set __l1 = item['key'] %}<option class="{{ __VIEW_ID__ }}-scontent-111213142l11-{{ __l1 }}"{% set __a = item['key'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}{% if (profile['theme'] == item['key']) %} selected{% endif %}{% if truthy(item['locked']) %} disabled{% endif %}><!--s:o:{{ __VIEW_ID__ }}-scontent-111213142l11o1-{{ __l1 }}-s-->{{ '' if (item['label']) is none else (item['label']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-111213142l11o1-{{ __l1 }}-e--></option>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-111213142l1-e-->                                </select>
+                            </div>
+                            <div class="{{ __VIEW_ID__ }}-scontent-11121315 y360-field">
+                                <label class="{{ __VIEW_ID__ }}-scontent-111213151" for="settings-header">{{ '' if (trans('y360.profile.header_image_label')) is none else (trans('y360.profile.header_image_label')) }}</label>
+                                <input class="{{ __VIEW_ID__ }}-scontent-111213152 y360-input" id="settings-header" type="file" name="header_image" accept="image/png,image/jpeg,image/gif,image/webp">
+                            </div>
+                        </div>
+
+                        <div class="{{ __VIEW_ID__ }}-scontent-1112132">
+                            <div class="{{ __VIEW_ID__ }}-scontent-11121321 y360-field">
+                                <label class="{{ __VIEW_ID__ }}-scontent-111213211" for="settings-display-name">Tên hiển thị</label>
+                                <input class="{{ __VIEW_ID__ }}-scontent-111213212 y360-input" id="settings-display-name" type="text" name="display_name"{% set __a = profile['display_name'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %} required maxlength="80">
+                            </div>
+                            <div class="{{ __VIEW_ID__ }}-scontent-11121322 y360-field">
+                                <label class="{{ __VIEW_ID__ }}-scontent-111213221" for="settings-tagline">Khẩu hiệu (Tagline)</label>
+                                <input class="{{ __VIEW_ID__ }}-scontent-111213222 y360-input" id="settings-tagline" type="text" name="tagline"{% set __a = profile['tagline'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %} maxlength="160">
+                            </div>
+                            <div class="{{ __VIEW_ID__ }}-scontent-11121323 y360-field">
+                                <input class="{{ __VIEW_ID__ }}-scontent-111213231" type="hidden" name="show_online" value="0">
+                                <label class="{{ __VIEW_ID__ }}-scontent-111213232" style="display:inline-flex;align-items:center;gap:6px;font-weight:400;"><input class="{{ __VIEW_ID__ }}-scontent-1112132321" type="checkbox" name="show_online" value="1"{% if truthy(profile['show_online']) %} checked{% endif %}> Cho bạn bè thấy khi tôi đang trực tuyến</label>
+                            </div>
+                            <div class="{{ __VIEW_ID__ }}-scontent-11121324 y360-field">
+                                <label class="{{ __VIEW_ID__ }}-scontent-111213241" for="settings-video">Video giới thiệu (link YouTube, hiện ở trang hồ sơ)</label>
+                                <input class="{{ __VIEW_ID__ }}-scontent-111213242 y360-input" id="settings-video" type="url" name="intro_video"{% set __a = profile['intro_video'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %} maxlength="200" placeholder="https://www.youtube.com/watch?v=…">
+                            </div>
+                            <div class="{{ __VIEW_ID__ }}-scontent-11121325 y360-field">
+                                <label class="{{ __VIEW_ID__ }}-scontent-111213251" for="settings-about">{{ '' if (trans('y360.profile.about_me')) is none else (trans('y360.profile.about_me')) }}</label>
+                                <textarea class="{{ __VIEW_ID__ }}-scontent-111213252 y360-textarea" id="settings-about" name="about" rows="4" maxlength="3000">{{ '' if (profile['about']) is none else (profile['about']) }}</textarea>
+                            </div>
+                            <div class="{{ __VIEW_ID__ }}-scontent-11121326 y360-field">
+                                <label class="{{ __VIEW_ID__ }}-scontent-111213261" for="settings-location">{{ '' if (trans('y360.profile.location')) is none else (trans('y360.profile.location')) }}</label>
+                                <input class="{{ __VIEW_ID__ }}-scontent-111213262 y360-input" id="settings-location" type="text" name="location"{% set __a = profile['location'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %} maxlength="100">
+                            </div>
+                            <div class="{{ __VIEW_ID__ }}-scontent-11121327 y360-field">
+                                <label class="{{ __VIEW_ID__ }}-scontent-111213271" for="settings-birthday">{{ '' if (trans('y360.profile.birthday')) is none else (trans('y360.profile.birthday')) }}</label>
+                                <input class="{{ __VIEW_ID__ }}-scontent-111213272 y360-input" id="settings-birthday" type="date" name="birthday"{% set __a = profile['birthday'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
+                            </div>
+                            <div class="{{ __VIEW_ID__ }}-scontent-11121328 y360-field">
+                                <label class="{{ __VIEW_ID__ }}-scontent-111213281" for="settings-gender">{{ '' if (trans('y360.profile.gender')) is none else (trans('y360.profile.gender')) }}</label>
+                                <select class="{{ __VIEW_ID__ }}-scontent-111213282 y360-select" id="settings-gender" name="gender">
+                                    <option class="{{ __VIEW_ID__ }}-scontent-1112132821" value=""{% if (profile['gender'] == '') %} selected{% endif %}>-- Chọn --</option>
+                                    <option class="{{ __VIEW_ID__ }}-scontent-1112132822" value="nam"{% if (profile['gender'] == 'nam') %} selected{% endif %}>Nam</option>
+                                    <option class="{{ __VIEW_ID__ }}-scontent-1112132823" value="nu"{% if (profile['gender'] == 'nu') %} selected{% endif %}>Nữ</option>
+                                    <option class="{{ __VIEW_ID__ }}-scontent-1112132824" value="khac"{% if (profile['gender'] == 'khac') %} selected{% endif %}>Khác</option>
+                                </select>
+                            </div>
+
+                            <div class="{{ __VIEW_ID__ }}-scontent-11121329 y360-field" role="group" aria-labelledby="settings-group-2">
+                                <label class="{{ __VIEW_ID__ }}-scontent-111213291" id="settings-group-2">Sở thích (chọn tối đa 10)</label>
+                                <div class="{{ __VIEW_ID__ }}-scontent-111213292 y360-set-body y360-interest-picker">
+                                    <input class="{{ __VIEW_ID__ }}-scontent-1112132921" type="hidden" name="has_interests" value="1">
+                                    <!--s:r:{{ __VIEW_ID__ }}-scontent-111213292l1-s-->{% for interest in interests %}{% set __l1 = interest['id'] %}<label class="{{ __VIEW_ID__ }}-scontent-111213292l11-{{ __l1 }}"><input class="{{ __VIEW_ID__ }}-scontent-111213292l111-{{ __l1 }}" type="checkbox" name="interests[]"{% set __a = interest['name'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}{% if truthy(interest['checked']) %} checked{% endif %}> <!--s:o:{{ __VIEW_ID__ }}-scontent-111213292l11o1-{{ __l1 }}-s-->{{ '' if (interest['name']) is none else (interest['name']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-111213292l11o1-{{ __l1 }}-e--></label>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-111213292l1-e-->                                </div>
+                            </div>
+
+                            <h3 class="{{ __VIEW_ID__ }}-scontent-1112132e10_" style="margin:14px 0 8px;">{{ '' if (trans('y360.profile.lists')) is none else (trans('y360.profile.lists')) }} (mỗi dòng 1 mục)</h3>
+                            <div class="{{ __VIEW_ID__ }}-scontent-1112132e11_ y360-list-editors">
+                                <!--s:r:{{ __VIEW_ID__ }}-scontent-1112132e11_l1-s-->{% for list in lists %}{% set __l1 = list['type'] %}<div class="{{ __VIEW_ID__ }}-scontent-1112132e11_l11-{{ __l1 }}">
+                                    <input class="{{ __VIEW_ID__ }}-scontent-1112132e11_l111-{{ __l1 }} y360-input" type="text" name="lists[{{ '' if (list['type']) is none else (list['type']) }}][title]" aria-label="Tiêu đề danh sách {{ '' if (list['type']) is none else (list['type']) }}"{% set __a = list['title'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %} maxlength="100">
+                                    <textarea class="{{ __VIEW_ID__ }}-scontent-1112132e11_l112-{{ __l1 }} y360-textarea" name="lists[{{ '' if (list['type']) is none else (list['type']) }}][items_text]" aria-label="Các mục trong danh sách {{ '' if (list['type']) is none else (list['type']) }}, mỗi dòng một mục" rows="3" maxlength="2000">{{ '' if (list['items_text']) is none else (list['items_text']) }}</textarea>
+                                </div>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-1112132e11_l1-e-->                            </div>
+
+                            <div class="{{ __VIEW_ID__ }}-scontent-1112132e12_ y360-form-actions">
+                                <button class="{{ __VIEW_ID__ }}-scontent-1112132e12_1 y360-btn" type="submit">OK</button>
+                                <button class="{{ __VIEW_ID__ }}-scontent-1112132e12_2 y360-btn y360-btn-secondary" type="reset">Hủy</button>
+                                <a class="{{ __VIEW_ID__ }}-scontent-1112132e12_3" href="/{{ '' if ((authUser['username'] if (authUser['username'] is defined and authUser['username'] is not none) else '')) is none else ((authUser['username'] if (authUser['username'] is defined and authUser['username'] is not none) else '')) }}">Trở lại trang chủ</a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!--s:r:{{ __VIEW_ID__ }}-scontent-11r1-s-->{% if truthy(googleLogin) %}<section class="{{ __VIEW_ID__ }}-scontent-11r1k11 y360-box">
+            <div class="{{ __VIEW_ID__ }}-scontent-11r1k111 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-11r1k1111">Đăng nhập bằng Google</span></div>
+            <div class="{{ __VIEW_ID__ }}-scontent-11r1k112 y360-box-body">
+                <!--s:r:{{ __VIEW_ID__ }}-scontent-11r1k112r1-s-->{% if truthy(googleLinked) %}<p class="{{ __VIEW_ID__ }}-scontent-11r1k112r1k11">Tài khoản đã liên kết với Google.</p>
+                {% else %}<div class="{{ __VIEW_ID__ }}-scontent-11r1k112r1k21">
+                    <!--s:c:{{ __VIEW_ID__ }}-scontent-11r1k112r1k21c1-s-->{% with label='Liên kết tài khoản Google', __VIEW_ID__=__VIEW_ID__ ~ '-scontent-11r1k112r1k21c1' %}{% include (__base__ ~ 'components.google-button') %}{% endwith %}<!--s:c:{{ __VIEW_ID__ }}-scontent-11r1k112r1k21c1-e-->                </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-11r1k112r1-e-->            </div>
+        </section>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-11r1-e-->
+        <section class="{{ __VIEW_ID__ }}-scontent-112 y360-box" id="doi-mat-khau">
+            <div class="{{ __VIEW_ID__ }}-scontent-1121 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-11211">Đổi mật khẩu</span></div>
+            <div class="{{ __VIEW_ID__ }}-scontent-1122 y360-box-body">
+                <form class="{{ __VIEW_ID__ }}-scontent-11221" method="post" action="/cai-dat/mat-khau">
+                    <input class="{{ __VIEW_ID__ }}-scontent-112211" type="hidden" name="_token"{% set __a = csrfToken %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
+                    <input class="{{ __VIEW_ID__ }}-scontent-112212" type="hidden" name="_method" value="PUT">
+                    <div class="{{ __VIEW_ID__ }}-scontent-112213 y360-field">
+                        <label class="{{ __VIEW_ID__ }}-scontent-1122131" for="pw-current">Mật khẩu hiện tại</label>
+                        <input class="{{ __VIEW_ID__ }}-scontent-1122132 y360-input" id="pw-current" type="password" name="current_password" required autocomplete="current-password">
+                    </div>
+                    <div class="{{ __VIEW_ID__ }}-scontent-112214 y360-field">
+                        <label class="{{ __VIEW_ID__ }}-scontent-1122141" for="pw-new">Mật khẩu mới (ít nhất 8 ký tự)</label>
+                        <input class="{{ __VIEW_ID__ }}-scontent-1122142 y360-input" id="pw-new" type="password" name="password" required minlength="8" autocomplete="new-password">
+                    </div>
+                    <div class="{{ __VIEW_ID__ }}-scontent-112215 y360-field">
+                        <label class="{{ __VIEW_ID__ }}-scontent-1122151" for="pw-new2">Nhập lại mật khẩu mới</label>
+                        <input class="{{ __VIEW_ID__ }}-scontent-1122152 y360-input" id="pw-new2" type="password" name="password_confirmation" required minlength="8" autocomplete="new-password">
+                    </div>
+                    <button class="{{ __VIEW_ID__ }}-scontent-112216 y360-btn" type="submit">Đổi mật khẩu</button>
+                </form>
+            </div>
+        </section>
+        </div>
+        </div>
+    <!--s:b:{{ __VIEW_ID__ }}-block-content-e-->{% endblock %}

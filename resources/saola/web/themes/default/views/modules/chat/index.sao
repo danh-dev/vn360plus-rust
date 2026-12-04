@@ -1,0 +1,79 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = ''
+)
+@await
+<template>
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Tin nhắn — ' + __site['general']['website_name'])
+    @block('content')
+        <!-- Cửa sổ theo Buzz! Messenger. Nội dung do services/ChatPage.ts dựng; view chỉ giữ các khung rỗng. -->
+        <div class="y360-welcome y360-chat" data-chat data-csrf="{{ csrfToken }}" data-me="{{ authUser['username'] }}" data-me-name="{{ authUser['display_name'] }}">
+            <aside class="ym">
+                <div class="ym-title"><span>Bạn bè</span></div>
+                <div class="ym-body">
+                    <input class="ym-search" type="search" data-chat-search placeholder="Tìm bạn" aria-label="Tìm bạn">
+                    <div class="ym-friends" data-chat-friends></div>
+                </div>
+            </aside>
+            <section class="ym ym-window" data-chat-window>
+                <div class="ym-title">
+                    <button type="button" class="ym-back" data-chat-back aria-label="Về danh sách bạn bè">‹</button>
+                    <i class="ym-status" data-chat-status></i>
+                    <span data-chat-title>Tin nhắn</span>
+                </div>
+                <div class="ym-body">
+                    <div class="ym-bar">
+                        <button type="button" aria-disabled="true" title="Gọi video (chưa hỗ trợ)"><i class="ym-i-video"></i>Gọi video</button>
+                        <button type="button" aria-disabled="true" title="Gọi thoại (chưa hỗ trợ)"><i class="ym-i-voice"></i>Gọi thoại</button>
+                        <span class="ym-grow"></span>
+                        <button type="button" aria-disabled="true" title="IMVironment (chưa hỗ trợ)"><i class="ym-i-imvironment"></i>IMVironment</button>
+                        <a data-chat-blog href="/ban-be"><i class="ym-i-activities"></i>Blog</a>
+                        <a data-chat-album href="/ban-be"><i class="ym-i-photos"></i>Ảnh</a>
+                    </div>
+                    <div class="ym-friendbar" data-chat-friendbar hidden>
+                        <i class="ym-status" data-chat-status></i><b data-chat-name></b><span data-chat-tagline></span>
+                    </div>
+                    <div class="ym-main">
+                        <div class="ym-left">
+                            <div class="ym-history" data-chat-log aria-live="polite"></div>
+                            <p class="ym-error" data-chat-error role="alert" hidden></p>
+                            <form class="ym-panel" data-chat-form inert>
+                                <div class="ym-tools">
+                                    <button type="button" data-chat-panel="emoji" aria-pressed="false" title="Biểu tượng cảm xúc" aria-label="Biểu tượng cảm xúc"><i class="ym-i-emoticon"></i></button>
+                                    <button type="button" data-chat-panel="audibles" aria-pressed="false" title="Âm thanh vui" aria-label="Âm thanh vui"><i class="ym-i-audibles"></i></button>
+                                    <button type="button" data-chat-panel="format" aria-pressed="false" title="Định dạng chữ" aria-label="Định dạng chữ"><i class="ym-i-format"></i></button>
+                                    <button type="button" data-chat-buzz title="BUZZ!" aria-label="BUZZ!"><i class="ym-i-buzz"></i></button>
+                                    <button type="button" data-chat-attach title="Gửi ảnh (tối đa 5 MB, GIF 2 MB; có thể dán hoặc kéo thả)" aria-label="Gửi ảnh"><i class="ym-i-sendfile"></i></button>
+                                    <input type="file" data-chat-file accept="image/png,image/jpeg,image/gif,image/webp" multiple tabindex="-1" aria-label="Chọn ảnh" hidden>
+                                </div>
+                                <div class="ym-pop" data-chat-pop="audibles" role="dialog" aria-label="Âm thanh vui" hidden></div>
+                                <div class="ym-pop ym-font" data-chat-pop="format" role="dialog" aria-label="Định dạng chữ" hidden></div>
+                                <div class="ym-queue" data-chat-queue aria-label="Ảnh chờ gửi" hidden></div>
+                                <div class="ym-input">
+                                    <textarea data-chat-input rows="2" maxlength="2000" aria-label="Tin nhắn"></textarea>
+                                    <button type="submit" class="ym-push">Gửi</button>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="ym-display" data-chat-display hidden>
+                            <img class="ym-them" data-chat-avatar alt="">
+                            <div>
+                                <button type="button" data-chat-images title="Ẩn/hiện ảnh đại diện" aria-label="Ẩn/hiện ảnh đại diện"><i class="ym-i-display"></i></button>
+                                <img class="ym-me" src="{{ authUser['avatar_url'] }}" alt="">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ym-foot">
+                        <span data-chat-foot></span>
+                        <button type="button" data-chat-mute></button>
+                    </div>
+                </div>
+            </section>
+            <dialog class="ym-viewer" data-chat-viewer aria-label="Xem ảnh"><img alt=""></dialog>
+        </div>
+    @endblock
+</template>

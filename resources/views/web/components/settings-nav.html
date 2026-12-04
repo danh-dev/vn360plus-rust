@@ -1,0 +1,19 @@
+{% set username = username | default('') %}{% set home = home | default('') %}{% set current = current | default('') %}<!--s:v:{{ __VIEW_ID__ }}-s-->
+    <nav class="{{ __VIEW_ID__ }}-e1 y360-setnav" aria-label="Thiết lập">
+        <div class="{{ __VIEW_ID__ }}-e11">
+            <strong class="{{ __VIEW_ID__ }}-e111">Thiết lập cơ bản</strong>
+            <a class="{{ __VIEW_ID__ }}-e112" href="/cai-dat"{% set __a = ('page' if (current == 'profile') else 'false') %}{% if __a is not none and __a is not false %} aria-current="{{ __a }}"{% endif %}>Thông tin riêng</a>
+            <a class="{{ __VIEW_ID__ }}-e113" href="/cai-dat#doi-mat-khau">Đổi mật khẩu</a>
+            <a class="{{ __VIEW_ID__ }}-e114" href="/cai-dat-blog"{% set __a = ('page' if (current == 'blog') else 'false') %}{% if __a is not none and __a is not false %} aria-current="{{ __a }}"{% endif %}>Thiết lập blog</a>
+            <a class="{{ __VIEW_ID__ }}-e115" href="/{{ '' if (username) is none else (username) }}">Tạo blast</a>
+        </div>
+        <div class="{{ __VIEW_ID__ }}-e12">
+            <strong class="{{ __VIEW_ID__ }}-e121">Nâng cao</strong>
+            <a class="{{ __VIEW_ID__ }}-e122" href="/{{ '' if (home) is none else (home) }}?edit_layout=1">Bố trí trang</a>
+            <a class="{{ __VIEW_ID__ }}-e123" href="/kho-giao-dien">Kho giao diện</a>
+            <a class="{{ __VIEW_ID__ }}-e124" href="/{{ '' if (username) is none else (username) }}/blog">Bài viết của tôi</a>
+            <a class="{{ __VIEW_ID__ }}-e125" href="/cai-dat-blog/quan-ly-album"{% set __a = ('page' if (current == 'albums') else 'false') %}{% if __a is not none and __a is not false %} aria-current="{{ __a }}"{% endif %}>Quản lý album</a>
+            <a class="{{ __VIEW_ID__ }}-e126" href="/ban-be">Sổ bạn bè, sổ đen</a>
+        </div>
+    </nav>
+<!--s:v:{{ __VIEW_ID__ }}-e-->

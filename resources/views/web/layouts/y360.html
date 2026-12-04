@@ -1,0 +1,155 @@
+{% set pageTheme = pageTheme | default('classic') %}{% set authUser = authUser | default({}) %}{% set csrfToken = csrfToken | default('') %}{% set flashNotice = flashNotice | default('') %}{% set blogCssUrl = blogCssUrl | default('') %}{% set searchQuery = searchQuery | default('') %}{% set searchType = searchType | default('post') %}{% set __Pabaffb11 = __VIEW_ID__ %}{% set __VIEW_ID__ = __VIEW_ID__ ~ '-b02772' %}{% extends (__layout__ ~ "base") %}{% block shell %}{% set __VIEW_ID__ = __Pabaffb11 %}<!--s:b:{{ __VIEW_ID__ }}-block-shell-s-->        <div class="{{ __VIEW_ID__ }}-sshell-1 y360-shell theme-{{ '' if (pageTheme) is none else (pageTheme) }}">
+            <header class="{{ __VIEW_ID__ }}-sshell-11 y360-topbar platform-shell platform-protected-island">
+                <div class="{{ __VIEW_ID__ }}-sshell-111 y360-container y360-topbar-inner">
+                    <!--s:r:{{ __VIEW_ID__ }}-sshell-111r1-s-->{% if ((__site.branding.logo_url != '') or (__site.branding.logo_dark_url != '')) %}<a class="{{ __VIEW_ID__ }}-sshell-111r1k11 y360-brand" href="/"{% set __a = __site.general.website_name %}{% if __a is not none and __a is not false %} aria-label="{{ __a }}"{% endif %}>
+                        <img class="{{ __VIEW_ID__ }}-sshell-111r1k111 y360-brand-logo"{% set __a = (__site.branding.logo_dark_url if (__site.branding.logo_dark_url != '') else __site.branding.logo_url) %}{% if __a is not none and __a is not false %} src="{{ __a }}"{% endif %}{% set __a = __site.general.website_name %}{% if __a is not none and __a is not false %} alt="{{ __a }}"{% endif %}>
+                    </a>
+                    {% elif ((__site.branding.logo_text != '') and truthy(__site.branding.show_logo_text)) %}<a class="{{ __VIEW_ID__ }}-sshell-111r1k21 y360-brand" href="/">
+                        <span class="{{ __VIEW_ID__ }}-sshell-111r1k211 y360-brand-360">{{ '' if (__site.branding.logo_text) is none else (__site.branding.logo_text) }}</span>
+                    </a>
+                    {% else %}<a class="{{ __VIEW_ID__ }}-sshell-111r1k31 y360-brand" href="/">
+                        <img class="{{ __VIEW_ID__ }}-sshell-111r1k311 y360-brand-logo" src="/static/saola/decor/classic/360plus_w.png" alt="Yahoo! Việt Nam 360plus" width="250" height="38">
+                    </a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-111r1-e-->                    <button class="{{ __VIEW_ID__ }}-sshell-1111 y360-navbtn" type="button" data-navtoggle aria-expanded="false" aria-label="Mở menu"><span class="{{ __VIEW_ID__ }}-sshell-11111"></span><span class="{{ __VIEW_ID__ }}-sshell-11112"></span><span class="{{ __VIEW_ID__ }}-sshell-11113"></span></button>
+                    <!--s:r:{{ __VIEW_ID__ }}-sshell-111r2-s-->{% if (count(authUser) > 0) %}<div class="{{ __VIEW_ID__ }}-sshell-111r2k11 y360-greeting">
+                        <span class="{{ __VIEW_ID__ }}-sshell-111r2k111">Xin chào, <strong class="{{ __VIEW_ID__ }}-sshell-111r2k1111"><!--s:o:{{ __VIEW_ID__ }}-sshell-111r2k1111o1-s-->{{ '' if (authUser['username']) is none else (authUser['username']) }}<!--s:o:{{ __VIEW_ID__ }}-sshell-111r2k1111o1-e--></strong></span>
+                        <span class="{{ __VIEW_ID__ }}-sshell-111r2k112">[</span>
+                        <form class="{{ __VIEW_ID__ }}-sshell-111r2k113" method="post" action="/dang-xuat">
+                            <input class="{{ __VIEW_ID__ }}-sshell-111r2k1131" type="hidden" name="_token"{% set __a = csrfToken %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
+                            <button class="{{ __VIEW_ID__ }}-sshell-111r2k1132" type="submit">{{ '' if (trans('y360.nav.logout')) is none else (trans('y360.nav.logout')) }}</button>
+                        </form>
+                        <span class="{{ __VIEW_ID__ }}-sshell-111r2k114">|</span>
+                        <a class="{{ __VIEW_ID__ }}-sshell-111r2k115" href="/cai-dat">Thông tin tài khoản</a>
+                        <span class="{{ __VIEW_ID__ }}-sshell-111r2k116">]</span>
+                    </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-111r2-e-->                    <div class="{{ __VIEW_ID__ }}-sshell-1112 y360-toplinks">
+                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1112r1-s-->{% if (count(authUser) > 0) %}<a class="{{ __VIEW_ID__ }}-sshell-1112r1k11" href="/tin-nhan">Tin nhắn<b class="{{ __VIEW_ID__ }}-sshell-1112r1k111 y360-msgcount"{% set __a = authUser['unread_messages'] %}{% if __a is not none and __a is not false %} data-unread-messages="{{ __a }}"{% endif %} title="Tin nhắn chưa đọc"></b></a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1112r1-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1112r2-s-->{% if (count(authUser) == 0) %}<a class="{{ __VIEW_ID__ }}-sshell-1112r2k11" href="/dang-nhap">{{ '' if (trans('y360.nav.login')) is none else (trans('y360.nav.login')) }}</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1112r2-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1112r3-s-->{% if (count(authUser) == 0) %}<a class="{{ __VIEW_ID__ }}-sshell-1112r3k11" href="/dang-ky">{{ '' if (trans('y360.nav.register')) is none else (trans('y360.nav.register')) }}</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1112r3-e-->                        <a class="{{ __VIEW_ID__ }}-sshell-11121" href="/gioi-thieu">Giới thiệu</a>
+                        <a class="{{ __VIEW_ID__ }}-sshell-11122" href="/huong-dan-css">Hướng dẫn</a>
+                    </div>
+                </div>
+                <div class="{{ __VIEW_ID__ }}-sshell-112 y360-menubar">
+                    <div class="{{ __VIEW_ID__ }}-sshell-1121 y360-container">
+                        
+                        <nav class="{{ __VIEW_ID__ }}-sshell-11211 y360-nav y360-homenav" aria-label="Điều hướng chính">
+                            <div class="{{ __VIEW_ID__ }}-sshell-112111 y360-navgroup">
+                                <a class="{{ __VIEW_ID__ }}-sshell-1121111 y360-nav-home" href="/">{{ '' if (trans('y360.nav.home')) is none else (trans('y360.nav.home')) }}</a>
+                                <div class="{{ __VIEW_ID__ }}-sshell-1121112 y360-menu">
+                                    <a class="{{ __VIEW_ID__ }}-sshell-11211121"{% set __a = (('/' ~ authUser['username']) if (count(authUser) > 0) else '/cai-dat-blog') %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %}>Blog của tôi <i class="{{ __VIEW_ID__ }}-sshell-112111211" aria-hidden="true">▾</i></a>
+                                    <!--s:r:{{ __VIEW_ID__ }}-sshell-1121112r1-s-->{% if (count(authUser) > 0) %}<div class="{{ __VIEW_ID__ }}-sshell-1121112r1k11 y360-submenu">
+                                        <a class="{{ __VIEW_ID__ }}-sshell-1121112r1k111" href="/">Cập nhật</a>
+                                        <a class="{{ __VIEW_ID__ }}-sshell-1121112r1k112" href="/">Đổi câu blast</a>
+                                        <hr class="{{ __VIEW_ID__ }}-sshell-1121112r1k113">
+                                        <a class="{{ __VIEW_ID__ }}-sshell-1121112r1k114" href="/{{ '' if (authUser['username']) is none else (authUser['username']) }}?edit_layout=1&dlg=module">Thêm module</a>
+                                        <a class="{{ __VIEW_ID__ }}-sshell-1121112r1k115" href="/{{ '' if (authUser['username']) is none else (authUser['username']) }}?edit_layout=1">Sửa trang</a>
+                                        <a class="{{ __VIEW_ID__ }}-sshell-1121112r1k116" href="/{{ '' if (authUser['username']) is none else (authUser['username']) }}?edit_layout=1&dlg=theme">Đổi theme</a>
+                                        <a class="{{ __VIEW_ID__ }}-sshell-1121112r1k117" href="/{{ '' if (authUser['username']) is none else (authUser['username']) }}?edit_layout=1&dlg=layout">Dàn trang lại</a>
+                                        <hr class="{{ __VIEW_ID__ }}-sshell-1121112r1k118">
+                                        <a class="{{ __VIEW_ID__ }}-sshell-1121112r1k119" href="/cai-dat">Sửa hồ sơ</a>
+                                        <a class="{{ __VIEW_ID__ }}-sshell-1121112r1k11e10_" href="/cai-dat">Đổi ảnh hiển thị</a>
+                                        <a class="{{ __VIEW_ID__ }}-sshell-1121112r1k11e11_" href="/cai-dat-blog#tab-identity">Sửa URL</a>
+                                        <hr class="{{ __VIEW_ID__ }}-sshell-1121112r1k11e12_">
+                                        <a class="{{ __VIEW_ID__ }}-sshell-1121112r1k11e13_" href="/{{ '' if (authUser['username']) is none else (authUser['username']) }}">Xem thống kê</a>
+                                    </div>
+                                    {% else %}<div class="{{ __VIEW_ID__ }}-sshell-1121112r1k21 y360-submenu">
+                                        <a class="{{ __VIEW_ID__ }}-sshell-1121112r1k211" href="/dang-nhap">{{ '' if (trans('y360.nav.login')) is none else (trans('y360.nav.login')) }}</a>
+                                        <a class="{{ __VIEW_ID__ }}-sshell-1121112r1k212" href="/dang-ky">{{ '' if (trans('y360.nav.register')) is none else (trans('y360.nav.register')) }}</a>
+                                    </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1121112r1-e-->                                </div>
+                                <div class="{{ __VIEW_ID__ }}-sshell-1121113 y360-menu">
+                                    <a class="{{ __VIEW_ID__ }}-sshell-11211131" href="/viet-bai">{{ '' if (trans('y360.nav.write')) is none else (trans('y360.nav.write')) }} <i class="{{ __VIEW_ID__ }}-sshell-112111311" aria-hidden="true">▾</i></a>
+                                    <div class="{{ __VIEW_ID__ }}-sshell-11211132 y360-submenu">
+                                        <a class="{{ __VIEW_ID__ }}-sshell-112111321" href="/viet-bai">Viết bài mới</a>
+                                        <!--s:r:{{ __VIEW_ID__ }}-sshell-11211132r1-s-->{% if (count(authUser) > 0) %}<a class="{{ __VIEW_ID__ }}-sshell-11211132r1k11" href="/cai-dat-blog#tab-audio">Quản lý thư mục</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-11211132r1-e-->                                        <!--s:r:{{ __VIEW_ID__ }}-sshell-11211132r2-s-->{% if (count(authUser) > 0) %}<a class="{{ __VIEW_ID__ }}-sshell-11211132r2k11" href="/{{ '' if (authUser['username']) is none else (authUser['username']) }}/profile">Blog về tôi</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-11211132r2-e-->                                    </div>
+                                </div>
+                                <div class="{{ __VIEW_ID__ }}-sshell-1121114 y360-menu">
+                                    <a class="{{ __VIEW_ID__ }}-sshell-11211141"{% set __a = ((('/' ~ authUser['username']) ~ '/album') if (count(authUser) > 0) else '/cai-dat-blog/quan-ly-album') %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %}>Hình ảnh <i class="{{ __VIEW_ID__ }}-sshell-112111411" aria-hidden="true">▾</i></a>
+                                    <!--s:r:{{ __VIEW_ID__ }}-sshell-1121114r1-s-->{% if (count(authUser) > 0) %}<div class="{{ __VIEW_ID__ }}-sshell-1121114r1k11 y360-submenu">
+                                        <a class="{{ __VIEW_ID__ }}-sshell-1121114r1k111" href="/{{ '' if (authUser['username']) is none else (authUser['username']) }}/album">Tải ảnh</a>
+                                        <a class="{{ __VIEW_ID__ }}-sshell-1121114r1k112" href="/cai-dat-blog/quan-ly-album">Quản lý album</a>
+                                    </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1121114r1-e-->                                </div>
+                                <div class="{{ __VIEW_ID__ }}-sshell-1121115 y360-menu">
+                                    <a class="{{ __VIEW_ID__ }}-sshell-11211151" href="/cong-dong">Kết nối <i class="{{ __VIEW_ID__ }}-sshell-112111511" aria-hidden="true">▾</i></a>
+                                    <div class="{{ __VIEW_ID__ }}-sshell-11211152 y360-submenu">
+                                        <!--s:r:{{ __VIEW_ID__ }}-sshell-11211152r1-s-->{% if (count(authUser) > 0) %}<a class="{{ __VIEW_ID__ }}-sshell-11211152r1k11" href="/tin-nhan">Tin nhắn</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-11211152r1-e-->                                        <!--s:r:{{ __VIEW_ID__ }}-sshell-11211152r2-s-->{% if (count(authUser) > 0) %}<a class="{{ __VIEW_ID__ }}-sshell-11211152r2k11" href="/ban-be">Ai kết mình</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-11211152r2-e-->                                        <!--s:r:{{ __VIEW_ID__ }}-sshell-11211152r3-s-->{% if (count(authUser) > 0) %}<a class="{{ __VIEW_ID__ }}-sshell-11211152r3k11" href="/{{ '' if (authUser['username']) is none else (authUser['username']) }}#mod-mod_favorite_blogs">Blog ưa thích</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-11211152r3-e-->                                        <!--s:r:{{ __VIEW_ID__ }}-sshell-11211152r4-s-->{% if (count(authUser) > 0) %}<a class="{{ __VIEW_ID__ }}-sshell-11211152r4k11" href="/{{ '' if (authUser['username']) is none else (authUser['username']) }}#mod-mod_visitors">Khách mới vào</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-11211152r4-e-->                                        <!--s:r:{{ __VIEW_ID__ }}-sshell-11211152r5-s-->{% if (count(authUser) > 0) %}<hr class="{{ __VIEW_ID__ }}-sshell-11211152r5k11">
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-11211152r5-e-->                                        <!--s:r:{{ __VIEW_ID__ }}-sshell-11211152r6-s-->{% if (count(authUser) > 0) %}<a class="{{ __VIEW_ID__ }}-sshell-11211152r6k11" href="/ban-be">Sổ đen</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-11211152r6-e-->                                        <!--s:r:{{ __VIEW_ID__ }}-sshell-11211152r7-s-->{% if (count(authUser) > 0) %}<hr class="{{ __VIEW_ID__ }}-sshell-11211152r7k11">
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-11211152r7-e-->                                        <a class="{{ __VIEW_ID__ }}-sshell-112111521" href="/cong-dong">Mạng lưới blog</a>
+                                        <a class="{{ __VIEW_ID__ }}-sshell-112111522" href="/nhom">Nhóm sở thích</a>
+                                        <a class="{{ __VIEW_ID__ }}-sshell-112111523" href="/danh-gia">Đánh giá</a>
+                                    </div>
+                                </div>
+                                <div class="{{ __VIEW_ID__ }}-sshell-1121116 y360-menu">
+                                    <a class="{{ __VIEW_ID__ }}-sshell-11211161" href="/tai-ve">Tải về</a>
+                                </div>
+                            </div>
+                        </nav>
+                        <form class="{{ __VIEW_ID__ }}-sshell-11212 y360-search y360-homesearch" method="get" action="/cong-dong" role="search">
+                            <select class="{{ __VIEW_ID__ }}-sshell-112121" name="type" aria-label="Tìm theo">
+                                <option class="{{ __VIEW_ID__ }}-sshell-1121211" value="post"{% if (searchType == 'post') %} selected{% endif %}>Bài viết</option>
+                                <option class="{{ __VIEW_ID__ }}-sshell-1121212" value="blog"{% if (searchType == 'blog') %} selected{% endif %}>Tên blog</option>
+                                <option class="{{ __VIEW_ID__ }}-sshell-1121213" value="image"{% if (searchType == 'image') %} selected{% endif %}>Hình ảnh</option>
+                                <option class="{{ __VIEW_ID__ }}-sshell-1121214" value="nickname"{% if (searchType == 'nickname') %} selected{% endif %}>Nickname</option>
+                            </select>
+                            <input class="{{ __VIEW_ID__ }}-sshell-112122" type="search" name="q"{% set __a = searchQuery %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %} maxlength="80" required aria-label="Tìm trong 360°plus">
+                            <button class="{{ __VIEW_ID__ }}-sshell-112123" type="submit">Tìm</button>
+                        </form>
+                    </div>
+                </div>
+            </header>
+
+            <main class="{{ __VIEW_ID__ }}-sshell-12 y360-main">
+                <div class="{{ __VIEW_ID__ }}-sshell-121 y360-container">
+                    <!--s:r:{{ __VIEW_ID__ }}-sshell-121r1-s-->{% if (flashNotice != '') %}<div class="{{ __VIEW_ID__ }}-sshell-121r1k11 y360-alert y360-alert-ok y360-flash platform-shell platform-protected-island" role="status"><!--s:o:{{ __VIEW_ID__ }}-sshell-121r1k11o1-s-->{{ '' if (flashNotice) is none else (flashNotice) }}<!--s:o:{{ __VIEW_ID__ }}-sshell-121r1k11o1-e--></div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-121r1-e-->                    <!--s:bo:{{ __VIEW_ID__ }}-sshell-121b1-s-->{% block content %}{% endblock %}<!--s:bo:{{ __VIEW_ID__ }}-sshell-121b1-e-->                </div>
+            </main>
+
+            <footer class="{{ __VIEW_ID__ }}-sshell-13 y360-footer platform-shell platform-protected-island">
+                
+                <div class="{{ __VIEW_ID__ }}-sshell-131 y360-footer-card">
+                    <div class="{{ __VIEW_ID__ }}-sshell-1311 y360-footer-site">
+                    <!--s:r:{{ __VIEW_ID__ }}-sshell-1311r1-s-->{% if ((__site.company.company_name != '') or (__site.company.tax_code != '')) %}<address class="{{ __VIEW_ID__ }}-sshell-1311r1k11">
+                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1311r1k11r1-s-->{% if (__site.company.company_name != '') %}<strong class="{{ __VIEW_ID__ }}-sshell-1311r1k11r1k11">{{ '' if (__site.company.company_name) is none else (__site.company.company_name) }}</strong>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1311r1k11r1-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1311r1k11r2-s-->{% if (__site.company.company_legal_name != '') %}<span class="{{ __VIEW_ID__ }}-sshell-1311r1k11r2k11">{{ '' if (__site.company.company_legal_name) is none else (__site.company.company_legal_name) }}</span>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1311r1k11r2-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1311r1k11r3-s-->{% if (__site.company.tax_code != '') %}<span class="{{ __VIEW_ID__ }}-sshell-1311r1k11r3k11">Mã số thuế: {{ '' if (__site.company.tax_code) is none else (__site.company.tax_code) }}</span>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1311r1k11r3-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1311r1k11r4-s-->{% if (__site.company.business_registration_number != '') %}<span class="{{ __VIEW_ID__ }}-sshell-1311r1k11r4k11">Đăng ký kinh doanh: {{ '' if (__site.company.business_registration_number) is none else (__site.company.business_registration_number) }}</span>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1311r1k11r4-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1311r1k11r5-s-->{% if (__site.company.legal_representative != '') %}<span class="{{ __VIEW_ID__ }}-sshell-1311r1k11r5k11">Đại diện: {{ '' if (__site.company.legal_representative) is none else (__site.company.legal_representative) }}</span>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1311r1k11r5-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1311r1k11r6-s-->{% if (__site.company.company_url != '') %}<a class="{{ __VIEW_ID__ }}-sshell-1311r1k11r6k11"{% set __a = __site.company.company_url %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %} target="_blank" rel="noopener">Trang công ty</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1311r1k11r6-e-->                    </address>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1311r1-e-->                    <!--s:r:{{ __VIEW_ID__ }}-sshell-1311r2-s-->{% if ((((__site.contact.contact_email != '') or (__site.contact.contact_phone != '')) or (__site.contact.address != '')) or (__site.contact.support_email != '')) %}<address class="{{ __VIEW_ID__ }}-sshell-1311r2k11">
+                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1311r2k11r1-s-->{% if (__site.contact.address != '') %}<span class="{{ __VIEW_ID__ }}-sshell-1311r2k11r1k11">{{ '' if (__site.contact.address) is none else (__site.contact.address) }}</span>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1311r2k11r1-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1311r2k11r2-s-->{% if (__site.contact.contact_phone != '') %}<span class="{{ __VIEW_ID__ }}-sshell-1311r2k11r2k11">Điện thoại: {{ '' if (__site.contact.contact_phone) is none else (__site.contact.contact_phone) }}</span>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1311r2k11r2-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1311r2k11r3-s-->{% if (__site.contact.contact_email != '') %}<span class="{{ __VIEW_ID__ }}-sshell-1311r2k11r3k11">Email: <a class="{{ __VIEW_ID__ }}-sshell-1311r2k11r3k111" href="mailto:{{ '' if (__site.contact.contact_email) is none else (__site.contact.contact_email) }}">{{ '' if (__site.contact.contact_email) is none else (__site.contact.contact_email) }}</a></span>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1311r2k11r3-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1311r2k11r4-s-->{% if (__site.contact.support_email != '') %}<span class="{{ __VIEW_ID__ }}-sshell-1311r2k11r4k11">Hỗ trợ: <a class="{{ __VIEW_ID__ }}-sshell-1311r2k11r4k111" href="mailto:{{ '' if (__site.contact.support_email) is none else (__site.contact.support_email) }}">{{ '' if (__site.contact.support_email) is none else (__site.contact.support_email) }}</a></span>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1311r2k11r4-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1311r2k11r5-s-->{% if (__site.contact.business_hours != '') %}<span class="{{ __VIEW_ID__ }}-sshell-1311r2k11r5k11">Giờ làm việc: {{ '' if (__site.contact.business_hours) is none else (__site.contact.business_hours) }}</span>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1311r2k11r5-e-->                    </address>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1311r2-e-->                    </div>
+                    <nav class="{{ __VIEW_ID__ }}-sshell-1312 y360-footer-links" aria-label="Liên kết cuối trang">
+                        <a class="{{ __VIEW_ID__ }}-sshell-13121"{% set __a = (__site.general.about_url if (__site.general.about_url != '') else '/gioi-thieu') %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %}>Giới thiệu</a>
+                        <a class="{{ __VIEW_ID__ }}-sshell-13122"{% set __a = (__site.general.privacy_policy_url if (__site.general.privacy_policy_url != '') else '/chinh-sach-bao-mat') %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %}>Chính sách Quyền Riêng tư</a>
+                        <a class="{{ __VIEW_ID__ }}-sshell-13123"{% set __a = (__site.general.terms_url if (__site.general.terms_url != '') else '/dieu-khoan') %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %}>Điều khoản Sử dụng Dịch vụ</a>
+                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1312r1-s-->{% if (__site.contact.facebook_url != '') %}<a class="{{ __VIEW_ID__ }}-sshell-1312r1k11"{% set __a = __site.contact.facebook_url %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %} target="_blank" rel="noopener">Facebook</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1312r1-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1312r2-s-->{% if (__site.contact.x_url != '') %}<a class="{{ __VIEW_ID__ }}-sshell-1312r2k11"{% set __a = __site.contact.x_url %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %} target="_blank" rel="noopener">X</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1312r2-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1312r3-s-->{% if (__site.contact.youtube_url != '') %}<a class="{{ __VIEW_ID__ }}-sshell-1312r3k11"{% set __a = __site.contact.youtube_url %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %} target="_blank" rel="noopener">YouTube</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1312r3-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1312r4-s-->{% if (__site.contact.linkedin_url != '') %}<a class="{{ __VIEW_ID__ }}-sshell-1312r4k11"{% set __a = __site.contact.linkedin_url %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %} target="_blank" rel="noopener">LinkedIn</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1312r4-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1312r5-s-->{% if (__site.contact.tiktok_url != '') %}<a class="{{ __VIEW_ID__ }}-sshell-1312r5k11"{% set __a = __site.contact.tiktok_url %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %} target="_blank" rel="noopener">TikTok</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1312r5-e-->                    </nav>
+                    <div class="{{ __VIEW_ID__ }}-sshell-1313 y360-footer-inner">
+                        
+                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1313r1-s-->{% if (__site.general.copyright != '') %}<div class="{{ __VIEW_ID__ }}-sshell-1313r1k11"><!--s:o:{{ __VIEW_ID__ }}-sshell-1313r1k11o1-s-->{{ '' if (__site.general.copyright) is none else (__site.general.copyright) | safe }}<!--s:o:{{ __VIEW_ID__ }}-sshell-1313r1k11o1-e--></div>
+                        {% else %}<div class="{{ __VIEW_ID__ }}-sshell-1313r1k21">VN 360plus - Cộng đồng Blogger được phát triển bởi <a class="{{ __VIEW_ID__ }}-sshell-1313r1k211" href="https://saolabs.org" target="_blank" rel="noopener">SaoLabs</a></div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1313r1-e-->                        <div class="{{ __VIEW_ID__ }}-sshell-13131">Được xây dựng trên nền tảng <a class="{{ __VIEW_ID__ }}-sshell-131311" href="https://saola.saolabs.org" target="_blank" rel="noopener">Saola Framework</a></div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    <!--s:b:{{ __VIEW_ID__ }}-block-shell-e-->{% endblock %}{% block head_assets %}{{ super() }}<link rel="stylesheet" href="/static/saola/y360.css?v=20261201h">{% endblock %}

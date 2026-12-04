@@ -1,84 +1,140 @@
-<script setup>
-    @props({ csrf_token: '', portal: {}, posts: {}, latest_blast: null })
-
-    // CSS riêng của chủ blog: SSR lấy từ meta:stylesheet (vỏ in <link> trong <head>); SPA điều hướng vào trang thì gắn ở đây và gỡ khi rời đi.
-    function mounted() {
-        const url = portal?.['theme']?.['theme_css_url'];
-        if (url && !document.head.querySelector('link[data-blog-theme]')) {
-            const link = document.createElement('link');
-            link.rel = 'stylesheet';
-            link.href = url;
-            link.setAttribute('data-blog-theme', '1');
-            document.head.appendChild(link);
-        }
-    }
-    function unmounted() {
-        document.head.querySelector('link[data-blog-theme]')?.remove();
-    }
-</script>
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    pageContext: string = 'profile',
+    blog: Record<string, any> = {},
+    owner: Record<string, any> = {},
+    blogSettings: Record<string, any> = {},
+    audioConfig: Record<string, any> = {},
+    friends: Record<string, any>[] = [],
+    lists: Record<string, any>[] = [],
+    favoriteBlogs: Record<string, any>[] = [],
+    isOwner: boolean = false,
+    testimonials: Record<string, any>[] = [],
+    canWriteTestimonial: boolean = false,
+    reviews: Record<string, any>[] = [],
+    reviewsUrl: string = '',
+    formErrors: string[] = []
+)
+@await
 <template>
-@extends(__layout__ + 'platform', { csrfToken: csrf_token })
-@section('meta:title', portal['blog']?.['title'] || 'Blog 360° Plus')
-@section('meta:stylesheet', portal['theme']?.['theme_css_url'] || '')
-@block('content')
-<div id="blog-canvas" data-blog-id="{{ portal['blog']?.['id'] || '' }}" data-page-context="home" class="rounded-xl border border-slate-200 p-6">
-    <header>
-        <h1 class="text-2xl font-bold">{{ portal['blog']?.['title'] || 'Blog 360° Plus' }}</h1>
-        @if(portal['blog']?.['subtitle'])
-        <p class="mt-1 text-sm opacity-80">{{ portal['blog']['subtitle'] }}</p>
-        @endif
-        <nav class="mt-4 flex flex-wrap gap-4 border-b border-slate-200 pb-3 text-sm font-medium"><a href="/{{ (portal['owner']?.['username'] || portal['blog']?.['slug'] || '') }}">Trang chính 360°</a><a href="/{{ (portal['owner']?.['username'] || portal['blog']?.['slug'] || '') }}/blog">Bài viết</a><a href="/{{ (portal['owner']?.['username'] || portal['blog']?.['slug'] || '') }}/album">Album ảnh</a><a href="/{{ (portal['owner']?.['username'] || portal['blog']?.['slug'] || '') }}/guestbook">Lưu bút</a></nav>
-    </header>
-    @if(latest_blast)
-    <div class="ycntmod mt-5 p-4"><p class="text-sm font-medium">{{ (latest_blast['mood_symbol'] || '💬') + ' ' + (latest_blast['icon_symbol'] || '') + ' ' + (latest_blast['content'] || '') }}</p></div>
-    @endif
-    <div class="mt-6 grid gap-6 md:grid-cols-3">
-        <div class="space-y-4 md:col-span-2">
-            @if(count(posts['data'] ?? []) === 0)
-            <div class="ycntmod p-4 text-sm">Chưa có bài viết nào.</div>
-            @else
-            @foreach(posts['data'] as post)
-            <article class="ycntmod p-4">
-                <a href="{{ post['url'] || '#' }}" class="text-base font-semibold hover:underline">{{ post['title'] ?? '' }}</a>
-                @if(post['excerpt'])
-                <p class="mt-1 text-sm opacity-85">{{ post['excerpt'] }}</p>
-                @endif
-            </article>
-            @endforeach
-            @endif
-        </div>
-        <aside class="space-y-4">
-            <section class="ycntmod">
-                <div class="ycntmod-hd">Thống kê Blog</div>
-                <div class="space-y-1 p-3 text-xs">
-                    <p>Tổng lượt xem: {{ portal['stats']?.['total_views'] ?? 0 }}</p>
-                    <p>Hôm nay: {{ portal['stats']?.['today_views'] ?? 0 }}</p>
-                    <p>Bài viết: {{ portal['stats']?.['posts_count'] ?? 0 }}</p>
-                    <p>Hình ảnh: {{ portal['stats']?.['photos_count'] ?? 0 }}</p>
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, blogCssUrl: blog['css_url'] })
+    @section('html:lang', 'vi')
+    @section('meta:title', owner['display_name'] + ' — Hồ sơ — ' + __site['general']['website_name'])
+    @section('meta:description', blogSettings['blog_description'] !== '' ? blogSettings['blog_description'] : __site['seo']['meta_description'])
+    @section('meta:og:image', blogSettings['header_image_url'] !== '' ? blogSettings['header_image_url'] : __site['seo']['og_image_url'])
+    @block('content')
+        <div
+            id="blog-canvas"
+            class="y360-blog-canvas y360-font-{{ blogSettings['blog_font'] }} y360-pattern-{{ blogSettings['blog_bg_pattern'] }}"
+            data-blog-id="{{ blog['id'] }}"
+            data-blog-slug="{{ blog['slug'] }}"
+            data-blog-title="{{ blogSettings['blog_title'] }}"
+            data-page-context="{{ pageContext }}"
+            data-theme-css-url="{{ blog['css_url'] }}"
+            data-audio-config="{{ json_encode(audioConfig) }}"
+        >
+            <div id="yblogtitle" class="y360-blog-banner">
+                <div class="y360-blog-banner-bar mbd">
+                    <div>
+                        <h1 class="y360-blog-banner-title">{{ owner['display_name'] }} — {{ trans('y360.portal.nav_profile') }}</h1>
+                        <p #if="owner['tagline'] !== ''" class="y360-blog-banner-desc">{{ owner['tagline'] }}</p>
+                    </div>
+                </div>
+                <nav class="y360-blog-subnav" aria-label="Điều hướng trong Blog">
+                    <a href="{{ blog['home_url'] }}">{{ trans('y360.portal.nav_home') }}</a>
+                    <a href="{{ blog['entries_url'] }}">{{ trans('y360.portal.nav_entries') }}</a>
+                    <a href="{{ blog['home_url'] }}/album">Album ảnh</a>
+                    <a href="{{ blog['guestbook_url'] }}">{{ trans('y360.portal.nav_guestbook') }}</a>
+                    <a class="is-active" href="{{ blog['profile_url'] }}">{{ trans('y360.portal.nav_profile') }}</a>
+                </nav>
+            </div>
+
+            <div class="y360-form-grid-2">
+                <section class="y360-box ycntmod">
+                    <div class="y360-box-head rctop"><span>{{ trans('y360.profile.about_me') }}</span></div>
+                    <div class="y360-box-body mbd bd">
+                        <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;">
+                            <img class="y360-avatar" src="{{ owner['avatar_url'] }}" alt="{{ owner['display_name'] }}" width="88" height="88">
+                            <div>
+                                <h2 style="margin:0 0 4px;">{{ owner['display_name'] }}</h2>
+                                <div style="color:var(--y360-muted);">{{ '@' + owner['username'] }}</div>
+                            </div>
+                        </div>
+                        <span #if="(owner['video_id'] ?? '') !== ''" class="y360-video"><iframe src="https://www.youtube-nocookie.com/embed/{{ owner['video_id'] }}" title="Video giới thiệu" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></span>
+                        <p #if="owner['about'] !== ''" style="white-space:pre-line;">{{ owner['about'] }}</p>
+                        <div #if="owner['location'] !== ''"><strong>{{ trans('y360.profile.location') }}:</strong> {{ owner['location'] }}</div>
+                        <div #if="owner['birthday'] !== ''"><strong>{{ trans('y360.profile.birthday') }}:</strong> {{ owner['birthday'] }}</div>
+                        <div #if="owner['gender'] !== ''"><strong>{{ trans('y360.profile.gender') }}:</strong> {{ owner['gender'] }}</div>
+                        <div #if="count(owner['interests'] ?? []) > 0" class="y360-interests">
+                            <strong>Sở thích:</strong>
+                            <span #foreach="owner['interests'] as interest" class="y360-badge">{{ interest }}</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="y360-box ycntmod">
+                    <div class="y360-box-head rctop"><span>{{ trans('y360.profile.lists') }} &amp; Blog Yêu Thích</span></div>
+                    <div class="y360-box-body mbd bd">
+                        <div #foreach="lists as list" #key="list['type']" style="margin-bottom:12px;">
+                            <strong>{{ list['title'] }}</strong>
+                            <ul style="margin:4px 0 0 18px;padding:0;">
+                                <li #foreach="list['items'] as item">{{ item }}</li>
+                            </ul>
+                        </div>
+                        <hr style="border:none;border-top:1px dashed var(--y360-border);margin:12px 0;">
+                        <strong>Blog Yêu Thích ({{ count(favoriteBlogs) }})</strong>
+                        <p #if="count(favoriteBlogs) === 0" style="color:var(--y360-muted);">Chưa có Blog yêu thích.</p>
+                        <ul #if="count(favoriteBlogs) > 0" class="list y360-module-list">
+                            <li #foreach="favoriteBlogs as fb" #key="fb['id']">
+                                <a href="{{ fb['url'] }}">★ {{ fb['title'] }} ({{ fb['owner_name'] }})</a>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+
+            <section class="y360-box ycntmod">
+                <div class="y360-box-head rctop"><span>Lời giới thiệu từ bạn bè ({{ count(testimonials) }})</span></div>
+                <div class="y360-box-body mbd bd">
+                    <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                        <div #foreach="formErrors as err">{{ err }}</div>
+                    </div>
+                    <p #if="count(testimonials) === 0" style="color:var(--y360-muted);">Chưa có lời giới thiệu nào.</p>
+                    <div #foreach="testimonials as t" #key="t['id']" class="y360-activity">
+                        <a href="{{ t['url'] }}"><img src="{{ t['avatar'] }}" alt="{{ t['name'] }}"></a>
+                        <span style="flex:1;"><strong><a href="{{ t['url'] }}">{{ t['name'] }}</a></strong><span #if="t['pending']" class="y360-badge">Chờ duyệt</span> <span>{!! t['content_html'] !!}</span></span>
+                        <form #if="t['can_approve']" class="platform-protected-island" method="post" action="/loi-gioi-thieu/{{ t['id'] }}">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <input type="hidden" name="_method" value="PUT">
+                            <button type="submit" class="y360-mini-btn">Duyệt</button>
+                        </form>
+                        <form #if="t['can_delete']" class="platform-protected-island" method="post" action="/loi-gioi-thieu/{{ t['id'] }}">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <input type="hidden" name="_method" value="DELETE">
+                            <button type="submit" class="y360-mini-btn">Xóa</button>
+                        </form>
+                    </div>
+                    <form #if="canWriteTestimonial" method="post" action="/{{ blog['slug'] }}/loi-gioi-thieu" style="margin-top:10px;">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <div class="y360-field"><textarea class="y360-textarea" name="content" rows="3" maxlength="600" required aria-label="Lời giới thiệu" placeholder="Viết vài lời về {{ owner['display_name'] }}…"></textarea></div>
+                        <button type="submit" class="y360-btn">Gửi lời giới thiệu</button>
+                    </form>
                 </div>
             </section>
-            @if(count(portal['favorites'] ?? []) > 0)
-            <section class="ycntmod">
-                <div class="ycntmod-hd">Blog yêu thích</div>
-                <ul class="space-y-1.5 p-3 text-sm">
-                    @foreach(portal['favorites'] as fav)
-                    <li><a href="/{{ fav['target_username'] || '' }}">{{ fav['target_title'] || fav['target_username'] || '' }}</a></li>
-                    @endforeach
-                </ul>
+
+            <section #if="count(reviews) > 0" class="y360-box ycntmod">
+                <div class="y360-box-head rctop"><span>Đánh giá gần đây</span></div>
+                <div class="y360-box-body mbd bd">
+                    <div #foreach="reviews as r" #key="r['id']" class="y360-notice">
+                        <strong>{{ r['title'] }}</strong> <span class="y360-stars">{{ r['stars'] }}</span>
+                        <p>{!! r['content_html'] !!}</p>
+                    </div>
+                    <a href="{{ reviewsUrl }}">Xem tất cả →</a>
+                </div>
             </section>
-            @endif
-            @foreach(portal['modules'] ?? [] as mod)
-            @if(mod['module_type'] === 'custom_rich' && mod['is_visible'])
-            <section class="ycntmod">
-                @if(!mod['hide_title'])
-                <div class="ycntmod-hd">{{ mod['title'] || '' }}</div>
-                @endif
-                <div class="y360-prose p-3 text-sm">{!! mod['config']?.['rendered_html'] || '' !!}</div>
-            </section>
-            @endif
-            @endforeach
-        </aside>
-    </div>
-</div>
-@endblock
+        </div>
+    @endblock
 </template>

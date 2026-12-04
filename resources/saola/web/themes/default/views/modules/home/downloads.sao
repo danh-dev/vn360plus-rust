@@ -1,0 +1,36 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    apps: Array<Record<string, any>> = []
+)
+@await
+<template>
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Tải về — ' + __site['general']['website_name'])
+    @section('meta:description', 'Tải Buzz! Messenger và Retro Browser cho macOS, Windows và Linux.')
+    @block('content')
+        <div class="y360-downloads y360-dl-grid">
+            <section #foreach="apps as app" #key="app['slug']" class="y360-box y360-legal">
+                <div class="y360-box-head"><span>{{ app['name'] }}</span></div>
+                <div class="y360-box-body y360-dl-card">
+                    <img class="y360-dl-icon" src="{{ app['icon'] }}" alt="" width="96" height="96">
+                    <p #if="app['version'] !== ''" class="y360-dl-meta">Phiên bản {{ app['version'] }}</p>
+                    <p class="y360-dl-desc">{{ app['description'] }}</p>
+                    <div class="y360-dl-actions">
+                        <a #foreach="app['quick'] as file" #key="file['name']" class="y360-dl-button" href="{{ file['url'] }}" download>
+                            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <span><strong>Tải cho {{ file['platform'] }}</strong><small>{{ file['label'] }} · {{ file['size'] }}</small></span>
+                        </a>
+                        <a #if="count(app['quick']) === 0" class="y360-dl-button" href="{{ app['releases'] }}" target="_blank" rel="noopener">
+                            <span><strong>Tải trên GitHub</strong><small>Bộ cài chưa có trên máy chủ này</small></span>
+                        </a>
+                    </div>
+                    <p><a class="y360-dl-more" href="{{ app['url'] }}">Giới thiệu, hướng dẫn và các bản khác »</a></p>
+                </div>
+            </section>
+        </div>
+    @endblock
+</template>

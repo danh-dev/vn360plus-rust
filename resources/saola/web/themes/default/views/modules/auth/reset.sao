@@ -1,0 +1,52 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    token: string = '',
+    email: string = ''
+)
+@await
+<template>
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Đặt mật khẩu mới — ' + __site['general']['website_name'])
+    @block('content')
+        <div class="y360-community y360-welcome">
+            <div>
+                <section class="y360-box y360-auth">
+                    <div class="y360-box-head"><span>Đặt mật khẩu mới</span></div>
+                    <div class="y360-box-body">
+                        <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                            <div #foreach="formErrors as err">{{ err }}</div>
+                        </div>
+                        <form method="post" action="/dat-lai-mat-khau">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <input type="hidden" name="token" value="{{ token }}">
+                            <div class="y360-field">
+                                <label for="reset-email">Email</label>
+                                <input id="reset-email" class="y360-input" type="email" name="email" value="{{ email }}" required autocomplete="email">
+                            </div>
+                            <div class="y360-field">
+                                <label for="reset-password">Mật khẩu mới (ít nhất 8 ký tự)</label>
+                                <input id="reset-password" class="y360-input" type="password" name="password" required minlength="8" autocomplete="new-password">
+                            </div>
+                            <div class="y360-field">
+                                <label for="reset-password2">Nhập lại mật khẩu mới</label>
+                                <input id="reset-password2" class="y360-input" type="password" name="password_confirmation" required minlength="8" autocomplete="new-password">
+                            </div>
+                            <div class="y360-auth-actions">
+                                <button type="submit" class="y360-btn">Lưu mật khẩu mới</button>
+                                <a href="/quen-mat-khau">Yêu cầu thư mới</a>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+            </div>
+            <aside>
+                @include(__base__ + 'components.auth-aside', {showLogin: false})
+            </aside>
+        </div>
+    @endblock
+</template>

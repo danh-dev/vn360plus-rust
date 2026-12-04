@@ -1,19 +1,78 @@
-<script setup>
-    @props({ csrf_token: '', group: {}, topics: [] })
-</script>
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    group: Record<string, any> = {},
+    topics: Record<string, any>[] = [],
+    isMember: boolean = false,
+    isOwner: boolean = false,
+    canDeleteGroup: boolean = false
+)
+@await
 <template>
-@extends(__layout__ + 'platform', { csrfToken: csrf_token })
-@section('meta:title', group['name'] || 'Nhóm')
-@block('content')
-<h1 class="text-2xl font-bold text-slate-900">{{ group['name'] || 'Nhóm' }}</h1>
-<p class="mt-1 text-sm text-slate-600">{{ group['description'] ?? '' }}</p>
-<ul class="mt-6 space-y-3">
-    @foreach(topics as topic)
-    <li class="rounded-lg border border-slate-200 bg-white p-4">
-        <a href="{{ topic['url'] || '#' }}" class="font-semibold text-sky-700 hover:underline">{{ topic['title'] ?? '' }}</a>
-        <p class="mt-1 text-xs text-slate-500">{{ topic['author']?.['display_name'] || topic['author']?.['username'] || '' }} · {{ topic['reply_count'] ?? 0 }} trả lời</p>
-    </li>
-    @endforeach
-</ul>
-@endblock
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', group['name'] + ' — ' + __site['general']['website_name'])
+    @section('meta:description', group['description'] !== '' ? group['description'] : __site['seo']['meta_description'])
+    @block('content')
+        <nav class="y360-subtabs" aria-label="Mục trong Cộng đồng">
+            <a class="y360-tab-link" href="/cong-dong">Blog</a>
+            <a class="y360-tab-link is-active" href="/nhom">Nhóm</a>
+            <a class="y360-tab-link" href="/danh-gia">Đánh giá</a>
+        </nav>
+        <section class="y360-box">
+            <div class="y360-box-head"><span>{{ group['name'] }}</span></div>
+            <div class="y360-box-body">
+                <p #if="group['description'] !== ''">{{ group['description'] }}</p>
+                <p><small>{{ group['members'] }} thành viên · Chủ nhóm: <a href="{{ group['owner_url'] }}">{{ group['owner_name'] }}</a></small></p>
+                <div class="y360-inline-form">
+                    <form #if="count(authUser) > 0 && !isMember" method="post" action="/nhom/{{ group['slug'] }}/tham-gia">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <button type="submit" class="y360-btn">Vào nhóm</button>
+                    </form>
+                    <form #if="isMember && !isOwner" method="post" action="/nhom/{{ group['slug'] }}/tham-gia">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <input type="hidden" name="_method" value="DELETE">
+                        <button type="submit" class="y360-btn y360-btn-secondary">Rời nhóm</button>
+                    </form>
+                    <details #if="canDeleteGroup">
+                        <summary>Giải tán nhóm</summary>
+                        <form method="post" action="/nhom/{{ group['slug'] }}">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <input type="hidden" name="_method" value="DELETE">
+                            <p>Mọi chủ đề và trả lời sẽ bị xóa hẳn.</p>
+                            <button type="submit" class="y360-btn y360-btn-danger">Xác nhận giải tán</button>
+                        </form>
+                    </details>
+                </div>
+            </div>
+        </section>
+        <section class="y360-box">
+            <div class="y360-box-head"><span>Chủ đề ({{ count(topics) }})</span></div>
+            <div class="y360-box-body">
+                <p #if="count(topics) === 0">Chưa có chủ đề nào.</p>
+                <a #foreach="topics as t" #key="t['id']" class="y360-activity" href="{{ t['url'] }}">
+                    <img src="{{ t['avatar'] }}" alt="" loading="lazy">
+                    <span><strong>{{ t['title'] }}</strong><small>{{ t['author'] }} · {{ t['replies'] }} trả lời · {{ t['time_label'] }}</small></span>
+                </a>
+            </div>
+        </section>
+        <section #if="isMember" class="y360-box">
+            <div class="y360-box-head"><span>Đăng chủ đề mới</span></div>
+            <div class="y360-box-body">
+                <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                    <div #foreach="formErrors as err">{{ err }}</div>
+                </div>
+                <form method="post" action="/nhom/{{ group['slug'] }}/chu-de">
+                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                    <div class="y360-field"><label for="topic-title">Tiêu đề</label><input id="topic-title" class="y360-input" name="title" required maxlength="160"></div>
+                    <div class="y360-field"><label for="topic-body">Nội dung</label><textarea id="topic-body" class="y360-textarea" name="content" rows="5" required maxlength="5000"></textarea></div>
+                    <button type="submit" class="y360-btn">Đăng chủ đề</button>
+                </form>
+            </div>
+        </section>
+        <p #if="count(authUser) === 0"><a href="/dang-nhap">Đăng nhập để vào nhóm →</a></p>
+    @endblock
 </template>

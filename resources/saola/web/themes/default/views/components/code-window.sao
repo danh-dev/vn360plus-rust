@@ -1,0 +1,16 @@
+@props({
+    label: '',
+    title: '',
+    lang: 'none',
+    dark: false
+})
+<template>
+    <div @class({'code-window', 'code-window-dark': dark, 'code-window-plain': !label && !title})>
+        <div #if="label || title" class="window-bar">
+            <span>{{ label }}</span>
+            <b>{{ title }}</b>
+            <i #if="!dark">● ● ●</i>
+        </div>
+        <pre><code class="language-{{ lang }}">@children</code></pre>
+    </div>
+</template>

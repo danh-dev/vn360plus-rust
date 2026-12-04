@@ -1,29 +1,450 @@
-<script setup>
-    @props({ csrf_token: '', portal: {}, presets: [], status: '' })
-</script>
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    cssWarnings: string[] = [],
+    blogSettings: Record<string, any> = {},
+    blogId: number = 0,
+    designTokens: Record<string, any> = {},
+    rawCustomCss: string = '',
+    sanitizedCssPreview: string = '',
+    audioConfig: Record<string, any> = {},
+    portalModules: Record<string, any>[] = [],
+    customModuleCount: number = 0,
+    maxCustomModules: number = 10,
+    folders: Record<string, any>[] = [],
+    portalLayouts: Record<string, any>[] = [],
+    themes: Record<string, any>[] = [],
+    layouts: Record<string, any>[] = [],
+    fonts: Record<string, any>[] = [],
+    patterns: Record<string, any>[] = [],
+    cursors: Record<string, any>[] = [],
+    perPageOptions: number[] = [5, 10, 15, 20]
+)
+@await
 <template>
-@extends(__layout__ + 'platform', { csrfToken: csrf_token })
-@section('meta:title', 'Cài đặt Blog 360° Plus')
-@block('content')
-<div class="mx-auto max-w-2xl rounded-xl border border-slate-200 bg-white p-6">
-    <h1 class="text-2xl font-bold text-slate-900">Cài đặt Blog 360° Plus</h1>
-    @if(status)
-    <div class="mt-3 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{{ status }}</div>
-    @endif
-    <form action="/cai-dat-blog" method="POST" class="mt-5 space-y-4">
-        <input type="hidden" name="_token" value="{{ csrf_token }}">
-        <label class="block space-y-1"><span class="text-sm font-medium text-slate-700">Tiêu đề Blog</span><input type="text" name="title" value="{{ portal['blog']?.['title'] || '' }}" required class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"></label>
-        <label class="block space-y-1"><span class="text-sm font-medium text-slate-700">Mô tả ngắn</span><input type="text" name="subtitle" value="{{ portal['blog']?.['subtitle'] || '' }}" class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"></label>
-        <label class="block space-y-1"><span class="text-sm font-medium text-slate-700">Giao diện mẫu</span>
-            <select name="base_preset_id" class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
-                @foreach(presets as p)
-                <option value="{{ p['id'] || 'classic' }}" @selected(p['id'] === portal['theme']?.['base_preset_id'])>{{ p['label'] || p['id'] || '' }}</option>
-                @endforeach
-            </select>
-        </label>
-        <label class="block space-y-1"><span class="text-sm font-medium text-slate-700">Custom CSS (được kiểm duyệt bằng CssAstSanitizer)</span><textarea name="raw_custom_css" rows="5" class="w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-xs">{{ portal['theme']?.['raw_custom_css'] || '' }}</textarea></label>
-        <button type="submit" class="rounded-md bg-purple-700 px-5 py-2 text-sm font-medium text-white hover:bg-purple-800">Lưu cài đặt Blog</button>
-    </form>
-</div>
-@endblock
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', trans('y360.blog_settings.title') + ' — ' + __site['general']['website_name'])
+    @block('content')
+        <div class="y360-settings y360-classic y360-classic-green">
+        @include(__base__ + 'components.settings-nav', {username: authUser['username'] ?? '', home: blogSettings['blog_slug'] ?? '', current: 'blog'})
+        <div class="y360-settings-main">
+        <section class="y360-box">
+            <div class="y360-box-head">
+                <span>{{ trans('y360.blog_settings.title') }} — {{ trans('y360.portal.studio_title') }}</span>
+                <span #if="blogSettings['is_plus']" class="y360-badge">{{ trans('y360.profile.plus_badge') }}</span>
+            </div>
+            <div class="y360-box-body">
+                <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                    <div #foreach="formErrors as err">{{ err }}</div>
+                </div>
+
+                <div #if="count(cssWarnings) > 0" class="y360-alert y360-alert-warn" role="status">
+                    <strong>Một số dòng CSS đã bị bỏ để an toàn:</strong>
+                    <div #foreach="cssWarnings as w">• {{ w }}</div>
+                </div>
+
+                <div id="y360-studio-tabs" class="y360-studio-nav">
+                    <button type="button" class="y360-tab-link is-active" data-studio-tab="identity">{{ trans('y360.portal.tab_identity') }}</button>
+                    <button type="button" class="y360-tab-link" data-studio-tab="layout">{{ trans('y360.portal.tab_layout') }}</button>
+                    <button type="button" class="y360-tab-link" data-studio-tab="theme">{{ trans('y360.portal.tab_theme') }}</button>
+                    <button type="button" class="y360-tab-link" data-studio-tab="css">{{ trans('y360.portal.tab_css') }}</button>
+                    <button type="button" class="y360-tab-link" data-studio-tab="audio">{{ trans('y360.portal.tab_audio') }}</button>
+                    <button type="button" class="y360-tab-link" data-studio-tab="export">{{ trans('y360.portal.tab_export') }}</button>
+                </div>
+
+                <div data-studio-panel="identity">
+                    <form method="post" action="/cai-dat-blog" enctype="multipart/form-data">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <input type="hidden" name="_method" value="PUT">
+
+                        <div class="y360-settings-section">
+                            <h3>{{ trans('y360.blog_settings.identity_section') }}</h3>
+                            <div class="y360-form-grid-2">
+                                <div class="y360-field">
+                                    <label for="bs-title">{{ trans('y360.blog_settings.blog_title_label') }}</label>
+                                    <input id="bs-title" class="y360-input" type="text" name="blog_title" value="{{ blogSettings['blog_title'] }}" maxlength="120" placeholder="{{ trans('y360.blog_settings.blog_title_placeholder') }}">
+                                </div>
+                                <div class="y360-field">
+                                    <label for="bs-slug">{{ trans('y360.portal.slug_label') }}</label>
+                                    <input id="bs-slug" class="y360-input" type="text" name="blog_slug" value="{{ blogSettings['blog_slug'] }}" maxlength="30" placeholder="ten-blog-cua-ban">
+                                </div>
+                            </div>
+                            <div class="y360-field">
+                                <label for="bs-desc">{{ trans('y360.blog_settings.blog_desc_label') }}</label>
+                                <input id="bs-desc" class="y360-input" type="text" name="blog_description" value="{{ blogSettings['blog_description'] }}" maxlength="300">
+                            </div>
+                            <div class="y360-field">
+                                <label for="bs-sig">{{ trans('y360.blog_settings.blog_signature_label') }}</label>
+                                <textarea id="bs-sig" class="y360-textarea" name="blog_signature" rows="2" maxlength="300">{{ blogSettings['blog_signature'] }}</textarea>
+                            </div>
+                            <div class="y360-field">
+                                <label for="bs-header">{{ trans('y360.profile.header_image_label') }}</label>
+                                <div #if="blogSettings['header_image_url'] !== ''" style="margin-bottom:8px;">
+                                    <div class="y360-profile-cover" style="height:110px;background-image:url('{{ blogSettings['header_image_url'] }}')"></div>
+                                    <label style="display:inline-flex;align-items:center;gap:6px;font-weight:400;">
+                                        <input type="checkbox" name="remove_header_image" value="1">
+                                        <span>{{ trans('y360.blog_settings.remove_header') }}</span>
+                                    </label>
+                                </div>
+                                <input id="bs-header" class="y360-input" type="file" name="header_image" accept="image/png,image/jpeg,image/gif,image/webp">
+                            </div>
+                        </div>
+
+                        <div class="y360-settings-section">
+                            <h3>{{ trans('y360.blog_settings.appearance_section') }}</h3>
+                            <div class="y360-field" style="display:flex;align-items:center;gap:8px;">
+                                <input id="bs-plus" type="checkbox" name="is_plus" value="1" @checked(blogSettings['is_plus'])>
+                                <label for="bs-plus" style="margin:0;">{{ trans('y360.blog_settings.plus_toggle') }}</label>
+                            </div>
+                            <div class="y360-form-grid-2">
+                                <div class="y360-field">
+                                    <label for="bs-theme">{{ trans('y360.profile.theme_label') }}</label>
+                                    <select id="bs-theme" class="y360-select" name="theme">
+                                        <option #foreach="themes as item" #key="item['key']" value="{{ item['key'] }}" @selected(blogSettings['theme'] === item['key'])>{{ item['label'] }}</option>
+                                    </select>
+                                </div>
+                                <div class="y360-field">
+                                    <label for="bs-font">{{ trans('y360.blog_settings.font_label') }}</label>
+                                    <select id="bs-font" class="y360-select" name="blog_font">
+                                        <option #foreach="fonts as item" #key="item['key']" value="{{ item['key'] }}" @selected(blogSettings['blog_font'] === item['key'])>{{ item['label'] }}</option>
+                                    </select>
+                                </div>
+                                <div class="y360-field">
+                                    <label for="bs-pattern">{{ trans('y360.blog_settings.pattern_label') }}</label>
+                                    <select id="bs-pattern" class="y360-select" name="blog_bg_pattern">
+                                        <option #foreach="patterns as item" #key="item['key']" value="{{ item['key'] }}" @selected(blogSettings['blog_bg_pattern'] === item['key'])>{{ item['label'] }}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="y360-settings-section">
+                            <h3>{{ trans('y360.blog_settings.defaults_section') }}</h3>
+                            <div class="y360-form-grid-2">
+                                <div class="y360-field">
+                                    <label for="bs-per-page">{{ trans('y360.blog_settings.posts_per_page') }}</label>
+                                    <select id="bs-per-page" class="y360-select" name="posts_per_page">
+                                        <option #foreach="perPageOptions as countOpt" #key="countOpt" value="{{ countOpt }}" @selected(blogSettings['posts_per_page'] === countOpt)>{{ countOpt }} bài / trang</option>
+                                    </select>
+                                </div>
+                                <div class="y360-field">
+                                    <label for="bs-visibility">{{ trans('y360.blog_settings.default_visibility') }}</label>
+                                    <select id="bs-visibility" class="y360-select" name="default_visibility">
+                                        <option value="public" @selected(blogSettings['default_visibility'] === 'public')>{{ trans('y360.blog.visibility_public') }}</option>
+                                        <option value="friends" @selected(blogSettings['default_visibility'] === 'friends')>{{ trans('y360.blog.visibility_friends') }}</option>
+                                        <option value="family" @selected(blogSettings['default_visibility'] === 'family')>{{ trans('y360.blog.visibility_family') }}</option>
+                                        <option value="close" @selected(blogSettings['default_visibility'] === 'close')>{{ trans('y360.blog.visibility_close') }}</option>
+                                        <option value="private" @selected(blogSettings['default_visibility'] === 'private')>{{ trans('y360.blog.visibility_private') }}</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="y360-field" style="display:flex;align-items:center;gap:8px;">
+                                <input id="bs-allow-comments" type="checkbox" name="default_allow_comments" value="1" @checked(blogSettings['default_allow_comments'])>
+                                <label for="bs-allow-comments" style="margin:0;font-weight:400;">{{ trans('y360.blog_settings.default_allow_comments') }}</label>
+                            </div>
+                        </div>
+
+                        <div class="y360-form-actions">
+                            <button type="submit" class="y360-btn">OK</button>
+                            <button type="reset" class="y360-btn y360-btn-secondary">Hủy</button>
+                            <a href="/{{ blogSettings['blog_slug'] ?? '' }}">Trở lại trang chủ</a>
+                        </div>
+                    </form>
+                </div>
+
+                <div data-studio-panel="layout" style="display:none;">
+                    <div class="y360-settings-section">
+                        <h3>Mẫu bố trí 2–3 cột</h3>
+                        <form method="post" action="/cai-dat-blog/layout" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <input type="hidden" name="_method" value="PUT">
+                            <select class="y360-select" name="layout_preset" aria-label="Mẫu bố cục" style="max-width:420px;">
+                                <option #foreach="portalLayouts as pl" #key="pl['key']" value="{{ pl['key'] }}" @selected(blogSettings['layout_preset'] === pl['key'])>{{ pl['label'] }}</option>
+                            </select>
+                            <button type="submit" class="y360-btn">{{ trans('y360.portal.save_layout') }}</button>
+                            <a class="y360-btn y360-btn-secondary" href="/{{ blogSettings['blog_slug'] }}?edit_layout=1">Kéo &amp; Thả trực tiếp trên Blog →</a>
+                        </form>
+                    </div>
+
+                    <div class="y360-settings-section">
+                        <h3>Thêm module tự tạo ({{ customModuleCount }} / {{ maxCustomModules }})</h3>
+                        <form method="post" action="/cai-dat-blog/modules">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <div class="y360-form-grid-2">
+                                <div class="y360-field">
+                                    <label for="cm-title">Tiêu đề Module</label>
+                                    <input id="cm-title" class="y360-input" name="title" required maxlength="80" placeholder="Ví dụ: Bộ đếm / Tâm sự / Quy định kết bạn">
+                                </div>
+                                <div class="y360-field">
+                                    <label for="cm-zone">Vùng hiển thị ban đầu</label>
+                                    <select id="cm-zone" class="y360-select" name="zone">
+                                        <option value="col_right">Cột phải</option>
+                                        <option value="col_left">Cột trái</option>
+                                        <option value="col_main">Cột chính (giữa)</option>
+                                        <option value="top">Đầu trang (Top Banner)</option>
+                                        <option value="bottom">Cuối trang (Bottom)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="y360-field">
+                                <label for="cm-content">Nội dung</label>
+                                <textarea id="cm-content" class="y360-textarea" name="content_text" rows="3" maxlength="10000"></textarea>
+                            </div>
+                            <div class="y360-field" style="display:flex;justify-content:space-between;align-items:center;">
+                                <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:400;">
+                                    <input type="checkbox" name="hide_title" value="1">
+                                    <span>{{ trans('y360.portal.hide_title_label') }}</span>
+                                </label>
+                                <button type="submit" class="y360-btn">+ Thêm Module tự thiết kế</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="y360-settings-section">
+                        <h3>Các module hiện có</h3>
+                        <div #foreach="portalModules as m" #key="m['module_key']" class="y360-post-card">
+                            <form method="post" action="/cai-dat-blog/modules/{{ m['module_key'] }}" enctype="multipart/form-data">
+                                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                <input type="hidden" name="_method" value="PUT">
+                                <div class="y360-form-grid-2" style="align-items:end;">
+                                    <div class="y360-field" style="margin-bottom:4px;">
+                                        <label>{{ m['module_type'] }} ({{ m['module_key'] }})</label>
+                                        <input class="y360-input" type="text" name="title" aria-label="Tên module" value="{{ m['title'] }}" maxlength="80">
+                                    </div>
+                                    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-bottom:6px;">
+                                        <label style="display:inline-flex;align-items:center;gap:4px;margin:0;font-weight:400;">
+                                            <input type="hidden" name="is_visible" value="0">
+                                            <input type="checkbox" name="is_visible" value="1" @checked(m['is_visible'])>
+                                            <span>Hiển thị</span>
+                                        </label>
+                                        <label style="display:inline-flex;align-items:center;gap:4px;margin:0;font-weight:400;">
+                                            <input type="hidden" name="hide_title" value="0">
+                                            <input type="checkbox" name="hide_title" value="1" @checked(m['hide_title'])>
+                                            <span>Ẩn tiêu đề</span>
+                                        </label>
+                                        <button type="submit" class="y360-btn y360-btn-secondary">Cập nhật</button>
+                                    </div>
+                                </div>
+                                <div #if="m['is_custom']" class="y360-field" style="margin-top:6px;">
+                                    <textarea class="y360-textarea" name="content_text" rows="2" aria-label="Nội dung module">{{ m['content_text'] }}</textarea>
+                                </div>
+                            </form>
+                            <form #if="m['is_custom']" method="post" action="/cai-dat-blog/modules/{{ m['module_key'] }}" style="margin-top:6px;">
+                                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                <input type="hidden" name="_method" value="DELETE">
+                                <button type="submit" class="y360-btn y360-btn-danger">Xóa module này</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-studio-panel="theme" style="display:none;">
+                    <form id="y360-theme-studio-form" method="post" action="/cai-dat-blog/theme" enctype="multipart/form-data">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <input type="hidden" name="_method" value="PUT">
+
+                        <div class="y360-settings-section">
+                            <h3>Chọn theme và chỉnh màu</h3>
+                            <div class="y360-form-grid-2">
+                                <div class="y360-field">
+                                    <label for="ts-preset">Theme nền</label>
+                                    <select id="ts-preset" class="y360-select" name="base_preset_id">
+                                        <option #foreach="themes as t" #key="t['key']" value="{{ t['key'] }}" @selected(blogSettings['theme'] === t['key'])>{{ t['label'] }}</option>
+                                    </select>
+                                    <label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-weight:400;">
+                                        <input type="checkbox" name="apply_preset_tokens" value="1">
+                                        <span>Ghi đè bảng màu hiện tại bằng màu chuẩn của Theme vừa chọn</span>
+                                    </label>
+                                </div>
+                                <div class="y360-field">
+                                    <label for="ts-cursor">Con trỏ chuột</label>
+                                    <select id="ts-cursor" class="y360-select" name="blog_cursor">
+                                        <option #foreach="cursors as cur" #key="cur['key']" value="{{ cur['key'] }}" @selected((designTokens['blog_cursor'] ?? 'auto') === cur['key'])>{{ cur['label'] }}</option>
+                                    </select>
+                                    <div style="margin-top:6px;font-size:12px;">
+                                        Hoặc tải ảnh con trỏ ≤ 32×32px: <input class="y360-input" type="file" name="cursor_image" accept="image/png,image/gif,image/webp">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="y360-form-grid-2" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));">
+                                <div class="y360-field">
+                                    <label>Màu nền Blog</label>
+                                    <input class="y360-input" type="color" name="blog_bg_color" value="{{ designTokens['blog_bg_color'] }}">
+                                </div>
+                                <div class="y360-field">
+                                    <label>Màu tiêu đề Module</label>
+                                    <input class="y360-input" type="color" name="module_title_color" value="{{ designTokens['module_title_color'] }}">
+                                </div>
+                                <div class="y360-field">
+                                    <label>Màu chữ tiêu đề</label>
+                                    <input class="y360-input" type="color" name="module_title_text_color" value="{{ designTokens['module_title_text_color'] }}">
+                                </div>
+                                <div class="y360-field">
+                                    <label>Màu chữ nội dung</label>
+                                    <input class="y360-input" type="color" name="blog_text_color" value="{{ designTokens['blog_text_color'] }}">
+                                </div>
+                                <div class="y360-field">
+                                    <label>Màu liên kết (Link)</label>
+                                    <input class="y360-input" type="color" name="blog_link_color" value="{{ designTokens['blog_link_color'] }}">
+                                </div>
+                                <div class="y360-field">
+                                    <label>Độ mờ hộp (0.35–1.0)</label>
+                                    <input class="y360-input" type="number" step="0.05" min="0.35" max="1" name="module_opacity" value="{{ designTokens['module_opacity'] ?? 0.96 }}">
+                                </div>
+                                <div class="y360-field">
+                                    <label>Làm mờ kính (Blur px)</label>
+                                    <input class="y360-input" type="number" min="0" max="20" name="module_backdrop_blur" value="{{ designTokens['blur_px'] }}">
+                                </div>
+                                <div class="y360-field">
+                                    <label>Kiểu ảnh nền</label>
+                                    <select class="y360-select" name="blog_bg_attachment">
+                                        <option value="scroll" @selected((designTokens['blog_bg_attachment'] ?? 'scroll') === 'scroll')>Cuộn theo trang</option>
+                                        <option value="fixed" @selected((designTokens['blog_bg_attachment'] ?? 'scroll') === 'fixed')>Cố định (Fixed)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="y360-form-grid-2">
+                                <div class="y360-field">
+                                    <label>Tải ảnh nền trang Blog (tối đa 5 MB, GIF 2 MB)</label>
+                                    <input class="y360-input" type="file" name="bg_image" accept="image/png,image/jpeg,image/gif,image/webp">
+                                    <label style="display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-weight:400;">
+                                        <input type="checkbox" name="remove_bg_image" value="1">
+                                        <span>Xóa ảnh nền hiện tại</span>
+                                    </label>
+                                </div>
+                                <div id="y360-live-preview-box" class="y360-live-preview-box">
+                                    <div class="y360-preview-card">
+                                        <div class="y360-preview-head">Xem trước</div>
+                                        <div class="y360-preview-body">
+                                            Văn bản mẫu trên trang Blog 360° Plus và <a href="#preview">liên kết thử nghiệm</a>.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="y360-btn">Lưu giao diện</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div data-studio-panel="css" style="display:none;">
+                    <form method="post" action="/cai-dat-blog/theme">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <input type="hidden" name="_method" value="PUT">
+                        <input type="hidden" name="base_preset_id" value="{{ blogSettings['theme'] }}">
+
+                        <div class="y360-settings-section">
+                            <h3>CSS tự tạo</h3>
+                            <p style="font-size:12px;color:var(--y360-muted);">
+                                Viết CSS để trang trí blog theo ý bạn. Những dòng có thể gây hại (tải tệp từ trang ngoài, che nút hệ thống…) sẽ tự bị bỏ.
+                            </p>
+                            <div class="y360-field">
+                                <p>Chưa biết bắt đầu từ đâu? <a href="/huong-dan-css">Hướng dẫn thiết kế blog</a> (tải được tệp .md để nhờ AI) · <a href="/kho-giao-dien">Kho giao diện</a></p>
+                                <label for="raw-custom-css">Mã CSS (tối đa 32 KB)</label>
+                                <textarea id="raw-custom-css" class="y360-textarea" style="font-family:monospace;" name="raw_custom_css" rows="10">{{ rawCustomCss }}</textarea>
+                            </div>
+                            <button type="submit" class="y360-btn">Lưu CSS</button>
+                        </div>
+
+                        <div #if="sanitizedCssPreview !== ''" class="y360-settings-section">
+                            <h3>CSS đang áp dụng cho blog</h3>
+                            <pre class="y360-code-preview">{{ sanitizedCssPreview }}</pre>
+                        </div>
+                    </form>
+                </div>
+
+                <div data-studio-panel="audio" style="display:none;">
+                    <div class="y360-settings-section">
+                        <h3>Nhạc nền</h3>
+                        <form method="post" action="/cai-dat-blog/audio" enctype="multipart/form-data">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <input type="hidden" name="_method" value="PUT">
+
+                            <div class="y360-field" style="display:flex;gap:16px;flex-wrap:wrap;">
+                                <label style="display:inline-flex;align-items:center;gap:6px;margin:0;">
+                                    <input type="checkbox" name="audio_enabled" value="1" @checked(audioConfig['enabled'])>
+                                    <span>Bật nhạc nền trên blog</span>
+                                </label>
+                                <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:400;">
+                                    <input type="checkbox" name="audio_autoplay_opt_in" value="1" @checked(audioConfig['autoplay_opt_in'])>
+                                    <span>Tự phát khi trình duyệt cho phép</span>
+                                </label>
+                            </div>
+
+                            <div class="y360-form-grid-2">
+                                <div class="y360-field">
+                                    <label for="au-provider">Nguồn nhạc</label>
+                                    <select id="au-provider" class="y360-select" name="audio_provider">
+                                        <option value="none" @selected(audioConfig['provider'] === 'none')>-- Tắt --</option>
+                                        <option value="upload" @selected(audioConfig['provider'] === 'upload')>Tệp nhạc tải lên</option>
+                                        <option value="spotify" @selected(audioConfig['provider'] === 'spotify')>Spotify</option>
+                                        <option value="soundcloud" @selected(audioConfig['provider'] === 'soundcloud')>SoundCloud</option>
+                                        <option value="youtube" @selected(audioConfig['provider'] === 'youtube')>YouTube</option>
+                                    </select>
+                                </div>
+                                <div class="y360-field">
+                                    <label for="au-url">Liên kết Spotify / SoundCloud / YouTube hoặc địa chỉ tệp trên trang</label>
+                                    <input id="au-url" class="y360-input" type="text" name="audio_url" value="{{ audioConfig['source_url'] }}" placeholder="https://open.spotify.com/track/...">
+                                </div>
+                            </div>
+
+                            <div class="y360-form-grid-2">
+                                <div class="y360-field">
+                                    <label for="au-title">Tên bài hát</label>
+                                    <input id="au-title" class="y360-input" type="text" name="audio_title" value="{{ audioConfig['title'] }}" maxlength="120">
+                                </div>
+                                <div class="y360-field">
+                                    <label for="au-artist">Nghệ sĩ</label>
+                                    <input id="au-artist" class="y360-input" type="text" name="audio_artist" value="{{ audioConfig['artist'] }}" maxlength="80">
+                                </div>
+                            </div>
+
+                            <div class="y360-field">
+                                <label for="au-file">Hoặc tải tệp âm thanh từ máy (MP3/OGG/WAV/M4A, tối đa 15MB)</label>
+                                <input id="au-file" class="y360-input" type="file" name="audio_file" accept="audio/*">
+                            </div>
+
+                            <button type="submit" class="y360-btn">Lưu cấu hình Nhạc nền</button>
+                        </form>
+                    </div>
+
+                    <div class="y360-settings-section">
+                        <h3>Thư mục bài viết</h3>
+                        <form method="post" action="/cai-dat-blog/folders" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <input class="y360-input" style="max-width:240px;" type="text" name="name" required maxlength="80" placeholder="Tên thư mục mới (vd: Nhật ký)">
+                            <input class="y360-input" style="flex:1;min-width:180px;" type="text" name="description" maxlength="255" placeholder="Mô tả ngắn (không bắt buộc)">
+                            <button type="submit" class="y360-btn">+ Tạo thư mục</button>
+                        </form>
+
+                        <p #if="count(folders) === 0" style="color:var(--y360-muted);">Chưa có thư mục nào.</p>
+                        <div #foreach="folders as f" #key="f['id']" style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--y360-border);">
+                            <div><strong>📁 {{ f['name'] }}</strong> <small style="color:var(--y360-muted);">({{ f['slug'] }})</small></div>
+                            <form method="post" action="/cai-dat-blog/folders/{{ f['id'] }}">
+                                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                <input type="hidden" name="_method" value="DELETE">
+                                <button type="submit" class="y360-mini-btn">Xóa</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-studio-panel="export" style="display:none;">
+                    <div class="y360-settings-section">
+                        <h3>{{ trans('y360.portal.export_heading') }}</h3>
+                        <p>{{ trans('y360.portal.export_desc') }}</p>
+                        <a class="y360-btn" href="/cai-dat-blog/export">⬇ {{ trans('y360.portal.export_btn') }}</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        </div>
+        </div>
+    @endblock
 </template>

@@ -1,0 +1,66 @@
+{% set pageTheme = pageTheme | default('classic') %}{% set authUser = authUser | default({}) %}{% set csrfToken = csrfToken | default('') %}{% set flashNotice = flashNotice | default('') %}{% set __P93922aa1 = __VIEW_ID__ %}{% set __VIEW_ID__ = __VIEW_ID__ ~ '-036645' %}{% set pageTheme = pageTheme %}{% set authUser = authUser %}{% set csrfToken = csrfToken %}{% set flashNotice = flashNotice %}{% extends (__layout__ ~ "y360") %}{% block section__html_lang %}{% set __VIEW_ID__ = __P93922aa1 %}{{ 'vi' }}{% endblock %}{% block section__meta_title %}{% set __VIEW_ID__ = __P93922aa1 %}{{ ('Tin nhắn — ' ~ __site['general']['website_name']) }}{% endblock %}{% block content %}{% set __VIEW_ID__ = __P93922aa1 %}<!--s:b:{{ __VIEW_ID__ }}-block-content-s-->        
+        <div class="{{ __VIEW_ID__ }}-scontent-1 y360-welcome y360-chat" data-chat{% set __a = csrfToken %}{% if __a is not none and __a is not false %} data-csrf="{{ __a }}"{% endif %}{% set __a = authUser['username'] %}{% if __a is not none and __a is not false %} data-me="{{ __a }}"{% endif %}{% set __a = authUser['display_name'] %}{% if __a is not none and __a is not false %} data-me-name="{{ __a }}"{% endif %}>
+            <aside class="{{ __VIEW_ID__ }}-scontent-11 ym">
+                <div class="{{ __VIEW_ID__ }}-scontent-111 ym-title"><span class="{{ __VIEW_ID__ }}-scontent-1111">Bạn bè</span></div>
+                <div class="{{ __VIEW_ID__ }}-scontent-112 ym-body">
+                    <input class="{{ __VIEW_ID__ }}-scontent-1121 ym-search" type="search" data-chat-search placeholder="Tìm bạn" aria-label="Tìm bạn">
+                    <div class="{{ __VIEW_ID__ }}-scontent-1122 ym-friends" data-chat-friends></div>
+                </div>
+            </aside>
+            <section class="{{ __VIEW_ID__ }}-scontent-12 ym ym-window" data-chat-window>
+                <div class="{{ __VIEW_ID__ }}-scontent-121 ym-title">
+                    <button class="{{ __VIEW_ID__ }}-scontent-1211 ym-back" type="button" data-chat-back aria-label="Về danh sách bạn bè">‹</button>
+                    <i class="{{ __VIEW_ID__ }}-scontent-1212 ym-status" data-chat-status></i>
+                    <span class="{{ __VIEW_ID__ }}-scontent-1213" data-chat-title>Tin nhắn</span>
+                </div>
+                <div class="{{ __VIEW_ID__ }}-scontent-122 ym-body">
+                    <div class="{{ __VIEW_ID__ }}-scontent-1221 ym-bar">
+                        <button class="{{ __VIEW_ID__ }}-scontent-12211" type="button" aria-disabled="true" title="Gọi video (chưa hỗ trợ)"><i class="{{ __VIEW_ID__ }}-scontent-122111 ym-i-video"></i>Gọi video</button>
+                        <button class="{{ __VIEW_ID__ }}-scontent-12212" type="button" aria-disabled="true" title="Gọi thoại (chưa hỗ trợ)"><i class="{{ __VIEW_ID__ }}-scontent-122121 ym-i-voice"></i>Gọi thoại</button>
+                        <span class="{{ __VIEW_ID__ }}-scontent-12213 ym-grow"></span>
+                        <button class="{{ __VIEW_ID__ }}-scontent-12214" type="button" aria-disabled="true" title="IMVironment (chưa hỗ trợ)"><i class="{{ __VIEW_ID__ }}-scontent-122141 ym-i-imvironment"></i>IMVironment</button>
+                        <a class="{{ __VIEW_ID__ }}-scontent-12215" data-chat-blog href="/ban-be"><i class="{{ __VIEW_ID__ }}-scontent-122151 ym-i-activities"></i>Blog</a>
+                        <a class="{{ __VIEW_ID__ }}-scontent-12216" data-chat-album href="/ban-be"><i class="{{ __VIEW_ID__ }}-scontent-122161 ym-i-photos"></i>Ảnh</a>
+                    </div>
+                    <div class="{{ __VIEW_ID__ }}-scontent-1222 ym-friendbar" data-chat-friendbar hidden>
+                        <i class="{{ __VIEW_ID__ }}-scontent-12221 ym-status" data-chat-status></i><b class="{{ __VIEW_ID__ }}-scontent-12222" data-chat-name></b><span class="{{ __VIEW_ID__ }}-scontent-12223" data-chat-tagline></span>
+                    </div>
+                    <div class="{{ __VIEW_ID__ }}-scontent-1223 ym-main">
+                        <div class="{{ __VIEW_ID__ }}-scontent-12231 ym-left">
+                            <div class="{{ __VIEW_ID__ }}-scontent-122311 ym-history" data-chat-log aria-live="polite"></div>
+                            <p class="{{ __VIEW_ID__ }}-scontent-122312 ym-error" data-chat-error role="alert" hidden></p>
+                            <form class="{{ __VIEW_ID__ }}-scontent-122313 ym-panel" data-chat-form inert>
+                                <div class="{{ __VIEW_ID__ }}-scontent-1223131 ym-tools">
+                                    <button class="{{ __VIEW_ID__ }}-scontent-12231311" type="button" data-chat-panel="emoji" aria-pressed="false" title="Biểu tượng cảm xúc" aria-label="Biểu tượng cảm xúc"><i class="{{ __VIEW_ID__ }}-scontent-122313111 ym-i-emoticon"></i></button>
+                                    <button class="{{ __VIEW_ID__ }}-scontent-12231312" type="button" data-chat-panel="audibles" aria-pressed="false" title="Âm thanh vui" aria-label="Âm thanh vui"><i class="{{ __VIEW_ID__ }}-scontent-122313121 ym-i-audibles"></i></button>
+                                    <button class="{{ __VIEW_ID__ }}-scontent-12231313" type="button" data-chat-panel="format" aria-pressed="false" title="Định dạng chữ" aria-label="Định dạng chữ"><i class="{{ __VIEW_ID__ }}-scontent-122313131 ym-i-format"></i></button>
+                                    <button class="{{ __VIEW_ID__ }}-scontent-12231314" type="button" data-chat-buzz title="BUZZ!" aria-label="BUZZ!"><i class="{{ __VIEW_ID__ }}-scontent-122313141 ym-i-buzz"></i></button>
+                                    <button class="{{ __VIEW_ID__ }}-scontent-12231315" type="button" data-chat-attach title="Gửi ảnh (tối đa 5 MB, GIF 2 MB; có thể dán hoặc kéo thả)" aria-label="Gửi ảnh"><i class="{{ __VIEW_ID__ }}-scontent-122313151 ym-i-sendfile"></i></button>
+                                    <input class="{{ __VIEW_ID__ }}-scontent-12231316" type="file" data-chat-file accept="image/png,image/jpeg,image/gif,image/webp" multiple tabindex="-1" aria-label="Chọn ảnh" hidden>
+                                </div>
+                                <div class="{{ __VIEW_ID__ }}-scontent-1223132 ym-pop" data-chat-pop="audibles" role="dialog" aria-label="Âm thanh vui" hidden></div>
+                                <div class="{{ __VIEW_ID__ }}-scontent-1223133 ym-pop ym-font" data-chat-pop="format" role="dialog" aria-label="Định dạng chữ" hidden></div>
+                                <div class="{{ __VIEW_ID__ }}-scontent-1223134 ym-queue" data-chat-queue aria-label="Ảnh chờ gửi" hidden></div>
+                                <div class="{{ __VIEW_ID__ }}-scontent-1223135 ym-input">
+                                    <textarea class="{{ __VIEW_ID__ }}-scontent-12231351" data-chat-input rows="2" maxlength="2000" aria-label="Tin nhắn"></textarea>
+                                    <button class="{{ __VIEW_ID__ }}-scontent-12231352 ym-push" type="submit">Gửi</button>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="{{ __VIEW_ID__ }}-scontent-12232 ym-display" data-chat-display hidden>
+                            <img class="{{ __VIEW_ID__ }}-scontent-122321 ym-them" data-chat-avatar alt="">
+                            <div class="{{ __VIEW_ID__ }}-scontent-122322">
+                                <button class="{{ __VIEW_ID__ }}-scontent-1223221" type="button" data-chat-images title="Ẩn/hiện ảnh đại diện" aria-label="Ẩn/hiện ảnh đại diện"><i class="{{ __VIEW_ID__ }}-scontent-12232211 ym-i-display"></i></button>
+                                <img class="{{ __VIEW_ID__ }}-scontent-1223222 ym-me"{% set __a = authUser['avatar_url'] %}{% if __a is not none and __a is not false %} src="{{ __a }}"{% endif %} alt="">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="{{ __VIEW_ID__ }}-scontent-1224 ym-foot">
+                        <span class="{{ __VIEW_ID__ }}-scontent-12241" data-chat-foot></span>
+                        <button class="{{ __VIEW_ID__ }}-scontent-12242" type="button" data-chat-mute></button>
+                    </div>
+                </div>
+            </section>
+            <dialog class="{{ __VIEW_ID__ }}-scontent-13 ym-viewer" data-chat-viewer aria-label="Xem ảnh"><img class="{{ __VIEW_ID__ }}-scontent-131" alt=""></dialog>
+        </div>
+    <!--s:b:{{ __VIEW_ID__ }}-block-content-e-->{% endblock %}

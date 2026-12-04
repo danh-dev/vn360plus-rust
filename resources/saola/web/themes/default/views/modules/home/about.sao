@@ -1,0 +1,56 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = ''
+)
+@await
+<template>
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Giới thiệu — ' + __site['general']['website_name'])
+    @section('meta:description', 'VN 360plus là nơi viết blog cá nhân và kết bạn, gợi lại thời Yahoo! 360plus.')
+    @block('content')
+        <div class="y360-downloads">
+            <section class="y360-box y360-legal">
+                <div class="y360-box-head"><span>Giới thiệu VN 360plus</span></div>
+                <div class="y360-box-body">
+                    <p>VN 360plus (vn360plus.com) là nơi viết blog cá nhân và kết bạn, do <a href="https://saolabs.org" target="_blank" rel="noopener">SaoLabs</a> phát triển. Trang được làm để gợi lại thời Yahoo! 360° và 360plus: mỗi người một góc riêng, trang trí theo ý mình, ghé thăm nhau và để lại vài dòng lưu bút.</p>
+                    <p #if="count(authUser) === 0"><a class="y360-btn" href="/dang-ky">Tạo blog của bạn</a></p>
+                    <p #else><a class="y360-btn" href="/{{ authUser['username'] }}">Vào blog của bạn</a></p>
+                </div>
+            </section>
+
+            <section class="y360-box y360-legal">
+                <div class="y360-box-head"><span>Có gì ở VN 360plus</span></div>
+                <div class="y360-box-body">
+                    <h2>Blog của riêng bạn</h2>
+                    <ul>
+                        <li>Viết bài kèm ảnh, phân thư mục và thẻ, chọn ai được xem.</li>
+                        <li><a href="/kho-giao-dien">Kho giao diện</a> có sẵn nhiều theme; muốn tự làm thì xem <a href="/huong-dan-css">hướng dẫn CSS</a>.</li>
+                        <li>Sắp xếp trang theo bố cục 2 hoặc 3 cột, thêm module tự thiết kế.</li>
+                        <li>Album ảnh, nhạc nền và xuất toàn bộ blog để tự giữ bản sao.</li>
+                    </ul>
+                    <h2>Bạn bè và cộng đồng</h2>
+                    <ul>
+                        <li>Câu blast bày tỏ tâm trạng, sổ lưu bút, lời giới thiệu và blog ưa thích.</li>
+                        <li>Kết bạn, nhắn tin, xem khách mới ghé blog.</li>
+                        <li><a href="/cong-dong">Mạng lưới blog</a>, <a href="/nhom">nhóm sở thích</a> và <a href="/danh-gia">đánh giá</a>.</li>
+                    </ul>
+                    <h2>Phần mềm đi cùng</h2>
+                    <p>Buzz! Messenger và Retro Browser đem cửa sổ chat và trình duyệt thời ấy trở lại máy tính: xem <a href="/tai-ve">trang Tải về</a>.</p>
+                </div>
+            </section>
+
+            <section class="y360-box y360-legal">
+                <div class="y360-box-head"><span>Thông tin thêm</span></div>
+                <div class="y360-box-body">
+                    <p>VN 360plus không thuộc, không liên kết và không được Yahoo bảo trợ. Tên và nhãn hiệu Yahoo! thuộc về chủ sở hữu của chúng.</p>
+                    <p>Xem <a href="/dieu-khoan">Điều khoản dịch vụ</a> và <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a>.</p>
+                    <p #if="__site.contact.support_email !== ''">Email hỗ trợ: <a href="mailto:{{ __site.contact.support_email }}">{{ __site.contact.support_email }}</a></p>
+                    <p #elseif="__site.contact.contact_email !== ''">Email: <a href="mailto:{{ __site.contact.contact_email }}">{{ __site.contact.contact_email }}</a></p>
+                </div>
+            </section>
+        </div>
+    @endblock
+</template>
