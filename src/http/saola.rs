@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use laravel::http::{IntoResponse, Request, Response};
 use laravel::routing::Params;
-use saola_kit::context::{ContextRegistry, RouteEntry, SharedRouteIndex};
+use saola_kit::context::{ContextRegistry, SharedRouteIndex};
 use saola_kit::envelope::{
     AppBootConfig, ClientAuthProjection, ClientAuthUser, ClientShare, Envelope, ViewContextState,
     render, wants_saola_json,
@@ -134,7 +134,7 @@ fn with_shared<T: Serialize>(request: &Request, data: T, user: Option<&User>, pa
     Value::Object(map)
 }
 
-pub async fn build_boot_config(request: &Request, context: &str) -> AppBootConfig {
+pub async fn build_boot_config(request: &Request, context: &str, ssr: Option<(&str, &Value)>) -> AppBootConfig {
     let mut boot = AppBootConfig::new();
     boot.context = Some(context.to_owned());
 
@@ -159,6 +159,7 @@ pub async fn build_boot_config(request: &Request, context: &str) -> AppBootConfi
         "contextEndpoint": "/_saola/context/",
         "systemData": system_data,
         "sharedData": shared_export,
+        "ssrData": ssr.map(|(view_key, data)| ssr_data(view_key, data)).unwrap_or(Value::Null),
     });
 
     // Bản dịch cho client (phạm vi "web": y360 + vài khoá site): chỉ phần client thật sự gọi, không gửi cả từ điển.
@@ -166,6 +167,11 @@ pub async fn build_boot_config(request: &Request, context: &str) -> AppBootConfi
         && let Ok(config) = catalogs.client_config("web", Some("vi"), None, None)
     {
         boot.i18n = serde_json::to_value(config).ok();
+    }
+    // `trans()` của view biên dịch (tương thích bản PHP) tra `messages` kiểu Laravel `{ json, groups }`, còn `catalogs` chỉ dành cho `text()`:
+    // thiếu `messages` thì client in ra chính khoá (`y360.auth.login_title`). Nhóm = phạm vi "web" ở `app.rs`.
+    if let Some(Value::Object(i18n)) = boot.i18n.as_mut() {
+        i18n.insert("messages".into(), client_messages());
     }
 
     boot.router = json!({
@@ -234,6 +240,50 @@ fn ssr_template_for(view_key: &str) -> Option<String> {
     laravel::view::exists(view_key).then(|| view_key.to_owned())
 }
 
+/// Bản dịch cho `trans()` ở client, theo từng ngôn ngữ: `{ vi: { json: {}, groups: { y360: {..}, "site.profile": {..} } } }`.
+fn client_messages() -> Value {
+    let mut out = serde_json::Map::new();
+    for locale in ["vi", "en"] {
+        let Ok(raw) = std::fs::read_to_string(format!("lang/{locale}.json")) else { continue };
+        let Ok(tree) = serde_json::from_str::<Value>(&raw) else { continue };
+        let mut groups = serde_json::Map::new();
+        if let Some(y360) = tree.get("y360") {
+            groups.insert("y360".into(), y360.clone());
+        }
+        if let Some(profile) = tree.get("site").and_then(|s| s.get("profile")) {
+            groups.insert("site.profile".into(), profile.clone());
+        }
+        out.insert(locale.into(), json!({ "json": {}, "groups": groups }));
+    }
+    Value::Object(out)
+}
+
+/// Id SSR của chuỗi view (trang → layout → layout cha) để client hydrate đúng DOM server đã dựng (`APP_CONFIGS.view.ssrData`).
+/// Server gắn id bằng cách nối hậu tố vào `__VIEW_ID__`: template của view con đặt id của layout cha (`__VIEW_ID__ ~ '-<hậu tố>'`) rồi `@extends`.
+/// Không có bảng này, client chỉ còn cách quét marker `s:v:` và lấy nhầm id của layout ngoài cùng cho mọi layout.
+fn ssr_data(view_key: &str, data: &Value) -> Value {
+    use std::sync::LazyLock;
+    static SUFFIX: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(r"__VIEW_ID__ ~ '-([a-z0-9]+)'").expect("regex"));
+    static EXTENDS: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(r#"\{% extends \(__layout__ ~ "([^"]+)"\) %\}"#).expect("regex"));
+
+    let context = view_key.split('.').next().unwrap_or("web");
+    let page_id = saola_kit::envelope::ssr::root_view_id(view_key);
+    let mut out = serde_json::Map::new();
+    out.insert(view_key.to_owned(), json!({ "instances": { page_id.clone(): { "viewId": page_id, "data": data } } }));
+
+    let (mut name, mut id) = (view_key.to_owned(), page_id);
+    for _ in 0..4 {
+        let path = format!("resources/views/{}.html", name.replace('.', "/"));
+        let Ok(source) = std::fs::read_to_string(&path) else { break };
+        let (Some(suffix), Some(layout)) = (SUFFIX.captures(&source), EXTENDS.captures(&source)) else { break };
+        let parent_name = format!("{context}.layouts.{}", &layout[1]);
+        let parent_id = format!("{id}-{}", &suffix[1]);
+        out.insert(parent_name.clone(), json!({ "instances": { parent_id.clone(): { "viewId": parent_id, "parent": { "id": id } } } }));
+        (name, id) = (parent_name, parent_id);
+    }
+    Value::Object(out)
+}
+
 /// Render trang; nếu view có template SSR thì server render sẵn HTML (người dùng và bot nhận đủ nội dung), client hydrate thay vì dựng lại.
 async fn render_page_with<T: Serialize>(
     request: &Request,
@@ -245,7 +295,8 @@ async fn render_page_with<T: Serialize>(
 ) -> laravel::Result<Response> {
     let theme = account_theme_for(user).await;
     let summary = auth_summary(user, &request.origin(), &theme).await;
-    let mut page = render(view_key, with_shared(request, data, user, &theme, summary))
+    let payload = with_shared(request, data, user, &theme, summary);
+    let mut page = render(view_key, payload.clone())
         .auth(auth_projection(user))
         .title(title)
         .locale("vi")
@@ -262,7 +313,8 @@ async fn render_page_with<T: Serialize>(
     }
 
     if !wants_saola_json(request) {
-        page = page.boot_config(build_boot_config(request, context).await);
+        let ssr = ssr_template_for(view_key).map(|_| (view_key, &payload));
+        page = page.boot_config(build_boot_config(request, context, ssr).await);
     }
 
     Ok(page.into_response_for(request))
@@ -329,15 +381,33 @@ async fn resolve_context_routing(
                 "component": "web.modules.home.community",
             }));
         }
-        for entry in registry.routes() {
-            if entry.context.as_deref() == Some(context) {
-                routes.push(json!({
-                    "name": entry.full_name,
-                    "path": entry.uri,
-                    "component": component_for_route(entry),
-                }));
+    }
+
+    // Bảng route của router client: các route có tên của context này mà có trang (view) tương ứng.
+    // `ContextRegistry` lấy qua container là bản chụp lúc đăng ký (chưa có route nào); chỉ `SharedRouteIndex` thấy route đã đăng ký,
+    // và nó chỉ liệt kê route của context KHÁC với context đang hỏi — nên hỏi bằng một context khác.
+    if let Ok(shared_index) = laravel::resolve::<SharedRouteIndex>().await
+        && let Ok(index) = shared_index.index()
+        && let Some(asker) = ["web", "api", "admin"].into_iter().find(|c| *c != context)
+    {
+        for (name, link) in index.client_links(asker, &[]).links {
+            if link.context != context {
+                continue;
             }
+            let component = component_for_route(&name);
+            if component == name {
+                continue; // không có view cho route này (route ghi, JSON…)
+            }
+            routes.push(json!({ "name": name, "path": link.uri, "component": component }));
         }
+        // router client khớp theo thứ tự: đường tĩnh trước đường có tham số (`/nhom` phải thắng `/{username}`), ít tham số và nhiều chữ cố định hơn đứng trước
+        let weight = |route: &Value| {
+            let path = route["path"].as_str().unwrap_or_default();
+            let params = path.matches('{').count();
+            let literal: usize = path.split('/').filter(|seg| !seg.starts_with('{')).map(str::len).sum();
+            (params, std::cmp::Reverse(literal))
+        };
+        routes.sort_by_key(|r| weight(r));
     }
 
     let mut links = BTreeMap::new();
@@ -364,8 +434,8 @@ async fn resolve_context_routing(
     (routes, links, contexts, primary, base)
 }
 
-fn component_for_route(entry: &RouteEntry) -> String {
-    match entry.full_name.as_str() {
+fn component_for_route(name: &str) -> String {
+    match name {
         "web.auth.login" => "web.modules.auth.login".to_owned(),
         "web.auth.register" => "web.modules.auth.register".to_owned(),
         "web.blog.css-guide" => "web.modules.blog-portal.css-guide".to_owned(),
@@ -383,7 +453,6 @@ fn component_for_route(entry: &RouteEntry) -> String {
         "web.community.downloads.app" => "web.modules.home.download-app".to_owned(),
         "web.community.notices" => "web.modules.home.notices".to_owned(),
         "web.chat.index" | "web.chat.conversation" => "web.modules.chat.index".to_owned(),
-        "web.community.search" => "web.modules.home.community".to_owned(),
         "web.community.groups.index" => "web.modules.groups.index".to_owned(),
         "web.community.groups.show" => "web.modules.groups.show".to_owned(),
         "web.community.groups.topic" => "web.modules.groups.topic".to_owned(),
@@ -394,7 +463,10 @@ fn component_for_route(entry: &RouteEntry) -> String {
         "web.friends.index" => "web.modules.friends.index".to_owned(),
         "web.blog.compose" => "web.modules.blog.editor".to_owned(),
         "web.blog.settings" => "web.modules.profile.blog-settings".to_owned(),
-        "web.blog.portal" => "web.modules.blog-portal.profile".to_owned(),
+        "web.blog.portal" => "web.modules.profile.show".to_owned(),
+        "web.blog.profile" => "web.modules.blog-portal.profile".to_owned(),
+        "web.blog.posts.edit" => "web.modules.blog.editor".to_owned(),
+        "web.media.albums.manage" => "web.modules.blog-portal.album-manage".to_owned(),
         "web.blog.guestbook" => "web.modules.blog-portal.guestbook".to_owned(),
         "web.blog.index" => "web.modules.blog.index".to_owned(),
         "web.blog.show" => "web.modules.blog.show".to_owned(),

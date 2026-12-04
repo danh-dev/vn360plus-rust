@@ -19,5 +19,6 @@
             "@web/*": ["./resources/saola/web/*"]
         }
     },
-    "include": ["resources/js/**/*.ts", "resources/saola/**/*.ts", "vite.config.ts"]
+    "include": ["resources/js/**/*.ts", "resources/saola/**/*.ts", "vite.config.ts"],
+    "exclude": ["resources/js/saola"]
 }

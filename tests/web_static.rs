@@ -80,3 +80,28 @@ async fn thong_bao_chi_cho_thanh_vien_va_to_muc_moi_mot_lan(app: Application) ->
     lan3.assert_json_path("data.notices.0.new", false);
     Ok(())
 }
+
+/// Hydrate cần biết id SSR của cả chuỗi layout (không có thì client lấy nhầm id layout ngoài cùng và dựng cây DOM tách rời) và bản dịch cho `trans()`.
+#[laravel::test]
+async fn khoi_dong_client_co_ssr_data_va_ban_dich(app: Application) -> laravel::Result<()> {
+    let html = app.get("/gioi-thieu").header("accept", "text/html").await;
+    let text = html.text();
+    let start = text.find("window.APP_CONFIGS = ").expect("APP_CONFIGS") + "window.APP_CONFIGS = ".len();
+    let end = text[start..].find(";\n").map(|i| start + i).or_else(|| text[start..].find("</script>").map(|i| start + i)).unwrap();
+    let cfg: serde_json::Value = serde_json::from_str(text[start..end].trim().trim_end_matches(';')).expect("APP_CONFIGS là JSON");
+
+    let ssr = &cfg["view"]["ssrData"];
+    let page = ssr["web.modules.home.about"]["instances"].as_object().unwrap().keys().next().unwrap().to_owned();
+    let y360 = ssr["web.layouts.y360"]["instances"].as_object().unwrap();
+    let (y360_id, y360_inst) = y360.iter().next().unwrap();
+    assert!(y360_id.starts_with(&format!("{page}-")) && y360_inst["parent"]["id"] == page.as_str());
+    let base = ssr["web.layouts.base"]["instances"].as_object().unwrap();
+    let (base_id, base_inst) = base.iter().next().unwrap();
+    assert!(base_id.starts_with(&format!("{y360_id}-")) && base_inst["parent"]["id"] == y360_id.as_str());
+    // id trong ssrData khớp marker `s:v:` của HTML
+    assert!(text.contains(&format!("s:v:{base_id}-s")), "marker view ngoài cùng phải là layout gốc");
+
+    // `trans()` ở client tra `messages` kiểu Laravel
+    assert_eq!(cfg["i18n"]["messages"]["vi"]["groups"]["y360"]["auth"]["login_title"], "Đăng nhập");
+    Ok(())
+}

@@ -21,11 +21,11 @@ if (typeof window !== 'undefined') {
 }
 
 // View biên dịch từ resources/saola/<context>/themes/<theme>/views/**/*.sao (`npm run build:sao`).
-// Khoá registry suy ra từ đường dẫn: saola/web/views/modules/auth/login.js → 'web.modules.auth.login' (layout: 'web.layouts.platform').
-const compiled = import.meta.glob('./saola/*/views/**/*.js', { eager: true, import: 'default' }) as Record<string, any>;
+// Khoá registry suy ra từ đường dẫn: saola/web/views/modules/auth/login.ts → 'web.modules.auth.login' (layout: 'web.layouts.platform').
+const compiled = import.meta.glob('./saola/*/views/**/*.ts', { eager: true, import: 'default' }) as Record<string, any>;
 const registry: Record<string, any> = Object.fromEntries(
     Object.entries(compiled).map(([path, view]) => [
-        path.replace(/^\.\/saola\/([^/]+)\/views\//, '$1/').replace(/\.js$/, '').replaceAll('/', '.'),
+        path.replace(/^\.\/saola\/([^/]+)\/views\//, '$1/').replace(/\.ts$/, '').replaceAll('/', '.'),
         view,
     ]),
 );
