@@ -3804,6 +3804,8 @@ dependencies = [
 [[package]]
 name = "saola-admin"
 version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5b41aad337ffb6fec63b956dad4bce9ce18b8ff0c547fcc556743547bdcab8d7"
 dependencies = [
  "laravel-rust",
  "serde",
@@ -3814,6 +3816,8 @@ dependencies = [
 [[package]]
 name = "saola-kit"
 version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "76a5cb497edf9fccce39bf85b1676a0e592150d08fe2a08b99ba2135b744db45"
 dependencies = [
  "getrandom 0.4.3",
  "hex",
@@ -3830,6 +3834,8 @@ dependencies = [
 [[package]]
 name = "saola-permission"
 version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "89b8163e155ba96f3282bb262daa3c119f18152d62407cd2dc291ada2288511f"
 dependencies = [
  "hex",
  "laravel-rust",
