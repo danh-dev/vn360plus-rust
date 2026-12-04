@@ -42,6 +42,20 @@ pub fn site_object() -> Value {
     })
 }
 
+/// Bản tóm tắt người đang đăng nhập cho view (như `User::toSummaryArray()` của PHP): tên hiển thị, ảnh, giới thiệu, giao diện, tin nhắn chưa đọc.
+async fn auth_summary(user: Option<&User>, origin: &str, theme: &str) -> Value {
+    let Some(u) = user else { return json!({}) };
+    let member = crate::modules::profile::ProfileService::new().members_map(&[u.id], origin).await.ok().and_then(|mut m| m.remove(&u.id));
+    let unread = crate::modules::chat::ChatService::new().unread_count(u).await.unwrap_or(0);
+    json!({
+        "id": u.id, "username": u.username, "email": u.email,
+        "display_name": member.as_ref().map(|m| m.display_name.clone()).unwrap_or_else(|| u.username.clone()),
+        "avatar_url": member.as_ref().map(|m| m.avatar_url.clone()).unwrap_or_default(),
+        "tagline": member.as_ref().map(|m| m.tagline.clone()).unwrap_or_default(),
+        "theme": theme, "profile_url": format!("/{}", u.username), "unread_messages": unread,
+    })
+}
+
 async fn account_theme_for(user: Option<&User>) -> String {
     match user {
         Some(u) => crate::modules::profile::web_handlers::account_theme(u.id).await,
@@ -51,17 +65,14 @@ async fn account_theme_for(user: Option<&User>) -> String {
 
 /// Dữ liệu dùng chung của mọi trang (view-share của bản PHP): `authUser` (rỗng với khách), `csrfToken`, `flashNotice`, `pageTheme`.
 /// Dữ liệu riêng của trang thắng khi trùng khoá. Cả HTML lẫn phong bì JSON đều mang các khoá này, vì client dựng view từ cùng dữ liệu.
-fn with_shared<T: Serialize>(request: &Request, data: T, user: Option<&User>, page_theme: &str) -> Value {
+fn with_shared<T: Serialize>(request: &Request, data: T, user: Option<&User>, page_theme: &str, summary: Value) -> Value {
     let mut map = match serde_json::to_value(&data) {
         Ok(Value::Object(map)) => map,
         Ok(other) => return other,
         Err(_) => Map::new(),
     };
     let session = request.session().ok();
-    let auth_user = match user {
-        Some(u) => json!({ "id": u.id, "username": u.username, "email": u.email, "unread_messages": 0 }),
-        None => json!({}),
-    };
+    let auth_user = if user.is_some() { summary } else { json!({}) };
     let notice = session.and_then(|s| s.get::<String>("status")).unwrap_or_default();
     // Cách của Laravel Rust: validate hỏng ở form web → `Redirect::back().with_errors(..).with_input_map(..)`; lỗi nằm trong session `errors`
     // (`{ "<form>": { "<trường>": ["thông báo"] } }`), dữ liệu cũ ở `_old_input`. View gốc đọc `formErrors: string[]` và `old*`.
@@ -212,7 +223,8 @@ async fn render_page_with<T: Serialize>(
     user: Option<&User>,
 ) -> laravel::Result<Response> {
     let theme = account_theme_for(user).await;
-    let mut page = render(view_key, with_shared(request, data, user, &theme))
+    let summary = auth_summary(user, &request.origin(), &theme).await;
+    let mut page = render(view_key, with_shared(request, data, user, &theme, summary))
         .auth(auth_projection(user))
         .title(title)
         .locale("vi")
@@ -255,7 +267,8 @@ pub async fn render_hybrid_page<T: Serialize>(
     }
 
     let theme = account_theme_for(user).await;
-    Ok(Envelope::new(with_shared(request, data, user, &theme))
+    let summary = auth_summary(user, &request.origin(), &theme).await;
+    Ok(Envelope::new(with_shared(request, data, user, &theme, summary))
         .view(view_key)
         .auth(auth_projection(user))
         .view_revision(VIEW_REVISION)
@@ -342,6 +355,7 @@ fn component_for_route(entry: &RouteEntry) -> String {
         "web.community.downloads" => "web.modules.home.downloads".to_owned(),
         "web.community.downloads.app" => "web.modules.home.download-app".to_owned(),
         "web.community.notices" => "web.modules.home.notices".to_owned(),
+        "web.chat.index" | "web.chat.conversation" => "web.modules.chat.index".to_owned(),
         "web.community.search" => "web.modules.home.community".to_owned(),
         "web.community.groups.index" => "web.modules.groups.index".to_owned(),
         "web.community.groups.show" => "web.modules.groups.show".to_owned(),

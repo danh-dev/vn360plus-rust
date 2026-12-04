@@ -2,6 +2,7 @@ pub mod events;
 pub mod handlers;
 pub mod models;
 pub mod service;
+pub mod web_page;
 
 use laravel::auth::Authenticate;
 use laravel::http::middleware::Throttle;
@@ -42,6 +43,13 @@ impl SaolaModule for ChatModule {
                 });
             });
         } else if ctx.is("web") {
+            // Trang cửa sổ chat (nội dung do services/ChatPage.ts dựng từ các đường dữ liệu bên dưới)
+            ctx.module("chat", "/", |m| {
+                m.group(Authenticate, |auth| {
+                    auth.get("/tin-nhan", web_page::index).name("index");
+                    auth.get("/tin-nhan/{id}", web_page::index).name("conversation");
+                });
+            });
             ctx.module("chat-data", "/tin-nhan/du-lieu", |m| {
                 m.group(Authenticate, |auth| {
                     auth.get("/unread", handlers::unread)

@@ -87,6 +87,7 @@ async fn thanh_vien_thay_bang_tin_va_dang_blast(app: Application) -> laravel::Re
 
     let trang = app.get("/").with_cookies_from(&toi).header("accept", "text/html").await;
     trang.assert_ok();
+    assert!(trang.text().contains("data-server-rendered=\"true\""), "bảng tin phải được server render");
     let p = plain(&trang);
     assert!(p.contains("Bài của tôi"), "{}", p.chars().take(3000).collect::<String>());
     assert!(p.contains("Chào buổi sáng"));
