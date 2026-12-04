@@ -360,7 +360,7 @@ async fn bo_cuc_luu_tu_js_hoan_tac_va_doi_giao_dien(app: Application) -> laravel
     let themed = app
         .post("/cai-dat-blog/theme")
         .with_cookies_from(&undone)
-        .form([("_method", "PUT"), ("base_preset_id", "dem"), ("apply_preset_tokens", "1"), ("raw_custom_css", ".y360-blog-banner { color: #223344; }")])
+        .form([("_method", "PUT"), ("return", "blog"), ("base_preset_id", "dem"), ("apply_preset_tokens", "1"), ("raw_custom_css", ".y360-blog-banner { color: #223344; }")])
         .await;
     themed.assert_redirect_to("/bo_cuc");
     let page = html(&app, "/bo_cuc").with_cookies_from(&themed).await;
@@ -422,5 +422,166 @@ async fn ho_so_blog_ve_toi_loi_gioi_thieu_va_danh_gia(app: Application) -> larav
     let with_review = html(&app, "/ho_so/profile").await;
     see(&with_review, "Đánh giá gần đây");
     see(&with_review, "Dế Mèn phiêu lưu ký");
+    Ok(())
+}
+
+#[laravel::test]
+async fn cai_dat_tai_khoan_ho_so_so_thich_danh_sach_giao_dien_mat_khau(app: Application) -> laravel::Result<()> {
+    let u = register(&app, "cai_dat").await;
+    let page = html(&app, "/cai-dat").with_cookies_from(&u).await;
+    page.assert_ok().assert_see("<!--s:v:");
+    see(&page, "Thiết lập cơ bản");
+    see(&page, "Đổi mật khẩu");
+    // khách bị chặn
+    let anon = html(&app, "/cai-dat").await;
+    assert!(anon.status().as_u16() == 401 || anon.header("location").is_some());
+
+    // lưu hồ sơ + sở thích + danh sách (mỗi dòng một mục) + giao diện + ẩn trạng thái trực tuyến
+    let saved = app
+        .post("/cai-dat")
+        .with_cookies_from(&u)
+        .form([
+            ("_method", "PUT"), ("display_name", "Cài Đặt"), ("tagline", "Mưa rơi"), ("about", "Viết cho vui"), ("location", "Huế"),
+            ("birthday", "1990-05-20"), ("gender", "nu"), ("theme", "dem"), ("show_online", "0"),
+            ("has_interests", "1"), ("interests[]", "Âm nhạc"), ("interests[]", "Du lịch"),
+            ("lists[books][title]", "Sách tôi mê"), ("lists[books][items_text]", "Dế Mèn\nTắt đèn\n"),
+        ])
+        .await;
+    saved.assert_redirect_to("/cai-dat");
+    let after = html(&app, "/cai-dat").with_cookies_from(&saved).await;
+    see(&after, "Đã cập nhật hồ sơ cá nhân.");
+    after.assert_see("value=\"Cài Đặt\"");
+    see(&after, "Viết cho vui");
+    after.assert_see("value=\"1990-05-20\"");
+    after.assert_see("value=\"nu\" selected");
+    after.assert_see("value=\"Âm nhạc\" checked");
+    after.assert_dont_see("value=\"Ẩm thực\" checked");
+    see(&after, "Sách tôi mê");
+    see(&after, "Dế Mèn\nTắt đèn");
+    // giao diện tài khoản được áp cho khung trang
+    after.assert_see("theme-dem");
+
+    // hồ sơ công khai phản ánh dữ liệu mới
+    let public = html(&app, "/cai_dat/profile").await;
+    see(&public, "Viết cho vui");
+    see(&public, "Sách tôi mê");
+
+    // dữ liệu sai: giới tính lạ, quá 10 sở thích → quay lại kèm lỗi
+    let bad = app.post("/cai-dat").with_cookies_from(&saved).header("referer", "http://localhost/cai-dat").form([("_method", "PUT"), ("display_name", "X"), ("gender", "khong-co")]).await;
+    bad.assert_redirect();
+    html(&app, "/cai-dat").with_cookies_from(&bad).await.assert_see("y360-alert-error");
+
+    // đổi mật khẩu: sai mật khẩu hiện tại / nhập lại không khớp bị từ chối; đúng thì đăng nhập lại được bằng mật khẩu mới
+    let wrong = app.post("/cai-dat/mat-khau").with_cookies_from(&saved).header("referer", "http://localhost/cai-dat").form([("_method", "PUT"), ("current_password", "sai"), ("password", "matkhau-moi-1"), ("password_confirmation", "matkhau-moi-1")]).await;
+    wrong.assert_redirect();
+    html(&app, "/cai-dat").with_cookies_from(&saved).await.assert_see("y360-alert-error");
+    let mismatch = app.post("/cai-dat/mat-khau").with_cookies_from(&saved).header("referer", "http://localhost/cai-dat").form([("_method", "PUT"), ("current_password", "secret123"), ("password", "matkhau-moi-1"), ("password_confirmation", "khac-hoan-toan")]).await;
+    mismatch.assert_redirect();
+    html(&app, "/cai-dat").with_cookies_from(&saved).await.assert_see("y360-alert-error");
+    let ok = app.post("/cai-dat/mat-khau").with_cookies_from(&saved).form([("_method", "PUT"), ("current_password", "secret123"), ("password", "matkhau-moi-1"), ("password_confirmation", "matkhau-moi-1")]).await;
+    ok.assert_redirect_to("/cai-dat");
+    app.post("/api/auth/login").json(json!({ "login": "cai_dat", "password": "matkhau-moi-1", "device": "web" })).await.assert_status(201);
+    app.post("/api/auth/login").json(json!({ "login": "cai_dat", "password": "secret123", "device": "web" })).await.assert_status(422);
+    Ok(())
+}
+
+#[laravel::test]
+async fn blog_studio_nhan_dang_giao_dien_module_nhac_thu_muc_xuat(app: Application) -> laravel::Result<()> {
+    let chu = register(&app, "studio").await;
+    write_post(&app, &chu, "Bài riêng", "<p>Chỉ mình tôi</p>", "", "private").await;
+    let page = html(&app, "/cai-dat-blog").with_cookies_from(&chu).await;
+    page.assert_ok().assert_see("<!--s:v:");
+    see(&page, "Thiết lập blog");
+    page.assert_see("name=\"blog_title\"");
+    let anon = html(&app, "/cai-dat-blog").await;
+    assert!(anon.status().as_u16() == 401 || anon.header("location").is_some());
+
+    // nhận dạng + mặc định + phông/hoạ tiết
+    let saved = app
+        .post("/cai-dat-blog")
+        .with_cookies_from(&chu)
+        .form([
+            ("_method", "PUT"), ("blog_title", "Góc nhỏ"), ("blog_slug", "goc-nho"), ("blog_description", "Mưa Sài Gòn"), ("blog_signature", "— Studio"),
+            ("posts_per_page", "5"), ("default_visibility", "friends"), ("theme", "hong"), ("blog_font", "georgia"), ("blog_bg_pattern", "dots"),
+        ])
+        .await;
+    saved.assert_redirect_to("/cai-dat-blog");
+    let after = html(&app, "/cai-dat-blog").with_cookies_from(&saved).await;
+    see(&after, "Đã lưu cài đặt Blog.");
+    after.assert_see("value=\"Góc nhỏ\"").assert_see("value=\"goc-nho\"").assert_see("value=\"friends\" selected").assert_see("value=\"georgia\" selected").assert_see("value=\"dots\" selected").assert_see("value=\"hong\" selected");
+    let pub_page = html(&app, "/goc-nho/blog").await;
+    pub_page.assert_ok();
+    see(&pub_page, "Góc nhỏ");
+    pub_page.assert_see("y360-font-georgia").assert_see("y360-pattern-dots");
+    let form = html(&app, "/viet-bai").with_cookies_from(&saved).await;
+    form.assert_see("value=\"friends\" selected");
+    let bad = app.post("/cai-dat-blog").with_cookies_from(&saved).header("referer", "http://localhost/cai-dat-blog").form([("_method", "PUT"), ("blog_title", "X"), ("blog_slug", "admin")]).await;
+    bad.assert_redirect();
+    html(&app, "/cai-dat-blog").with_cookies_from(&saved).await.assert_see("y360-alert-error");
+
+    // giao diện: bộ màu, con trỏ, độ mờ + CSS riêng (dòng nguy hiểm bị bỏ và báo lại)
+    let themed = app
+        .post("/cai-dat-blog/theme")
+        .with_cookies_from(&saved)
+        .form([
+            ("_method", "PUT"), ("base_preset_id", "dem"), ("apply_preset_tokens", "1"), ("blog_link_color", "#ff00aa"), ("blog_cursor", "heart"),
+            ("module_opacity", "0.8"), ("module_backdrop_blur", "4"), ("blog_bg_attachment", "fixed"),
+            ("raw_custom_css", ".y360-box { color: #112233; }\n@import url(https://evil.example/x.css);"),
+        ])
+        .await;
+    themed.assert_redirect_to("/cai-dat-blog");
+    let studio = html(&app, "/cai-dat-blog").with_cookies_from(&saved).await;
+    see(&studio, "Đã lưu giao diện.");
+    see(&studio, "Một số dòng CSS đã bị bỏ");
+    studio.assert_see("value=\"#ff00aa\"").assert_see("value=\"heart\" selected");
+    let css = app.get("/goc-nho/theme.css").await;
+    css.assert_ok().assert_see("#ff00aa").assert_see("fixed");
+    css.assert_dont_see("evil.example");
+
+    // bố cục bằng form chọn mẫu
+    let layout = app.post("/cai-dat-blog/layout").with_cookies_from(&saved).form([("_method", "PUT"), ("layout_preset", "2col_wide_narrow")]).await;
+    layout.assert_redirect_to("/cai-dat-blog");
+    see(&html(&app, "/goc-nho").await, "y360-layout-right-sidebar");
+
+    // module: đổi tên, gỡ; module tự tạo
+    let modu = app.post("/cai-dat-blog/modules/mod_clock").with_cookies_from(&saved).form([("_method", "PUT"), ("title", "Giờ Sài Gòn"), ("is_visible", "1"), ("hide_title", "0")]).await;
+    modu.assert_redirect_to("/cai-dat-blog");
+    see(&html(&app, "/goc-nho").await, "Giờ Sài Gòn");
+    app.post("/cai-dat-blog/modules/mod_clock").with_cookies_from(&saved).form([("_method", "PUT"), ("is_visible", "0")]).await.assert_redirect();
+    not_see(&html(&app, "/goc-nho").await, "Giờ Sài Gòn");
+    app.post("/cai-dat-blog/modules").with_cookies_from(&saved).form([("title", "Quy định"), ("content_text", "Lịch sự nhé"), ("zone", "col_main")]).await.assert_redirect();
+    see(&html(&app, "/cai-dat-blog").with_cookies_from(&saved).await, "Lịch sự nhé");
+    let none = app.post("/cai-dat-blog/modules/khong_co").with_cookies_from(&saved).form([("_method", "PUT"), ("title", "x")]).await;
+    assert_eq!(none.status().as_u16(), 404);
+
+    // nhạc nền: liên kết YouTube hợp lệ → khung nhúng do server dựng; liên kết lạ bị từ chối
+    let audio = app
+        .post("/cai-dat-blog/audio")
+        .with_cookies_from(&saved)
+        .form([("_method", "PUT"), ("audio_enabled", "1"), ("audio_provider", "youtube"), ("audio_url", "https://www.youtube.com/watch?v=dQw4w9WgXcQ"), ("audio_title", "Bài hát"), ("audio_artist", "Ca sĩ")])
+        .await;
+    audio.assert_redirect_to("/cai-dat-blog");
+    let home = html(&app, "/goc-nho").await;
+    home.assert_see("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ");
+    see(&home, "Bài hát");
+    let evil = app.post("/cai-dat-blog/audio").with_cookies_from(&saved).header("referer", "http://localhost/cai-dat-blog").form([("_method", "PUT"), ("audio_enabled", "1"), ("audio_provider", "youtube"), ("audio_url", "https://evil.example/watch?v=dQw4w9WgXcQ")]).await;
+    evil.assert_redirect();
+    html(&app, "/cai-dat-blog").with_cookies_from(&saved).await.assert_see("y360-alert-error");
+
+    // thư mục: tạo, thấy ở trang soạn bài, xóa
+    app.post("/cai-dat-blog/folders").with_cookies_from(&saved).form([("name", "Nhật ký"), ("description", "Chuyện hằng ngày")]).await.assert_redirect_to("/cai-dat-blog");
+    see(&html(&app, "/viet-bai").with_cookies_from(&saved).await, "Nhật ký");
+    let fid = app.get("/cai-dat-blog").with_cookies_from(&saved).header("x-saola-client", "2").await.json()["data"]["folders"][0]["id"].as_i64().unwrap();
+    app.post(&format!("/cai-dat-blog/folders/{fid}")).with_cookies_from(&saved).form([("_method", "DELETE")]).await.assert_redirect_to("/cai-dat-blog");
+    see(&html(&app, "/cai-dat-blog").with_cookies_from(&saved).await, "Chưa có thư mục nào.");
+
+    // xuất dữ liệu: tệp JSON tải về, gồm cả bài riêng tư; chỉ cho chủ blog
+    let export = app.get("/cai-dat-blog/export").with_cookies_from(&saved).await;
+    export.assert_ok().assert_header_contains("content-disposition", "blog-goc-nho.json");
+    let j = export.json();
+    assert_eq!(j["blog"]["title"], "Góc nhỏ");
+    assert_eq!(j["posts"][0]["title"], "Bài riêng");
+    let anon_export = app.get("/cai-dat-blog/export").await;
+    assert!(anon_export.status().as_u16() == 401 || anon_export.header("location").is_some());
     Ok(())
 }

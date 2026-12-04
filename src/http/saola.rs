@@ -42,9 +42,16 @@ pub fn site_object() -> Value {
     })
 }
 
+async fn account_theme_for(user: Option<&User>) -> String {
+    match user {
+        Some(u) => crate::modules::profile::web_handlers::account_theme(u.id).await,
+        None => "classic".to_owned(),
+    }
+}
+
 /// Dữ liệu dùng chung của mọi trang (view-share của bản PHP): `authUser` (rỗng với khách), `csrfToken`, `flashNotice`, `pageTheme`.
 /// Dữ liệu riêng của trang thắng khi trùng khoá. Cả HTML lẫn phong bì JSON đều mang các khoá này, vì client dựng view từ cùng dữ liệu.
-fn with_shared<T: Serialize>(request: &Request, data: T, user: Option<&User>) -> Value {
+fn with_shared<T: Serialize>(request: &Request, data: T, user: Option<&User>, page_theme: &str) -> Value {
     let mut map = match serde_json::to_value(&data) {
         Ok(Value::Object(map)) => map,
         Ok(other) => return other,
@@ -80,7 +87,7 @@ fn with_shared<T: Serialize>(request: &Request, data: T, user: Option<&User>) ->
         ("authUser", auth_user),
         ("csrfToken", Value::String(session.map(|s| s.token()).unwrap_or_default())),
         ("flashNotice", Value::String(notice)),
-        ("pageTheme", Value::String("classic".to_owned())),
+        ("pageTheme", Value::String(page_theme.to_owned())),
     ];
     for (key, value) in shared {
         match (key, map.get_mut(key)) {
@@ -204,7 +211,8 @@ async fn render_page_with<T: Serialize>(
     data: T,
     user: Option<&User>,
 ) -> laravel::Result<Response> {
-    let mut page = render(view_key, with_shared(request, data, user))
+    let theme = account_theme_for(user).await;
+    let mut page = render(view_key, with_shared(request, data, user, &theme))
         .auth(auth_projection(user))
         .title(title)
         .locale("vi")
@@ -246,7 +254,8 @@ pub async fn render_hybrid_page<T: Serialize>(
         return Ok(response.with_header("cache-control", "private, no-store"));
     }
 
-    Ok(Envelope::new(with_shared(request, data, user))
+    let theme = account_theme_for(user).await;
+    Ok(Envelope::new(with_shared(request, data, user, &theme))
         .view(view_key)
         .auth(auth_projection(user))
         .view_revision(VIEW_REVISION)

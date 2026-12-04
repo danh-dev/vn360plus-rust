@@ -9,6 +9,7 @@ pub mod portal_handlers;
 pub mod portal_service;
 pub mod portal_web;
 pub mod service;
+pub mod studio_web;
 pub mod web_vm;
 pub mod write_service;
 
@@ -40,11 +41,17 @@ impl SaolaModule for BlogModule {
                     auth.post("/viet-bai", handlers::store_post)
                         .middleware(Throttle::per_minute(30).bucket("web-blog-compose"))
                         .name("compose.store");
-                    auth.get("/cai-dat-blog", handlers::blog_settings)
-                        .name("settings");
-                    auth.post("/cai-dat-blog", handlers::update_blog_settings)
+                    auth.get("/cai-dat-blog", studio_web::page).name("settings");
+                    auth.put("/cai-dat-blog", studio_web::update_identity)
                         .middleware(Throttle::per_minute(30).bucket("web-blog-settings"))
                         .name("settings.update");
+                    auth.put("/cai-dat-blog/theme", studio_web::update_theme).name("theme.update");
+                    auth.put("/cai-dat-blog/layout", studio_web::save_layout).name("layout.save");
+                    auth.put("/cai-dat-blog/modules/{key}", studio_web::update_module).name("modules.update");
+                    auth.put("/cai-dat-blog/audio", studio_web::update_audio).name("audio.update");
+                    auth.post("/cai-dat-blog/folders", studio_web::folder_create).name("folders.create");
+                    auth.delete("/cai-dat-blog/folders/{id}", studio_web::folder_delete).name("folders.delete");
+                    auth.get("/cai-dat-blog/export", studio_web::export).name("export");
                 });
                 blog.get("/{username}/theme.css", portal_handlers::theme_css)
                     .name("theme.css");
@@ -57,8 +64,6 @@ impl SaolaModule for BlogModule {
                     auth.post("/cai-dat-blog/modules", portal_web::module_create).name("modules.create");
                     auth.delete("/cai-dat-blog/modules/{key}", portal_web::module_delete).name("modules.delete");
                     auth.post("/cai-dat-blog/layout/undo", portal_web::layout_undo).name("layout.undo");
-                    auth.put("/cai-dat-blog/layout", portal_web::layout_save).name("layout.save");
-                    auth.put("/cai-dat-blog/theme", portal_web::theme_update).name("theme.update");
                     auth.post("/{slug}/loi-gioi-thieu", portal_web::testimonial_create).name("testimonials.create");
                     auth.put("/loi-gioi-thieu/{id}", portal_web::testimonial_approve).name("testimonials.approve");
                     auth.delete("/loi-gioi-thieu/{id}", portal_web::testimonial_delete).name("testimonials.delete");

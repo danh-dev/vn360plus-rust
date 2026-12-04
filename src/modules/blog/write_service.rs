@@ -3,7 +3,7 @@ use std::collections::BTreeSet;
 use laravel::db::{self, col, values};
 use laravel::time::Timestamp;
 use laravel::validation::InvalidInput;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::models::User;
 use crate::modules::auth::RESERVED_USERNAMES;
@@ -554,4 +554,97 @@ fn validate_visibility(raw: &str) -> laravel::Result<&'static str> {
         .into_iter()
         .find(|&v| v == clean)
         .ok_or_else(|| fail("visibility", "Phạm vi hiển thị không hợp lệ."))
+}
+
+/// Chữ ký blog, quyền xem mặc định và mặc định bật bình luận của bài mới (Blog Studio → Nhận dạng & mặc định).
+pub async fn update_blog_defaults(
+    user: &User,
+    signature: Option<&str>,
+    default_visibility: &str,
+    default_allow_comments: bool,
+) -> laravel::Result<Blog> {
+    let blog = ensure_blog_for_user(user).await?;
+    let visibility = validate_visibility(default_visibility)?;
+    let clean_signature = signature.map(str::trim).filter(|s| !s.is_empty());
+    if clean_signature.is_some_and(|s| s.chars().count() > 300) {
+        return Err(fail("blog_signature", "Chữ ký tối đa 300 ký tự."));
+    }
+    let now = laravel::now();
+    db::table("blogs")
+        .filter(col("id").eq(blog.id))
+        .update(values! {
+            signature: clean_signature,
+            default_visibility: visibility,
+            default_allow_comments: default_allow_comments,
+            updated_at: &now,
+        })
+        .await?;
+    Blog::find_or_fail(blog.id).await
+}
+
+/// Nhạc nền của blog. `provider`: none | spotify | soundcloud | youtube | upload; liên kết phải là https, mã nhúng do server dựng
+/// (không bao giờ nhận HTML/iframe từ người dùng).
+pub async fn update_audio(
+    user: &User,
+    enabled: bool,
+    provider: &str,
+    source_url: &str,
+    title: &str,
+    artist: &str,
+    autoplay_opt_in: bool,
+) -> laravel::Result<Blog> {
+    let blog = ensure_blog_for_user(user).await?;
+    let provider = match provider.trim() {
+        p @ ("none" | "spotify" | "soundcloud" | "youtube" | "upload") => p,
+        _ => return Err(fail("audio_provider", "Nguồn nhạc không hợp lệ.")),
+    };
+    let source = source_url.trim();
+    let embed_url = if provider == "none" || provider == "upload" || source.is_empty() {
+        String::new()
+    } else {
+        embed_for(provider, source).ok_or_else(|| fail("audio_url", "Liên kết nhạc không hợp lệ cho nguồn đã chọn (cần https)."))?
+    };
+    if title.chars().count() > 120 || artist.chars().count() > 80 {
+        return Err(fail("audio_title", "Tên bài tối đa 120 ký tự, nghệ sĩ tối đa 80 ký tự."));
+    }
+    let config = json!({
+        "enabled": enabled && provider != "none", "provider": provider, "source_url": source,
+        "embed_url": embed_url, "title": title.trim(), "artist": artist.trim(), "autoplay_opt_in": autoplay_opt_in,
+    });
+    let now = laravel::now();
+    db::table("blogs")
+        .filter(col("id").eq(blog.id))
+        .update(values! { audio_config: Some(&config), updated_at: &now })
+        .await?;
+    Blog::find_or_fail(blog.id).await
+}
+
+/// Mã nhúng an toàn cho liên kết nhạc: chỉ https, đúng máy chủ của nguồn, ký tự mã/đường dẫn bị lọc.
+fn embed_for(provider: &str, url: &str) -> Option<String> {
+    let rest = url.strip_prefix("https://")?;
+    let (host, path) = rest.split_once('/').unwrap_or((rest, ""));
+    let clean_id = |raw: &str| -> String { raw.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_').collect() };
+    match provider {
+        "youtube" => {
+            let id = if host.ends_with("youtu.be") {
+                clean_id(path)
+            } else if host.ends_with("youtube.com") {
+                path.split_once("v=").map(|(_, r)| clean_id(r)).or_else(|| path.strip_prefix("embed/").map(clean_id))?
+            } else {
+                return None;
+            };
+            (id.len() == 11).then(|| format!("https://www.youtube-nocookie.com/embed/{id}"))
+        }
+        "spotify" if host.ends_with("spotify.com") => {
+            let mut parts = path.split('/').filter(|p| !p.is_empty());
+            let kind = parts.next()?;
+            let id = clean_id(parts.next()?);
+            (matches!(kind, "track" | "album" | "playlist" | "episode") && !id.is_empty()).then(|| format!("https://open.spotify.com/embed/{kind}/{id}"))
+        }
+        "soundcloud" if host.ends_with("soundcloud.com") => {
+            let safe: String = url.chars().filter(|c| c.is_ascii_alphanumeric() || ":/._-?=&%".contains(*c)).collect();
+            Some(format!("https://w.soundcloud.com/player/?url={}", safe.replace('&', "%26")))
+        }
+        _ => None,
+    }
 }

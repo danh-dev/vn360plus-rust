@@ -314,3 +314,12 @@ pub async fn recent_comments(blog: &Blog, viewer: Option<i64>, limit: u64) -> Re
     }
     query.order_by(col("comments.id").desc()).limit(limit).get::<RecentComment>().await
 }
+
+/// Mọi bài chưa xóa của blog (kể cả riêng tư, hẹn giờ) cho chức năng xuất dữ liệu của chính chủ.
+pub async fn all_posts_for_export(blog: &Blog) -> Result<Vec<PostDetail>> {
+    db::table("posts")
+        .filter(col("blog_id").eq(blog.id) & col("deleted_at").is_null())
+        .order_by(col("id").asc())
+        .get::<PostDetail>()
+        .await
+}

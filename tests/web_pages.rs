@@ -213,12 +213,13 @@ async fn newly_registered_user_lands_on_portal_and_uses_member_web_pages(
         .await
         .assert_ok()
         .assert_json_path("view", "web.modules.profile.settings")
-        .assert_json_path("data.profile.username", "hoang_nam");
+        .assert_json_path("data.authUser.username", "hoang_nam");
 
     let settings_res = app
         .post("/cai-dat")
         .with_cookies_from(&reg)
         .form([
+            ("_method", "PUT"),
             ("display_name", "Hoàng Nam 360"),
             ("tagline", "Yêu viết lách"),
             ("location", "Hà Nội"),
@@ -281,17 +282,17 @@ async fn newly_registered_user_lands_on_portal_and_uses_member_web_pages(
         .await
         .assert_ok()
         .assert_json_path("view", "web.modules.profile.blog-settings")
-        .assert_json_count_at("data.presets", 10);
+        .assert_json_count_at("data.themes", 10);
 
     let blog_set_res = app
         .post("/cai-dat-blog")
         .with_cookies_from(&reg)
         .form([
-            ("title", "Nhà của Hoàng Nam"),
-            ("subtitle", "Góc nhỏ mỗi ngày"),
-            ("posts_per_page", "12"),
-            ("base_preset_id", "dem"),
-            ("raw_custom_css", ".hero { color: #223344; }"),
+            ("_method", "PUT"),
+            ("blog_title", "Nhà của Hoàng Nam"),
+            ("blog_description", "Góc nhỏ mỗi ngày"),
+            ("posts_per_page", "15"),
+            ("theme", "dem"),
         ])
         .await;
     blog_set_res.assert_redirect_to("/cai-dat-blog");
@@ -301,8 +302,8 @@ async fn newly_registered_user_lands_on_portal_and_uses_member_web_pages(
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("data.portal.blog.title", "Nhà của Hoàng Nam")
-        .assert_json_path("data.portal.theme.base_preset_id", "dem");
+        .assert_json_path("data.blogSettings.blog_title", "Nhà của Hoàng Nam")
+        .assert_json_path("data.blogSettings.theme", "dem");
 
     // 7. Friends page (/ban-be)
     app.get("/ban-be")

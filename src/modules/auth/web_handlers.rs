@@ -58,6 +58,9 @@ pub struct WebChangePasswordInput {
     pub current_password: Password,
     #[validate(required, min_length(6), max_length(72))]
     pub password: Password,
+    /// Ô "Nhập lại mật khẩu mới" của form web; client JSON không gửi thì bỏ qua.
+    #[serde(default)]
+    pub password_confirmation: Option<Password>,
 }
 
 #[laravel::query]
@@ -199,6 +202,11 @@ pub async fn change_password(
 ) -> laravel::Result<Response> {
     let wants_json = wants_saola_json(&request);
     let input = request.validate::<WebChangePasswordInput>().await?;
+    if let Some(confirm) = &input.password_confirmation
+        && confirm.as_str() != input.password.as_str()
+    {
+        return Err(laravel::validation::InvalidInput::new().with("password_confirmation", "Nhập lại mật khẩu mới không khớp.").into());
+    }
 
     AuthService::new()
         .change_password(

@@ -46,7 +46,7 @@ impl SaolaModule for ProfileModule {
                 web.group(Authenticate, |auth| {
                     auth.get("/cai-dat", web_handlers::settings_page)
                         .name("settings");
-                    auth.post("/cai-dat", web_handlers::update_settings)
+                    auth.put("/cai-dat", web_handlers::update_settings)
                         .middleware(Throttle::per_minute(30).bucket("web-profile-update"))
                         .name("settings.update");
                 });

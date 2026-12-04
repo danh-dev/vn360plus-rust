@@ -2,7 +2,7 @@
 //! (bố cục, giao diện, module tự tạo, blog yêu thích, báo cáo). Dựng dữ liệu từ service sẵn có; mỗi module trên trang đọc đúng phần
 //! của nó (`latest`, `calendar`, `recent_comments`…).
 use laravel::auth::{Auth, Authenticated};
-use laravel::http::{Json, Query, Redirect};
+use laravel::http::{Query, Redirect};
 use laravel::prelude::*;
 use laravel::routing::Params;
 use serde_json::{Map, Value, json};
@@ -30,7 +30,7 @@ pub struct HomeQuery {
     pub tam_trang: Option<u64>,
 }
 
-const PRESET_LABELS: [(&str, &str); 5] = [
+pub const PRESET_LABELS: [(&str, &str); 5] = [
     ("2col_narrow_wide", "2 cột — Hẹp · Rộng (Yahoo! 360° cổ điển)"),
     ("2col_wide_narrow", "2 cột — Rộng · Hẹp"),
     ("3col_narrow_wide_narrow", "3 cột — Hẹp · Rộng · Hẹp (Yahoo! 360° Plus phổ biến)"),
@@ -342,47 +342,6 @@ pub async fn module_delete(
 pub async fn layout_undo(Authenticated(user): Authenticated<User>, session: Session) -> laravel::Result<Response> {
     portal_service::undo_layout(&user).await?;
     done(&session, "Đã hoàn tác bố cục.", &format!("/{}", user.username))
-}
-
-/// Lưu bố cục từ JS (`PortalLayoutEditor`): `{ layout_preset, zones, modules }` → JSON.
-pub async fn layout_save(Authenticated(user): Authenticated<User>, request: Request) -> laravel::Result<Json<Value>> {
-    let body: Value = request.json()?;
-    let (_blog, schema, _modules) = portal_service::save_layout(
-        &user,
-        body.get("layout_preset").and_then(Value::as_str),
-        body.get("zones").cloned(),
-        body.get("modules").cloned(),
-    )
-    .await?;
-    Ok(Json(json!({ "data": { "layout_schema": schema } })))
-}
-
-#[laravel::input]
-#[serde(default)]
-#[validate(anyone)]
-#[derive(Default)]
-pub struct WebThemeInput {
-    #[validate(max_length(50))]
-    pub base_preset_id: Option<String>,
-    pub raw_custom_css: Option<String>,
-    /// Chọn mẫu có sẵn: áp luôn bộ màu của mẫu (nếu không, màu đã tự chỉnh trước đó được giữ lại).
-    pub apply_preset_tokens: Option<String>,
-}
-
-pub async fn theme_update(
-    Authenticated(user): Authenticated<User>,
-    session: Session,
-    request: Request,
-) -> laravel::Result<Response> {
-    let input = request.validate::<WebThemeInput>().await?;
-    let tokens = match (input.apply_preset_tokens.as_deref(), input.base_preset_id.as_deref()) {
-        (Some(flag), Some(preset)) if !flag.is_empty() && flag != "0" => {
-            Some(Value::Object(portal_service::default_tokens_for_theme(portal_service::normalize_preset_id(Some(preset)))))
-        }
-        _ => None,
-    };
-    portal_service::update_theme(&user, input.base_preset_id.as_deref(), tokens, input.raw_custom_css.as_deref()).await?;
-    done(&session, "Đã lưu giao diện.", &format!("/{}", user.username))
 }
 
 pub async fn favorite_add(

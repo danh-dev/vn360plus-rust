@@ -57,23 +57,6 @@ impl WebComposeInput {
     }
 }
 
-#[laravel::input]
-#[serde(default)]
-#[validate(anyone)]
-#[derive(Default)]
-pub struct WebBlogSettingsInput {
-    #[validate(required, max_length(120))]
-    pub title: String,
-    #[validate(max_length(255))]
-    pub subtitle: Option<String>,
-    pub posts_per_page: Option<String>,
-    #[validate(max_length(64))]
-    pub slug: Option<String>,
-    #[validate(max_length(50))]
-    pub base_preset_id: Option<String>,
-    pub raw_custom_css: Option<String>,
-}
-
 async fn editor_page(
     request: &Request,
     user: &User,
@@ -267,77 +250,6 @@ pub async fn update_post_web(
     .await?;
     session.flash("status", "Đã cập nhật bài viết!");
     Ok(Redirect::to(&service::post_url(&user, post.id, &post.slug)).into_response())
-}
-
-pub async fn blog_settings(
-    Authenticated(user): Authenticated<User>,
-    session: Session,
-    request: Request,
-) -> laravel::Result<Response> {
-    let snapshot = portal_service::my_portal(&user, &request.origin()).await?;
-
-    saola::render_hybrid_page(
-        &request,
-        "web",
-        "web.modules.profile.blog-settings",
-        "Cài đặt Blog 360° Plus",
-        json!({
-            "portal": snapshot,
-            "presets": portal_service::built_in_presets(),
-            "csrf_token": session.token(),
-            "status": session.get::<String>("status"),
-        }),
-        Some(&user),
-    )
-    .await
-}
-
-pub async fn update_blog_settings(
-    Authenticated(user): Authenticated<User>,
-    session: Session,
-    request: Request,
-) -> laravel::Result<Response> {
-    let wants_json = wants_saola_json(&request);
-    let input = request.validate::<WebBlogSettingsInput>().await?;
-    let posts_per_page = input
-        .posts_per_page
-        .as_deref()
-        .and_then(|s| s.trim().parse::<i32>().ok());
-
-    let blog = write_service::update_blog(
-        &user,
-        &input.title,
-        input.subtitle.as_deref(),
-        posts_per_page,
-        input.slug.as_deref(),
-    )
-    .await?;
-
-    let theme_res = if input.base_preset_id.is_some() || input.raw_custom_css.is_some() {
-        let (theme, sanitized) = portal_service::update_theme(
-            &user,
-            input.base_preset_id.as_deref(),
-            None,
-            input.raw_custom_css.as_deref(),
-        )
-        .await?;
-        Some((theme, sanitized.warnings))
-    } else {
-        None
-    };
-
-    if wants_json {
-        return Ok(Envelope::ok(json!({
-            "blog": blog,
-            "theme": theme_res.as_ref().map(|(t, _)| t),
-            "warnings": theme_res.as_ref().map(|(_, w)| w).cloned().unwrap_or_default(),
-        }))
-        .auth(saola::auth_projection(Some(&user)))
-        .into_response());
-    }
-
-    session.flash("status", "Đã lưu cài đặt Blog.");
-    Ok(Redirect::to("/cai-dat-blog").into_response())
 }
 
 pub async fn guestbook(

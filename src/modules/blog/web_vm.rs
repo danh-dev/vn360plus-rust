@@ -48,7 +48,7 @@ pub fn chrome(snapshot: &PortalSnapshotDto, viewer: Option<&User>, page_context:
             "blog_title": blog.title,
             "blog_description": blog.subtitle.clone().unwrap_or_default(),
             "header_image_url": "",
-            "blog_font": "system", "blog_bg_pattern": "none", "blog_layout": layout,
+            "blog_font": token(snapshot, "blog_font", "tahoma"), "blog_bg_pattern": token(snapshot, "blog_bg_pattern", "none"), "blog_layout": layout,
             "blog_signature": blog.signature.clone().unwrap_or_default(),
             "posts_per_page": blog.posts_per_page,
             "show_tags": true, "show_blast": true, "show_visitors": true,
@@ -62,6 +62,11 @@ pub fn chrome(snapshot: &PortalSnapshotDto, viewer: Option<&User>, page_context:
     out.insert("isOwner".into(), json!(viewer.is_some_and(|u| u.id == blog.user_id)));
     out.insert("pageContext".into(), json!(page_context));
     out
+}
+
+/// Token giao diện của blog (phông, hoạ tiết…) từ phần người dùng đã chỉnh; không có thì dùng mặc định.
+fn token(snapshot: &PortalSnapshotDto, key: &str, default: &str) -> String {
+    snapshot.theme.design_tokens.get(key).and_then(Value::as_str).unwrap_or(default).to_owned()
 }
 
 fn tag_links(tags: &[Tag]) -> Vec<Value> {
@@ -236,7 +241,7 @@ pub fn mood_icon(mood: &str) -> &'static str {
 
 /// `audioConfig` đủ khoá mà view đọc (mặc định: tắt).
 pub fn audio_config(raw: Option<&Value>) -> Value {
-    let mut base = json!({ "enabled": false, "provider": "none", "title": "", "artist": "", "embed_url": "" });
+    let mut base = json!({ "enabled": false, "provider": "none", "title": "", "artist": "", "embed_url": "", "source_url": "", "autoplay_opt_in": false });
     if let (Some(map), Some(Value::Object(extra))) = (base.as_object_mut(), raw) {
         for (k, v) in extra {
             if !v.is_null() {
