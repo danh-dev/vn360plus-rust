@@ -132,8 +132,9 @@ async fn render_page_with<T: Serialize>(
         .shell("_system.app")
         .view_revision(VIEW_REVISION);
 
+    // Có template SSR: render CẢ TÀI LIỆU (chuỗi @extends kết thúc ở view hệ thống `_system.app`); không thì shell `_system.app` rỗng.
     if let Some(template) = ssr_template_for(view_key) {
-        page = page.ssr(template);
+        page = page.ssr_document(template);
         for (name, prefix) in system_prefixes(context) {
             page = page.ssr_system(name, prefix);
         }

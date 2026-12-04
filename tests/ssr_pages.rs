@@ -65,6 +65,11 @@ async fn moi_trang_web_duoc_server_render(app: Application) -> laravel::Result<(
             .assert_see("data-server-rendered=\"true\"");
     }
 
+    // CSS riêng của chủ blog vào <head> qua @section('meta:stylesheet') → block của view hệ thống (lượt render đầu, không chớp)
+    app.get("/thao_vy").header("accept", "text/html").await
+        .assert_see("<link rel=\"stylesheet\" href=\"/thao_vy/theme.css")
+        .assert_see("<title>");
+
     // trang của thành viên (phiên web)
     let reg = app.post("/dang-ky")
         .form([("username", "hoang_nam"), ("email", "hoang_nam@example.com"), ("password", "secret123"), ("display_name", "Hoàng Nam")])

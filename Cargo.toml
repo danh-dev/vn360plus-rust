@@ -12,7 +12,7 @@ name = "app"
 [dependencies]
 laravel-rust = { version = "=0.1.4", default-features = false, features = ["minijinja", "database-postgres", "redis", "sqs", "reverb"] }
 saola-admin = { version = "0.1", features = ["database-postgres"] }
-saola-kit = { version = "0.1", default-features = false, features = ["context", "envelope", "i18n", "masks", "module", "repository", "smtp", "tokens", "view", "database-postgres"] }
+saola-kit = { version = "0.1.1", default-features = false, features = ["context", "envelope", "i18n", "masks", "module", "repository", "smtp", "tokens", "view", "database-postgres"] }
 saola-permission = { version = "0.1", features = ["database-postgres"] }
 ammonia = "4"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp"] }
@@ -33,3 +33,7 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+# TẠM: saola-kit 0.1.1 (ssr_document) chưa phát hành lên crates.io — dùng bản cục bộ cho tới khi publish rồi gỡ khối này.
+[patch.crates-io]
+saola-kit = { path = "../saola-kit" }
