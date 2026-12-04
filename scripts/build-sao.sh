@@ -3,7 +3,7 @@
 #   nguồn : resources/saola/<context>/themes/<theme>/views/{layouts,components,partials,modules/<module>}/<tên>.sao
 #           (<theme> = defaultTheme trong resources/saola/<context>/context.manifest.json)
 #   khoá view = <context>.<đường dẫn bỏ đuôi, '/' → '.'>, vd modules/auth/login.sao → web.modules.auth.login
-#   JS cho client → resources/js/saola/<context>/<đường dẫn>.js   (như bản PHP; app.ts nạp bằng import.meta.glob, khoá view suy ra từ đường dẫn)
+#   JS cho client → resources/js/saola/<context>/views/<đường dẫn>.js   (như bản PHP `compiled.views = web/views`; app.ts nạp bằng import.meta.glob, khoá view suy ra từ đường dẫn)
 #   Jinja cho SSR → resources/views/<context>/<đường dẫn>.html     (view `web.modules.auth.login`, trùng khoá registry — không namespace)
 # Đây là đầu ra SINH TỰ ĐỘNG (có commit để chạy Rust không cần Node): sửa .sao rồi chạy lại script, đừng sửa tay.
 # Mọi view phải có bản SSR: compiler từ chối (code chỉ chạy ở client) thì script DỪNG, trừ khi khoá view có trong
@@ -24,8 +24,8 @@ for manifest in resources/saola/*/context.manifest.json; do
   [ -d "$root" ] || { echo "Thiếu $root" >&2; status=1; continue; }
   while IFS= read -r f; do
     rel="${f#"$root"/}"; rel="${rel%.sao}"; key="$ctx.${rel//\//.}"
-    mkdir -p "$TMP/js/$ctx/$(dirname "$rel")" "$TMP/ssr/$ctx/$(dirname "$rel")"
-    "$SAOC" view-file "$f" > "$TMP/js/$ctx/$rel.js" || { echo "JS lỗi: $f" >&2; status=1; continue; }
+    mkdir -p "$TMP/js/$ctx/views/$(dirname "$rel")" "$TMP/ssr/$ctx/$(dirname "$rel")"
+    "$SAOC" view-file "$f" > "$TMP/js/$ctx/views/$rel.js" || { echo "JS lỗi: $f" >&2; status=1; continue; }
     if ssr="$("$SAOC" view-ssr "$f")"; then
       printf '%s' "$ssr" > "$TMP/ssr/$ctx/$rel.html"
     elif grep -qx "$key" resources/saola/csr-only.txt 2>/dev/null; then :

@@ -1,0 +1,5 @@
+[
+    { "id": "yodel", "name": "Yahoo!" },
+    { "id": "hello", "name": "Hello!" },
+    { "id": "buzz", "name": "BUZZ!" }
+]

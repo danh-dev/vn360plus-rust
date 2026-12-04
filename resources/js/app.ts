@@ -1,6 +1,8 @@
 import '../css/app.css';
 import * as SaolaRuntime from '@saolabs/client';
-import { App, app } from '@saolabs/client';
+import { App, app, bootBundles, mergeBundles } from '@saolabs/client';
+import sharedBundle from '@sao/_app/bootstrap';
+import contextBundle from '@sao/web/app/bootstrap';
 
 declare global {
     interface Window {
@@ -19,14 +21,17 @@ if (typeof window !== 'undefined') {
 }
 
 // View biên dịch từ resources/saola/<context>/themes/<theme>/views/**/*.sao (`npm run build:sao`).
-// Khoá registry suy ra từ đường dẫn: saola/web/modules/auth/login.js → 'web.modules.auth.login' (layout: 'web.layouts.platform').
-const compiled = import.meta.glob('./saola/**/*.js', { eager: true, import: 'default' }) as Record<string, any>;
+// Khoá registry suy ra từ đường dẫn: saola/web/views/modules/auth/login.js → 'web.modules.auth.login' (layout: 'web.layouts.platform').
+const compiled = import.meta.glob('./saola/*/views/**/*.js', { eager: true, import: 'default' }) as Record<string, any>;
 const registry: Record<string, any> = Object.fromEntries(
     Object.entries(compiled).map(([path, view]) => [
-        path.replace('./saola/', '').replace(/\.js$/, '').replaceAll('/', '.'),
+        path.replace(/^\.\/saola\/([^/]+)\/views\//, '$1/').replace(/\.js$/, '').replaceAll('/', '.'),
         view,
     ]),
 );
+
+// Bundle nguồn của chính app (provider/service/helper/boot), gộp theo thứ tự: chung trước, context sau — như app.web.js của bản PHP.
+const own = mergeBundles([sharedBundle, contextBundle]);
 
 function readInitialEnvelope(): Record<string, any> | null {
     if (typeof document === 'undefined') return null;
@@ -44,11 +49,16 @@ void (async () => {
     await App.start({
         view: {
             container: (typeof window !== 'undefined' && window.APP_CONFIGS?.container) || '#app-root',
-            registry,
+            // Bundle nạp rời (theme) đè lên registry này, xử lý trong App.start.
+            registry: { ...registry, ...own.views },
             ...(initialEnvelope?.data ? { initialData: initialEnvelope.data } : {}),
         },
         ...(initialEnvelope?.auth ? { auth: initialEnvelope.auth } : {}),
+        services: own.services,
+        helpers: own.helpers,
+        providers: own.providers,
     });
+    bootBundles(own, container as Parameters<typeof bootBundles>[1]);
 })();
 
 export * from '@saolabs/client';
