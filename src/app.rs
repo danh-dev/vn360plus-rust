@@ -42,6 +42,7 @@ pub fn configure() -> ApplicationBuilder {
             // Bản dịch: lang/<locale>.json (scripts/build-lang.sh gộp từ lang PHP của bản gốc); client chỉ nhận phạm vi "web"
             .with_language_store(std::sync::Arc::new(FileLanguageStore::new("lang")))
             .with_language_scope("web", ScopeDefinition::new(["y360", "site.profile"]))
+            .with_language_scope("admin", ScopeDefinition::new(["admin"]))
             .with_minijinja_helpers(),
     );
 

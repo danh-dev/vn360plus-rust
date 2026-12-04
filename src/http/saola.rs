@@ -164,14 +164,14 @@ pub async fn build_boot_config(request: &Request, context: &str, ssr: Option<(&s
 
     // Bản dịch cho client (phạm vi "web": y360 + vài khoá site): chỉ phần client thật sự gọi, không gửi cả từ điển.
     if let Ok(catalogs) = laravel::resolve::<ClientCatalogs>().await
-        && let Ok(config) = catalogs.client_config("web", Some("vi"), None, None)
+        && let Ok(config) = catalogs.client_config(if context == "admin" { "admin" } else { "web" }, Some("vi"), None, None)
     {
         boot.i18n = serde_json::to_value(config).ok();
     }
     // `trans()` của view biên dịch (tương thích bản PHP) tra `messages` kiểu Laravel `{ json, groups }`, còn `catalogs` chỉ dành cho `text()`:
     // thiếu `messages` thì client in ra chính khoá (`y360.auth.login_title`). Nhóm = phạm vi "web" ở `app.rs`.
     if let Some(Value::Object(i18n)) = boot.i18n.as_mut() {
-        i18n.insert("messages".into(), client_messages());
+        i18n.insert("messages".into(), client_messages(context == "admin"));
     }
 
     boot.router = json!({
@@ -241,13 +241,17 @@ fn ssr_template_for(view_key: &str) -> Option<String> {
 }
 
 /// Bản dịch cho `trans()` ở client, theo từng ngôn ngữ: `{ vi: { json: {}, groups: { y360: {..}, "site.profile": {..} } } }`.
-fn client_messages() -> Value {
+fn client_messages(admin: bool) -> Value {
     let mut out = serde_json::Map::new();
     for locale in ["vi", "en"] {
         let Ok(raw) = std::fs::read_to_string(format!("lang/{locale}.json")) else { continue };
         let Ok(tree) = serde_json::from_str::<Value>(&raw) else { continue };
         let mut groups = serde_json::Map::new();
-        if let Some(y360) = tree.get("y360") {
+        if admin {
+            if let Some(a) = tree.get("admin") {
+                groups.insert("admin".into(), a.clone());
+            }
+        } else if let Some(y360) = tree.get("y360") {
             groups.insert("y360".into(), y360.clone());
         }
         if let Some(profile) = tree.get("site").and_then(|s| s.get("profile")) {
@@ -446,10 +450,9 @@ async fn resolve_context_routing(
 }
 
 /// Route cần đăng nhập (khớp nhóm `Authenticate` ở các module): khách vào bằng SPA bị chuyển tới `/dang-nhap` thay vì nhận 401.
-const AUTH_ROUTES: [&str; 22] = [
-    "admin.admin.users.new", "admin.admin.community.edit",
-    "admin.admin.dashboard", "admin.admin.users.index", "admin.admin.users.edit", "admin.admin.posts.index", "admin.admin.comments.index", "admin.admin.reports.index",
-    "admin.admin.community.index", "admin.admin.settings.show", "admin.admin.roles.index", "admin.admin.roles.show",
+const AUTH_ROUTES: &[&str] = &[
+    "admin.admin.home", "admin.admin.resource.index", "admin.admin.resource.create", "admin.admin.resource.edit",
+    "admin.admin.settings.show",
     "web.blog.compose", "web.blog.settings", "web.blog.posts.edit", "web.media.albums.manage", "web.profile.settings", "web.profile.account",
     "web.friends.index", "web.chat.index", "web.chat.conversation", "web.community.notices",
 ];
@@ -463,18 +466,8 @@ fn component_for_route(name: &str) -> String {
         "web.blog.css-guide" => "web.modules.blog-portal.css-guide".to_owned(),
         "web.blog.gallery" => "web.modules.blog-portal.gallery".to_owned(),
         "web.profile.account" => "web.modules.users.profile".to_owned(),
-        "admin.admin.dashboard" => "admin.modules.dashboard.index".to_owned(),
-        "admin.admin.users.index" => "admin.modules.users.index".to_owned(),
-        "admin.admin.users.new" => "admin.modules.users.create".to_owned(),
-        "admin.admin.community.edit" => "admin.modules.community.edit".to_owned(),
-        "admin.admin.users.edit" => "admin.modules.users.edit".to_owned(),
-        "admin.admin.posts.index" => "admin.modules.posts.index".to_owned(),
-        "admin.admin.comments.index" => "admin.modules.comments.index".to_owned(),
-        "admin.admin.reports.index" => "admin.modules.reports.index".to_owned(),
-        "admin.admin.community.index" => "admin.modules.community.index".to_owned(),
-        "admin.admin.settings.show" => "admin.modules.settings.show".to_owned(),
-        "admin.admin.roles.index" => "admin.modules.roles.index".to_owned(),
-        "admin.admin.roles.show" => "admin.modules.roles.show".to_owned(),
+        "admin.admin.resource.index" | "admin.admin.resource.create" | "admin.admin.resource.edit" => "admin.pages.resource".to_owned(),
+        "admin.admin.settings.show" => "admin.pages.settings".to_owned(),
         "web.blast.show" => "web.modules.blast.show".to_owned(),
         "web.auth.forgot" => "web.modules.auth.forgot".to_owned(),
         "web.auth.reset" => "web.modules.auth.reset".to_owned(),

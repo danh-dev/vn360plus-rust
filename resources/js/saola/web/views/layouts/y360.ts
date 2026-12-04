@@ -108,8 +108,8 @@ class ViewView extends View {
             viewId: __VIEW_ID__,
             path: __VIEW_PATH__,
             scripts: [],
-            styles: [{"type":"href","href":"/static/saola/y360.css?v=20261204b"}],
-            resources: [{"tag":"link","uuid":"link-0","attrs":{"rel":"stylesheet","href":"/static/saola/y360.css?v=20261204b"}}],
+            styles: [{"type":"href","href":"/static/saola/y360.css?v=20261204c"}],
+            resources: [{"tag":"link","uuid":"link-0","attrs":{"rel":"stylesheet","href":"/static/saola/y360.css?v=20261204c"}}],
             commitConstructorData: function(this: ViewConfigThis) {
                 // Then update states from data
 

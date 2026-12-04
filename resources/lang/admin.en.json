@@ -1,0 +1,86 @@
+{
+    "admin": {
+        "users": {
+            "username": "Username",
+            "created": "Created",
+            "roles": "Roles"
+        },
+        "posts": {
+            "highlighted": "Highlighted post",
+            "vis": {
+                "public": "Public",
+                "friends": "Friends",
+                "family": "Family",
+                "close": "Close friends",
+                "private": "Private"
+            }
+        },
+        "roles": {
+            "title": "Roles & permissions"
+        },
+        "settings": {
+            "categories": {
+                "general": "Website",
+                "company": "Company",
+                "system": "System"
+            },
+            "fields": {
+                "website_name": "Tên website",
+                "description": "Mô tả",
+                "tagline": "Khẩu hiệu",
+                "short_name": "Tên ngắn",
+                "website_url": "Địa chỉ website",
+                "about_url": "Liên kết Giới thiệu",
+                "privacy_policy_url": "Liên kết Chính sách bảo mật",
+                "terms_url": "Liên kết Điều khoản",
+                "copyright": "Bản quyền (chân trang)",
+                "logo_url": "Logo",
+                "logo_dark_url": "Logo nền tối",
+                "logo_text": "Chữ cạnh logo",
+                "show_logo_text": "Hiện chữ cạnh logo",
+                "favicon_url": "Favicon",
+                "meta_title": "Tiêu đề trang chủ (SEO)",
+                "meta_description": "Mô tả (SEO)",
+                "meta_keywords": "Từ khóa",
+                "og_title": "Tiêu đề chia sẻ",
+                "og_description": "Mô tả chia sẻ",
+                "og_image_url": "Ảnh chia sẻ",
+                "indexable": "Cho công cụ tìm kiếm lập chỉ mục",
+                "contact_email": "Email liên hệ",
+                "support_email": "Email hỗ trợ",
+                "contact_phone": "Điện thoại",
+                "address": "Địa chỉ",
+                "business_hours": "Giờ làm việc",
+                "facebook_url": "Facebook",
+                "x_url": "X",
+                "youtube_url": "YouTube",
+                "linkedin_url": "LinkedIn",
+                "tiktok_url": "TikTok",
+                "company_name": "Tên công ty",
+                "company_legal_name": "Tên pháp lý",
+                "tax_code": "Mã số thuế",
+                "business_registration_number": "Số đăng ký kinh doanh",
+                "legal_representative": "Người đại diện",
+                "company_url": "Website công ty",
+                "maintenance_mode": "Bật chế độ bảo trì (chặn người không có quyền quản trị)",
+                "maintenance_message": "Thông báo bảo trì",
+                "date_format": "Định dạng ngày",
+                "time_format": "Định dạng giờ",
+                "items_per_page": "Số mục mỗi trang",
+                "head": "Mã trong <head>",
+                "top": "Mã đầu <body>",
+                "bottom": "Mã cuối <body>"
+            },
+            "group": {
+                "general": "Thông tin chung",
+                "branding": "Nhận diện",
+                "seo": "SEO",
+                "contact": "Liên hệ",
+                "company": "Doanh nghiệp",
+                "system-display": "Hiển thị & phân trang",
+                "embed-code": "Mã nhúng",
+                "system": "Bảo trì"
+            }
+        }
+    }
+}

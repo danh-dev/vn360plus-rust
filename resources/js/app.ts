@@ -3,6 +3,7 @@ import * as SaolaRuntime from '@saolabs/client';
 import { App, app, bootBundles, mergeBundles } from '@saolabs/client';
 import sharedBundle from '@sao/_app/bootstrap';
 import contextBundle from '@sao/web/app/bootstrap';
+import adminBundle from '@sao/admin/themes/classic/app/bundle';
 
 declare global {
     interface Window {
@@ -31,7 +32,7 @@ const registry: Record<string, any> = Object.fromEntries(
 );
 
 // Bundle nguồn của chính app (provider/service/helper/boot), gộp theo thứ tự: chung trước, context sau — như app.web.js của bản PHP.
-const own = mergeBundles([sharedBundle, contextBundle]);
+const own = mergeBundles([sharedBundle, contextBundle, adminBundle]);
 
 function readInitialEnvelope(): Record<string, any> | null {
     if (typeof document === 'undefined') return null;

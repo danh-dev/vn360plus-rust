@@ -1,6 +1,8 @@
 use laravel::auth::Authenticate;
 use laravel::http::middleware::{LimitBody, Throttle};
 use laravel::http::{Middleware, Next, Request, Response};
+pub mod panel;
+pub mod resource;
 pub mod web;
 
 use saola_admin::settings::http as settings_http;
@@ -365,38 +367,21 @@ impl SaolaModule for AdminModule {
     }
 }
 
-/// Trang quản trị `/admin/*` (view .sao, form HTML); quyền kiểm trong từng handler (`web::ensure`).
+/// Trang quản trị `/admin/*` theo hợp đồng của gói admin (theme `classic`): danh sách/biểu mẫu chung (`resource`), cài đặt, vai trò; quyền kiểm trong từng handler.
 fn register_admin_pages(ctx: &mut ContextRoutes<'_>) {
     ctx.module("admin", "/", |m| {
         m.group(Authenticate, |a| {
-            a.get("/", web::dashboard).name("dashboard");
-            a.get("/users", web::users_index).name("users.index");
-            a.get("/nguoi-dung-moi", web::users_new).name("users.new");
-            a.post("/users", web::users_create).name("users.create");
-            a.get("/users/{id}", web::users_edit).name("users.edit");
-            a.put("/users/{id}", web::users_update).name("users.update");
-            a.delete("/users/{id}", web::users_delete).name("users.delete");
-            a.get("/posts", web::posts_index).name("posts.index");
-            a.delete("/posts/{id}", web::posts_delete).name("posts.delete");
-            a.put("/posts/{id}/khoi-phuc", web::posts_restore).name("posts.restore");
-            a.put("/posts/{id}/noi-bat", web::posts_highlight).name("posts.highlight");
-            a.get("/comments", web::comments_index).name("comments.index");
-            a.delete("/comments/{id}", web::comments_delete).name("comments.delete");
-            a.put("/comments/{id}/khoi-phuc", web::comments_restore).name("comments.restore");
-            a.get("/reports", web::reports_index).name("reports.index");
-            a.put("/reports/{id}", web::reports_update).name("reports.update");
-            a.get("/community", web::community_index).name("community.index");
-            a.post("/community", web::community_create).name("community.create");
-            a.get("/community/{id}/sua", web::community_edit).name("community.edit");
-            a.put("/community/{id}", web::community_update).name("community.update");
-            a.delete("/community/{id}", web::community_delete).name("community.delete");
+            a.get("/", web::home).name("home");
             a.get("/settings/{group}", web::settings_show).name("settings.show");
-            a.put("/settings/{group}", web::settings_update).name("settings.update");
-            a.get("/roles", web::roles_index).name("roles.index");
-            a.post("/roles", web::roles_create).name("roles.create");
-            a.get("/roles/{id}", web::roles_show).name("roles.show");
-            a.put("/roles/{id}", web::roles_update).name("roles.update");
-            a.delete("/roles/{id}", web::roles_delete).name("roles.delete");
+            a.get("/settings/{group}/_api", settings_http::show::<User>).name("settings.api.show");
+            a.put("/settings/{group}/_api", settings_http::update::<User>).middleware(LimitBody::bytes(MAX_BODY_BYTES)).name("settings.api.update");
+            a.get("/{key}", resource::list_page).name("resource.index");
+            a.get("/{key}/create", resource::create_page).name("resource.create");
+            a.get("/{key}/{id}/edit", resource::edit_page).name("resource.edit");
+            a.post("/{key}/_api", resource::api_create).name("resource.api.create");
+            a.post("/{key}/_api/bulk", resource::api_bulk).name("resource.api.bulk");
+            a.put("/{key}/_api/{id}", resource::api_update).name("resource.api.update");
+            a.post("/{key}/_api/{id}/{operation}", resource::api_state).name("resource.api.state");
         });
     });
 }
