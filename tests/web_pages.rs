@@ -158,17 +158,15 @@ async fn member_portal_guestbook_and_album_web_routes_work_and_respect_route_pri
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.modules.blog-portal.albums")
+        .assert_json_path("view", "web.modules.blog-portal.album")
         .assert_json_count_at("data.albums", 1);
-
-    // TODO(view gốc): trang album (blog-portal/album) chưa chuyển sang @vars của view gốc nên chưa có SSR; xem docs/ORIGINAL_SAO_PORT.md
 
     app.get("/thao_vy/album/da-nang")
         .header("x-saola-client", "2")
         .await
         .assert_ok()
         .assert_json_path("view", "web.modules.blog-portal.album")
-        .assert_json_path("data.album.slug", "da-nang");
+        .assert_json_path("data.activeAlbum", "Đà Nẵng");
 
     Ok(())
 }
