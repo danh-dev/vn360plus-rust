@@ -22,6 +22,7 @@ class PersistentAudioDockManager {
     private visualizerRaf = 0;
     private currentBlogSlug = '';
     private currentSignature = '';
+    private hideTimer = 0;
     private minimized = false;
 
     private ensureDock(): HTMLElement {
@@ -91,8 +92,19 @@ class PersistentAudioDockManager {
         const dock = this.ensureDock();
 
         if (!canvas) {
-            this.hideDock();
+            // Giữa hai trang blog, view mới chưa dựng xong nên tạm không thấy khung blog; hạ trình phát ngay sẽ làm nhạc dừng rồi phát lại từ đầu.
+            // Chờ một nhịp: nếu khung blog quay lại (cùng blog, cùng bài nhạc) thì giữ nguyên, ngược lại mới hạ.
+            if (this.hideTimer === 0) {
+                this.hideTimer = window.setTimeout(() => {
+                    this.hideTimer = 0;
+                    if (!document.getElementById('blog-canvas')) this.hideDock();
+                }, 400);
+            }
             return;
+        }
+        if (this.hideTimer !== 0) {
+            window.clearTimeout(this.hideTimer);
+            this.hideTimer = 0;
         }
 
         const blogSlug = canvas.dataset.blogSlug || '';
