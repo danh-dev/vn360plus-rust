@@ -34,7 +34,3 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
-
-# Tạm dùng bản saola-admin cục bộ (có `saola_admin::panel` và giao diện kèm gói); bỏ khối này sau khi phát hành saola-admin mới.
-[patch.crates-io]
-saola-admin = { path = "../saola-admin" }
