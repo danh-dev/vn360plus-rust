@@ -1,5 +1,6 @@
-import '../css/app.css';
-import '../css/admin-project.css';
+import '@sao/assets/css/app.css';
+// `@sao/admin` trỏ vào gói saola-admin nên CSS riêng của project ở context admin phải import bằng đường dẫn tương đối.
+import '../saola/admin/assets/css/admin-project.css';
 import * as SaolaRuntime from '@saolabs/client';
 import { App, app, bootBundles, mergeBundles } from '@saolabs/client';
 import sharedBundle from '@sao/_app/bootstrap';

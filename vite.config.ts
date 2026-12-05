@@ -35,7 +35,7 @@ export default defineConfig({
     },
     plugins: lazyPlugins(() => [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.ts'],
+            input: ['resources/saola/assets/css/app.css', 'resources/js/app.ts'],
             refresh: ['resources/views/**'],
             detectTls: false,
         }),

@@ -50,7 +50,7 @@
         <meta name="saola-context" content="{{ saola_context | default('web') }}">
         {% if site_pwa.enabled is true %}<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="{{ site_pwa.theme_color }}">
         <script>"serviceWorker"in navigator&&addEventListener("load",()=>navigator.serviceWorker.register("/sw.js"))</script>{% endif %}
-        {{ vite("resources/css/app.css", "resources/js/app.ts") }}
+        {{ vite("resources/saola/assets/css/app.css", "resources/js/app.ts") }}
         {# Link CSS tĩnh của layout/trang (`<link rel=stylesheet>` đứng ngoài <template>): view con nối thêm bằng {{ super() }} (tương đương @addCssLink) #}
         {% block head_assets %}{% endblock %}
         {# Mã nhúng (Admin → Cài đặt → Mã nhúng), chỉ có ở context web: in nguyên văn #}
