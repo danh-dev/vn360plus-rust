@@ -1592,7 +1592,7 @@ class ViewView extends View {
                                                 ]),
                                                 this.text('\n'),
                                                 this.text('                                    '),
-                                                this.html(`scontent-1112413362`, "input", parentElement, { classes: [{ type: 'static', value: "y360-input" }], attrs: { "type": { type: 'static', value: "number" }, "step": { type: 'static', value: "0.05" }, "min": { type: 'static', value: "0.35" }, "max": { type: 'static', value: "1" }, "name": { type: 'static', value: "module_opacity" }, "value": { type: 'binding', value: designTokens['module_opacity'] ?? 0.96, factory: () => designTokens['module_opacity'] ?? 0.96, stateKeys: ["designTokens"] } } }),
+                                                this.html(`scontent-1112413362`, "input", parentElement, { classes: [{ type: 'static', value: "y360-input" }], attrs: { "type": { type: 'static', value: "number" }, "step": { type: 'static', value: "0.01" }, "min": { type: 'static', value: "0.35" }, "max": { type: 'static', value: "1" }, "name": { type: 'static', value: "module_opacity" }, "value": { type: 'binding', value: designTokens['module_opacity'] ?? 0.96, factory: () => designTokens['module_opacity'] ?? 0.96, stateKeys: ["designTokens"] } } }),
                                                 this.text('\n'),
                                                 this.text('                                ')
                                                 ]),
