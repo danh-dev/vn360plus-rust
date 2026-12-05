@@ -82,7 +82,8 @@ impl SaolaModule for BlogModule {
                     .name("theme.css");
                 blog.get("/{username}/rss", rss::feed).name("rss");
                 blog.get("/{username}/blog", handlers::index).name("index");
-                blog.get("/{username}/blog/{post}", handlers::show).name("show");
+                // tham số route được client trộn đè lên dữ liệu view lúc hydrate: đặt tên `post` sẽ thay bài viết bằng chuỗi slug
+                blog.get("/{username}/blog/{slug}", handlers::show).name("show");
                 blog.get("/{username}/guestbook", handlers::guestbook)
                     .name("guestbook");
                 // Thao tác ghi từ form của view gốc (cần đăng nhập)
