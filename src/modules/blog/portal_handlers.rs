@@ -142,7 +142,7 @@ pub async fn theme_css(
     }
     let (blog, theme, _modules) = portal_service::ensure_portal_for_blog(&resolved_blog).await?;
     let css = portal_service::build_theme_css(&blog, Some(&theme));
-    let etag = format!("\"{}\"", theme.css_hash.as_deref().unwrap_or("default"));
+    let etag = format!("\"{}\"", portal_service::theme_css_hash(&blog, Some(&theme)));
     let cache_control = if query.v.as_deref().is_some_and(|v| !v.is_empty()) {
         "public, max-age=31536000, immutable"
     } else {

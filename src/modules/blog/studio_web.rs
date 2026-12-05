@@ -218,17 +218,27 @@ pub struct StudioThemeInput {
 pub async fn update_theme(Authenticated(user): Authenticated<User>, session: Session, request: Request) -> laravel::Result<Response> {
     let input = request.validate::<StudioThemeInput>().await?;
     let mut tokens = Map::new();
-    if checked(&input.apply_preset_tokens)
-        && let Some(preset) = input.base_preset_id.as_deref() {
-            tokens.extend(portal_service::default_tokens_for_theme(portal_service::normalize_preset_id(Some(preset))));
-        }
+    // Đổi mẫu (hoặc tick "ghi đè bảng màu") thì lấy bộ màu của mẫu mới. Form luôn gửi lại cả năm ô màu đang lưu nên ô nào
+    // còn y nguyên giá trị đã lưu là màu cũ, bỏ qua; ô nào người dùng vừa sửa thì vẫn thắng.
+    let (_, current, _) = portal_service::ensure_portal_for_user(&user).await?;
+    let reset = checked(&input.apply_preset_tokens)
+        || input.base_preset_id.as_deref().is_some_and(|p| portal_service::normalize_preset_id(Some(p)) != portal_service::normalize_preset_id(Some(current.base_preset_id.as_str())));
+    if reset && let Some(preset) = input.base_preset_id.as_deref() {
+        tokens.extend(portal_service::default_tokens_for_theme(portal_service::normalize_preset_id(Some(preset))));
+    }
+    let mut saved = portal_service::default_tokens_for_theme(&current.base_preset_id);
+    if let Some(Value::Object(prev)) = current.design_tokens.as_ref() {
+        saved.extend(prev.clone());
+    }
     let colors = [
         ("blog_bg_color", &input.blog_bg_color), ("module_title_color", &input.module_title_color),
         ("module_title_text_color", &input.module_title_text_color), ("blog_text_color", &input.blog_text_color), ("blog_link_color", &input.blog_link_color),
     ];
     for (key, value) in colors {
-        if let Some(v) = value.as_deref().filter(|v| !v.trim().is_empty()) {
-            tokens.insert(key.into(), json!(v.trim()));
+        if let Some(v) = value.as_deref().map(str::trim).filter(|v| !v.is_empty())
+            && !(reset && saved.get(key).and_then(Value::as_str) == Some(v))
+        {
+            tokens.insert(key.into(), json!(v));
         }
     }
     if let Some(c) = input.blog_cursor.as_deref().filter(|c| CURSORS.iter().any(|(k, _)| k == c)) {

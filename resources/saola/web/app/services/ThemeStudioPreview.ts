@@ -65,28 +65,48 @@ export function initThemeStudio(): void {
     }
 }
 
+const THEME_LINK_ID = 'y360-blog-theme-link';
+/** Địa chỉ CSS đang được nạp dở; chặn nạp trùng khi sync chạy nhiều lần liên tiếp (afterEach + view:settled). */
+let pendingHref = '';
+
+/**
+ * Giữ đúng một `<link>` CSS giao diện cho trang blog đang hiển thị. SPA không tải lại trang nên phải tự quản lý:
+ * trang không có blog → gỡ; địa chỉ đổi (đổi theme, đổi blog, vào/ra xem thử) → nạp bản mới, xong mới gỡ bản cũ để không chớp.
+ */
 export function syncBlogThemeStylesheet(): void {
-    const canvas = document.getElementById('blog-canvas');
-    const desiredHref = canvas?.dataset.themeCssUrl || '';
-    const existing = document.getElementById('y360-blog-theme-link') as HTMLLinkElement | null;
+    const desiredHref = document.getElementById('blog-canvas')?.dataset.themeCssUrl || '';
+    const current = document.getElementById(THEME_LINK_ID) as HTMLLinkElement | null;
 
     if (!desiredHref) {
-        if (existing) {
-            existing.remove();
-        }
+        pendingHref = '';
+        document.querySelectorAll(`link[data-theme-next], #${THEME_LINK_ID}`).forEach((el) => el.remove());
         return;
     }
+    if (current?.getAttribute('href') === desiredHref || pendingHref === desiredHref) return;
 
-    if (existing) {
-        if (existing.getAttribute('href') !== desiredHref) {
-            existing.setAttribute('href', desiredHref);
+    // bản nạp dở của địa chỉ cũ không còn cần
+    document.querySelectorAll('link[data-theme-next]').forEach((el) => el.remove());
+    pendingHref = desiredHref;
+
+    const next = document.createElement('link');
+    next.rel = 'stylesheet';
+    next.href = desiredHref;
+    next.dataset.themeNext = '1';
+    const commit = (ok: boolean) => {
+        if (pendingHref !== desiredHref) {
+            next.remove();
+            return;
         }
-        return;
-    }
-
-    const link = document.createElement('link');
-    link.id = 'y360-blog-theme-link';
-    link.rel = 'stylesheet';
-    link.href = desiredHref;
-    document.head.appendChild(link);
+        pendingHref = '';
+        if (!ok) {
+            next.remove();
+            return;
+        }
+        document.getElementById(THEME_LINK_ID)?.remove();
+        next.id = THEME_LINK_ID;
+        delete next.dataset.themeNext;
+    };
+    next.addEventListener('load', () => commit(true), { once: true });
+    next.addEventListener('error', () => commit(false), { once: true });
+    document.head.appendChild(next);
 }

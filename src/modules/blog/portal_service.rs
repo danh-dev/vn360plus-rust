@@ -294,13 +294,15 @@ pub fn build_theme_css(blog: &Blog, theme: Option<&BlogTheme>) -> String {
     css
 }
 
+pub fn theme_css_hash(blog: &Blog, theme: Option<&BlogTheme>) -> String {
+    use sha2::{Digest, Sha256};
+    hex::encode(Sha256::digest(build_theme_css(blog, theme).as_bytes()))
+}
+
 pub fn theme_css_url(blog: &Blog, theme: Option<&BlogTheme>) -> String {
-    let hash = theme
-        .and_then(|t| t.css_hash.as_deref())
-        .filter(|s| !s.is_empty())
-        .unwrap_or("default");
-    let short_hash: String = hash.chars().take(12).collect();
-    format!("/{}/theme.css?v={}", blog.slug, short_hash)
+    // băm cả CSS sinh ra (màu, mẫu, ảnh nền…), không chỉ CSS riêng: URL bất biến được cache một năm
+    let hash = theme_css_hash(blog, theme);
+    format!("/{}/theme.css?v={}", blog.slug, &hash[..12])
 }
 
 fn theme_to_dto(blog: &Blog, theme: &BlogTheme) -> BlogThemeDto {
@@ -468,8 +470,14 @@ pub async fn update_theme(
     );
 
     let mut next_tokens = default_tokens_for_theme(preset);
+    // đổi mẫu thì bộ màu của mẫu cũ không được đè lên mẫu mới (nếu không đổi theme trông như không có tác dụng)
+    let preset_changed = preset != normalize_preset_id(Some(existing_theme.base_preset_id.as_str()));
+    let old_palette = default_tokens_for_theme(&existing_theme.base_preset_id);
     if let Some(Value::Object(prev)) = existing_theme.design_tokens.as_ref() {
         for (k, v) in prev {
+            if preset_changed && (old_palette.contains_key(k) || next_tokens.contains_key(k)) {
+                continue;
+            }
             next_tokens.insert(k.clone(), v.clone());
         }
     }

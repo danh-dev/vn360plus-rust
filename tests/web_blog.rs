@@ -618,3 +618,26 @@ async fn blog_studio_nhan_dang_giao_dien_module_nhac_thu_muc_xuat(app: Applicati
     assert!(anon_export.status().as_u16() == 401 || anon_export.header("location").is_some());
     Ok(())
 }
+
+/// Đổi theme phải đổi bộ màu (màu cũ đã lưu không đè lại) và đổi URL `theme.css` (URL bất biến cache một năm).
+#[laravel::test]
+async fn doi_theme_doi_ca_mau_va_url_theme_css(app: Application) -> laravel::Result<()> {
+    let chu = register(&app, "th_chu").await;
+    let css_url = |t: &str| t.split("data-theme-css-url=\"").nth(1).and_then(|r| r.split('"').next()).unwrap_or_default().to_owned();
+
+    app.put("/cai-dat-blog/theme").with_cookies_from(&chu).form([("base_preset_id", "dem"), ("blog_bg_color", "#0f172a")]).await.assert_redirect();
+    let url_dem = css_url(&html(&app, "/th_chu").await.text());
+    assert!(app.get("/th_chu/theme.css").await.text().contains("#0f172a"));
+
+    // ô màu vẫn gửi màu cũ của mẫu Đêm: mẫu Hồng phải thắng
+    app.put("/cai-dat-blog/theme").with_cookies_from(&chu).form([("base_preset_id", "hong"), ("blog_bg_color", "#0f172a")]).await.assert_redirect();
+    let css = app.get("/th_chu/theme.css").await.text();
+    assert!(css.contains("#fdf2f6") && !css.contains("#0f172a"), "{css}");
+    let url_hong = css_url(&html(&app, "/th_chu").await.text());
+    assert!(!url_dem.is_empty() && url_dem != url_hong, "{url_dem} == {url_hong}");
+
+    // cùng mẫu thì chỉnh màu riêng vẫn có hiệu lực
+    app.put("/cai-dat-blog/theme").with_cookies_from(&chu).form([("base_preset_id", "hong"), ("blog_bg_color", "#123456")]).await.assert_redirect();
+    assert!(app.get("/th_chu/theme.css").await.text().contains("#123456"));
+    Ok(())
+}
