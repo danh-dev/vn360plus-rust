@@ -215,7 +215,9 @@ function resumed() { initEditor(); }
                         </select>
                     </div>
 
-                    <button type="submit" class="y360-btn">{{ isEdit ? trans('y360.blog.update') : trans('y360.blog.publish') }}</button>
+                    <div class="y360-write-actions">
+                        <button type="submit" class="y360-btn">{{ isEdit ? trans('y360.blog.update') : trans('y360.blog.publish') }}</button>
+                    </div>
                 </form>
             </div>
         </section>

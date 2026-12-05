@@ -121,7 +121,9 @@
                         </select>
                     </div>
 
-                    <button class="{{ __VIEW_ID__ }}-scontent-121e13_ y360-btn" type="submit"><!--s:o:{{ __VIEW_ID__ }}-scontent-121e13_o1-s-->{{ '' if ((trans('y360.blog.update') if truthy(isEdit) else trans('y360.blog.publish'))) is none else ((trans('y360.blog.update') if truthy(isEdit) else trans('y360.blog.publish'))) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-121e13_o1-e--></button>
+                    <div class="{{ __VIEW_ID__ }}-scontent-121e13_ y360-write-actions">
+                        <button class="{{ __VIEW_ID__ }}-scontent-121e13_1 y360-btn" type="submit"><!--s:o:{{ __VIEW_ID__ }}-scontent-121e13_1o1-s-->{{ '' if ((trans('y360.blog.update') if truthy(isEdit) else trans('y360.blog.publish'))) is none else ((trans('y360.blog.update') if truthy(isEdit) else trans('y360.blog.publish'))) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-121e13_1o1-e--></button>
+                    </div>
                 </form>
             </div>
         </section>

@@ -1342,7 +1342,10 @@ a:hover { text-decoration: underline; }
 .y360-shell:not(:has(#blog-canvas)) .y360-classic-write form > .y360-field { display: grid; grid-template-columns: 140px minmax(0, 1fr); column-gap: 12px; padding-right: 10px; margin: 0; border-bottom: 1px dashed #bbb; }
 .y360-shell:not(:has(#blog-canvas)) .y360-classic-write form > .y360-field > label { margin: 0; padding: 12px 12px 12px 6px; text-align: right; background: linear-gradient(90deg, #fff, #ececec); }
 .y360-shell:not(:has(#blog-canvas)) .y360-classic-write form > .y360-field > :not(label:first-child) { margin: 8px 0; min-width: 0; }
-.y360-shell:not(:has(#blog-canvas)) .y360-classic-write form > .y360-btn { margin-top: 12px; }
+/* overflow: clip vẫn cắt góc như hidden nhưng không tạo khung cuộn, nên thanh nút sticky bám theo màn hình được */
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-write.y360-box { overflow: clip; }
+/* Nút đăng: thẳng cột ô nhập, dính đáy khi form dài để không phải cuộn hết trình soạn mới bấm được */
+.y360-shell:not(:has(#blog-canvas)) .y360-classic-write .y360-write-actions { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 152px; background: rgba(255, 255, 255, .96); border-top: 1px solid #ccc; box-shadow: 0 -4px 10px rgba(0, 0, 0, .06); }
 .y360-moods { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
 .y360-field .y360-moods label { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-weight: 400; }
 .y360-settings { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px; align-items: start; }
@@ -1361,6 +1364,8 @@ a:hover { text-decoration: underline; }
   .y360-shell:not(:has(#blog-canvas)) .y360-classic-write form > .y360-field { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
   .y360-shell:not(:has(#blog-canvas)) .y360-classic-write form > .y360-field > label { text-align: left; padding: 6px 8px; }
   .y360-shell:not(:has(#blog-canvas)) .y360-classic-write form > .y360-field > :not(label:first-child) { margin: 8px 8px; }
+  .y360-shell:not(:has(#blog-canvas)) .y360-classic-write .y360-write-actions { padding: 10px 8px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .y360-shell:not(:has(#blog-canvas)) .y360-classic-write .y360-write-actions .y360-btn { flex: 1; justify-content: center; }
 }
 
 /* ===== Hộp thoại Bố trí kiểu 360 Plus: thanh đen chấm vàng, thân xanh nhạt, chân xám đậm ===== */

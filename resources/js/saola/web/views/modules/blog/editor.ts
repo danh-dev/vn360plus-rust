@@ -293,7 +293,8 @@ class ViewView extends View {
             const __sc36 = { classes: [{ type: 'static', value: "y360-moods" }] };
             const __sc37 = { attrs: { "for": { type: 'static', value: "post-visibility" } } };
             const __sc38 = { classes: [{ type: 'static', value: "y360-select" }], attrs: { "id": { type: 'static', value: "post-visibility" }, "name": { type: 'static', value: "visibility" } } };
-            const __sc39 = { classes: [{ type: 'static', value: "y360-btn" }], attrs: { "type": { type: 'static', value: "submit" } } };
+            const __sc39 = { classes: [{ type: 'static', value: "y360-write-actions" }] };
+            const __sc40 = { classes: [{ type: 'static', value: "y360-btn" }], attrs: { "type": { type: 'static', value: "submit" } } };
             this.section('meta:title', { type: 'reactive', contentType: 'text', stateKeys: ["isEdit"] }, () => App.Helper.trans(isEdit ? 'y360.blog.edit_title' : 'y360.blog.write_title') + ' — ' + __site['general']['website_name']);
             this.block('block-content', 'content', (parentElement: any) => [
             this.text('        '),
@@ -943,10 +944,18 @@ class ViewView extends View {
                         this.text('\n'),
                         this.text('\n'),
                         this.text('                    '),
-                        this.html(`scontent-121e13_`, "button", parentElement,
+                        this.html(`scontent-121e13_`, "div", parentElement,
                             __sc39,
                             (parentElement: any) => [
-                            this.output(`scontent-121e13_o1`, parentElement, true, ["isEdit"], (parentElement: any) => isEdit ? App.Helper.trans('y360.blog.update') : App.Helper.trans('y360.blog.publish'))
+                            this.text('\n'),
+                            this.text('                        '),
+                            this.html(`scontent-121e13_1`, "button", parentElement,
+                                __sc40,
+                                (parentElement: any) => [
+                                this.output(`scontent-121e13_1o1`, parentElement, true, ["isEdit"], (parentElement: any) => isEdit ? App.Helper.trans('y360.blog.update') : App.Helper.trans('y360.blog.publish'))
+                                ]),
+                            this.text('\n'),
+                            this.text('                    ')
                             ]),
                         this.text('\n'),
                         this.text('                ')
