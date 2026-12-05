@@ -11,8 +11,11 @@
 # `--check`: không ghi, chỉ báo lỗi nếu đầu ra đã commit khác đầu ra hiện tại của compiler.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-SAOC="${RUST_SAOC:-../saola-compiler/target/debug/rust-saoc}"
-[ -x "$SAOC" ] || { echo "Không thấy rust-saoc ($SAOC). Build: (cd ../saola-compiler && cargo build --bin rust-saoc) hoặc đặt RUST_SAOC." >&2; exit 1; }
+# rust-saoc: $RUST_SAOC > bản build cục bộ ../saola-compiler (khi phát triển compiler) > `rust-saoc` trong PATH (cargo install saola-compiler --bin rust-saoc).
+SAOC="${RUST_SAOC:-}"
+[ -n "$SAOC" ] || { [ -x ../saola-compiler/target/debug/rust-saoc ] && SAOC=../saola-compiler/target/debug/rust-saoc; } || true
+[ -n "$SAOC" ] || SAOC="$(command -v rust-saoc || true)"
+[ -x "$SAOC" ] || { echo "Không thấy rust-saoc. Cài: cargo install saola-compiler --bin rust-saoc (hoặc đặt RUST_SAOC)." >&2; exit 1; }
 CHECK=0; [ "${1:-}" = "--check" ] && CHECK=1
 JS=resources/js/saola; SSR=resources/views
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
