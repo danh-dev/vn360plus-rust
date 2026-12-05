@@ -32,7 +32,7 @@ export interface ViewProps {
     onChange?: any;
     onMedia?: any;
     mediaAvailable?: boolean;
-    inputKinds?: string[];
+    inputKinds?: any;
     /** viewId server gán khi hydrate */
     __SSR_VIEW_ID__?: string;
     [key: string]: any;
@@ -77,7 +77,7 @@ class ViewView extends View {
 
 
         const __UPDATE_DATA_TRAIT__: any = {};
-        let {field = {}, error = '', locked = false, onChange = null, onMedia = null, mediaAvailable = false, inputKinds = ["boolean", "switch", "matrix", "radio", "checkboxes", "select", "relation", "multiselect", "image", "media", "tags", "textarea", "markdown", "richtext", "json"]}: { field?: any; error?: string; locked?: boolean; onChange?: any; onMedia?: any; mediaAvailable?: boolean; inputKinds?: string[] } = __data__;
+        let {field = {}, error = '', locked = false, onChange = null, onMedia = null, mediaAvailable = false, inputKinds = {"boolean": "boolean", "switch": "boolean", "matrix": "matrix", "radio": "radio", "checkboxes": "radio", "select": "select", "relation": "select", "multiselect": "multiselect", "image": "media", "media": "media", "tags": "tags", "textarea": "textarea", "markdown": "textarea", "richtext": "textarea", "json": "textarea"}}: { field?: any; error?: string; locked?: boolean; onChange?: any; onMedia?: any; mediaAvailable?: boolean; inputKinds?: any } = __data__;
         __STATE__.__.register('field', field);
         __STATE__.__.register('error', error);
         __STATE__.__.register('locked', locked);
@@ -185,7 +185,7 @@ class ViewView extends View {
                     else {
                         reactiveContents.push(
                         this.text('            '),
-                        this.include(`e1r1k2c1`, inputKinds.includes(field['template']) ? __base__+'components.inputs.'+field['template'] : __base__+'components.inputs.text', parentElement, ["error", "field", "locked", "mediaAvailable", "onChange", "onMedia"], (parentElement: any) => ({"field": field, "error": error, "locked": locked, "onChange": onChange, "onMedia": onMedia, "mediaAvailable": mediaAvailable})),
+                        this.include(`e1r1k2c1`, __base__+'components.inputs.'+(inputKinds[field['template']] ?? 'text'), parentElement, ["error", "field", "locked", "mediaAvailable", "onChange", "onMedia"], (parentElement: any) => ({"field": field, "error": error, "locked": locked, "onChange": onChange, "onMedia": onMedia, "mediaAvailable": mediaAvailable})),
                         this.text('        ')
                         );
                     }

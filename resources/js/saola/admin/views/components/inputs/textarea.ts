@@ -149,7 +149,6 @@ class ViewView extends View {
                 const reactiveContents = [];
                 if (field['type'] === 'markdown' || field['type'] === 'richtext') {
                     reactiveContents.push(
-                    this.text('            '),
                     this.html(`r1k11`, "div", parentElement,
                         { classes: [{ type: 'static', value: "sa-admin-editor-toolbar" }], attrs: { "role": { type: 'static', value: "toolbar" }, "aria-label": { type: 'binding', value: App.Helper.text('admin.input.formatting'), factory: () => App.Helper.text('admin.input.formatting'), stateKeys: [] } } },
                         (parentElement: any) => [
@@ -157,14 +156,12 @@ class ViewView extends View {
                         this.text('                '),
                         this.reactive(`r1k11l1`, "foreach", parentReactive, parentElement, ["field"], (parentReactive: any, parentElement: any) => {
                             return this.__foreach(field['commands'] ?? [], (command: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                this.text('                    '),
                                 this.html(`r1k11l11-${__loopIdentity}`, "button", parentElement,
-                                    { attrs: { "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => locked || field['readOnly'], stateKeys: ["field", "locked"] } }, events: { click: [{"handler":"format","params":[command['key']]}] } },
+                                    { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-light" }, { type: 'static', value: "btn-sm" }], attrs: { "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => locked || field['readOnly'], stateKeys: ["field", "locked"] } }, events: { click: [{"handler":"format","params":[command['key']]}] } },
                                     (parentElement: any) => [
                                     this.output(`r1k11l11o1-${__loopIdentity}`, parentElement, true, [], (parentElement: any) => App.Helper.text(command['labelKey']))
                                     ]),
-                                this.text('\n'),
-                                this.text('                ')
+                                this.text('\n')
                             ], undefined, true, "rc-if-1-case_1-div-1-foreach-1", 0)
                         }),
                         this.text('            ')
@@ -175,24 +172,22 @@ class ViewView extends View {
                 }
                 else if (field['type'] === 'json') {
                     reactiveContents.push(
-                    this.text('            '),
                     this.html(`r1k21`, "div", parentElement,
                         __sc1,
                         (parentElement: any) => [
                         this.html(`r1k211`, "button", parentElement,
-                            { attrs: { "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => locked || field['readOnly'], stateKeys: ["field", "locked"] } }, events: { click: [{"handler":"formatJson","params":[]}] } },
+                            { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-light" }, { type: 'static', value: "btn-sm" }], attrs: { "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => locked || field['readOnly'], stateKeys: ["field", "locked"] } }, events: { click: [{"handler":"formatJson","params":[]}] } },
                             (parentElement: any) => [
                             this.text(String(App.Helper.text('admin.input.format_json') ?? ''))
                             ])
                         ]),
-                    this.text('\n'),
-                    this.text('        ')
+                    this.text('\n')
                     );
                 }
                 return reactiveContents;
             }),
             this.text('        '),
-            this.html(`e1`, "textarea", parentElement, { classes: [{ type: 'dynamic', factory: () => `${field['type'] === 'textarea' ? '' : 'sa-admin-code-input'}`, stateKeys: ["field"] }], attrs: { "id": { type: 'binding', value: `resource-field-${field['key']}`, factory: () => `resource-field-${field['key']}`, stateKeys: ["field"] }, "name": { type: 'binding', value: field['key'], factory: () => field['key'], stateKeys: ["field"] }, "rows": { type: 'binding', value: field['rows'] ?? 6, factory: () => field['rows'] ?? 6, stateKeys: ["field"] }, "maxlength": { type: 'binding', value: field['maxLength'], factory: () => field['maxLength'], stateKeys: ["field"] }, "placeholder": { type: 'binding', value: (field['placeholderKey'] ?? '') ? App.Helper.text(field['placeholderKey']) : '', factory: () => (field['placeholderKey'] ?? '') ? App.Helper.text(field['placeholderKey']) : '', stateKeys: ["field"] }, "aria-invalid": { type: 'binding', value: error ? 'true' : 'false', factory: () => error ? 'true' : 'false', stateKeys: ["error"] }, "aria-describedby": { type: 'binding', value: `resource-help-${field['key']} resource-error-${field['key']}`, factory: () => `resource-help-${field['key']} resource-error-${field['key']}`, stateKeys: ["field"] } }, props: { "disabled": { type: 'binding', factory: () => locked || field['readOnly'], stateKeys: ["field", "locked"] }, "required": { type: 'binding', factory: () => field['required'], stateKeys: ["field"] } }, events: { input: [{"handler":"input","params":["@EVENT"]}] }, content: { factory: () => String(field['value'] ?? ''), stateKeys: ["field"] } }),
+            this.html(`e1`, "textarea", parentElement, { classes: [{ type: 'static', value: "form-control" }, { type: 'dynamic', factory: () => `${field['type'] === 'textarea' ? '' : 'sa-admin-code-input'}`, stateKeys: ["field"] }], attrs: { "id": { type: 'binding', value: `resource-field-${field['key']}`, factory: () => `resource-field-${field['key']}`, stateKeys: ["field"] }, "name": { type: 'binding', value: field['key'], factory: () => field['key'], stateKeys: ["field"] }, "rows": { type: 'binding', value: field['rows'] ?? 6, factory: () => field['rows'] ?? 6, stateKeys: ["field"] }, "maxlength": { type: 'binding', value: field['maxLength'], factory: () => field['maxLength'], stateKeys: ["field"] }, "placeholder": { type: 'binding', value: (field['placeholderKey'] ?? '') ? App.Helper.text(field['placeholderKey']) : '', factory: () => (field['placeholderKey'] ?? '') ? App.Helper.text(field['placeholderKey']) : '', stateKeys: ["field"] }, "aria-invalid": { type: 'binding', value: error ? 'true' : 'false', factory: () => error ? 'true' : 'false', stateKeys: ["error"] }, "aria-describedby": { type: 'binding', value: `resource-help-${field['key']} resource-error-${field['key']}`, factory: () => `resource-help-${field['key']} resource-error-${field['key']}`, stateKeys: ["field"] } }, props: { "disabled": { type: 'binding', factory: () => locked || field['readOnly'], stateKeys: ["field", "locked"] }, "required": { type: 'binding', factory: () => field['required'], stateKeys: ["field"] } }, events: { input: [{"handler":"input","params":["@EVENT"]}] }, content: { factory: () => String(field['value'] ?? ''), stateKeys: ["field"] } }),
             this.text('\n'),
             this.text('        '),
             this.reactive(`r2`, "if", parentReactive, parentElement, ["field"], (parentReactive: any, parentElement: any) => {

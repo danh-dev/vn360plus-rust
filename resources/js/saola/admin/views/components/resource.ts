@@ -128,47 +128,48 @@ class ViewView extends View {
             render: function () {
             let parentElement = this.parentElement;
             let parentReactive = null;
-            const __sc1 = { classes: [{ type: 'static', value: "sa-admin-fields" }] };
-            const __sc2 = { classes: [{ type: 'static', value: "sa-admin-field" }] };
-            const __sc3 = { attrs: { "for": { type: 'static', value: "resource-search" } } };
-            const __sc4 = { attrs: { "for": { type: 'static', value: "resource-sort" } } };
-            const __sc5 = { attrs: { "id": { type: 'static', value: "resource-sort" }, "name": { type: 'static', value: "sort" } } };
-            const __sc6 = { classes: [{ type: 'static', value: "sa-admin-visually-hidden" }], attrs: { "for": { type: 'static', value: "resource-direction" } } };
-            const __sc7 = { attrs: { "id": { type: 'static', value: "resource-direction" }, "name": { type: 'static', value: "direction" } } };
-            const __sc8 = { attrs: { "for": { type: 'static', value: "resource-size" } } };
-            const __sc9 = { attrs: { "id": { type: 'static', value: "resource-size" }, "name": { type: 'static', value: "per_page" } } };
-            const __sc10 = { attrs: { "type": { type: 'static', value: "submit" } } };
-            const __sc11 = { classes: [{ type: 'static', value: "sa-admin-table-scroll" }] };
-            const __sc12 = { classes: [{ type: 'static', value: "sa-admin-table" }] };
-            const __sc13 = { attrs: { "scope": { type: 'static', value: "col" } } };
-            const __sc14 = { classes: [{ type: 'static', value: "sa-admin-badge" }] };
-            const __sc15 = { classes: [{ type: 'static', value: "sa-admin-empty" }] };
+            const __sc1 = { classes: [{ type: 'static', value: "card-header" }, { type: 'static', value: "fs-15" }] };
+            const __sc2 = { classes: [{ type: 'static', value: "sa-admin-fields" }] };
+            const __sc3 = { classes: [{ type: 'static', value: "sa-admin-field" }] };
+            const __sc4 = { attrs: { "for": { type: 'static', value: "resource-search" } } };
+            const __sc5 = { attrs: { "for": { type: 'static', value: "resource-sort" } } };
+            const __sc6 = { classes: [{ type: 'static', value: "form-select" }], attrs: { "id": { type: 'static', value: "resource-sort" }, "name": { type: 'static', value: "sort" } } };
+            const __sc7 = { classes: [{ type: 'static', value: "visually-hidden" }, { type: 'static', value: "sa-admin-visually-hidden" }], attrs: { "for": { type: 'static', value: "resource-direction" } } };
+            const __sc8 = { classes: [{ type: 'static', value: "form-select" }], attrs: { "id": { type: 'static', value: "resource-direction" }, "name": { type: 'static', value: "direction" } } };
+            const __sc9 = { attrs: { "for": { type: 'static', value: "resource-size" } } };
+            const __sc10 = { classes: [{ type: 'static', value: "form-select" }], attrs: { "id": { type: 'static', value: "resource-size" }, "name": { type: 'static', value: "per_page" } } };
+            const __sc11 = { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-light" }], attrs: { "type": { type: 'static', value: "submit" } } };
+            const __sc12 = { classes: [{ type: 'static', value: "table-responsive" }, { type: 'static', value: "sa-admin-table-scroll" }] };
+            const __sc13 = { classes: [{ type: 'static', value: "table" }, { type: 'static', value: "table-hover" }, { type: 'static', value: "align-middle" }, { type: 'static', value: "mb-0" }, { type: 'static', value: "sa-admin-table" }] };
+            const __sc14 = { attrs: { "scope": { type: 'static', value: "col" } } };
+            const __sc15 = { classes: [{ type: 'static', value: "badge" }, { type: 'static', value: "bg-primary-subtle" }, { type: 'static', value: "text-primary" }, { type: 'static', value: "sa-admin-badge" }] };
+            const __sc16 = { classes: [{ type: 'static', value: "text-muted" }, { type: 'static', value: "text-center" }, { type: 'static', value: "p-4" }, { type: 'static', value: "sa-admin-empty" }] };
             return this.wrapper((parentElement: any) => [
             this.reactive(`r1`, "if", parentReactive, parentElement, ["page"], (parentReactive: any, parentElement: any) => {
                 const reactiveContents = [];
                 if (page['fields'].length > 0) {
                     reactiveContents.push(
-                    this.text('    '),
                     this.html(`r1k11`, "section", parentElement,
-                        { classes: [{ type: 'static', value: "sa-admin-card" }], attrs: { "aria-label": { type: 'binding', value: App.Helper.text('admin.resource.details'), factory: () => App.Helper.text('admin.resource.details'), stateKeys: [] } } },
+                        { classes: [{ type: 'static', value: "card" }, { type: 'static', value: "sa-admin-card" }], attrs: { "aria-label": { type: 'binding', value: App.Helper.text('admin.resource.details'), factory: () => App.Helper.text('admin.resource.details'), stateKeys: [] } } },
                         (parentElement: any) => [
                         this.text('\n'),
                         this.text('        '),
-                        this.html(`r1k111`, "h2", parentElement, {}, (parentElement: any) => [
+                        this.html(`r1k111`, "h2", parentElement,
+                            __sc1,
+                            (parentElement: any) => [
                             this.text(String(App.Helper.text('admin.resource.details') ?? ''))
-                        ]),
+                            ]),
                         this.text('\n'),
                         this.text('        '),
                         this.html(`r1k112`, "dl", parentElement,
-                            __sc1,
+                            __sc2,
                             (parentElement: any) => [
                             this.text('\n'),
                             this.text('            '),
                             this.reactive(`r1k112l1`, "foreach", parentReactive, parentElement, ["page"], (parentReactive: any, parentElement: any) => {
                                 return this.__foreach(page['fields'], (field: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                    this.text('                '),
                                     this.html(`r1k112l11-${field['key']}`, "div", parentElement,
-                                        __sc2,
+                                        __sc3,
                                         (parentElement: any) => [
                                         this.text('\n'),
                                         this.text('                    '),
@@ -183,8 +184,7 @@ class ViewView extends View {
                                         this.text('\n'),
                                         this.text('                ')
                                         ]),
-                                    this.text('\n'),
-                                    this.text('            ')
+                                    this.text('\n')
                                 ], (field: any) => field['key'], true, "rc-if-1-case_1-section-1-dl-2-foreach-1", 1, [])
                             }),
                             this.text('        ')
@@ -192,8 +192,7 @@ class ViewView extends View {
                         this.text('\n'),
                         this.text('    ')
                         ]),
-                    this.text('\n'),
-                    this.text('    ')
+                    this.text('\n')
                     );
                 }
                 return reactiveContents;
@@ -203,9 +202,8 @@ class ViewView extends View {
                 const reactiveContents = [];
                 if (page['columns'].length > 0) {
                     reactiveContents.push(
-                    this.text('        '),
                     this.html(`r2k11`, "section", parentElement,
-                        { classes: [{ type: 'static', value: "sa-admin-card" }], attrs: { "aria-label": { type: 'binding', value: App.Helper.text('admin.resource.records'), factory: () => App.Helper.text('admin.resource.records'), stateKeys: [] } } },
+                        { classes: [{ type: 'static', value: "card" }, { type: 'static', value: "sa-admin-card" }], attrs: { "aria-label": { type: 'binding', value: App.Helper.text('admin.resource.records'), factory: () => App.Helper.text('admin.resource.records'), stateKeys: [] } } },
                         (parentElement: any) => [
                         this.text('\n'),
                         this.text('            '),
@@ -213,12 +211,12 @@ class ViewView extends View {
                             const reactiveContents = [];
                             if (page['fields'].length > 0) {
                                 reactiveContents.push(
-                                this.text('                '),
-                                this.html(`r2k11r1k11`, "h2", parentElement, {}, (parentElement: any) => [
+                                this.html(`r2k11r1k11`, "h2", parentElement,
+                                    __sc1,
+                                    (parentElement: any) => [
                                     this.text(String(App.Helper.text('admin.resource.records') ?? ''))
-                                ]),
-                                this.text('\n'),
-                                this.text('            ')
+                                    ]),
+                                this.text('\n')
                                 );
                             }
                             return reactiveContents;
@@ -228,7 +226,6 @@ class ViewView extends View {
                             const reactiveContents = [];
                             if (page['listing'] ?? null) {
                                 reactiveContents.push(
-                                this.text('                '),
                                 this.html(`r2k11r2k11`, "form", parentElement,
                                     { classes: [{ type: 'static', value: "sa-admin-list-filters" }], attrs: { "method": { type: 'static', value: "get" }, "action": { type: 'binding', value: page['listing']['action'], factory: () => page['listing']['action'], stateKeys: ["page"] } }, events: { submit: [{"handler":"filter","params":["@EVENT"]}] }, eventModifiers: { submit: ["prevent"] } },
                                     (parentElement: any) => [
@@ -238,37 +235,35 @@ class ViewView extends View {
                                     this.text('\n'),
                                     this.text('                    '),
                                     this.html(`r2k11r2k112`, "label", parentElement,
-                                        __sc3,
+                                        __sc4,
                                         (parentElement: any) => [
                                         this.text(String(App.Helper.text('admin.resource.search') ?? ''))
                                         ]),
                                     this.text('\n'),
                                     this.text('                    '),
-                                    this.html(`r2k11r2k113`, "input", parentElement, { attrs: { "id": { type: 'static', value: "resource-search" }, "name": { type: 'static', value: "q" }, "type": { type: 'static', value: "search" }, "maxlength": { type: 'static', value: "100" }, "placeholder": { type: 'binding', value: App.Helper.text('admin.resource.search'), factory: () => App.Helper.text('admin.resource.search'), stateKeys: [] }, "value": { type: 'binding', value: page['listing']['search'], factory: () => page['listing']['search'], stateKeys: ["page"] } } }),
+                                    this.html(`r2k11r2k113`, "input", parentElement, { classes: [{ type: 'static', value: "form-control" }], attrs: { "id": { type: 'static', value: "resource-search" }, "name": { type: 'static', value: "q" }, "type": { type: 'static', value: "search" }, "maxlength": { type: 'static', value: "100" }, "placeholder": { type: 'binding', value: App.Helper.text('admin.resource.search'), factory: () => App.Helper.text('admin.resource.search'), stateKeys: [] }, "value": { type: 'binding', value: page['listing']['search'], factory: () => page['listing']['search'], stateKeys: ["page"] } } }),
                                     this.text('\n'),
                                     this.text('                    '),
                                     this.html(`r2k11r2k114`, "label", parentElement,
-                                        __sc4,
+                                        __sc5,
                                         (parentElement: any) => [
                                         this.text(String(App.Helper.text('admin.resource.sort') ?? ''))
                                         ]),
                                     this.text('\n'),
                                     this.text('                    '),
                                     this.html(`r2k11r2k115`, "select", parentElement,
-                                        __sc5,
+                                        __sc6,
                                         (parentElement: any) => [
                                         this.text('\n'),
                                         this.text('                        '),
                                         this.reactive(`r2k11r2k115l1`, "foreach", parentReactive, parentElement, ["page"], (parentReactive: any, parentElement: any) => {
                                             return this.__foreach(page['listing']['sortOptions'], (option: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                                this.text('                            '),
                                                 this.html(`r2k11r2k115l11-${__loopIdentity}`, "option", parentElement,
                                                     { attrs: { "value": { type: 'binding', value: option['key'], factory: () => option['key'], stateKeys: [] } }, props: { "selected": { type: 'binding', factory: () => option['key'] === page['listing']['sort'], stateKeys: ["page"] } } },
                                                     (parentElement: any) => [
                                                     this.output(`r2k11r2k115l11o1-${__loopIdentity}`, parentElement, true, [], (parentElement: any) => App.Helper.text(option['labelKey']))
                                                     ]),
-                                                this.text('\n'),
-                                                this.text('                        ')
+                                                this.text('\n')
                                             ], undefined, true, "rc-if-2-case_1-section-1-rc-if-2-case_1-form-1-select-5-foreach-1", 0)
                                         }),
                                         this.text('                    ')
@@ -276,14 +271,14 @@ class ViewView extends View {
                                     this.text('\n'),
                                     this.text('                    '),
                                     this.html(`r2k11r2k116`, "label", parentElement,
-                                        __sc6,
+                                        __sc7,
                                         (parentElement: any) => [
                                         this.text(String(App.Helper.text('admin.resource.direction') ?? ''))
                                         ]),
                                     this.text('\n'),
                                     this.text('                    '),
                                     this.html(`r2k11r2k117`, "select", parentElement,
-                                        __sc7,
+                                        __sc8,
                                         (parentElement: any) => [
                                         this.text('\n'),
                                         this.text('                        '),
@@ -305,27 +300,25 @@ class ViewView extends View {
                                     this.text('\n'),
                                     this.text('                    '),
                                     this.html(`r2k11r2k118`, "label", parentElement,
-                                        __sc8,
+                                        __sc9,
                                         (parentElement: any) => [
                                         this.text(String(App.Helper.text('admin.resource.per_page') ?? ''))
                                         ]),
                                     this.text('\n'),
                                     this.text('                    '),
                                     this.html(`r2k11r2k119`, "select", parentElement,
-                                        __sc9,
+                                        __sc10,
                                         (parentElement: any) => [
                                         this.text('\n'),
                                         this.text('                        '),
                                         this.reactive(`r2k11r2k119l1`, "foreach", parentReactive, parentElement, ["page"], (parentReactive: any, parentElement: any) => {
                                             return this.__foreach(page['listing']['pageSizes'], (size: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                                this.text('                            '),
                                                 this.html(`r2k11r2k119l11-${__loopIdentity}`, "option", parentElement,
                                                     { attrs: { "value": { type: 'binding', value: size, factory: () => size, stateKeys: [] } }, props: { "selected": { type: 'binding', factory: () => size === page['listing']['perPage'], stateKeys: ["page"] } } },
                                                     (parentElement: any) => [
                                                     this.output(`r2k11r2k119l11o1-${__loopIdentity}`, parentElement, true, [], (parentElement: any) => size)
                                                     ]),
-                                                this.text('\n'),
-                                                this.text('                        ')
+                                                this.text('\n')
                                             ], undefined, true, "rc-if-2-case_1-section-1-rc-if-2-case_1-form-1-select-9-foreach-1", 0)
                                         }),
                                         this.text('                    ')
@@ -333,27 +326,26 @@ class ViewView extends View {
                                     this.text('\n'),
                                     this.text('                    '),
                                     this.html(`r2k11r2k11e10_`, "button", parentElement,
-                                        __sc10,
+                                        __sc11,
                                         (parentElement: any) => [
                                         this.text(String(App.Helper.text('admin.resource.apply') ?? ''))
                                         ]),
                                     this.text('\n'),
                                     this.text('                ')
                                     ]),
-                                this.text('\n'),
-                                this.text('            ')
+                                this.text('\n')
                                 );
                             }
                             return reactiveContents;
                         }),
                         this.text('            '),
                         this.html(`r2k111`, "div", parentElement,
-                            __sc11,
+                            __sc12,
                             (parentElement: any) => [
                             this.text('\n'),
                             this.text('                '),
                             this.html(`r2k1111`, "table", parentElement,
-                                __sc12,
+                                __sc13,
                                 (parentElement: any) => [
                                 this.text('\n'),
                                 this.text('                    '),
@@ -363,14 +355,12 @@ class ViewView extends View {
                                         this.text('                        '),
                                         this.reactive(`r2k111111l1`, "foreach", parentReactive, parentElement, ["page"], (parentReactive: any, parentElement: any) => {
                                             return this.__foreach(page['columns'], (column: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                                this.text('                            '),
                                                 this.html(`r2k111111l11-${column['key']}`, "th", parentElement,
-                                                    __sc13,
+                                                    __sc14,
                                                     (parentElement: any) => [
                                                     this.output(`r2k111111l11o1-${column['key']}`, parentElement, true, [], (parentElement: any) => App.Helper.text(column['labelKey']))
                                                     ]),
-                                                this.text('\n'),
-                                                this.text('                        ')
+                                                this.text('\n')
                                             ], (column: any) => column['key'], true, "rc-if-2-case_1-section-1-div-1-table-1-thead-1-tr-1-foreach-1", 1, [])
                                         }),
                                         this.text('                    ')
@@ -383,13 +373,11 @@ class ViewView extends View {
                                     this.text('                        '),
                                     this.reactive(`r2k11112l1`, "foreach", parentReactive, parentElement, ["page"], (parentReactive: any, parentElement: any) => {
                                         return this.__foreach(page['rows'], (row: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                            this.text('                            '),
                                             this.html(`r2k11112l11-${__loopIdentity}`, "tr", parentElement, {}, (parentElement: any) => [
                                                 this.text('\n'),
                                                 this.text('                                '),
                                                 this.reactive(`r2k11112l11l1-${__loopIdentity}`, "foreach", parentReactive, parentElement, ["page"], (parentReactive: any, parentElement: any) => {
                                                     return this.__foreach(page['columns'], (column: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                                        this.text('                                    '),
                                                         this.html(`r2k11112l11l11-${__loopIdentity}-${column['key']}`, "td", parentElement, {}, (parentElement: any) => [
                                                             this.text('\n'),
                                                             this.text('                                        '),
@@ -399,7 +387,7 @@ class ViewView extends View {
                                                                     reactiveContents.push(
                                                                     this.text('                                            '),
                                                                     this.html(`r2k11112l11l11r1k11-${__loopIdentity}-${column['key']}`, "span", parentElement,
-                                                                        __sc14,
+                                                                        __sc15,
                                                                         (parentElement: any) => [
                                                                         this.output(`r2k11112l11l11r1k11o1-${__loopIdentity}-${column['key']}`, parentElement, true, [], (parentElement: any) => row[column['key']])
                                                                         ]),
@@ -419,14 +407,12 @@ class ViewView extends View {
                                                             }),
                                                             this.text('                                    ')
                                                         ]),
-                                                        this.text('\n'),
-                                                        this.text('                                ')
+                                                        this.text('\n')
                                                     ], (column: any) => column['key'], true, "rc-if-2-case_1-section-1-div-1-table-1-tbody-2-foreach-1-tr-1-foreach-1", 0)
                                                 }),
                                                 this.text('                            ')
                                             ]),
-                                            this.text('\n'),
-                                            this.text('                        ')
+                                            this.text('\n')
                                         ], undefined, true, "rc-if-2-case_1-section-1-div-1-table-1-tbody-2-foreach-1", 0)
                                     }),
                                     this.text('                    ')
@@ -440,14 +426,12 @@ class ViewView extends View {
                                 const reactiveContents = [];
                                 if (page['rows'].length === 0) {
                                     reactiveContents.push(
-                                    this.text('                    '),
                                     this.html(`r2k111r1k11`, "p", parentElement,
-                                        __sc15,
+                                        __sc16,
                                         (parentElement: any) => [
                                         this.text(String(App.Helper.text('admin.resource.empty') ?? ''))
                                         ]),
-                                    this.text('\n'),
-                                    this.text('                ')
+                                    this.text('\n')
                                     );
                                 }
                                 return reactiveContents;
@@ -460,7 +444,6 @@ class ViewView extends View {
                             const reactiveContents = [];
                             if (page['listing'] ?? null) {
                                 reactiveContents.push(
-                                this.text('                '),
                                 this.html(`r2k11r3k11`, "nav", parentElement,
                                     { classes: [{ type: 'static', value: "sa-admin-pagination" }], attrs: { "aria-label": { type: 'binding', value: App.Helper.text('admin.resource.pagination'), factory: () => App.Helper.text('admin.resource.pagination'), stateKeys: [] } } },
                                     (parentElement: any) => [
@@ -483,14 +466,12 @@ class ViewView extends View {
                                         const reactiveContents = [];
                                         if (page['listing']['previous']) {
                                             reactiveContents.push(
-                                            this.text('                        '),
                                             this.html(`r2k11r3k11r1k11`, "a", parentElement,
                                                 { attrs: { "rel": { type: 'static', value: "prev" }, "href": { type: 'binding', value: page['listing']['previous'], factory: () => page['listing']['previous'], stateKeys: ["page"] } } },
                                                 (parentElement: any) => [
                                                 this.text(String(App.Helper.text('admin.resource.previous') ?? ''))
                                                 ]),
-                                            this.text('\n'),
-                                            this.text('                    ')
+                                            this.text('\n')
                                             );
                                         }
                                         return reactiveContents;
@@ -500,30 +481,26 @@ class ViewView extends View {
                                         const reactiveContents = [];
                                         if (page['listing']['next']) {
                                             reactiveContents.push(
-                                            this.text('                        '),
                                             this.html(`r2k11r3k11r2k11`, "a", parentElement,
                                                 { attrs: { "rel": { type: 'static', value: "next" }, "href": { type: 'binding', value: page['listing']['next'], factory: () => page['listing']['next'], stateKeys: ["page"] } } },
                                                 (parentElement: any) => [
                                                 this.text(String(App.Helper.text('admin.resource.next') ?? ''))
                                                 ]),
-                                            this.text('\n'),
-                                            this.text('                    ')
+                                            this.text('\n')
                                             );
                                         }
                                         return reactiveContents;
                                     }),
                                     this.text('                ')
                                     ]),
-                                this.text('\n'),
-                                this.text('            ')
+                                this.text('\n')
                                 );
                             }
                             return reactiveContents;
                         }),
                         this.text('        ')
                         ]),
-                    this.text('\n'),
-                    this.text('    ')
+                    this.text('\n')
                     );
                 }
                 return reactiveContents;

@@ -13,11 +13,13 @@
         "resolveJsonModule": true,
         "lib": ["ESNext", "DOM", "DOM.Iterable"],
         "paths": {
+            "@saolabs/client": ["./node_modules/@saolabs/client"],
             "@/*": ["./resources/saola/_app/*"],
+            "@sao/admin/*": ["../saola-admin/resources/saola/admin/*"],
             "@sao/*": ["./resources/saola/*"],
             "@app/*": ["./resources/saola/app/*"],
             "@web/*": ["./resources/saola/web/*"],
-            "@admin/*": ["./resources/saola/admin/*"]
+            "@admin/*": ["../saola-admin/resources/saola/admin/*"]
         }
     },
     "include": ["resources/js/**/*.ts", "resources/saola/**/*.ts", "vite.config.ts"],

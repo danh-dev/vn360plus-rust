@@ -5,6 +5,7 @@ use laravel::http::{Middleware, Next, Request, Response};
 pub mod language;
 pub mod mail;
 pub mod media;
+pub mod host;
 pub mod panel;
 pub mod resource;
 pub mod web;

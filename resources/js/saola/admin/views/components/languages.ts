@@ -309,43 +309,63 @@ class ViewView extends View {
             render: function () {
             let parentElement = this.parentElement;
             let parentReactive = null;
-            const __sc1 = { classes: [{ type: 'static', value: "sa-admin-card" }] };
-            const __sc2 = { classes: [{ type: 'static', value: "sa-admin-visually-hidden" }] };
-            const __sc3 = { classes: [{ type: 'static', value: "sa-admin-locale-defaults" }] };
-            const __sc4 = { classes: [{ type: 'static', value: "sa-admin-form-field" }] };
-            const __sc5 = { attrs: { "for": { type: 'static', value: "language-ui-default" } } };
-            const __sc6 = { attrs: { "for": { type: 'static', value: "language-ui-fallback" } } };
-            const __sc7 = { attrs: { "for": { type: 'static', value: "language-content-default" } } };
-            const __sc8 = { classes: [{ type: 'static', value: "sa-admin-table-scroll" }] };
-            const __sc9 = { classes: [{ type: 'static', value: "sa-admin-table" }, { type: 'static', value: "sa-admin-locales-table" }] };
-            const __sc10 = { attrs: { "scope": { type: 'static', value: "col" } } };
-            const __sc11 = { classes: [{ type: 'static', value: "sa-admin-badge" }] };
-            const __sc12 = { classes: [{ type: 'static', value: "sa-admin-form-actions" }] };
-            const __sc13 = { classes: [{ type: 'static', value: "sa-admin-add-language" }] };
-            const __sc14 = { attrs: { "for": { type: 'static', value: "language-new-code" } } };
-            const __sc15 = { attrs: { "for": { type: 'static', value: "language-new-name" } } };
-            const __sc16 = { classes: [{ type: 'static', value: "sa-admin-form-fields" }, { type: 'static', value: "sa-admin-translation-fields" }] };
-            const __sc17 = { classes: [{ type: 'static', value: "sa-admin-translation-tools" }] };
-            const __sc18 = { attrs: { "for": { type: 'static', value: "language-target" } } };
-            const __sc19 = { classes: [{ type: 'static', value: "sa-admin-form-field" }, { type: 'static', value: "sa-admin-file-field" }] };
-            const __sc20 = { attrs: { "for": { type: 'static', value: "language-file" } } };
-            const __sc21 = { classes: [{ type: 'static', value: "sa-admin-help" }] };
-            const __sc22 = { attrs: { "for": { type: 'static', value: "language-baseline" } } };
-            const __sc23 = { classes: [{ type: 'static', value: "sa-admin-preview-status" }] };
-            const __sc24 = { classes: [{ type: 'static', value: "sa-admin-muted" }] };
-            const __sc25 = { classes: [{ type: 'static', value: "sa-admin-language-preview" }] };
-            const __sc26 = { classes: [{ type: 'static', value: "sa-admin-card" }, { type: 'static', value: "sa-admin-history" }] };
-            const __sc27 = { classes: [{ type: 'static', value: "sa-admin-history-list" }] };
-            const __sc28 = { classes: [{ type: 'static', value: "sa-admin-empty" }] };
+            const __sc1 = { classes: [{ type: 'static', value: "card" }, { type: 'static', value: "sa-admin-card" }] };
+            const __sc2 = { classes: [{ type: 'static', value: "card-header" }, { type: 'static', value: "fs-15" }] };
+            const __sc3 = { classes: [{ type: 'static', value: "visually-hidden" }, { type: 'static', value: "sa-admin-visually-hidden" }] };
+            const __sc4 = { classes: [{ type: 'static', value: "sa-admin-locale-defaults" }] };
+            const __sc5 = { classes: [{ type: 'static', value: "sa-admin-form-field" }] };
+            const __sc6 = { attrs: { "for": { type: 'static', value: "language-ui-default" } } };
+            const __sc7 = { attrs: { "for": { type: 'static', value: "language-ui-fallback" } } };
+            const __sc8 = { attrs: { "for": { type: 'static', value: "language-content-default" } } };
+            const __sc9 = { classes: [{ type: 'static', value: "text-muted" }, { type: 'static', value: "small" }, { type: 'static', value: "sa-admin-muted" }, { type: 'static', value: "sa-admin-locale-hint" }] };
+            const __sc10 = { classes: [{ type: 'static', value: "table-responsive" }, { type: 'static', value: "sa-admin-table-scroll" }] };
+            const __sc11 = { classes: [{ type: 'static', value: "table" }, { type: 'static', value: "table-hover" }, { type: 'static', value: "align-middle" }, { type: 'static', value: "mb-0" }, { type: 'static', value: "sa-admin-table" }, { type: 'static', value: "sa-admin-locales-table" }] };
+            const __sc12 = { attrs: { "scope": { type: 'static', value: "col" } } };
+            const __sc13 = { classes: [{ type: 'static', value: "text-center" }], attrs: { "scope": { type: 'static', value: "col" } } };
+            const __sc14 = { classes: [{ type: 'static', value: "sa-admin-locale-code" }] };
+            const __sc15 = { classes: [{ type: 'static', value: "text-center" }] };
+            const __sc16 = { classes: [{ type: 'static', value: "form-check" }, { type: 'static', value: "form-switch" }, { type: 'static', value: "form-switch-md" }, { type: 'static', value: "d-inline-block" }] };
+            const __sc17 = { classes: [{ type: 'static', value: "badge" }, { type: 'static', value: "bg-primary-subtle" }, { type: 'static', value: "text-primary" }, { type: 'static', value: "sa-admin-badge" }] };
+            const __sc18 = { attrs: { "id": { type: 'static', value: "sa-admin-countries" } } };
+            const __sc19 = { attrs: { "id": { type: 'static', value: "sa-admin-currencies" } } };
+            const __sc20 = { classes: [{ type: 'static', value: "sa-admin-form-actions" }] };
+            const __sc21 = { classes: [{ type: 'static', value: "ri-save-line" }, { type: 'static', value: "align-bottom" }, { type: 'static', value: "me-1" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc22 = { classes: [{ type: 'static', value: "ri-arrow-go-back-line" }, { type: 'static', value: "align-bottom" }, { type: 'static', value: "me-1" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc23 = { classes: [{ type: 'static', value: "ri-refresh-line" }, { type: 'static', value: "align-bottom" }, { type: 'static', value: "me-1" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc24 = { classes: [{ type: 'static', value: "sa-admin-add-language" }] };
+            const __sc25 = { attrs: { "for": { type: 'static', value: "language-new-code" } } };
+            const __sc26 = { attrs: { "for": { type: 'static', value: "language-new-name" } } };
+            const __sc27 = { attrs: { "for": { type: 'static', value: "language-new-country" } } };
+            const __sc28 = { attrs: { "for": { type: 'static', value: "language-new-currency" } } };
+            const __sc29 = { classes: [{ type: 'static', value: "ri-add-line" }, { type: 'static', value: "align-bottom" }, { type: 'static', value: "me-1" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc30 = { classes: [{ type: 'static', value: "sa-admin-form-fields" }, { type: 'static', value: "sa-admin-translation-fields" }] };
+            const __sc31 = { classes: [{ type: 'static', value: "sa-admin-translation-tools" }] };
+            const __sc32 = { attrs: { "for": { type: 'static', value: "language-target" } } };
+            const __sc33 = { classes: [{ type: 'static', value: "ri-download-2-line" }, { type: 'static', value: "align-bottom" }, { type: 'static', value: "me-1" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc34 = { classes: [{ type: 'static', value: "sa-admin-form-field" }, { type: 'static', value: "sa-admin-file-field" }] };
+            const __sc35 = { attrs: { "for": { type: 'static', value: "language-file" } } };
+            const __sc36 = { classes: [{ type: 'static', value: "ri-eye-line" }, { type: 'static', value: "align-bottom" }, { type: 'static', value: "me-1" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc37 = { classes: [{ type: 'static', value: "sa-admin-help" }] };
+            const __sc38 = { attrs: { "for": { type: 'static', value: "language-baseline" } } };
+            const __sc39 = { classes: [{ type: 'static', value: "sa-admin-preview-status" }] };
+            const __sc40 = { classes: [{ type: 'static', value: "text-muted" }, { type: 'static', value: "small" }, { type: 'static', value: "sa-admin-muted" }] };
+            const __sc41 = { classes: [{ type: 'static', value: "sa-admin-language-preview" }] };
+            const __sc42 = { classes: [{ type: 'static', value: "ri-draft-line" }, { type: 'static', value: "align-bottom" }, { type: 'static', value: "me-1" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc43 = { classes: [{ type: 'static', value: "ri-upload-2-line" }, { type: 'static', value: "align-bottom" }, { type: 'static', value: "me-1" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc44 = { classes: [{ type: 'static', value: "card" }, { type: 'static', value: "sa-admin-card" }, { type: 'static', value: "sa-admin-history" }] };
+            const __sc45 = { classes: [{ type: 'static', value: "sa-admin-history-list" }] };
+            const __sc46 = { classes: [{ type: 'static', value: "text-muted" }, { type: 'static', value: "text-center" }, { type: 'static', value: "p-4" }, { type: 'static', value: "sa-admin-empty" }] };
             return this.wrapper((parentElement: any) => [
             this.html(`e1`, "section", parentElement,
                 __sc1,
                 (parentElement: any) => [
                 this.text('\n'),
                 this.text('        '),
-                this.html(`e11`, "h2", parentElement, {}, (parentElement: any) => [
+                this.html(`e11`, "h2", parentElement,
+                    __sc2,
+                    (parentElement: any) => [
                     this.text(String(App.Helper.text('admin.languages.defaults') ?? ''))
-                ]),
+                    ]),
                 this.text('\n'),
                 this.text('        '),
                 this.html(`e12`, "form", parentElement,
@@ -359,31 +379,31 @@ class ViewView extends View {
                         this.text('\n'),
                         this.text('                '),
                         this.html(`e1211`, "legend", parentElement,
-                            __sc2,
+                            __sc3,
                             (parentElement: any) => [
                             this.text(String(App.Helper.text('admin.languages.defaults') ?? ''))
                             ]),
                         this.text('\n'),
                         this.text('                '),
                         this.html(`e1212`, "div", parentElement,
-                            __sc3,
+                            __sc4,
                             (parentElement: any) => [
                             this.text('\n'),
                             this.text('                    '),
                             this.html(`e12121`, "div", parentElement,
-                                __sc4,
+                                __sc5,
                                 (parentElement: any) => [
                                 this.text('\n'),
                                 this.text('                        '),
                                 this.html(`e121211`, "label", parentElement,
-                                    __sc5,
+                                    __sc6,
                                     (parentElement: any) => [
                                     this.text(String(App.Helper.text('admin.languages.ui_default') ?? ''))
                                     ]),
                                 this.text('\n'),
                                 this.text('                        '),
                                 this.html(`e121212`, "select", parentElement,
-                                    { attrs: { "id": { type: 'static', value: "language-ui-default" } }, events: { change: [{"handler":"changeDefault","params":['uiDefault',"@EVENT"]}] } },
+                                    { classes: [{ type: 'static', value: "form-select" }], attrs: { "id": { type: 'static', value: "language-ui-default" } }, events: { change: [{"handler":"changeDefault","params":['uiDefault',"@EVENT"]}] } },
                                     (parentElement: any) => [
                                     this.text('\n'),
                                     this.text('                            '),
@@ -394,14 +414,12 @@ class ViewView extends View {
                                                 const reactiveContents = [];
                                                 if (row['uiEnabled'] && row['revision'] > 0) {
                                                     reactiveContents.push(
-                                                    this.text('                                    '),
                                                     this.html(`e121212l1r1k11-${__loopIdentity}`, "option", parentElement,
                                                         { attrs: { "value": { type: 'binding', value: row['code'], factory: () => row['code'], stateKeys: [] } }, props: { "selected": { type: 'binding', factory: () => row['code'] === localeDoc['uiDefault'], stateKeys: ["localeDoc"] } } },
                                                         (parentElement: any) => [
                                                         this.output(`e121212l1r1k11o1-${__loopIdentity}`, parentElement, true, [], (parentElement: any) => row['name'] === row['code'] ? row['code'] : App.Helper.sprintf('%s (%s)', row['name'], row['code']))
                                                         ]),
-                                                    this.text('\n'),
-                                                    this.text('                                ')
+                                                    this.text('\n')
                                                     );
                                                 }
                                                 return reactiveContents;
@@ -417,19 +435,19 @@ class ViewView extends View {
                             this.text('\n'),
                             this.text('                    '),
                             this.html(`e12122`, "div", parentElement,
-                                __sc4,
+                                __sc5,
                                 (parentElement: any) => [
                                 this.text('\n'),
                                 this.text('                        '),
                                 this.html(`e121221`, "label", parentElement,
-                                    __sc6,
+                                    __sc7,
                                     (parentElement: any) => [
                                     this.text(String(App.Helper.text('admin.languages.ui_fallback') ?? ''))
                                     ]),
                                 this.text('\n'),
                                 this.text('                        '),
                                 this.html(`e121222`, "select", parentElement,
-                                    { attrs: { "id": { type: 'static', value: "language-ui-fallback" } }, events: { change: [{"handler":"changeDefault","params":['uiFallback',"@EVENT"]}] } },
+                                    { classes: [{ type: 'static', value: "form-select" }], attrs: { "id": { type: 'static', value: "language-ui-fallback" } }, events: { change: [{"handler":"changeDefault","params":['uiFallback',"@EVENT"]}] } },
                                     (parentElement: any) => [
                                     this.text('\n'),
                                     this.text('                            '),
@@ -440,14 +458,12 @@ class ViewView extends View {
                                                 const reactiveContents = [];
                                                 if (row['uiEnabled'] && row['revision'] > 0) {
                                                     reactiveContents.push(
-                                                    this.text('                                    '),
                                                     this.html(`e121222l1r1k11-${__loopIdentity}`, "option", parentElement,
                                                         { attrs: { "value": { type: 'binding', value: row['code'], factory: () => row['code'], stateKeys: [] } }, props: { "selected": { type: 'binding', factory: () => row['code'] === localeDoc['uiFallback'], stateKeys: ["localeDoc"] } } },
                                                         (parentElement: any) => [
                                                         this.output(`e121222l1r1k11o1-${__loopIdentity}`, parentElement, true, [], (parentElement: any) => row['name'] === row['code'] ? row['code'] : App.Helper.sprintf('%s (%s)', row['name'], row['code']))
                                                         ]),
-                                                    this.text('\n'),
-                                                    this.text('                                ')
+                                                    this.text('\n')
                                                     );
                                                 }
                                                 return reactiveContents;
@@ -463,19 +479,19 @@ class ViewView extends View {
                             this.text('\n'),
                             this.text('                    '),
                             this.html(`e12123`, "div", parentElement,
-                                __sc4,
+                                __sc5,
                                 (parentElement: any) => [
                                 this.text('\n'),
                                 this.text('                        '),
                                 this.html(`e121231`, "label", parentElement,
-                                    __sc7,
+                                    __sc8,
                                     (parentElement: any) => [
                                     this.text(String(App.Helper.text('admin.languages.content_default') ?? ''))
                                     ]),
                                 this.text('\n'),
                                 this.text('                        '),
                                 this.html(`e121232`, "select", parentElement,
-                                    { attrs: { "id": { type: 'static', value: "language-content-default" } }, events: { change: [{"handler":"changeDefault","params":['contentDefault',"@EVENT"]}] } },
+                                    { classes: [{ type: 'static', value: "form-select" }], attrs: { "id": { type: 'static', value: "language-content-default" } }, events: { change: [{"handler":"changeDefault","params":['contentDefault',"@EVENT"]}] } },
                                     (parentElement: any) => [
                                     this.text('\n'),
                                     this.text('                            '),
@@ -486,14 +502,12 @@ class ViewView extends View {
                                                 const reactiveContents = [];
                                                 if (row['contentEnabled']) {
                                                     reactiveContents.push(
-                                                    this.text('                                    '),
                                                     this.html(`e121232l1r1k11-${__loopIdentity}`, "option", parentElement,
                                                         { attrs: { "value": { type: 'binding', value: row['code'], factory: () => row['code'], stateKeys: [] } }, props: { "selected": { type: 'binding', factory: () => row['code'] === localeDoc['contentDefault'], stateKeys: ["localeDoc"] } } },
                                                         (parentElement: any) => [
                                                         this.output(`e121232l1r1k11o1-${__loopIdentity}`, parentElement, true, [], (parentElement: any) => row['name'] === row['code'] ? row['code'] : App.Helper.sprintf('%s (%s)', row['name'], row['code']))
                                                         ]),
-                                                    this.text('\n'),
-                                                    this.text('                                ')
+                                                    this.text('\n')
                                                     );
                                                 }
                                                 return reactiveContents;
@@ -511,40 +525,57 @@ class ViewView extends View {
                             ]),
                         this.text('\n'),
                         this.text('                '),
-                        this.html(`e1213`, "div", parentElement,
-                            __sc8,
+                        this.html(`e1213`, "p", parentElement,
+                            __sc9,
+                            (parentElement: any) => [
+                            this.text(String(App.Helper.text('admin.languages.locale_hint') ?? ''))
+                            ]),
+                        this.text('\n'),
+                        this.text('                '),
+                        this.html(`e1214`, "div", parentElement,
+                            __sc10,
                             (parentElement: any) => [
                             this.text('\n'),
                             this.text('                    '),
-                            this.html(`e12131`, "table", parentElement,
-                                __sc9,
+                            this.html(`e12141`, "table", parentElement,
+                                __sc11,
                                 (parentElement: any) => [
                                 this.text('\n'),
                                 this.text('                        '),
-                                this.html(`e121311`, "thead", parentElement, {}, (parentElement: any) => [
-                                    this.html(`e1213111`, "tr", parentElement, {}, (parentElement: any) => [
-                                        this.html(`e12131111`, "th", parentElement,
-                                            __sc10,
+                                this.html(`e121411`, "thead", parentElement, {}, (parentElement: any) => [
+                                    this.html(`e1214111`, "tr", parentElement, {}, (parentElement: any) => [
+                                        this.html(`e12141111`, "th", parentElement,
+                                            __sc12,
                                             (parentElement: any) => [
                                             this.text(String(App.Helper.text('admin.languages.code') ?? ''))
                                             ]),
-                                        this.html(`e12131112`, "th", parentElement,
-                                            __sc10,
+                                        this.html(`e12141112`, "th", parentElement,
+                                            __sc12,
                                             (parentElement: any) => [
                                             this.text(String(App.Helper.text('admin.languages.name') ?? ''))
                                             ]),
-                                        this.html(`e12131113`, "th", parentElement,
-                                            __sc10,
+                                        this.html(`e12141113`, "th", parentElement,
+                                            __sc12,
+                                            (parentElement: any) => [
+                                            this.text(String(App.Helper.text('admin.languages.country') ?? ''))
+                                            ]),
+                                        this.html(`e12141114`, "th", parentElement,
+                                            __sc12,
+                                            (parentElement: any) => [
+                                            this.text(String(App.Helper.text('admin.languages.currency') ?? ''))
+                                            ]),
+                                        this.html(`e12141115`, "th", parentElement,
+                                            __sc13,
                                             (parentElement: any) => [
                                             this.text(String(App.Helper.text('admin.languages.ui_enabled') ?? ''))
                                             ]),
-                                        this.html(`e12131114`, "th", parentElement,
-                                            __sc10,
+                                        this.html(`e12141116`, "th", parentElement,
+                                            __sc13,
                                             (parentElement: any) => [
                                             this.text(String(App.Helper.text('admin.languages.content_enabled') ?? ''))
                                             ]),
-                                        this.html(`e12131115`, "th", parentElement,
-                                            __sc10,
+                                        this.html(`e12141117`, "th", parentElement,
+                                            __sc12,
                                             (parentElement: any) => [
                                             this.text(String(App.Helper.text('admin.languages.status_label') ?? ''))
                                             ])
@@ -552,53 +583,103 @@ class ViewView extends View {
                                 ]),
                                 this.text('\n'),
                                 this.text('                        '),
-                                this.html(`e121312`, "tbody", parentElement, {}, (parentElement: any) => [
+                                this.html(`e121412`, "tbody", parentElement, {}, (parentElement: any) => [
                                     this.text('\n'),
                                     this.text('                            '),
-                                    this.reactive(`e121312l1`, "foreach", parentReactive, parentElement, ["localeDoc"], (parentReactive: any, parentElement: any) => {
+                                    this.reactive(`e121412l1`, "foreach", parentReactive, parentElement, ["localeDoc"], (parentReactive: any, parentElement: any) => {
                                         return this.__foreach(localeDoc['locales'], (row: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                            this.text('                                '),
-                                            this.html(`e121312l11-${row['code']}`, "tr", parentElement, {}, (parentElement: any) => [
+                                            this.html(`e121412l11-${row['code']}`, "tr", parentElement, {}, (parentElement: any) => [
                                                 this.text('\n'),
                                                 this.text('                                    '),
-                                                this.html(`e121312l111-${row['code']}`, "td", parentElement, {}, (parentElement: any) => [
-                                                    this.output(`e121312l111o1-${row['code']}`, parentElement, true, [], (parentElement: any) => row['code'])
-                                                ]),
-                                                this.text('\n'),
-                                                this.text('                                    '),
-                                                this.html(`e121312l112-${row['code']}`, "td", parentElement, {}, (parentElement: any) => [
-                                                    this.html(`e121312l1121-${row['code']}`, "input", parentElement, { attrs: { "type": { type: 'static', value: "text" }, "maxlength": { type: 'static', value: "100" }, "aria-label": { type: 'binding', value: `${App.Helper.text('admin.languages.name')} ${row['code']}`, factory: () => `${App.Helper.text('admin.languages.name')} ${row['code']}`, stateKeys: [] }, "value": { type: 'binding', value: row['name'], factory: () => row['name'], stateKeys: [] } }, events: { input: [{"handler":"changeName","params":[row['code'],"@EVENT"]}] } })
-                                                ]),
-                                                this.text('\n'),
-                                                this.text('                                    '),
-                                                this.html(`e121312l113-${row['code']}`, "td", parentElement, {}, (parentElement: any) => [
-                                                    this.html(`e121312l1131-${row['code']}`, "input", parentElement, { attrs: { "type": { type: 'static', value: "checkbox" }, "aria-label": { type: 'binding', value: `${App.Helper.text('admin.languages.ui_enabled')} ${row['code']}`, factory: () => `${App.Helper.text('admin.languages.ui_enabled')} ${row['code']}`, stateKeys: [] } }, props: { "checked": { type: 'binding', factory: () => row['uiEnabled'], stateKeys: [] } }, events: { change: [{"handler":"changeFlag","params":[row['code'],'uiEnabled',"@EVENT"]}] } })
-                                                ]),
-                                                this.text('\n'),
-                                                this.text('                                    '),
-                                                this.html(`e121312l114-${row['code']}`, "td", parentElement, {}, (parentElement: any) => [
-                                                    this.html(`e121312l1141-${row['code']}`, "input", parentElement, { attrs: { "type": { type: 'static', value: "checkbox" }, "aria-label": { type: 'binding', value: `${App.Helper.text('admin.languages.content_enabled')} ${row['code']}`, factory: () => `${App.Helper.text('admin.languages.content_enabled')} ${row['code']}`, stateKeys: [] } }, props: { "checked": { type: 'binding', factory: () => row['contentEnabled'], stateKeys: [] } }, events: { change: [{"handler":"changeFlag","params":[row['code'],'contentEnabled',"@EVENT"]}] } })
-                                                ]),
-                                                this.text('\n'),
-                                                this.text('                                    '),
-                                                this.html(`e121312l115-${row['code']}`, "td", parentElement, {}, (parentElement: any) => [
-                                                    this.html(`e121312l1151-${row['code']}`, "span", parentElement,
-                                                        __sc11,
+                                                this.html(`e121412l111-${row['code']}`, "td", parentElement, {}, (parentElement: any) => [
+                                                    this.html(`e121412l1111-${row['code']}`, "code", parentElement,
+                                                        __sc14,
                                                         (parentElement: any) => [
-                                                        this.output(`e121312l1151o1-${row['code']}`, parentElement, true, [], (parentElement: any) => row['revision'] > 0 ? App.Helper.text('admin.languages.status.published') : App.Helper.text('admin.languages.unpublished'))
+                                                        this.output(`e121412l1111o1-${row['code']}`, parentElement, true, [], (parentElement: any) => row['code'])
+                                                        ])
+                                                ]),
+                                                this.text('\n'),
+                                                this.text('                                    '),
+                                                this.html(`e121412l112-${row['code']}`, "td", parentElement, {}, (parentElement: any) => [
+                                                    this.html(`e121412l1121-${row['code']}`, "input", parentElement, { classes: [{ type: 'static', value: "form-control" }], attrs: { "type": { type: 'static', value: "text" }, "maxlength": { type: 'static', value: "100" }, "aria-label": { type: 'binding', value: `${App.Helper.text('admin.languages.name')} ${row['code']}`, factory: () => `${App.Helper.text('admin.languages.name')} ${row['code']}`, stateKeys: [] }, "value": { type: 'binding', value: row['name'], factory: () => row['name'], stateKeys: [] } }, events: { input: [{"handler":"changeName","params":[row['code'],"@EVENT"]}] } })
+                                                ]),
+                                                this.text('\n'),
+                                                this.text('                                    '),
+                                                this.html(`e121412l113-${row['code']}`, "td", parentElement, {}, (parentElement: any) => [
+                                                    this.html(`e121412l1131-${row['code']}`, "input", parentElement, { classes: [{ type: 'static', value: "form-control" }, { type: 'static', value: "sa-admin-locale-short" }], attrs: { "list": { type: 'static', value: "sa-admin-countries" }, "placeholder": { type: 'static', value: "VN" }, "type": { type: 'static', value: "text" }, "maxlength": { type: 'static', value: "2" }, "aria-label": { type: 'binding', value: `${App.Helper.text('admin.languages.country')} ${row['code']}`, factory: () => `${App.Helper.text('admin.languages.country')} ${row['code']}`, stateKeys: [] }, "value": { type: 'binding', value: row['country'], factory: () => row['country'], stateKeys: [] } }, events: { input: [{"handler":"changeText","params":[row['code'],'country',"@EVENT"]}] } })
+                                                ]),
+                                                this.text('\n'),
+                                                this.text('                                    '),
+                                                this.html(`e121412l114-${row['code']}`, "td", parentElement, {}, (parentElement: any) => [
+                                                    this.html(`e121412l1141-${row['code']}`, "input", parentElement, { classes: [{ type: 'static', value: "form-control" }, { type: 'static', value: "sa-admin-locale-short" }], attrs: { "list": { type: 'static', value: "sa-admin-currencies" }, "placeholder": { type: 'static', value: "VND" }, "type": { type: 'static', value: "text" }, "maxlength": { type: 'static', value: "3" }, "aria-label": { type: 'binding', value: `${App.Helper.text('admin.languages.currency')} ${row['code']}`, factory: () => `${App.Helper.text('admin.languages.currency')} ${row['code']}`, stateKeys: [] }, "value": { type: 'binding', value: row['currency'], factory: () => row['currency'], stateKeys: [] } }, events: { input: [{"handler":"changeText","params":[row['code'],'currency',"@EVENT"]}] } })
+                                                ]),
+                                                this.text('\n'),
+                                                this.text('                                    '),
+                                                this.html(`e121412l115-${row['code']}`, "td", parentElement,
+                                                    __sc15,
+                                                    (parentElement: any) => [
+                                                    this.html(`e121412l1151-${row['code']}`, "div", parentElement,
+                                                        __sc16,
+                                                        (parentElement: any) => [
+                                                        this.html(`e121412l11511-${row['code']}`, "input", parentElement, { classes: [{ type: 'static', value: "form-check-input" }], attrs: { "role": { type: 'static', value: "switch" }, "type": { type: 'static', value: "checkbox" }, "aria-label": { type: 'binding', value: `${App.Helper.text('admin.languages.ui_enabled')} ${row['code']}`, factory: () => `${App.Helper.text('admin.languages.ui_enabled')} ${row['code']}`, stateKeys: [] } }, props: { "checked": { type: 'binding', factory: () => row['uiEnabled'], stateKeys: [] } }, events: { change: [{"handler":"changeFlag","params":[row['code'],'uiEnabled',"@EVENT"]}] } })
+                                                        ])
+                                                    ]),
+                                                this.text('\n'),
+                                                this.text('                                    '),
+                                                this.html(`e121412l116-${row['code']}`, "td", parentElement,
+                                                    __sc15,
+                                                    (parentElement: any) => [
+                                                    this.html(`e121412l1161-${row['code']}`, "div", parentElement,
+                                                        __sc16,
+                                                        (parentElement: any) => [
+                                                        this.html(`e121412l11611-${row['code']}`, "input", parentElement, { classes: [{ type: 'static', value: "form-check-input" }], attrs: { "role": { type: 'static', value: "switch" }, "type": { type: 'static', value: "checkbox" }, "aria-label": { type: 'binding', value: `${App.Helper.text('admin.languages.content_enabled')} ${row['code']}`, factory: () => `${App.Helper.text('admin.languages.content_enabled')} ${row['code']}`, stateKeys: [] } }, props: { "checked": { type: 'binding', factory: () => row['contentEnabled'], stateKeys: [] } }, events: { change: [{"handler":"changeFlag","params":[row['code'],'contentEnabled',"@EVENT"]}] } })
+                                                        ])
+                                                    ]),
+                                                this.text('\n'),
+                                                this.text('                                    '),
+                                                this.html(`e121412l117-${row['code']}`, "td", parentElement, {}, (parentElement: any) => [
+                                                    this.html(`e121412l1171-${row['code']}`, "span", parentElement,
+                                                        __sc17,
+                                                        (parentElement: any) => [
+                                                        this.output(`e121412l1171o1-${row['code']}`, parentElement, true, [], (parentElement: any) => row['revision'] > 0 ? App.Helper.text('admin.languages.status.published') : App.Helper.text('admin.languages.unpublished'))
                                                         ])
                                                 ]),
                                                 this.text('\n'),
                                                 this.text('                                ')
                                             ]),
-                                            this.text('\n'),
-                                            this.text('                            ')
-                                        ], (row: any) => row['code'], true, "section-1-form-2-fieldset-1-div-3-table-1-tbody-2-foreach-1", 1, [])
+                                            this.text('\n')
+                                        ], (row: any) => row['code'], true, "section-1-form-2-fieldset-1-div-4-table-1-tbody-2-foreach-1", 1, [])
                                     }),
                                     this.text('                        ')
                                 ]),
                                 this.text('\n'),
                                 this.text('                    ')
+                                ]),
+                            this.text('\n'),
+                            this.text('                    '),
+                            this.html(`e12142`, "datalist", parentElement,
+                                __sc18,
+                                (parentElement: any) => [
+                                this.text('\n'),
+                                this.reactive(`e12142l1`, "foreach", parentReactive, parentElement, ["editor"], (parentReactive: any, parentElement: any) => {
+                                    return this.__foreach(editor['reference']['countries'] ?? [], (item: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                        this.html(`e12142l11-${__loopIdentity}`, "option", parentElement, { attrs: { "value": { type: 'binding', value: item['code'], factory: () => item['code'], stateKeys: [] }, "label": { type: 'binding', value: item['name'], factory: () => item['name'], stateKeys: [] } } }),
+                                        this.text('\n')
+                                    ], undefined, true, "section-1-form-2-fieldset-1-div-4-datalist-2-foreach-1", 1, [])
+                                })
+                                ]),
+                            this.text('\n'),
+                            this.text('                    '),
+                            this.html(`e12143`, "datalist", parentElement,
+                                __sc19,
+                                (parentElement: any) => [
+                                this.text('\n'),
+                                this.reactive(`e12143l1`, "foreach", parentReactive, parentElement, ["editor"], (parentReactive: any, parentElement: any) => {
+                                    return this.__foreach(editor['reference']['currencies'] ?? [], (item: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                        this.html(`e12143l11-${__loopIdentity}`, "option", parentElement, { attrs: { "value": { type: 'binding', value: item['code'], factory: () => item['code'], stateKeys: [] }, "label": { type: 'binding', value: item['name'], factory: () => item['name'], stateKeys: [] } } }),
+                                        this.text('\n')
+                                    ], undefined, true, "section-1-form-2-fieldset-1-div-4-datalist-3-foreach-1", 1, [])
+                                })
                                 ]),
                             this.text('\n'),
                             this.text('                ')
@@ -609,27 +690,30 @@ class ViewView extends View {
                     this.text('\n'),
                     this.text('            '),
                     this.html(`e122`, "div", parentElement,
-                        __sc12,
+                        __sc20,
                         (parentElement: any) => [
                         this.text('\n'),
                         this.text('                '),
                         this.html(`e1221`, "button", parentElement,
-                            { attrs: { "id": { type: 'static', value: "language-save" }, "type": { type: 'static', value: "submit" } }, props: { "disabled": { type: 'binding', factory: () => !canSave, stateKeys: ["canSave"] } } },
+                            { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-primary" }], attrs: { "id": { type: 'static', value: "language-save" }, "type": { type: 'static', value: "submit" } }, props: { "disabled": { type: 'binding', factory: () => !canSave, stateKeys: ["canSave"] } } },
                             (parentElement: any) => [
+                            this.html(`e12211`, "i", parentElement, __sc21),
                             this.text(String(App.Helper.text('admin.settings.save') ?? ''))
                             ]),
                         this.text('\n'),
                         this.text('                '),
                         this.html(`e1222`, "button", parentElement,
-                            { attrs: { "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => busy || !dirty, stateKeys: ["busy", "dirty"] } }, events: { click: [{"handler":"discard","params":[]}] } },
+                            { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-light" }], attrs: { "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => busy || !dirty, stateKeys: ["busy", "dirty"] } }, events: { click: [{"handler":"discard","params":[]}] } },
                             (parentElement: any) => [
+                            this.html(`e12221`, "i", parentElement, __sc22),
                             this.text(String(App.Helper.text('admin.settings.discard') ?? ''))
                             ]),
                         this.text('\n'),
                         this.text('                '),
                         this.html(`e1223`, "button", parentElement,
-                            { attrs: { "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => busy || dirty, stateKeys: ["busy", "dirty"] } }, events: { click: [{"handler":"reload","params":[]}] } },
+                            { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-light" }], attrs: { "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => busy || dirty, stateKeys: ["busy", "dirty"] } }, events: { click: [{"handler":"reload","params":[]}] } },
                             (parentElement: any) => [
+                            this.html(`e12231`, "i", parentElement, __sc23),
                             this.text(String(App.Helper.text('admin.settings.reload') ?? ''))
                             ]),
                         this.text('\n'),
@@ -644,9 +728,8 @@ class ViewView extends View {
                     const reactiveContents = [];
                     if (permissions['manage']) {
                         reactiveContents.push(
-                        this.text('            '),
                         this.html(`e1r1k11`, "details", parentElement,
-                            __sc13,
+                            __sc24,
                             (parentElement: any) => [
                             this.text('\n'),
                             this.text('                '),
@@ -661,36 +744,65 @@ class ViewView extends View {
                                 this.text('\n'),
                                 this.text('                    '),
                                 this.html(`e1r1k1121`, "div", parentElement,
-                                    __sc4,
+                                    __sc5,
                                     (parentElement: any) => [
                                     this.html(`e1r1k11211`, "label", parentElement,
-                                        __sc14,
+                                        __sc25,
                                         (parentElement: any) => [
                                         this.text(String(App.Helper.text('admin.languages.code') ?? ''))
                                         ]),
                                     this.text('\n'),
                                     this.text('                        '),
-                                    this.html(`e1r1k11212`, "input", parentElement, { attrs: { "id": { type: 'static', value: "language-new-code" }, "name": { type: 'static', value: "code" }, "type": { type: 'static', value: "text" }, "maxlength": { type: 'static', value: "40" }, "required": { type: 'static', value: true }, "placeholder": { type: 'binding', value: App.Helper.text('admin.languages.code_placeholder'), factory: () => App.Helper.text('admin.languages.code_placeholder'), stateKeys: [] } }, props: { "disabled": { type: 'binding', factory: () => busy, stateKeys: ["busy"] } } })
+                                    this.html(`e1r1k11212`, "input", parentElement, { classes: [{ type: 'static', value: "form-control" }], attrs: { "id": { type: 'static', value: "language-new-code" }, "name": { type: 'static', value: "code" }, "type": { type: 'static', value: "text" }, "maxlength": { type: 'static', value: "40" }, "required": { type: 'static', value: true }, "placeholder": { type: 'binding', value: App.Helper.text('admin.languages.code_placeholder'), factory: () => App.Helper.text('admin.languages.code_placeholder'), stateKeys: [] } }, props: { "disabled": { type: 'binding', factory: () => busy, stateKeys: ["busy"] } } })
                                     ]),
                                 this.text('\n'),
                                 this.text('                    '),
                                 this.html(`e1r1k1122`, "div", parentElement,
-                                    __sc4,
+                                    __sc5,
                                     (parentElement: any) => [
                                     this.html(`e1r1k11221`, "label", parentElement,
-                                        __sc15,
+                                        __sc26,
                                         (parentElement: any) => [
                                         this.text(String(App.Helper.text('admin.languages.name') ?? ''))
                                         ]),
                                     this.text('\n'),
                                     this.text('                        '),
-                                    this.html(`e1r1k11222`, "input", parentElement, { attrs: { "id": { type: 'static', value: "language-new-name" }, "name": { type: 'static', value: "name" }, "type": { type: 'static', value: "text" }, "maxlength": { type: 'static', value: "100" }, "required": { type: 'static', value: true }, "placeholder": { type: 'binding', value: App.Helper.text('admin.languages.name_placeholder'), factory: () => App.Helper.text('admin.languages.name_placeholder'), stateKeys: [] } }, props: { "disabled": { type: 'binding', factory: () => busy, stateKeys: ["busy"] } } })
+                                    this.html(`e1r1k11222`, "input", parentElement, { classes: [{ type: 'static', value: "form-control" }], attrs: { "id": { type: 'static', value: "language-new-name" }, "name": { type: 'static', value: "name" }, "type": { type: 'static', value: "text" }, "maxlength": { type: 'static', value: "100" }, "required": { type: 'static', value: true }, "placeholder": { type: 'binding', value: App.Helper.text('admin.languages.name_placeholder'), factory: () => App.Helper.text('admin.languages.name_placeholder'), stateKeys: [] } }, props: { "disabled": { type: 'binding', factory: () => busy, stateKeys: ["busy"] } } })
                                     ]),
                                 this.text('\n'),
                                 this.text('                    '),
-                                this.html(`e1r1k1123`, "button", parentElement,
-                                    { attrs: { "type": { type: 'static', value: "submit" } }, props: { "disabled": { type: 'binding', factory: () => busy, stateKeys: ["busy"] } } },
+                                this.html(`e1r1k1123`, "div", parentElement,
+                                    __sc5,
                                     (parentElement: any) => [
+                                    this.html(`e1r1k11231`, "label", parentElement,
+                                        __sc27,
+                                        (parentElement: any) => [
+                                        this.text(String(App.Helper.text('admin.languages.country') ?? ''))
+                                        ]),
+                                    this.text('\n'),
+                                    this.text('                        '),
+                                    this.html(`e1r1k11232`, "input", parentElement, { classes: [{ type: 'static', value: "form-control" }], attrs: { "id": { type: 'static', value: "language-new-country" }, "list": { type: 'static', value: "sa-admin-countries" }, "placeholder": { type: 'static', value: "VN" }, "name": { type: 'static', value: "country" }, "type": { type: 'static', value: "text" }, "maxlength": { type: 'static', value: "2" } }, props: { "disabled": { type: 'binding', factory: () => busy, stateKeys: ["busy"] } } })
+                                    ]),
+                                this.text('\n'),
+                                this.text('                    '),
+                                this.html(`e1r1k1124`, "div", parentElement,
+                                    __sc5,
+                                    (parentElement: any) => [
+                                    this.html(`e1r1k11241`, "label", parentElement,
+                                        __sc28,
+                                        (parentElement: any) => [
+                                        this.text(String(App.Helper.text('admin.languages.currency') ?? ''))
+                                        ]),
+                                    this.text('\n'),
+                                    this.text('                        '),
+                                    this.html(`e1r1k11242`, "input", parentElement, { classes: [{ type: 'static', value: "form-control" }], attrs: { "id": { type: 'static', value: "language-new-currency" }, "list": { type: 'static', value: "sa-admin-currencies" }, "placeholder": { type: 'static', value: "VND" }, "name": { type: 'static', value: "currency" }, "type": { type: 'static', value: "text" }, "maxlength": { type: 'static', value: "3" } }, props: { "disabled": { type: 'binding', factory: () => busy, stateKeys: ["busy"] } } })
+                                    ]),
+                                this.text('\n'),
+                                this.text('                    '),
+                                this.html(`e1r1k1125`, "button", parentElement,
+                                    { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-primary" }], attrs: { "type": { type: 'static', value: "submit" } }, props: { "disabled": { type: 'binding', factory: () => busy, stateKeys: ["busy"] } } },
+                                    (parentElement: any) => [
+                                    this.html(`e1r1k11251`, "i", parentElement, __sc29),
                                     this.text(String(App.Helper.text('admin.languages.add') ?? ''))
                                     ]),
                                 this.text('\n'),
@@ -699,8 +811,7 @@ class ViewView extends View {
                             this.text('\n'),
                             this.text('            ')
                             ]),
-                        this.text('\n'),
-                        this.text('        ')
+                        this.text('\n')
                         );
                     }
                     return reactiveContents;
@@ -714,48 +825,48 @@ class ViewView extends View {
                 (parentElement: any) => [
                 this.text('\n'),
                 this.text('        '),
-                this.html(`e21`, "h2", parentElement, {}, (parentElement: any) => [
+                this.html(`e21`, "h2", parentElement,
+                    __sc2,
+                    (parentElement: any) => [
                     this.text(String(App.Helper.text('admin.languages.translations') ?? ''))
-                ]),
+                    ]),
                 this.text('\n'),
                 this.text('        '),
                 this.html(`e22`, "div", parentElement,
-                    __sc16,
+                    __sc30,
                     (parentElement: any) => [
                     this.text('\n'),
                     this.text('            '),
                     this.html(`e221`, "div", parentElement,
-                        __sc17,
+                        __sc31,
                         (parentElement: any) => [
                         this.text('\n'),
                         this.text('                '),
                         this.html(`e2211`, "div", parentElement,
-                            __sc4,
+                            __sc5,
                             (parentElement: any) => [
                             this.text('\n'),
                             this.text('                    '),
                             this.html(`e22111`, "label", parentElement,
-                                __sc18,
+                                __sc32,
                                 (parentElement: any) => [
                                 this.text(String(App.Helper.text('admin.languages.target') ?? ''))
                                 ]),
                             this.text('\n'),
                             this.text('                    '),
                             this.html(`e22112`, "select", parentElement,
-                                { attrs: { "id": { type: 'static', value: "language-target" } }, props: { "disabled": { type: 'binding', factory: () => busy || dirty, stateKeys: ["busy", "dirty"] } }, events: { change: [{"handler":"selectLocale","params":["@EVENT"]}] } },
+                                { classes: [{ type: 'static', value: "form-select" }], attrs: { "id": { type: 'static', value: "language-target" } }, props: { "disabled": { type: 'binding', factory: () => busy || dirty, stateKeys: ["busy", "dirty"] } }, events: { change: [{"handler":"selectLocale","params":["@EVENT"]}] } },
                                 (parentElement: any) => [
                                 this.text('\n'),
                                 this.text('                        '),
                                 this.reactive(`e22112l1`, "foreach", parentReactive, parentElement, ["localeDoc"], (parentReactive: any, parentElement: any) => {
                                     return this.__foreach(localeDoc['locales'], (row: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                        this.text('                            '),
                                         this.html(`e22112l11-${__loopIdentity}`, "option", parentElement,
                                             { attrs: { "value": { type: 'binding', value: row['code'], factory: () => row['code'], stateKeys: [] } }, props: { "selected": { type: 'binding', factory: () => row['code'] === selectedLocale, stateKeys: ["selectedLocale"] } } },
                                             (parentElement: any) => [
                                             this.output(`e22112l11o1-${__loopIdentity}`, parentElement, true, [], (parentElement: any) => row['name'] === row['code'] ? row['code'] : App.Helper.sprintf('%s (%s)', row['name'], row['code']))
                                             ]),
-                                        this.text('\n'),
-                                        this.text('                        ')
+                                        this.text('\n')
                                     ], undefined, true, "section-2-div-2-div-1-div-1-select-2-foreach-1", 1, [])
                                 }),
                                 this.text('                    ')
@@ -769,14 +880,13 @@ class ViewView extends View {
                             const reactiveContents = [];
                             if (permissions['export']) {
                                 reactiveContents.push(
-                                this.text('                    '),
                                 this.html(`e221r1k11`, "button", parentElement,
-                                    { attrs: { "id": { type: 'static', value: "language-export" }, "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => busy || dirty, stateKeys: ["busy", "dirty"] } }, events: { click: [{"handler":"exportJson","params":[]}] } },
+                                    { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-light" }], attrs: { "id": { type: 'static', value: "language-export" }, "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => busy || dirty, stateKeys: ["busy", "dirty"] } }, events: { click: [{"handler":"exportJson","params":[]}] } },
                                     (parentElement: any) => [
+                                    this.html(`e221r1k111`, "i", parentElement, __sc33),
                                     this.text(String(App.Helper.text('admin.languages.export') ?? ''))
                                     ]),
-                                this.text('\n'),
-                                this.text('                ')
+                                this.text('\n')
                                 );
                             }
                             return reactiveContents;
@@ -788,26 +898,27 @@ class ViewView extends View {
                                 reactiveContents.push(
                                 this.text('                    '),
                                 this.html(`e221r2k11`, "div", parentElement,
-                                    __sc19,
+                                    __sc34,
                                     (parentElement: any) => [
                                     this.text('\n'),
                                     this.text('                        '),
                                     this.html(`e221r2k111`, "label", parentElement,
-                                        __sc20,
+                                        __sc35,
                                         (parentElement: any) => [
                                         this.text(String(App.Helper.text('admin.languages.file') ?? ''))
                                         ]),
                                     this.text('\n'),
                                     this.text('                        '),
-                                    this.html(`e221r2k112`, "input", parentElement, { attrs: { "id": { type: 'static', value: "language-file" }, "type": { type: 'static', value: "file" }, "accept": { type: 'static', value: "application/json,.json" } }, props: { "disabled": { type: 'binding', factory: () => busy, stateKeys: ["busy"] } }, events: { change: [{"handler":"loadFile","params":["@EVENT"]}] } }),
+                                    this.html(`e221r2k112`, "input", parentElement, { classes: [{ type: 'static', value: "form-control" }], attrs: { "id": { type: 'static', value: "language-file" }, "type": { type: 'static', value: "file" }, "accept": { type: 'static', value: "application/json,.json" } }, props: { "disabled": { type: 'binding', factory: () => busy, stateKeys: ["busy"] } }, events: { change: [{"handler":"loadFile","params":["@EVENT"]}] } }),
                                     this.text('\n'),
                                     this.text('                    ')
                                     ]),
                                 this.text('\n'),
                                 this.text('                    '),
                                 this.html(`e221r2k12`, "button", parentElement,
-                                    { attrs: { "id": { type: 'static', value: "language-preview" }, "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => busy || fileName === '' || baseline === '', stateKeys: ["baseline", "busy", "fileName"] } }, events: { click: [{"handler":"previewJson","params":[]}] } },
+                                    { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-primary" }], attrs: { "id": { type: 'static', value: "language-preview" }, "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => busy || fileName === '' || baseline === '', stateKeys: ["baseline", "busy", "fileName"] } }, events: { click: [{"handler":"previewJson","params":[]}] } },
                                     (parentElement: any) => [
+                                    this.html(`e221r2k121`, "i", parentElement, __sc36),
                                     this.text(String(App.Helper.text('admin.languages.preview') ?? ''))
                                     ]),
                                 this.text('\n'),
@@ -821,7 +932,7 @@ class ViewView extends View {
                     this.text('\n'),
                     this.text('            '),
                     this.html(`e222`, "details", parentElement,
-                        __sc21,
+                        __sc37,
                         (parentElement: any) => [
                         this.text('\n'),
                         this.text('                '),
@@ -844,25 +955,23 @@ class ViewView extends View {
                             const reactiveContents = [];
                             if (permissions['import']) {
                                 reactiveContents.push(
-                                this.text('                    '),
                                 this.html(`e222r1k11`, "div", parentElement,
-                                    __sc4,
+                                    __sc5,
                                     (parentElement: any) => [
                                     this.text('\n'),
                                     this.text('                        '),
                                     this.html(`e222r1k111`, "label", parentElement,
-                                        __sc22,
+                                        __sc38,
                                         (parentElement: any) => [
                                         this.text(String(App.Helper.text('admin.languages.baseline') ?? ''))
                                         ]),
                                     this.text('\n'),
                                     this.text('                        '),
-                                    this.html(`e222r1k112`, "input", parentElement, { attrs: { "id": { type: 'static', value: "language-baseline" }, "type": { type: 'static', value: "text" }, "placeholder": { type: 'binding', value: App.Helper.text('admin.languages.baseline_placeholder'), factory: () => App.Helper.text('admin.languages.baseline_placeholder'), stateKeys: [] }, "value": { type: 'binding', value: baseline, factory: () => baseline, stateKeys: ["baseline"] } }, props: { "disabled": { type: 'binding', factory: () => busy, stateKeys: ["busy"] } }, events: { input: [{"handler":"changeBaseline","params":["@EVENT"]}] } }),
+                                    this.html(`e222r1k112`, "input", parentElement, { classes: [{ type: 'static', value: "form-control" }], attrs: { "id": { type: 'static', value: "language-baseline" }, "type": { type: 'static', value: "text" }, "placeholder": { type: 'binding', value: App.Helper.text('admin.languages.baseline_placeholder'), factory: () => App.Helper.text('admin.languages.baseline_placeholder'), stateKeys: [] }, "value": { type: 'binding', value: baseline, factory: () => baseline, stateKeys: ["baseline"] } }, props: { "disabled": { type: 'binding', factory: () => busy, stateKeys: ["busy"] } }, events: { input: [{"handler":"changeBaseline","params":["@EVENT"]}] } }),
                                     this.text('\n'),
                                     this.text('                    ')
                                     ]),
-                                this.text('\n'),
-                                this.text('                ')
+                                this.text('\n')
                                 );
                             }
                             return reactiveContents;
@@ -877,10 +986,10 @@ class ViewView extends View {
                             reactiveContents.push(
                             this.text('                '),
                             this.html(`e22r1k11`, "p", parentElement,
-                                __sc23,
+                                __sc39,
                                 (parentElement: any) => [
                                 this.html(`e22r1k111`, "span", parentElement,
-                                    __sc11,
+                                    __sc17,
                                     (parentElement: any) => [
                                     this.output(`e22r1k111o1`, parentElement, true, ["preview"], (parentElement: any) => App.Helper.text(App.Helper.sprintf('admin.languages.status.%s', preview['status'])))
                                     ]),
@@ -894,20 +1003,19 @@ class ViewView extends View {
                             this.text('\n'),
                             this.text('                '),
                             this.html(`e22r1k12`, "p", parentElement,
-                                __sc24,
+                                __sc40,
                                 (parentElement: any) => [
                                 this.text(String(App.Helper.text('admin.languages.preview_limit') ?? ''))
                                 ]),
                             this.text('\n'),
                             this.text('                '),
                             this.html(`e22r1k13`, "dl", parentElement,
-                                __sc25,
+                                __sc41,
                                 (parentElement: any) => [
                                 this.text('\n'),
                                 this.text('                    '),
                                 this.reactive(`e22r1k13l1`, "foreach", parentReactive, parentElement, ["changes"], (parentReactive: any, parentElement: any) => {
                                     return this.__foreach(changes, (change: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                        this.text('                        '),
                                         this.html(`e22r1k13l11-${change['key']}`, "div", parentElement, {}, (parentElement: any) => [
                                             this.html(`e22r1k13l111-${change['key']}`, "dt", parentElement, {}, (parentElement: any) => [
                                                 this.output(`e22r1k13l111o1-${change['key']}`, parentElement, true, [], (parentElement: any) => change['key'])
@@ -916,8 +1024,7 @@ class ViewView extends View {
                                                 this.output(`e22r1k13l112o1-${change['key']}`, parentElement, true, [], (parentElement: any) => change['value'])
                                             ])
                                         ]),
-                                        this.text('\n'),
-                                        this.text('                    ')
+                                        this.text('\n')
                                     ], (change: any) => change['key'], true, "section-2-div-2-rc-if-1-case_1-dl-3-foreach-1", 1, [])
                                 }),
                                 this.text('                ')
@@ -925,13 +1032,14 @@ class ViewView extends View {
                             this.text('\n'),
                             this.text('                '),
                             this.html(`e22r1k14`, "div", parentElement,
-                                __sc12,
+                                __sc20,
                                 (parentElement: any) => [
                                 this.text('\n'),
                                 this.text('                    '),
                                 this.html(`e22r1k141`, "button", parentElement,
-                                    { attrs: { "id": { type: 'static', value: "language-draft" }, "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => busy || dirty || preview['status'] === 'published', stateKeys: ["busy", "dirty", "preview"] } }, events: { click: [{"handler":"apply","params":[() => false]}] } },
+                                    { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-light" }], attrs: { "id": { type: 'static', value: "language-draft" }, "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => busy || dirty || preview['status'] === 'published', stateKeys: ["busy", "dirty", "preview"] } }, events: { click: [{"handler":"apply","params":[() => false]}] } },
                                     (parentElement: any) => [
+                                    this.html(`e22r1k1411`, "i", parentElement, __sc42),
                                     this.text(String(App.Helper.text('admin.languages.draft') ?? ''))
                                     ]),
                                 this.text('\n'),
@@ -940,14 +1048,13 @@ class ViewView extends View {
                                     const reactiveContents = [];
                                     if (permissions['publish']) {
                                         reactiveContents.push(
-                                        this.text('                        '),
                                         this.html(`e22r1k14r1k11`, "button", parentElement,
-                                            { attrs: { "id": { type: 'static', value: "language-publish" }, "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => !canPublish, stateKeys: ["canPublish"] } }, events: { click: [{"handler":"apply","params":[() => true]}] } },
+                                            { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-primary" }], attrs: { "id": { type: 'static', value: "language-publish" }, "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => !canPublish, stateKeys: ["canPublish"] } }, events: { click: [{"handler":"apply","params":[() => true]}] } },
                                             (parentElement: any) => [
+                                            this.html(`e22r1k14r1k111`, "i", parentElement, __sc43),
                                             this.text(String(App.Helper.text('admin.languages.publish') ?? ''))
                                             ]),
-                                        this.text('\n'),
-                                        this.text('                    ')
+                                        this.text('\n')
                                         );
                                     }
                                     return reactiveContents;
@@ -968,7 +1075,7 @@ class ViewView extends View {
             this.text('\n'),
             this.text('    '),
             this.html(`e3`, "details", parentElement,
-                __sc26,
+                __sc44,
                 (parentElement: any) => [
                 this.text('\n'),
                 this.text('        '),
@@ -976,7 +1083,7 @@ class ViewView extends View {
                     this.text(String(App.Helper.text('admin.languages.recent') ?? '')),
                     this.text(' '),
                     this.html(`e311`, "span", parentElement,
-                        __sc11,
+                        __sc17,
                         (parentElement: any) => [
                         this.output(`e311o1`, parentElement, true, ["batches"], (parentElement: any) => batches.length)
                         ])
@@ -984,13 +1091,12 @@ class ViewView extends View {
                 this.text('\n'),
                 this.text('        '),
                 this.html(`e32`, "div", parentElement,
-                    __sc27,
+                    __sc45,
                     (parentElement: any) => [
                     this.text('\n'),
                     this.text('            '),
                     this.reactive(`e32l1`, "foreach", parentReactive, parentElement, ["batches"], (parentReactive: any, parentElement: any) => {
                         return this.__foreach(batches, (batch: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                            this.text('                '),
                             this.html(`e32l11-${batch['batch']}`, "div", parentElement,
                                 { classes: [{ type: 'static', value: "sa-admin-history-item" }], attrs: { "title": { type: 'binding', value: batch['batch'], factory: () => batch['batch'], stateKeys: [] } } },
                                 (parentElement: any) => [
@@ -1007,9 +1113,8 @@ class ViewView extends View {
                                     const reactiveContents = [];
                                     if (batch['kind'] === 'export') {
                                         reactiveContents.push(
-                                        this.text('                        '),
                                         this.html(`e32l11r1k11-${batch['batch']}`, "button", parentElement,
-                                            { attrs: { "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => busy || dirty, stateKeys: ["busy", "dirty"] } }, events: { click: [{"handler":"useBaseline","params":[batch['locale'],batch['batch']]}] } },
+                                            { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-light" }], attrs: { "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => busy || dirty, stateKeys: ["busy", "dirty"] } }, events: { click: [{"handler":"useBaseline","params":[batch['locale'],batch['batch']]}] } },
                                             (parentElement: any) => [
                                             this.output(`e32l11r1k11o1-${batch['batch']}`, parentElement, true, [], (parentElement: any) => App.Helper.text('admin.languages.use_baseline'))
                                             ]),
@@ -1019,22 +1124,19 @@ class ViewView extends View {
                                     }
                                     else if (permissions['import']) {
                                         reactiveContents.push(
-                                        this.text('                        '),
                                         this.html(`e32l11r1k21-${batch['batch']}`, "button", parentElement,
-                                            { attrs: { "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => busy || dirty, stateKeys: ["busy", "dirty"] } }, events: { click: [{"handler":"openBatch","params":[batch['batch']]}] } },
+                                            { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-light" }], attrs: { "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => busy || dirty, stateKeys: ["busy", "dirty"] } }, events: { click: [{"handler":"openBatch","params":[batch['batch']]}] } },
                                             (parentElement: any) => [
                                             this.output(`e32l11r1k21o1-${batch['batch']}`, parentElement, true, [], (parentElement: any) => App.Helper.text('admin.languages.open_preview'))
                                             ]),
-                                        this.text('\n'),
-                                        this.text('                    ')
+                                        this.text('\n')
                                         );
                                     }
                                     return reactiveContents;
                                 }),
                                 this.text('                ')
                                 ]),
-                            this.text('\n'),
-                            this.text('            ')
+                            this.text('\n')
                         ], (batch: any) => batch['batch'], true, "details-3-div-2-foreach-1", 1, ["permissions"])
                     }),
                     this.text('            '),
@@ -1042,14 +1144,12 @@ class ViewView extends View {
                         const reactiveContents = [];
                         if (batches.length === 0) {
                             reactiveContents.push(
-                            this.text('                '),
                             this.html(`e32r2k11`, "p", parentElement,
-                                __sc28,
+                                __sc46,
                                 (parentElement: any) => [
                                 this.text(String(App.Helper.text('admin.resource.empty') ?? ''))
                                 ]),
-                            this.text('\n'),
-                            this.text('            ')
+                            this.text('\n')
                             );
                         }
                         return reactiveContents;

@@ -177,17 +177,15 @@ class ViewView extends View {
                 const reactiveContents = [];
                 if ((field['template'] ?? '') === 'relation') {
                     reactiveContents.push(
-                    this.text('            '),
-                    this.html(`r1k11`, "input", parentElement, { classes: [{ type: 'static', value: "sa-admin-option-search" }], attrs: { "type": { type: 'static', value: "search" }, "aria-label": { type: 'binding', value: App.Helper.text('admin.input.search_options'), factory: () => App.Helper.text('admin.input.search_options'), stateKeys: [] }, "placeholder": { type: 'binding', value: App.Helper.text('admin.input.search_options'), factory: () => App.Helper.text('admin.input.search_options'), stateKeys: [] } }, props: { "disabled": { type: 'binding', factory: () => locked || field['readOnly'], stateKeys: ["field", "locked"] } }, events: { input: [{"handler":"filterOptions","params":["@EVENT"]}] } }),
-                    this.text('\n'),
-                    this.text('        ')
+                    this.html(`r1k11`, "input", parentElement, { classes: [{ type: 'static', value: "form-control" }, { type: 'static', value: "sa-admin-option-search" }], attrs: { "type": { type: 'static', value: "search" }, "aria-label": { type: 'binding', value: App.Helper.text('admin.input.search_options'), factory: () => App.Helper.text('admin.input.search_options'), stateKeys: [] }, "placeholder": { type: 'binding', value: App.Helper.text('admin.input.search_options'), factory: () => App.Helper.text('admin.input.search_options'), stateKeys: [] } }, props: { "disabled": { type: 'binding', factory: () => locked || field['readOnly'], stateKeys: ["field", "locked"] } }, events: { input: [{"handler":"filterOptions","params":["@EVENT"]}] } }),
+                    this.text('\n')
                     );
                 }
                 return reactiveContents;
             }),
             this.text('        '),
             this.html(`e1`, "select", parentElement,
-                { attrs: { "id": { type: 'binding', value: `resource-field-${field['key']}`, factory: () => `resource-field-${field['key']}`, stateKeys: ["field"] }, "name": { type: 'binding', value: field['key'], factory: () => field['key'], stateKeys: ["field"] }, "aria-invalid": { type: 'binding', value: error ? 'true' : 'false', factory: () => error ? 'true' : 'false', stateKeys: ["error"] }, "aria-describedby": { type: 'binding', value: `resource-help-${field['key']} resource-error-${field['key']}`, factory: () => `resource-help-${field['key']} resource-error-${field['key']}`, stateKeys: ["field"] } }, props: { "disabled": { type: 'binding', factory: () => locked || field['readOnly'], stateKeys: ["field", "locked"] }, "required": { type: 'binding', factory: () => field['required'], stateKeys: ["field"] } }, events: { change: [{"handler":"input","params":["@EVENT"]}] } },
+                { classes: [{ type: 'static', value: "form-select" }], attrs: { "id": { type: 'binding', value: `resource-field-${field['key']}`, factory: () => `resource-field-${field['key']}`, stateKeys: ["field"] }, "name": { type: 'binding', value: field['key'], factory: () => field['key'], stateKeys: ["field"] }, "aria-invalid": { type: 'binding', value: error ? 'true' : 'false', factory: () => error ? 'true' : 'false', stateKeys: ["error"] }, "aria-describedby": { type: 'binding', value: `resource-help-${field['key']} resource-error-${field['key']}`, factory: () => `resource-help-${field['key']} resource-error-${field['key']}`, stateKeys: ["field"] } }, props: { "disabled": { type: 'binding', factory: () => locked || field['readOnly'], stateKeys: ["field", "locked"] }, "required": { type: 'binding', factory: () => field['required'], stateKeys: ["field"] } }, events: { change: [{"handler":"input","params":["@EVENT"]}] } },
                 (parentElement: any) => [
                 this.text('\n'),
                 this.text('            '),
@@ -200,14 +198,12 @@ class ViewView extends View {
                 this.text('            '),
                 this.reactive(`e1l1`, "foreach", parentReactive, parentElement, ["field", "optionQuery", "optionRows"], (parentReactive: any, parentElement: any) => {
                     return this.__foreach((optionQuery === '' ? field['options'] : optionRows), (option: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                        this.text('                '),
                         this.html(`e1l11-${option['value']}`, "option", parentElement,
                             { attrs: { "value": { type: 'binding', value: option['value'], factory: () => option['value'], stateKeys: [] } }, props: { "selected": { type: 'binding', factory: () => option['selected'] ?? false, stateKeys: [] } } },
                             (parentElement: any) => [
                             this.output(`e1l11o1-${option['value']}`, parentElement, true, [], (parentElement: any) => (option['label'] ?? '') ? option['label'] : App.Helper.text(option['labelKey']))
                             ]),
-                        this.text('\n'),
-                        this.text('            ')
+                        this.text('\n')
                     ], (option: any) => option['value'], true, "select-1-foreach-1", 1, [])
                 }),
                 this.text('        ')

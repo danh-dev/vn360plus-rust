@@ -174,20 +174,18 @@ class ViewView extends View {
             let parentReactive = null;
             return this.wrapper((parentElement: any) => [
             this.html(`e1`, "select", parentElement,
-                { attrs: { "multiple": { type: 'static', value: true }, "size": { type: 'static', value: "5" }, "id": { type: 'binding', value: `resource-field-${field['key']}`, factory: () => `resource-field-${field['key']}`, stateKeys: ["field"] }, "name": { type: 'binding', value: field['key'], factory: () => field['key'], stateKeys: ["field"] }, "aria-invalid": { type: 'binding', value: error ? 'true' : 'false', factory: () => error ? 'true' : 'false', stateKeys: ["error"] }, "aria-describedby": { type: 'binding', value: `resource-help-${field['key']} resource-error-${field['key']}`, factory: () => `resource-help-${field['key']} resource-error-${field['key']}`, stateKeys: ["field"] } }, props: { "disabled": { type: 'binding', factory: () => locked || field['readOnly'], stateKeys: ["field", "locked"] }, "required": { type: 'binding', factory: () => field['required'], stateKeys: ["field"] } }, events: { change: [{"handler":"multiple","params":["@EVENT"]}] } },
+                { classes: [{ type: 'static', value: "form-select" }], attrs: { "multiple": { type: 'static', value: true }, "size": { type: 'static', value: "5" }, "id": { type: 'binding', value: `resource-field-${field['key']}`, factory: () => `resource-field-${field['key']}`, stateKeys: ["field"] }, "name": { type: 'binding', value: field['key'], factory: () => field['key'], stateKeys: ["field"] }, "aria-invalid": { type: 'binding', value: error ? 'true' : 'false', factory: () => error ? 'true' : 'false', stateKeys: ["error"] }, "aria-describedby": { type: 'binding', value: `resource-help-${field['key']} resource-error-${field['key']}`, factory: () => `resource-help-${field['key']} resource-error-${field['key']}`, stateKeys: ["field"] } }, props: { "disabled": { type: 'binding', factory: () => locked || field['readOnly'], stateKeys: ["field", "locked"] }, "required": { type: 'binding', factory: () => field['required'], stateKeys: ["field"] } }, events: { change: [{"handler":"multiple","params":["@EVENT"]}] } },
                 (parentElement: any) => [
                 this.text('\n'),
                 this.text('            '),
                 this.reactive(`e1l1`, "foreach", parentReactive, parentElement, ["field", "optionQuery", "optionRows"], (parentReactive: any, parentElement: any) => {
                     return this.__foreach((optionQuery === '' ? field['options'] : optionRows), (option: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                        this.text('                '),
                         this.html(`e1l11-${option['value']}`, "option", parentElement,
                             { attrs: { "value": { type: 'binding', value: option['value'], factory: () => option['value'], stateKeys: [] } }, props: { "selected": { type: 'binding', factory: () => option['selected'] ?? false, stateKeys: [] } } },
                             (parentElement: any) => [
                             this.output(`e1l11o1-${option['value']}`, parentElement, true, [], (parentElement: any) => (option['label'] ?? '') ? option['label'] : App.Helper.text(option['labelKey']))
                             ]),
-                        this.text('\n'),
-                        this.text('            ')
+                        this.text('\n')
                     ], (option: any) => option['value'], true, "select-1-foreach-1", 1, [])
                 }),
                 this.text('        ')

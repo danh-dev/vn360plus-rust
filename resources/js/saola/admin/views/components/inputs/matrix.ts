@@ -189,7 +189,6 @@ class ViewView extends View {
                             this.text('                        '),
                             this.reactive(`e1111l1`, "foreach", parentReactive, parentElement, ["field"], (parentReactive: any, parentElement: any) => {
                                 return this.__foreach(field['matrix']['headers'], (header: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                    this.text('                            '),
                                     this.html(`e1111l11-${header['key']}`, "th", parentElement,
                                         __sc3,
                                         (parentElement: any) => [
@@ -202,8 +201,7 @@ class ViewView extends View {
                                             ])
                                             ])
                                         ]),
-                                    this.text('\n'),
-                                    this.text('                        ')
+                                    this.text('\n')
                                 ], (header: any) => header['key'], true, "div-1-table-1-thead-1-tr-1-foreach-1", 0)
                             }),
                             this.text('                    ')
@@ -218,7 +216,6 @@ class ViewView extends View {
                         this.text('                    '),
                         this.reactive(`e112l1`, "foreach", parentReactive, parentElement, ["field"], (parentReactive: any, parentElement: any) => {
                             return this.__foreach(field['matrix']['rows'], (row: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                this.text('                        '),
                                 this.html(`e112l11-${row['key']}`, "tr", parentElement,
                                     { classes: [{ type: 'static', value: "sa-admin-matrix-row" }, { type: 'dynamic', factory: () => `sa-admin-matrix-${row['kind']}`, stateKeys: [] }, { type: 'dynamic', factory: () => `sa-admin-matrix-depth-${row['depth']}`, stateKeys: [] }] },
                                     (parentElement: any) => [
@@ -239,7 +236,6 @@ class ViewView extends View {
                                     this.text('\n'),
                                     this.text('                            '),
                                     ...this.__foreach(row['cells'], (cell: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                            this.text('                                '),
                                             this.html(`e112l11l11-${row['key']}-${__loopIdentity}`, "td", parentElement,
                                                 __sc6,
                                                 (parentElement: any) => [
@@ -255,13 +251,11 @@ class ViewView extends View {
                                                     return reactiveContents;
                                                 })
                                                 ]),
-                                            this.text('\n'),
-                                            this.text('                            ')
+                                            this.text('\n')
                                     ], undefined, true, "div-1-table-1-tbody-2-foreach-1-tr-1-foreach-1", 0),
                                     this.text('                        ')
                                     ]),
-                                this.text('\n'),
-                                this.text('                    ')
+                                this.text('\n')
                             ], (row: any) => row['key'], true, "div-1-table-1-tbody-2-foreach-1", 0)
                         }),
                         this.text('                ')

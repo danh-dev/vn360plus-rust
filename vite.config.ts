@@ -3,6 +3,8 @@ import tailwindcss from '@tailwindcss/vite';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
+const adminDir = path.resolve(import.meta.dirname, process.env.SAOLA_ADMIN_DIR ?? '../saola-admin', 'resources/saola/admin');
+
 export default defineConfig({
     lint: {
         ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'target/**'],
@@ -18,10 +20,14 @@ export default defineConfig({
         alias: {
             // Quy ước Saola: '@' / '@sao/_app' = lớp hệ thống dùng chung (_app), '@<context>' = từng context (app, web, admin…).
             '@': path.resolve(import.meta.dirname, 'resources/saola/_app'),
+            // Nguồn TS/CSS của khu quản trị nằm trong gói saola-admin (không chép vào project); view biên dịch bởi scripts/build-sao.sh.
+            // Một runtime client duy nhất: file của gói (ngoài project) phải nhận cùng bản với project.
+            '@saolabs/client': path.resolve(import.meta.dirname, 'node_modules/@saolabs/client'),
+            '@sao/admin': adminDir,
+            '@admin': adminDir,
             '@sao': path.resolve(import.meta.dirname, 'resources/saola'),
             '@app': path.resolve(import.meta.dirname, 'resources/saola/app'),
             '@web': path.resolve(import.meta.dirname, 'resources/saola/web'),
-            '@admin': path.resolve(import.meta.dirname, 'resources/saola/admin'),
         },
     },
     plugins: lazyPlugins(() => [
@@ -39,6 +45,7 @@ export default defineConfig({
     },
     server: {
         host: 'localhost',
+        fs: { allow: [import.meta.dirname, adminDir] },
         watch: { ignored: ['**/storage/**', '**/target/**'] },
     },
 });

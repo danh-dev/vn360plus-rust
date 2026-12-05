@@ -143,7 +143,7 @@ class ViewView extends View {
             render: function () {
             let parentElement = this.parentElement;
             let parentReactive = null;
-            const __sc1 = { classes: [{ type: 'static', value: "sa-admin-choice" }] };
+            const __sc1 = { classes: [{ type: 'static', value: "form-check" }, { type: 'static', value: "sa-admin-choice" }] };
             return this.wrapper((parentElement: any) => [
             this.html(`e1`, "div", parentElement,
                 { classes: [{ type: 'static', value: "sa-admin-choice-list" }], attrs: { "tabindex": { type: 'static', value: "-1" }, "role": { type: 'static', value: "group" }, "id": { type: 'binding', value: `resource-field-${field['key']}`, factory: () => `resource-field-${field['key']}`, stateKeys: ["field"] }, "aria-labelledby": { type: 'binding', value: `resource-label-${field['key']}`, factory: () => `resource-label-${field['key']}`, stateKeys: ["field"] }, "aria-describedby": { type: 'binding', value: `resource-help-${field['key']} resource-error-${field['key']}`, factory: () => `resource-help-${field['key']} resource-error-${field['key']}`, stateKeys: ["field"] }, "aria-invalid": { type: 'binding', value: error ? 'true' : 'false', factory: () => error ? 'true' : 'false', stateKeys: ["error"] } } },
@@ -152,17 +152,15 @@ class ViewView extends View {
                 this.text('            '),
                 this.reactive(`e1l1`, "foreach", parentReactive, parentElement, ["field"], (parentReactive: any, parentElement: any) => {
                     return this.__foreach(field['options'], (option: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                        this.text('                '),
                         this.html(`e1l11-${option['value']}`, "label", parentElement,
                             __sc1,
                             (parentElement: any) => [
-                            this.html(`e1l111-${option['value']}`, "input", parentElement, { attrs: { "type": { type: 'binding', value: field['type'] === 'multiselect' ? 'checkbox' : 'radio', factory: () => field['type'] === 'multiselect' ? 'checkbox' : 'radio', stateKeys: ["field"] }, "name": { type: 'binding', value: field['key'], factory: () => field['key'], stateKeys: ["field"] }, "value": { type: 'binding', value: option['value'], factory: () => option['value'], stateKeys: [] } }, props: { "checked": { type: 'binding', factory: () => option['selected'] ?? false, stateKeys: [] }, "disabled": { type: 'binding', factory: () => locked || field['readOnly'], stateKeys: ["field", "locked"] } }, events: { change: [{"handler":"toggle","params":[option['value'],"@EVENT"]}] } }),
+                            this.html(`e1l111-${option['value']}`, "input", parentElement, { classes: [{ type: 'static', value: "form-check-input" }], attrs: { "type": { type: 'binding', value: field['type'] === 'multiselect' ? 'checkbox' : 'radio', factory: () => field['type'] === 'multiselect' ? 'checkbox' : 'radio', stateKeys: ["field"] }, "name": { type: 'binding', value: field['key'], factory: () => field['key'], stateKeys: ["field"] }, "value": { type: 'binding', value: option['value'], factory: () => option['value'], stateKeys: [] } }, props: { "checked": { type: 'binding', factory: () => option['selected'] ?? false, stateKeys: [] }, "disabled": { type: 'binding', factory: () => locked || field['readOnly'], stateKeys: ["field", "locked"] } }, events: { change: [{"handler":"toggle","params":[option['value'],"@EVENT"]}] } }),
                             this.html(`e1l112-${option['value']}`, "span", parentElement, {}, (parentElement: any) => [
                                 this.output(`e1l112o1-${option['value']}`, parentElement, true, [], (parentElement: any) => (option['label'] ?? '') ? option['label'] : App.Helper.text(option['labelKey']))
                             ])
                             ]),
-                        this.text('\n'),
-                        this.text('            ')
+                        this.text('\n')
                     ], (option: any) => option['value'], true, "div-1-foreach-1", 0)
                 }),
                 this.text('        ')

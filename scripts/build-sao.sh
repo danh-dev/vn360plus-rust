@@ -17,10 +17,28 @@ CHECK=0; [ "${1:-}" = "--check" ] && CHECK=1
 JS=resources/js/saola; SSR=resources/views
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 status=0
+# Context `admin` do gói saola-admin sở hữu (theme classic/material, view dùng chung); project chỉ giữ phần của mình:
+#   resources/saola/admin/context.manifest.json            → { "defaultTheme": "classic" | "material" }
+#   resources/saola/admin/views/**                         → view riêng của project, dùng được với mọi theme (vd components/feedback-detail.sao)
+#   resources/saola/admin/themes/<theme>/views/**          → ghi đè một view của gói theo cùng đường dẫn
+# Nguồn gói: $SAOLA_ADMIN_DIR (mặc định ../saola-admin). Gói + phần của project được trộn ở thư mục tạm, không chép ngược vào project.
+ADMIN_PKG="${SAOLA_ADMIN_DIR:-../saola-admin}/resources/saola/admin"
+stage_admin() { # $1 = theme, $2 = thư mục đích (chứa views của theme đã trộn)
+  local theme="$1" dest="$2" pkg="$ADMIN_PKG/themes/$1/views"
+  [ -d "$pkg" ] || { echo "Gói saola-admin không có theme '$theme' ($pkg). Đặt SAOLA_ADMIN_DIR hoặc sửa defaultTheme." >&2; return 1; }
+  mkdir -p "$dest"; cp -R "$pkg/." "$dest/"
+  [ -d resources/saola/admin/themes/$theme/views ] && cp -R "resources/saola/admin/themes/$theme/views/." "$dest/"
+  [ -d resources/saola/admin/views ] && cp -R "resources/saola/admin/views/." "$dest/"
+  return 0
+}
 for manifest in resources/saola/*/context.manifest.json; do
   ctx="$(basename "$(dirname "$manifest")")"
   theme="$(sed -n 's/.*"defaultTheme": *"\([^"]*\)".*/\1/p' "$manifest")"
   root="resources/saola/$ctx/themes/$theme/views"
+  if [ "$ctx" = admin ]; then
+    root="$TMP/admin-src/$theme"
+    stage_admin "$theme" "$root" || { status=1; continue; }
+  fi
   [ -d "$root" ] || { echo "Thiếu $root" >&2; status=1; continue; }
   while IFS= read -r f; do
     rel="${f#"$root"/}"; rel="${rel%.sao}"; key="$ctx.${rel//\//.}"

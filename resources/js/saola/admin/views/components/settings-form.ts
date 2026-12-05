@@ -263,27 +263,44 @@ class ViewView extends View {
             render: function () {
             let parentElement = this.parentElement;
             let parentReactive = null;
-            const __sc1 = { classes: [{ type: 'static', value: "sa-admin-settings-layout" }] };
-            const __sc2 = { classes: [{ type: 'static', value: "sa-admin-card" }] };
+            const __sc1 = { classes: [{ type: 'static', value: "nav" }, { type: 'static', value: "nav-pills" }, { type: 'static', value: "flex-column" }] };
+            const __sc2 = { classes: [{ type: 'static', value: "card" }, { type: 'static', value: "sa-admin-card" }] };
             const __sc3 = { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "_method" }, "value": { type: 'static', value: "PUT" } } };
             const __sc4 = { classes: [{ type: 'static', value: "sa-admin-form-toolbar" }] };
             const __sc5 = { attrs: { "for": { type: 'static', value: "settings-content-locale" } } };
-            const __sc6 = { classes: [{ type: 'static', value: "sa-admin-muted" }] };
-            const __sc7 = { classes: [{ type: 'static', value: "sa-admin-empty" }] };
-            const __sc8 = { classes: [{ type: 'static', value: "sa-admin-visually-hidden" }] };
+            const __sc6 = { classes: [{ type: 'static', value: "text-muted" }, { type: 'static', value: "small" }, { type: 'static', value: "sa-admin-muted" }] };
+            const __sc7 = { classes: [{ type: 'static', value: "text-muted" }, { type: 'static', value: "text-center" }, { type: 'static', value: "p-4" }, { type: 'static', value: "sa-admin-empty" }] };
+            const __sc8 = { classes: [{ type: 'static', value: "visually-hidden" }, { type: 'static', value: "sa-admin-visually-hidden" }] };
             const __sc9 = { classes: [{ type: 'static', value: "sa-admin-form-fields" }, { type: 'static', value: "sa-admin-settings-fields" }] };
             const __sc10 = { classes: [{ type: 'static', value: "sa-admin-field-scope" }] };
             const __sc11 = { classes: [{ type: 'static', value: "sa-admin-media-field" }] };
-            const __sc12 = { classes: [{ type: 'static', value: "ri-image-add-line" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
-            const __sc13 = { classes: [{ type: 'static', value: "sa-admin-media-field-body" }] };
-            const __sc14 = { classes: [{ type: 'static', value: "sa-admin-media-field-actions" }] };
-            const __sc15 = { classes: [{ type: 'static', value: "sa-admin-form-actions" }] };
-            const __sc16 = { attrs: { "for": { type: 'static', value: "mail-test-recipient" } } };
-            const __sc17 = { attrs: { "id": { type: 'static', value: "mail-test-recipient" }, "name": { type: 'static', value: "recipient" }, "type": { type: 'static', value: "email" }, "autocomplete": { type: 'static', value: "email" }, "maxlength": { type: 'static', value: "254" }, "required": { type: 'static', value: true } } };
-            const __sc18 = { classes: [{ type: 'static', value: "sa-admin-media-overlay" }] };
+            const __sc12 = { classes: [{ type: 'static', value: "sa-admin-media-thumb-empty" }] };
+            const __sc13 = { classes: [{ type: 'static', value: "ri-image-add-line" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc14 = { classes: [{ type: 'static', value: "sa-admin-media-field-body" }] };
+            const __sc15 = { classes: [{ type: 'static', value: "sa-admin-media-field-actions" }] };
+            const __sc16 = { classes: [{ type: 'static', value: "ri-gallery-line" }, { type: 'static', value: "align-bottom" }, { type: 'static', value: "me-1" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc17 = { classes: [{ type: 'static', value: "ri-delete-bin-line" }, { type: 'static', value: "align-bottom" }, { type: 'static', value: "me-1" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc18 = { classes: [{ type: 'static', value: "form-check" }, { type: 'static', value: "form-switch" }, { type: 'static', value: "form-switch-md" }] };
+            const __sc19 = { classes: [{ type: 'static', value: "sa-admin-rich" }] };
+            const __sc20 = { classes: [{ type: 'static', value: "ri-bold" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc21 = { classes: [{ type: 'static', value: "ri-italic" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc22 = { classes: [{ type: 'static', value: "ri-underline" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc23 = { classes: [{ type: 'static', value: "sa-admin-rich-sep" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc24 = { classes: [{ type: 'static', value: "ri-list-unordered" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc25 = { classes: [{ type: 'static', value: "ri-list-ordered" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc26 = { classes: [{ type: 'static', value: "ri-link" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc27 = { classes: [{ type: 'static', value: "ri-link-unlink" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc28 = { classes: [{ type: 'static', value: "ri-format-clear" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc29 = { classes: [{ type: 'static', value: "sa-admin-form-actions" }] };
+            const __sc30 = { classes: [{ type: 'static', value: "ri-save-line" }, { type: 'static', value: "align-bottom" }, { type: 'static', value: "me-1" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc31 = { classes: [{ type: 'static', value: "ri-arrow-go-back-line" }, { type: 'static', value: "align-bottom" }, { type: 'static', value: "me-1" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc32 = { classes: [{ type: 'static', value: "ri-refresh-line" }, { type: 'static', value: "align-bottom" }, { type: 'static', value: "me-1" }], attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc33 = { attrs: { "for": { type: 'static', value: "mail-test-recipient" } } };
+            const __sc34 = { classes: [{ type: 'static', value: "form-control" }], attrs: { "id": { type: 'static', value: "mail-test-recipient" }, "name": { type: 'static', value: "recipient" }, "type": { type: 'static', value: "email" }, "autocomplete": { type: 'static', value: "email" }, "maxlength": { type: 'static', value: "254" }, "required": { type: 'static', value: true } } };
+            const __sc35 = { classes: [{ type: 'static', value: "sa-admin-media-overlay" }] };
             return this.wrapper((parentElement: any) => [
             this.html(`e1`, "div", parentElement,
-                __sc1,
+                { classes: [{ type: 'binding', value: "sa-admin-settings-layout", factory: () => true, stateKeys: [] }, { type: 'binding', value: "has-nav", factory: () => editor['tabs'].length > 1, stateKeys: ["editor"] }] },
                 (parentElement: any) => [
                 this.text('\n'),
                 this.text('    '),
@@ -291,28 +308,32 @@ class ViewView extends View {
                     const reactiveContents = [];
                     if (editor['tabs'].length > 1) {
                         reactiveContents.push(
-                        this.text('        '),
                         this.html(`e1r1k11`, "nav", parentElement,
-                            { classes: [{ type: 'static', value: "sa-admin-settings-tabs" }], attrs: { "id": { type: 'static', value: "settings-group-navigation" }, "aria-label": { type: 'binding', value: App.Helper.text('admin.settings.groups'), factory: () => App.Helper.text('admin.settings.groups'), stateKeys: [] } } },
+                            { classes: [{ type: 'static', value: "card" }, { type: 'static', value: "sa-admin-settings-nav" }], attrs: { "id": { type: 'static', value: "settings-group-navigation" }, "aria-label": { type: 'binding', value: App.Helper.text('admin.settings.groups'), factory: () => App.Helper.text('admin.settings.groups'), stateKeys: [] } } },
                             (parentElement: any) => [
                             this.text('\n'),
                             this.text('            '),
-                            this.reactive(`e1r1k11l1`, "foreach", parentReactive, parentElement, ["editor"], (parentReactive: any, parentElement: any) => {
-                                return this.__foreach(editor['tabs'], (group: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                    this.text('                '),
-                                    this.html(`e1r1k11l11-${group['key']}`, "a", parentElement,
-                                        { classes: [{ type: 'binding', value: "is-active", factory: () => group['key'] === editor['group'], stateKeys: ["editor"] }], attrs: { "href": { type: 'binding', value: group['url'], factory: () => group['url'], stateKeys: [] }, "aria-current": { type: 'binding', value: group['key'] === editor['group'] ? 'page' : 'false', factory: () => group['key'] === editor['group'] ? 'page' : 'false', stateKeys: ["editor"] } } },
-                                        (parentElement: any) => [
-                                        this.output(`e1r1k11l11o1-${group['key']}`, parentElement, true, [], (parentElement: any) => App.Helper.text(group['titleKey']))
-                                        ]),
-                                    this.text('\n'),
-                                    this.text('            ')
-                                ], (group: any) => group['key'], true, "div-1-rc-if-1-case_1-nav-1-foreach-1", 0)
-                            }),
+                            this.html(`e1r1k111`, "div", parentElement,
+                                __sc1,
+                                (parentElement: any) => [
+                                this.text('\n'),
+                                this.text('            '),
+                                this.reactive(`e1r1k111l1`, "foreach", parentReactive, parentElement, ["editor"], (parentReactive: any, parentElement: any) => {
+                                    return this.__foreach(editor['tabs'], (group: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                        this.html(`e1r1k111l11-${group['key']}`, "a", parentElement,
+                                            { classes: [{ type: 'binding', value: "nav-link", factory: () => true, stateKeys: [] }, { type: 'binding', value: "active", factory: () => group['key'] === editor['group'], stateKeys: ["editor"] }], attrs: { "href": { type: 'binding', value: group['url'], factory: () => group['url'], stateKeys: [] }, "aria-current": { type: 'binding', value: group['key'] === editor['group'] ? 'page' : 'false', factory: () => group['key'] === editor['group'] ? 'page' : 'false', stateKeys: ["editor"] } } },
+                                            (parentElement: any) => [
+                                            this.output(`e1r1k111l11o1-${group['key']}`, parentElement, true, [], (parentElement: any) => App.Helper.text(group['titleKey']))
+                                            ]),
+                                        this.text('\n')
+                                    ], (group: any) => group['key'], true, "div-1-rc-if-1-case_1-nav-1-div-1-foreach-1", 0)
+                                }),
+                                this.text('            ')
+                                ]),
+                            this.text('\n'),
                             this.text('        ')
                             ]),
-                        this.text('\n'),
-                        this.text('    ')
+                        this.text('\n')
                         );
                     }
                     return reactiveContents;
@@ -338,7 +359,6 @@ class ViewView extends View {
                             const reactiveContents = [];
                             if (editor['localizedGroup']) {
                                 reactiveContents.push(
-                                this.text('            '),
                                 this.html(`e111r1k11`, "div", parentElement,
                                     __sc4,
                                     (parentElement: any) => [
@@ -352,20 +372,18 @@ class ViewView extends View {
                                     this.text('\n'),
                                     this.text('                '),
                                     this.html(`e111r1k112`, "select", parentElement,
-                                        { attrs: { "id": { type: 'static', value: "settings-content-locale" } }, props: { "disabled": { type: 'binding', factory: () => busy, stateKeys: ["busy"] } }, events: { change: [{"handler":"changeContentLocale","params":["@EVENT"]}] } },
+                                        { classes: [{ type: 'static', value: "form-select" }], attrs: { "id": { type: 'static', value: "settings-content-locale" } }, props: { "disabled": { type: 'binding', factory: () => busy, stateKeys: ["busy"] } }, events: { change: [{"handler":"changeContentLocale","params":["@EVENT"]}] } },
                                         (parentElement: any) => [
                                         this.text('\n'),
                                         this.text('                    '),
                                         this.reactive(`e111r1k112l1`, "foreach", parentReactive, parentElement, ["editor"], (parentReactive: any, parentElement: any) => {
                                             return this.__foreach(editor['document']['contentLocales'], (code: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                                this.text('                        '),
                                                 this.html(`e111r1k112l11-${__loopIdentity}`, "option", parentElement,
                                                     { attrs: { "value": { type: 'binding', value: code, factory: () => code, stateKeys: [] } }, props: { "selected": { type: 'binding', factory: () => code === editor['contentLocale'], stateKeys: ["editor"] } } },
                                                     (parentElement: any) => [
                                                     this.output(`e111r1k112l11o1-${__loopIdentity}`, parentElement, true, [], (parentElement: any) => code)
                                                     ]),
-                                                this.text('\n'),
-                                                this.text('                    ')
+                                                this.text('\n')
                                             ], undefined, true, "div-1-section-1-form-1-rc-if-1-case_1-div-1-select-2-foreach-1", 0)
                                         }),
                                         this.text('                ')
@@ -379,7 +397,6 @@ class ViewView extends View {
                             }
                             else {
                                 reactiveContents.push(
-                                this.text('                '),
                                 this.html(`e111r1k21`, "div", parentElement,
                                     __sc4,
                                     (parentElement: any) => [
@@ -389,8 +406,7 @@ class ViewView extends View {
                                         this.text(String(App.Helper.text('admin.settings.shared') ?? ''))
                                         ])
                                     ]),
-                                this.text('\n'),
-                                this.text('            ')
+                                this.text('\n')
                                 );
                             }
                             return reactiveContents;
@@ -400,14 +416,12 @@ class ViewView extends View {
                             const reactiveContents = [];
                             if (!canUpdate) {
                                 reactiveContents.push(
-                                this.text('                '),
                                 this.html(`e111r2k11`, "p", parentElement,
                                     __sc7,
                                     (parentElement: any) => [
                                     this.text(String(App.Helper.text('admin.settings.read_only') ?? ''))
                                     ]),
-                                this.text('\n'),
-                                this.text('            ')
+                                this.text('\n')
                                 );
                             }
                             return reactiveContents;
@@ -415,7 +429,6 @@ class ViewView extends View {
                         this.text('            '),
                         this.reactive(`e111l3`, "foreach", parentReactive, parentElement, ["fieldEpoch"], (parentReactive: any, parentElement: any) => {
                             return this.__foreach([fieldEpoch], (epoch: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                this.text('            '),
                                 this.html(`e111l31-${epoch}`, "fieldset", parentElement,
                                     { classes: [{ type: 'static', value: "sa-admin-form-fieldset" }], props: { "disabled": { type: 'binding', factory: () => busy || !canUpdate, stateKeys: ["busy", "canUpdate"] } } },
                                     (parentElement: any) => [
@@ -435,9 +448,8 @@ class ViewView extends View {
                                         this.text('                '),
                                         this.reactive(`e111l312l1-${epoch}`, "foreach", parentReactive, parentElement, ["fields"], (parentReactive: any, parentElement: any) => {
                                             return this.__foreach(fields, (field: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                                this.text('                    '),
                                                 this.html(`e111l312l11-${epoch}-${field['key']}`, "div", parentElement,
-                                                    { classes: [{ type: 'static', value: "sa-admin-form-field" }, { type: 'binding', value: "sa-admin-field-wide", factory: () => field['type'] === 'textarea', stateKeys: [] }] },
+                                                    { classes: [{ type: 'static', value: "sa-admin-form-field" }, { type: 'binding', value: "sa-admin-field-wide", factory: () => field['type'] === 'textarea' || field['type'] === 'richtext', stateKeys: [] }] },
                                                     (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                        '),
@@ -451,14 +463,12 @@ class ViewView extends View {
                                                             const reactiveContents = [];
                                                             if (editor['localizedGroup'] && !field['localized']) {
                                                                 reactiveContents.push(
-                                                                this.text('                                '),
                                                                 this.html(`e111l312l111r1k11-${epoch}-${field['key']}`, "span", parentElement,
                                                                     __sc10,
                                                                     (parentElement: any) => [
                                                                     this.output(`e111l312l111r1k11o1-${epoch}-${field['key']}`, parentElement, true, [], (parentElement: any) => App.Helper.text('admin.settings.shared_short'))
                                                                     ]),
-                                                                this.text('\n'),
-                                                                this.text('                            ')
+                                                                this.text('\n')
                                                                 );
                                                             }
                                                             return reactiveContents;
@@ -471,14 +481,13 @@ class ViewView extends View {
                                                         const reactiveContents = [];
                                                         if (field['media'] && editor['mediaEditor']) {
                                                             reactiveContents.push(
-                                                            this.text('                            '),
                                                             this.html(`e111l312l11r1k11-${epoch}-${field['key']}`, "div", parentElement,
                                                                 __sc11,
                                                                 (parentElement: any) => [
                                                                 this.text('\n'),
                                                                 this.text('                                '),
                                                                 this.html(`e111l312l11r1k111-${epoch}-${field['key']}`, "button", parentElement,
-                                                                    { classes: [{ type: 'static', value: "sa-admin-media-thumb" }], attrs: { "type": { type: 'static', value: "button" }, "aria-label": { type: 'binding', value: App.Helper.text(field['labelKey']), factory: () => App.Helper.text(field['labelKey']), stateKeys: [] } }, events: { click: [{"handler":"openMedia","params":[field['key']]}] } },
+                                                                    { classes: [{ type: 'static', value: "sa-admin-media-thumb" }], attrs: { "type": { type: 'static', value: "button" }, "title": { type: 'binding', value: App.Helper.text('admin.media.choose'), factory: () => App.Helper.text('admin.media.choose'), stateKeys: [] }, "aria-label": { type: 'binding', value: App.Helper.text('admin.media.choose'), factory: () => App.Helper.text('admin.media.choose'), stateKeys: [] } }, events: { click: [{"handler":"openMedia","params":[field['key']]}] } },
                                                                     (parentElement: any) => [
                                                                     this.text('\n'),
                                                                     this.text('                                    '),
@@ -486,18 +495,19 @@ class ViewView extends View {
                                                                         const reactiveContents = [];
                                                                         if (field['value'] !== '') {
                                                                             reactiveContents.push(
-                                                                            this.text('                                        '),
-                                                                            this.html(`e111l312l11r1k111r1k11-${epoch}-${field['key']}`, "img", parentElement, { attrs: { "alt": { type: 'static', value: "" }, "src": { type: 'binding', value: field['value'], factory: () => field['value'], stateKeys: [] } } }),
+                                                                            this.html(`e111l312l11r1k111r1k11-${epoch}-${field['key']}`, "img", parentElement, { attrs: { "src": { type: 'binding', value: field['value'], factory: () => field['value'], stateKeys: [] }, "alt": { type: 'binding', value: App.Helper.text(field['labelKey']), factory: () => App.Helper.text(field['labelKey']), stateKeys: [] } } }),
                                                                             this.text('\n'),
                                                                             this.text('                                    ')
                                                                             );
                                                                         }
                                                                         else {
                                                                             reactiveContents.push(
-                                                                            this.text('                                        '),
-                                                                            this.html(`e111l312l11r1k111r1k21-${epoch}-${field['key']}`, "i", parentElement, __sc12),
-                                                                            this.text('\n'),
-                                                                            this.text('                                    ')
+                                                                            this.html(`e111l312l11r1k111r1k21-${epoch}-${field['key']}`, "span", parentElement,
+                                                                                __sc12,
+                                                                                (parentElement: any) => [
+                                                                                this.html(`e111l312l11r1k111r1k211-${epoch}-${field['key']}`, "i", parentElement, __sc13)
+                                                                                ]),
+                                                                            this.text('\n')
                                                                             );
                                                                         }
                                                                         return reactiveContents;
@@ -507,28 +517,30 @@ class ViewView extends View {
                                                                 this.text('\n'),
                                                                 this.text('                                '),
                                                                 this.html(`e111l312l11r1k112-${epoch}-${field['key']}`, "div", parentElement,
-                                                                    __sc13,
+                                                                    __sc14,
                                                                     (parentElement: any) => [
                                                                     this.text('\n'),
                                                                     this.text('                                    '),
-                                                                    this.html(`e111l312l11r1k1121-${epoch}-${field['key']}`, "input", parentElement, { attrs: { "type": { type: 'static', value: "text" }, "readonly": { type: 'static', value: true }, "id": { type: 'binding', value: `setting-${field['key']}`, factory: () => `setting-${field['key']}`, stateKeys: [] }, "value": { type: 'binding', value: field['value'], factory: () => field['value'], stateKeys: [] }, "placeholder": { type: 'binding', value: field['placeholderKey'] ? App.Helper.text(field['placeholderKey']) : '', factory: () => field['placeholderKey'] ? App.Helper.text(field['placeholderKey']) : '', stateKeys: [] } } }),
+                                                                    this.html(`e111l312l11r1k1121-${epoch}-${field['key']}`, "input", parentElement, { classes: [{ type: 'static', value: "form-control" }], attrs: { "type": { type: 'static', value: "text" }, "readonly": { type: 'static', value: true }, "id": { type: 'binding', value: `setting-${field['key']}`, factory: () => `setting-${field['key']}`, stateKeys: [] }, "value": { type: 'binding', value: field['value'], factory: () => field['value'], stateKeys: [] }, "placeholder": { type: 'binding', value: (field['placeholderKey'] ? App.Helper.text(field['placeholderKey']) : ''), factory: () => (field['placeholderKey'] ? App.Helper.text(field['placeholderKey']) : ''), stateKeys: [] }, "aria-label": { type: 'binding', value: App.Helper.text(field['labelKey']), factory: () => App.Helper.text(field['labelKey']), stateKeys: [] } } }),
                                                                     this.text('\n'),
                                                                     this.text('                                    '),
                                                                     this.html(`e111l312l11r1k1122-${epoch}-${field['key']}`, "div", parentElement,
-                                                                        __sc14,
+                                                                        __sc15,
                                                                         (parentElement: any) => [
                                                                         this.text('\n'),
                                                                         this.text('                                        '),
                                                                         this.html(`e111l312l11r1k11221-${epoch}-${field['key']}`, "button", parentElement,
-                                                                            { attrs: { "type": { type: 'static', value: "button" } }, events: { click: [{"handler":"openMedia","params":[field['key']]}] } },
+                                                                            { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-soft-primary" }, { type: 'static', value: "btn-sm" }], attrs: { "type": { type: 'static', value: "button" } }, events: { click: [{"handler":"openMedia","params":[field['key']]}] } },
                                                                             (parentElement: any) => [
+                                                                            this.html(`e111l312l11r1k112211-${epoch}-${field['key']}`, "i", parentElement, __sc16),
                                                                             this.output(`e111l312l11r1k11221o1-${epoch}-${field['key']}`, parentElement, true, [], (parentElement: any) => App.Helper.text('admin.media.choose'))
                                                                             ]),
                                                                         this.text('\n'),
                                                                         this.text('                                        '),
                                                                         this.html(`e111l312l11r1k11222-${epoch}-${field['key']}`, "button", parentElement,
-                                                                            { attrs: { "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => field['value'] === '', stateKeys: [] } }, events: { click: [{"handler":"clearMedia","params":[field['key']]}] } },
+                                                                            { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-light" }, { type: 'static', value: "btn-sm" }], attrs: { "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => field['value'] === '', stateKeys: [] } }, events: { click: [{"handler":"clearMedia","params":[field['key']]}] } },
                                                                             (parentElement: any) => [
+                                                                            this.html(`e111l312l11r1k112221-${epoch}-${field['key']}`, "i", parentElement, __sc17),
                                                                             this.output(`e111l312l11r1k11222o1-${epoch}-${field['key']}`, parentElement, true, [], (parentElement: any) => App.Helper.text('admin.media.remove'))
                                                                             ]),
                                                                         this.text('\n'),
@@ -546,38 +558,126 @@ class ViewView extends View {
                                                         }
                                                         else if (field['type'] === 'boolean') {
                                                             reactiveContents.push(
-                                                            this.text('                            '),
-                                                            this.html(`e111l312l11r1k21-${epoch}-${field['key']}`, "input", parentElement, { attrs: { "type": { type: 'static', value: "checkbox" }, "id": { type: 'binding', value: `setting-${field['key']}`, factory: () => `setting-${field['key']}`, stateKeys: [] }, "name": { type: 'binding', value: field['key'], factory: () => field['key'], stateKeys: [] }, "aria-invalid": { type: 'binding', value: (errors[field['key']] ?? '') ? 'true' : 'false', factory: () => (errors[field['key']] ?? '') ? 'true' : 'false', stateKeys: ["errors"] }, "aria-describedby": { type: 'binding', value: `error-${field['key']}`, factory: () => `error-${field['key']}`, stateKeys: [] } }, props: { "checked": { type: 'binding', factory: () => field['value'] === true, stateKeys: [] } }, events: { change: [{"handler":"changeCheckbox","params":[field['key'],"@EVENT"]}] } }),
+                                                            this.html(`e111l312l11r1k21-${epoch}-${field['key']}`, "div", parentElement,
+                                                                __sc18,
+                                                                (parentElement: any) => [
+                                                                this.text('\n'),
+                                                                this.text('                                '),
+                                                                this.html(`e111l312l11r1k211-${epoch}-${field['key']}`, "input", parentElement, { classes: [{ type: 'static', value: "form-check-input" }], attrs: { "type": { type: 'static', value: "checkbox" }, "role": { type: 'static', value: "switch" }, "id": { type: 'binding', value: `setting-${field['key']}`, factory: () => `setting-${field['key']}`, stateKeys: [] }, "name": { type: 'binding', value: field['key'], factory: () => field['key'], stateKeys: [] }, "aria-invalid": { type: 'binding', value: (errors[field['key']] ?? '') ? 'true' : 'false', factory: () => (errors[field['key']] ?? '') ? 'true' : 'false', stateKeys: ["errors"] }, "aria-describedby": { type: 'binding', value: `error-${field['key']}`, factory: () => `error-${field['key']}`, stateKeys: [] } }, props: { "checked": { type: 'binding', factory: () => field['value'] === true, stateKeys: [] } }, events: { change: [{"handler":"changeCheckbox","params":[field['key'],"@EVENT"]}] } }),
+                                                                this.text('\n'),
+                                                                this.text('                            ')
+                                                                ]),
                                                             this.text('\n'),
                                                             this.text('                        ')
                                                             );
                                                         }
-                                                        else if (field['type'] === 'textarea' || field['type'] === 'richtext') {
+                                                        else if (field['type'] === 'richtext') {
                                                             reactiveContents.push(
-                                                            this.text('                            '),
-                                                            this.html(`e111l312l11r1k31-${epoch}-${field['key']}`, "textarea", parentElement, { attrs: { "rows": { type: 'static', value: "3" }, "id": { type: 'binding', value: `setting-${field['key']}`, factory: () => `setting-${field['key']}`, stateKeys: [] }, "placeholder": { type: 'binding', value: field['inherited'] ? field['inherited'] : (field['placeholderKey'] ? App.Helper.text(field['placeholderKey']) : ''), factory: () => field['inherited'] ? field['inherited'] : (field['placeholderKey'] ? App.Helper.text(field['placeholderKey']) : ''), stateKeys: [] }, "name": { type: 'binding', value: field['key'], factory: () => field['key'], stateKeys: [] }, "aria-invalid": { type: 'binding', value: (errors[field['key']] ?? '') ? 'true' : 'false', factory: () => (errors[field['key']] ?? '') ? 'true' : 'false', stateKeys: ["errors"] }, "maxlength": { type: 'binding', value: field['maxLength'], factory: () => field['maxLength'], stateKeys: [] }, "aria-describedby": { type: 'binding', value: `hint-${field['key']} error-${field['key']}`, factory: () => `hint-${field['key']} error-${field['key']}`, stateKeys: [] } }, events: { input: [{"handler":"changeText","params":[field['key'],"@EVENT"]}] }, content: { factory: () => String(field['value'] ?? ''), stateKeys: [] } }),
+                                                            this.html(`e111l312l11r1k31-${epoch}-${field['key']}`, "div", parentElement,
+                                                                __sc19,
+                                                                (parentElement: any) => [
+                                                                this.text('\n'),
+                                                                this.text('                                '),
+                                                                this.html(`e111l312l11r1k311-${epoch}-${field['key']}`, "div", parentElement,
+                                                                    { classes: [{ type: 'static', value: "sa-admin-rich-toolbar" }], attrs: { "role": { type: 'static', value: "toolbar" }, "aria-label": { type: 'binding', value: App.Helper.text('admin.settings.rich.label'), factory: () => App.Helper.text('admin.settings.rich.label'), stateKeys: [] } }, events: { mousedown: [] }, eventModifiers: { mousedown: ["prevent"] } },
+                                                                    (parentElement: any) => [
+                                                                    this.text('\n'),
+                                                                    this.text('                                    '),
+                                                                    this.html(`e111l312l11r1k3111-${epoch}-${field['key']}`, "button", parentElement,
+                                                                        { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-sm" }, { type: 'static', value: "btn-light" }], attrs: { "type": { type: 'static', value: "button" }, "title": { type: 'binding', value: App.Helper.text('admin.settings.rich.bold'), factory: () => App.Helper.text('admin.settings.rich.bold'), stateKeys: [] }, "aria-label": { type: 'binding', value: App.Helper.text('admin.settings.rich.bold'), factory: () => App.Helper.text('admin.settings.rich.bold'), stateKeys: [] } }, events: { click: [{"handler":"richCommand","params":[field['key'],'bold']}] } },
+                                                                        (parentElement: any) => [
+                                                                        this.html(`e111l312l11r1k31111-${epoch}-${field['key']}`, "i", parentElement, __sc20)
+                                                                        ]),
+                                                                    this.text('\n'),
+                                                                    this.text('                                    '),
+                                                                    this.html(`e111l312l11r1k3112-${epoch}-${field['key']}`, "button", parentElement,
+                                                                        { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-sm" }, { type: 'static', value: "btn-light" }], attrs: { "type": { type: 'static', value: "button" }, "title": { type: 'binding', value: App.Helper.text('admin.settings.rich.italic'), factory: () => App.Helper.text('admin.settings.rich.italic'), stateKeys: [] }, "aria-label": { type: 'binding', value: App.Helper.text('admin.settings.rich.italic'), factory: () => App.Helper.text('admin.settings.rich.italic'), stateKeys: [] } }, events: { click: [{"handler":"richCommand","params":[field['key'],'italic']}] } },
+                                                                        (parentElement: any) => [
+                                                                        this.html(`e111l312l11r1k31121-${epoch}-${field['key']}`, "i", parentElement, __sc21)
+                                                                        ]),
+                                                                    this.text('\n'),
+                                                                    this.text('                                    '),
+                                                                    this.html(`e111l312l11r1k3113-${epoch}-${field['key']}`, "button", parentElement,
+                                                                        { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-sm" }, { type: 'static', value: "btn-light" }], attrs: { "type": { type: 'static', value: "button" }, "title": { type: 'binding', value: App.Helper.text('admin.settings.rich.underline'), factory: () => App.Helper.text('admin.settings.rich.underline'), stateKeys: [] }, "aria-label": { type: 'binding', value: App.Helper.text('admin.settings.rich.underline'), factory: () => App.Helper.text('admin.settings.rich.underline'), stateKeys: [] } }, events: { click: [{"handler":"richCommand","params":[field['key'],'underline']}] } },
+                                                                        (parentElement: any) => [
+                                                                        this.html(`e111l312l11r1k31131-${epoch}-${field['key']}`, "i", parentElement, __sc22)
+                                                                        ]),
+                                                                    this.text('\n'),
+                                                                    this.text('                                    '),
+                                                                    this.html(`e111l312l11r1k3114-${epoch}-${field['key']}`, "span", parentElement, __sc23),
+                                                                    this.text('\n'),
+                                                                    this.text('                                    '),
+                                                                    this.html(`e111l312l11r1k3115-${epoch}-${field['key']}`, "button", parentElement,
+                                                                        { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-sm" }, { type: 'static', value: "btn-light" }], attrs: { "type": { type: 'static', value: "button" }, "title": { type: 'binding', value: App.Helper.text('admin.settings.rich.bullets'), factory: () => App.Helper.text('admin.settings.rich.bullets'), stateKeys: [] }, "aria-label": { type: 'binding', value: App.Helper.text('admin.settings.rich.bullets'), factory: () => App.Helper.text('admin.settings.rich.bullets'), stateKeys: [] } }, events: { click: [{"handler":"richCommand","params":[field['key'],'insertUnorderedList']}] } },
+                                                                        (parentElement: any) => [
+                                                                        this.html(`e111l312l11r1k31151-${epoch}-${field['key']}`, "i", parentElement, __sc24)
+                                                                        ]),
+                                                                    this.text('\n'),
+                                                                    this.text('                                    '),
+                                                                    this.html(`e111l312l11r1k3116-${epoch}-${field['key']}`, "button", parentElement,
+                                                                        { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-sm" }, { type: 'static', value: "btn-light" }], attrs: { "type": { type: 'static', value: "button" }, "title": { type: 'binding', value: App.Helper.text('admin.settings.rich.numbers'), factory: () => App.Helper.text('admin.settings.rich.numbers'), stateKeys: [] }, "aria-label": { type: 'binding', value: App.Helper.text('admin.settings.rich.numbers'), factory: () => App.Helper.text('admin.settings.rich.numbers'), stateKeys: [] } }, events: { click: [{"handler":"richCommand","params":[field['key'],'insertOrderedList']}] } },
+                                                                        (parentElement: any) => [
+                                                                        this.html(`e111l312l11r1k31161-${epoch}-${field['key']}`, "i", parentElement, __sc25)
+                                                                        ]),
+                                                                    this.text('\n'),
+                                                                    this.text('                                    '),
+                                                                    this.html(`e111l312l11r1k3117-${epoch}-${field['key']}`, "span", parentElement, __sc23),
+                                                                    this.text('\n'),
+                                                                    this.text('                                    '),
+                                                                    this.html(`e111l312l11r1k3118-${epoch}-${field['key']}`, "button", parentElement,
+                                                                        { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-sm" }, { type: 'static', value: "btn-light" }], attrs: { "type": { type: 'static', value: "button" }, "title": { type: 'binding', value: App.Helper.text('admin.settings.rich.link'), factory: () => App.Helper.text('admin.settings.rich.link'), stateKeys: [] }, "aria-label": { type: 'binding', value: App.Helper.text('admin.settings.rich.link'), factory: () => App.Helper.text('admin.settings.rich.link'), stateKeys: [] } }, events: { click: [{"handler":"richLink","params":[field['key']]}] } },
+                                                                        (parentElement: any) => [
+                                                                        this.html(`e111l312l11r1k31181-${epoch}-${field['key']}`, "i", parentElement, __sc26)
+                                                                        ]),
+                                                                    this.text('\n'),
+                                                                    this.text('                                    '),
+                                                                    this.html(`e111l312l11r1k3119-${epoch}-${field['key']}`, "button", parentElement,
+                                                                        { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-sm" }, { type: 'static', value: "btn-light" }], attrs: { "type": { type: 'static', value: "button" }, "title": { type: 'binding', value: App.Helper.text('admin.settings.rich.unlink'), factory: () => App.Helper.text('admin.settings.rich.unlink'), stateKeys: [] }, "aria-label": { type: 'binding', value: App.Helper.text('admin.settings.rich.unlink'), factory: () => App.Helper.text('admin.settings.rich.unlink'), stateKeys: [] } }, events: { click: [{"handler":"richCommand","params":[field['key'],'unlink']}] } },
+                                                                        (parentElement: any) => [
+                                                                        this.html(`e111l312l11r1k31191-${epoch}-${field['key']}`, "i", parentElement, __sc27)
+                                                                        ]),
+                                                                    this.text('\n'),
+                                                                    this.text('                                    '),
+                                                                    this.html(`e111l312l11r1k311e10_-${epoch}-${field['key']}`, "button", parentElement,
+                                                                        { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-sm" }, { type: 'static', value: "btn-light" }], attrs: { "type": { type: 'static', value: "button" }, "title": { type: 'binding', value: App.Helper.text('admin.settings.rich.clear'), factory: () => App.Helper.text('admin.settings.rich.clear'), stateKeys: [] }, "aria-label": { type: 'binding', value: App.Helper.text('admin.settings.rich.clear'), factory: () => App.Helper.text('admin.settings.rich.clear'), stateKeys: [] } }, events: { click: [{"handler":"richCommand","params":[field['key'],'removeFormat']}] } },
+                                                                        (parentElement: any) => [
+                                                                        this.html(`e111l312l11r1k311e10_1-${epoch}-${field['key']}`, "i", parentElement, __sc28)
+                                                                        ]),
+                                                                    this.text('\n'),
+                                                                    this.text('                                ')
+                                                                    ]),
+                                                                this.text('\n'),
+                                                                this.text('                                '),
+                                                                this.html(`e111l312l11r1k312-${epoch}-${field['key']}`, "div", parentElement, { classes: [{ type: 'static', value: "sa-admin-rich-body" }, { type: 'static', value: "form-control" }], attrs: { "contenteditable": { type: 'static', value: "true" }, "role": { type: 'static', value: "textbox" }, "aria-multiline": { type: 'static', value: "true" }, "id": { type: 'binding', value: `setting-${field['key']}`, factory: () => `setting-${field['key']}`, stateKeys: [] }, "data-rich-body": { type: 'binding', value: field['key'], factory: () => field['key'], stateKeys: [] }, "aria-label": { type: 'binding', value: App.Helper.text(field['labelKey']), factory: () => App.Helper.text(field['labelKey']), stateKeys: [] }, "aria-invalid": { type: 'binding', value: (errors[field['key']] ?? '') ? 'true' : 'false', factory: () => (errors[field['key']] ?? '') ? 'true' : 'false', stateKeys: ["errors"] }, "aria-describedby": { type: 'binding', value: `hint-${field['key']} error-${field['key']}`, factory: () => `hint-${field['key']} error-${field['key']}`, stateKeys: [] }, "data-placeholder": { type: 'binding', value: (field['placeholderKey'] ? App.Helper.text(field['placeholderKey']) : ''), factory: () => (field['placeholderKey'] ? App.Helper.text(field['placeholderKey']) : ''), stateKeys: [] } }, events: { input: [{"handler":"changeRich","params":[field['key'],"@EVENT"]}], paste: [{"handler":"pastePlain","params":["@EVENT"]}] } }),
+                                                                this.text('\n'),
+                                                                this.text('                            ')
+                                                                ]),
+                                                            this.text('\n'),
+                                                            this.text('                        ')
+                                                            );
+                                                        }
+                                                        else if (field['type'] === 'textarea') {
+                                                            reactiveContents.push(
+                                                            this.html(`e111l312l11r1k41-${epoch}-${field['key']}`, "textarea", parentElement, { classes: [{ type: 'static', value: "form-control" }], attrs: { "rows": { type: 'static', value: "3" }, "id": { type: 'binding', value: `setting-${field['key']}`, factory: () => `setting-${field['key']}`, stateKeys: [] }, "placeholder": { type: 'binding', value: field['inherited'] ? field['inherited'] : (field['placeholderKey'] ? App.Helper.text(field['placeholderKey']) : ''), factory: () => field['inherited'] ? field['inherited'] : (field['placeholderKey'] ? App.Helper.text(field['placeholderKey']) : ''), stateKeys: [] }, "name": { type: 'binding', value: field['key'], factory: () => field['key'], stateKeys: [] }, "aria-invalid": { type: 'binding', value: (errors[field['key']] ?? '') ? 'true' : 'false', factory: () => (errors[field['key']] ?? '') ? 'true' : 'false', stateKeys: ["errors"] }, "maxlength": { type: 'binding', value: field['maxLength'], factory: () => field['maxLength'], stateKeys: [] }, "aria-describedby": { type: 'binding', value: `hint-${field['key']} error-${field['key']}`, factory: () => `hint-${field['key']} error-${field['key']}`, stateKeys: [] } }, events: { input: [{"handler":"changeText","params":[field['key'],"@EVENT"]}] }, content: { factory: () => String(field['value'] ?? ''), stateKeys: [] } }),
                                                             this.text('\n'),
                                                             this.text('                        ')
                                                             );
                                                         }
                                                         else if (field['type'] === 'select') {
                                                             reactiveContents.push(
-                                                            this.text('                            '),
-                                                            this.html(`e111l312l11r1k41-${epoch}-${field['key']}`, "select", parentElement,
-                                                                { attrs: { "id": { type: 'binding', value: `setting-${field['key']}`, factory: () => `setting-${field['key']}`, stateKeys: [] }, "name": { type: 'binding', value: field['key'], factory: () => field['key'], stateKeys: [] }, "aria-invalid": { type: 'binding', value: (errors[field['key']] ?? '') ? 'true' : 'false', factory: () => (errors[field['key']] ?? '') ? 'true' : 'false', stateKeys: ["errors"] }, "aria-describedby": { type: 'binding', value: `error-${field['key']}`, factory: () => `error-${field['key']}`, stateKeys: [] } }, events: { change: [{"handler":"changeText","params":[field['key'],"@EVENT"]}] } },
+                                                            this.html(`e111l312l11r1k51-${epoch}-${field['key']}`, "select", parentElement,
+                                                                { classes: [{ type: 'static', value: "form-select" }], attrs: { "id": { type: 'binding', value: `setting-${field['key']}`, factory: () => `setting-${field['key']}`, stateKeys: [] }, "name": { type: 'binding', value: field['key'], factory: () => field['key'], stateKeys: [] }, "aria-invalid": { type: 'binding', value: (errors[field['key']] ?? '') ? 'true' : 'false', factory: () => (errors[field['key']] ?? '') ? 'true' : 'false', stateKeys: ["errors"] }, "aria-describedby": { type: 'binding', value: `error-${field['key']}`, factory: () => `error-${field['key']}`, stateKeys: [] } }, events: { change: [{"handler":"changeText","params":[field['key'],"@EVENT"]}] } },
                                                                 (parentElement: any) => [
                                                                 this.text('\n'),
                                                                 this.text('                                '),
                                                                 ...this.__foreach(field['options'], (option: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                                                        this.text('                                    '),
-                                                                        this.html(`e111l312l11r1k41l11-${epoch}-${field['key']}-${__loopIdentity}`, "option", parentElement,
+                                                                        this.html(`e111l312l11r1k51l11-${epoch}-${field['key']}-${__loopIdentity}`, "option", parentElement,
                                                                             { attrs: { "value": { type: 'binding', value: option['value'], factory: () => option['value'], stateKeys: [] } }, props: { "selected": { type: 'binding', factory: () => option['value'] === field['value'], stateKeys: [] } } },
                                                                             (parentElement: any) => [
-                                                                            this.output(`e111l312l11r1k41l11o1-${epoch}-${field['key']}-${__loopIdentity}`, parentElement, true, [], (parentElement: any) => option['label'])
+                                                                            this.output(`e111l312l11r1k51l11o1-${epoch}-${field['key']}-${__loopIdentity}`, parentElement, true, [], (parentElement: any) => option['label'])
                                                                             ]),
-                                                                        this.text('\n'),
-                                                                        this.text('                                ')
-                                                                ], undefined, true, "div-1-section-1-form-1-foreach-3-fieldset-1-div-2-foreach-1-div-1-rc-if-1-case_4-select-1-foreach-1", 0),
+                                                                        this.text('\n')
+                                                                ], undefined, true, "div-1-section-1-form-1-foreach-3-fieldset-1-div-2-foreach-1-div-1-rc-if-1-case_5-select-1-foreach-1", 0),
                                                                 this.text('                            ')
                                                                 ]),
                                                             this.text('\n'),
@@ -586,18 +686,15 @@ class ViewView extends View {
                                                         }
                                                         else if (field['type'] === 'integer') {
                                                             reactiveContents.push(
-                                                            this.text('                            '),
-                                                            this.html(`e111l312l11r1k51-${epoch}-${field['key']}`, "input", parentElement, { attrs: { "type": { type: 'static', value: "number" }, "step": { type: 'static', value: "1" }, "id": { type: 'binding', value: `setting-${field['key']}`, factory: () => `setting-${field['key']}`, stateKeys: [] }, "name": { type: 'binding', value: field['key'], factory: () => field['key'], stateKeys: [] }, "aria-invalid": { type: 'binding', value: (errors[field['key']] ?? '') ? 'true' : 'false', factory: () => (errors[field['key']] ?? '') ? 'true' : 'false', stateKeys: ["errors"] }, "placeholder": { type: 'binding', value: (field['placeholderKey'] ? App.Helper.text(field['placeholderKey']) : ''), factory: () => (field['placeholderKey'] ? App.Helper.text(field['placeholderKey']) : ''), stateKeys: [] }, "min": { type: 'binding', value: field['min'], factory: () => field['min'], stateKeys: [] }, "max": { type: 'binding', value: field['max'], factory: () => field['max'], stateKeys: [] }, "value": { type: 'binding', value: field['value'], factory: () => field['value'], stateKeys: [] }, "aria-describedby": { type: 'binding', value: `hint-${field['key']} error-${field['key']}`, factory: () => `hint-${field['key']} error-${field['key']}`, stateKeys: [] } }, events: { input: [{"handler":"changeNumber","params":[field['key'],"@EVENT"]}] } }),
+                                                            this.html(`e111l312l11r1k61-${epoch}-${field['key']}`, "input", parentElement, { classes: [{ type: 'static', value: "form-control" }], attrs: { "type": { type: 'static', value: "number" }, "step": { type: 'static', value: "1" }, "id": { type: 'binding', value: `setting-${field['key']}`, factory: () => `setting-${field['key']}`, stateKeys: [] }, "name": { type: 'binding', value: field['key'], factory: () => field['key'], stateKeys: [] }, "aria-invalid": { type: 'binding', value: (errors[field['key']] ?? '') ? 'true' : 'false', factory: () => (errors[field['key']] ?? '') ? 'true' : 'false', stateKeys: ["errors"] }, "placeholder": { type: 'binding', value: (field['placeholderKey'] ? App.Helper.text(field['placeholderKey']) : ''), factory: () => (field['placeholderKey'] ? App.Helper.text(field['placeholderKey']) : ''), stateKeys: [] }, "min": { type: 'binding', value: field['min'], factory: () => field['min'], stateKeys: [] }, "max": { type: 'binding', value: field['max'], factory: () => field['max'], stateKeys: [] }, "value": { type: 'binding', value: field['value'], factory: () => field['value'], stateKeys: [] }, "aria-describedby": { type: 'binding', value: `hint-${field['key']} error-${field['key']}`, factory: () => `hint-${field['key']} error-${field['key']}`, stateKeys: [] } }, events: { input: [{"handler":"changeNumber","params":[field['key'],"@EVENT"]}] } }),
                                                             this.text('\n'),
                                                             this.text('                        ')
                                                             );
                                                         }
                                                         else {
                                                             reactiveContents.push(
-                                                            this.text('                            '),
-                                                            this.html(`e111l312l11r1k61-${epoch}-${field['key']}`, "input", parentElement, { attrs: { "id": { type: 'binding', value: `setting-${field['key']}`, factory: () => `setting-${field['key']}`, stateKeys: [] }, "name": { type: 'binding', value: field['key'], factory: () => field['key'], stateKeys: [] }, "aria-invalid": { type: 'binding', value: (errors[field['key']] ?? '') ? 'true' : 'false', factory: () => (errors[field['key']] ?? '') ? 'true' : 'false', stateKeys: ["errors"] }, "type": { type: 'binding', value: field['type'] === 'secret' ? 'password' : 'text', factory: () => field['type'] === 'secret' ? 'password' : 'text', stateKeys: [] }, "autocomplete": { type: 'binding', value: field['type'] === 'secret' ? 'new-password' : 'off', factory: () => field['type'] === 'secret' ? 'new-password' : 'off', stateKeys: [] }, "placeholder": { type: 'binding', value: field['type'] === 'secret' && field['present'] ? '••••••••' : (field['inherited'] ? field['inherited'] : (field['placeholderKey'] ? App.Helper.text(field['placeholderKey']) : '')), factory: () => field['type'] === 'secret' && field['present'] ? '••••••••' : (field['inherited'] ? field['inherited'] : (field['placeholderKey'] ? App.Helper.text(field['placeholderKey']) : '')), stateKeys: [] }, "inputmode": { type: 'binding', value: field['type'] === 'url' ? 'url' : 'text', factory: () => field['type'] === 'url' ? 'url' : 'text', stateKeys: [] }, "maxlength": { type: 'binding', value: field['maxLength'], factory: () => field['maxLength'], stateKeys: [] }, "value": { type: 'binding', value: field['value'], factory: () => field['value'], stateKeys: [] }, "aria-describedby": { type: 'binding', value: `hint-${field['key']} error-${field['key']}`, factory: () => `hint-${field['key']} error-${field['key']}`, stateKeys: [] } }, events: { input: [{"handler":"changeText","params":[field['key'],"@EVENT"]}] } }),
-                                                            this.text('\n'),
-                                                            this.text('                        ')
+                                                            this.html(`e111l312l11r1k71-${epoch}-${field['key']}`, "input", parentElement, { classes: [{ type: 'static', value: "form-control" }], attrs: { "id": { type: 'binding', value: `setting-${field['key']}`, factory: () => `setting-${field['key']}`, stateKeys: [] }, "name": { type: 'binding', value: field['key'], factory: () => field['key'], stateKeys: [] }, "aria-invalid": { type: 'binding', value: (errors[field['key']] ?? '') ? 'true' : 'false', factory: () => (errors[field['key']] ?? '') ? 'true' : 'false', stateKeys: ["errors"] }, "type": { type: 'binding', value: field['type'] === 'secret' ? 'password' : 'text', factory: () => field['type'] === 'secret' ? 'password' : 'text', stateKeys: [] }, "autocomplete": { type: 'binding', value: field['type'] === 'secret' ? 'new-password' : 'off', factory: () => field['type'] === 'secret' ? 'new-password' : 'off', stateKeys: [] }, "placeholder": { type: 'binding', value: field['type'] === 'secret' && field['present'] ? '••••••••' : (field['inherited'] ? field['inherited'] : (field['placeholderKey'] ? App.Helper.text(field['placeholderKey']) : '')), factory: () => field['type'] === 'secret' && field['present'] ? '••••••••' : (field['inherited'] ? field['inherited'] : (field['placeholderKey'] ? App.Helper.text(field['placeholderKey']) : '')), stateKeys: [] }, "inputmode": { type: 'binding', value: field['type'] === 'url' ? 'url' : 'text', factory: () => field['type'] === 'url' ? 'url' : 'text', stateKeys: [] }, "maxlength": { type: 'binding', value: field['maxLength'], factory: () => field['maxLength'], stateKeys: [] }, "value": { type: 'binding', value: field['value'], factory: () => field['value'], stateKeys: [] }, "aria-describedby": { type: 'binding', value: `hint-${field['key']} error-${field['key']}`, factory: () => `hint-${field['key']} error-${field['key']}`, stateKeys: [] } }, events: { input: [{"handler":"changeText","params":[field['key'],"@EVENT"]}] } }),
+                                                            this.text('\n')
                                                             );
                                                         }
                                                         return reactiveContents;
@@ -628,22 +725,19 @@ class ViewView extends View {
                                                         const reactiveContents = [];
                                                         if (errors[field['key']] ?? '') {
                                                             reactiveContents.push(
-                                                            this.text('                            '),
                                                             this.html(`e111l312l11r2k11-${epoch}-${field['key']}`, "p", parentElement,
-                                                                { classes: [{ type: 'static', value: "sa-admin-field-error" }], attrs: { "role": { type: 'static', value: "alert" }, "id": { type: 'binding', value: `error-${field['key']}`, factory: () => `error-${field['key']}`, stateKeys: [] } } },
+                                                                { classes: [{ type: 'static', value: "invalid-feedback" }, { type: 'static', value: "d-block" }, { type: 'static', value: "sa-admin-field-error" }], attrs: { "role": { type: 'static', value: "alert" }, "id": { type: 'binding', value: `error-${field['key']}`, factory: () => `error-${field['key']}`, stateKeys: [] } } },
                                                                 (parentElement: any) => [
                                                                 this.output(`e111l312l11r2k11o1-${epoch}-${field['key']}`, parentElement, true, ["errors"], (parentElement: any) => App.Helper.text(errors[field['key']]))
                                                                 ]),
-                                                            this.text('\n'),
-                                                            this.text('                        ')
+                                                            this.text('\n')
                                                             );
                                                         }
                                                         return reactiveContents;
                                                     }),
                                                     this.text('                    ')
                                                     ]),
-                                                this.text('\n'),
-                                                this.text('                ')
+                                                this.text('\n')
                                             ], (field: any) => field['key'], true, "div-1-section-1-form-1-foreach-3-fieldset-1-div-2-foreach-1", 0)
                                         }),
                                         this.text('                ')
@@ -651,33 +745,35 @@ class ViewView extends View {
                                     this.text('\n'),
                                     this.text('            ')
                                     ]),
-                                this.text('\n'),
-                                this.text('            ')
+                                this.text('\n')
                             ], (epoch: any) => epoch, true, "div-1-section-1-form-1-foreach-3", 1, ["editor", "errors", "fields"])
                         }),
                         this.text('            '),
                         this.html(`e1113`, "div", parentElement,
-                            __sc15,
+                            __sc29,
                             (parentElement: any) => [
                             this.text('\n'),
                             this.text('                '),
                             this.html(`e11131`, "button", parentElement,
-                                { attrs: { "id": { type: 'static', value: "settings-save" }, "type": { type: 'static', value: "submit" } }, props: { "disabled": { type: 'binding', factory: () => !canSave, stateKeys: ["canSave"] } } },
+                                { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-primary" }], attrs: { "id": { type: 'static', value: "settings-save" }, "type": { type: 'static', value: "submit" } }, props: { "disabled": { type: 'binding', factory: () => !canSave, stateKeys: ["canSave"] } } },
                                 (parentElement: any) => [
+                                this.html(`e111311`, "i", parentElement, __sc30),
                                 this.output(`e11131o1`, parentElement, true, ["busy"], (parentElement: any) => busy ? App.Helper.text('admin.settings.saving') : App.Helper.text('admin.settings.save'))
                                 ]),
                             this.text('\n'),
                             this.text('                '),
                             this.html(`e11132`, "button", parentElement,
-                                { attrs: { "id": { type: 'static', value: "settings-discard" }, "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => busy || !dirty, stateKeys: ["busy", "dirty"] } }, events: { click: [{"handler":"discard","params":[]}] } },
+                                { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-light" }], attrs: { "id": { type: 'static', value: "settings-discard" }, "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => busy || !dirty, stateKeys: ["busy", "dirty"] } }, events: { click: [{"handler":"discard","params":[]}] } },
                                 (parentElement: any) => [
+                                this.html(`e111321`, "i", parentElement, __sc31),
                                 this.text(String(App.Helper.text('admin.settings.discard') ?? ''))
                                 ]),
                             this.text('\n'),
                             this.text('                '),
                             this.html(`e11133`, "button", parentElement,
-                                { attrs: { "id": { type: 'static', value: "settings-reload" }, "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => busy || dirty, stateKeys: ["busy", "dirty"] } }, events: { click: [{"handler":"reload","params":[]}] } },
+                                { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-light" }], attrs: { "id": { type: 'static', value: "settings-reload" }, "type": { type: 'static', value: "button" } }, props: { "disabled": { type: 'binding', factory: () => busy || dirty, stateKeys: ["busy", "dirty"] } }, events: { click: [{"handler":"reload","params":[]}] } },
                                 (parentElement: any) => [
+                                this.html(`e111331`, "i", parentElement, __sc32),
                                 this.text(String(App.Helper.text('admin.settings.reload') ?? ''))
                                 ]),
                             this.text('\n'),
@@ -692,7 +788,6 @@ class ViewView extends View {
                         const reactiveContents = [];
                         if (editor['mailTestEndpoint'] && canUpdate) {
                             reactiveContents.push(
-                            this.text('            '),
                             this.html(`e11r1k11`, "form", parentElement,
                                 { classes: [{ type: 'static', value: "sa-admin-mail-test" }], attrs: { "method": { type: 'static', value: "post" }, "action": { type: 'binding', value: editor['mailTestEndpoint'], factory: () => editor['mailTestEndpoint'], stateKeys: ["editor"] } }, events: { submit: [{"handler":"sendMailTest","params":["@EVENT"]}] }, eventModifiers: { submit: ["prevent"] } },
                                 (parentElement: any) => [
@@ -702,17 +797,17 @@ class ViewView extends View {
                                 this.text('\n'),
                                 this.text('                '),
                                 this.html(`e11r1k112`, "label", parentElement,
-                                    __sc16,
+                                    __sc33,
                                     (parentElement: any) => [
                                     this.text(String(App.Helper.text('admin.mail.recipient') ?? ''))
                                     ]),
                                 this.text('\n'),
                                 this.text('                '),
-                                this.html(`e11r1k113`, "input", parentElement, __sc17),
+                                this.html(`e11r1k113`, "input", parentElement, __sc34),
                                 this.text('\n'),
                                 this.text('                '),
                                 this.html(`e11r1k114`, "button", parentElement,
-                                    { attrs: { "type": { type: 'static', value: "submit" } }, props: { "disabled": { type: 'binding', factory: () => dirty || busy || mailTestBusy, stateKeys: ["busy", "dirty", "mailTestBusy"] } } },
+                                    { classes: [{ type: 'static', value: "btn" }, { type: 'static', value: "btn-light" }], attrs: { "type": { type: 'static', value: "submit" } }, props: { "disabled": { type: 'binding', factory: () => dirty || busy || mailTestBusy, stateKeys: ["busy", "dirty", "mailTestBusy"] } } },
                                     (parentElement: any) => [
                                     this.output(`e11r1k114o1`, parentElement, true, ["mailTestBusy"], (parentElement: any) => mailTestBusy ? App.Helper.text('admin.mail.test_sending') : App.Helper.text('admin.mail.test_send'))
                                     ]),
@@ -722,20 +817,17 @@ class ViewView extends View {
                                     const reactiveContents = [];
                                     if (dirty) {
                                         reactiveContents.push(
-                                        this.text('                    '),
                                         this.html(`e11r1k11r1k11`, "small", parentElement, {}, (parentElement: any) => [
                                             this.text(String(App.Helper.text('admin.mail.test_save_first') ?? ''))
                                         ]),
-                                        this.text('\n'),
-                                        this.text('                ')
+                                        this.text('\n')
                                         );
                                     }
                                     return reactiveContents;
                                 }),
                                 this.text('            ')
                                 ]),
-                            this.text('\n'),
-                            this.text('        ')
+                            this.text('\n')
                             );
                         }
                         return reactiveContents;
@@ -751,17 +843,15 @@ class ViewView extends View {
                 const reactiveContents = [];
                 if (mediaOpen) {
                     reactiveContents.push(
-                    this.text('        '),
                     this.html(`r1k11`, "div", parentElement,
-                        __sc18,
+                        __sc35,
                         (parentElement: any) => [
                         this.text('\n'),
                         this.text('            '),
                         this.include(`r1k11c1`, __base__+'components.media-library', parentElement, ["editor"], (parentElement: any) => ({"editor": editor['mediaEditor'], "picker": true, "imageOnly": true, "onSelect": selectMedia, "onClose": closeMedia})),
                         this.text('        ')
                         ]),
-                    this.text('\n'),
-                    this.text('    ')
+                    this.text('\n')
                     );
                 }
                 return reactiveContents;
