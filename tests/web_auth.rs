@@ -167,7 +167,7 @@ async fn google_oauth_signup_auto_link_unverified_guard_and_account_linking() ->
                 client::response().json(json!({ "access_token": "tok-new" })),
             )
             .with(
-                "https://openidconnect.googleapis.com/userinfo",
+                "https://openidconnect.googleapis.com/v1/userinfo",
                 client::response().json(json!({
                     "sub": "g-sub-100",
                     "email": "An.Nguyen@example.com",
@@ -260,7 +260,7 @@ async fn google_oauth_signup_auto_link_unverified_guard_and_account_linking() ->
                 client::response().json(json!({ "access_token": "tok-unv" })),
             )
             .with(
-                "https://openidconnect.googleapis.com/userinfo",
+                "https://openidconnect.googleapis.com/v1/userinfo",
                 client::response().json(json!({
                     "sub": "g-sub-unverified",
                     "email": "unverified@example.com",
@@ -303,7 +303,7 @@ async fn google_oauth_signup_auto_link_unverified_guard_and_account_linking() ->
                 client::response().json(json!({ "access_token": "tok-ver" })),
             )
             .with(
-                "https://openidconnect.googleapis.com/userinfo",
+                "https://openidconnect.googleapis.com/v1/userinfo",
                 client::response().json(json!({
                     "sub": "g-sub-verified",
                     "email": "verified@example.com",
@@ -347,7 +347,7 @@ async fn google_oauth_signup_auto_link_unverified_guard_and_account_linking() ->
                 client::response().json(json!({ "access_token": "tok-steal" })),
             )
             .with(
-                "https://openidconnect.googleapis.com/userinfo",
+                "https://openidconnect.googleapis.com/v1/userinfo",
                 client::response().json(json!({
                     "sub": "g-sub-100",
                     "email": "an.nguyen@example.com",
@@ -381,7 +381,7 @@ async fn google_oauth_signup_auto_link_unverified_guard_and_account_linking() ->
                 client::response().json(json!({ "access_token": "tok-link" })),
             )
             .with(
-                "https://openidconnect.googleapis.com/userinfo",
+                "https://openidconnect.googleapis.com/v1/userinfo",
                 client::response().json(json!({
                     "sub": "g-sub-manual",
                     "email": "manual-google@example.com",

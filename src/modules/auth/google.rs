@@ -129,7 +129,7 @@ impl GoogleOAuthService {
             return Ok(None);
         };
 
-        let userinfo_res = match client::get("https://openidconnect.googleapis.com/userinfo")
+        let userinfo_res = match client::get("https://openidconnect.googleapis.com/v1/userinfo")
             .token(access_token)
             .timeout(10.seconds())
             .await
