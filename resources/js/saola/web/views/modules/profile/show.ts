@@ -290,43 +290,44 @@ class ViewView extends View {
             const __sc41 = { attrs: { "type": { type: 'static', value: "button" }, "popovertarget": { type: 'static', value: "y360-dlg-theme-preset" }, "popovertargetaction": { type: 'static', value: "hide" } } };
             const __sc42 = { classes: [{ type: 'static', value: "y360-dlg" }], attrs: { "id": { type: 'static', value: "y360-dlg-theme-custom" }, "popover": { type: 'static', value: true } } };
             const __sc43 = { attrs: { "type": { type: 'static', value: "button" }, "popovertarget": { type: 'static', value: "y360-dlg-theme-custom" }, "popovertargetaction": { type: 'static', value: "hide" }, "aria-label": { type: 'static', value: "Đóng" } } };
-            const __sc44 = { classes: [{ type: 'static', value: "y360-color-table" }] };
-            const __sc45 = { classes: [{ type: 'static', value: "y360-css-box" }], attrs: { "for": { type: 'static', value: "y360-dlg-css" } } };
-            const __sc46 = { attrs: { "href": { type: 'static', value: "/huong-dan-css" } } };
-            const __sc47 = { attrs: { "type": { type: 'static', value: "submit" }, "name": { type: 'static', value: "_method" }, "value": { type: 'static', value: "POST" }, "formaction": { type: 'static', value: "/kho-giao-dien/xem-thu" } } };
-            const __sc48 = { attrs: { "type": { type: 'static', value: "button" }, "popovertarget": { type: 'static', value: "y360-dlg-theme-custom" }, "popovertargetaction": { type: 'static', value: "hide" } } };
-            const __sc49 = { classes: [{ type: 'static', value: "y360-dlg" }], attrs: { "id": { type: 'static', value: "y360-dlg-module" }, "popover": { type: 'static', value: true } } };
-            const __sc50 = { attrs: { "type": { type: 'static', value: "button" }, "popovertarget": { type: 'static', value: "y360-dlg-module" }, "popovertargetaction": { type: 'static', value: "hide" }, "aria-label": { type: 'static', value: "Đóng" } } };
-            const __sc51 = { attrs: { "method": { type: 'static', value: "post" }, "action": { type: 'static', value: "/cai-dat-blog/modules" }, "data-layout-autosave": { type: 'static', value: true } } };
-            const __sc52 = { classes: [{ type: 'static', value: "y360-input" }], attrs: { "name": { type: 'static', value: "title" }, "required": { type: 'static', value: true }, "maxlength": { type: 'static', value: "80" }, "placeholder": { type: 'static', value: "Tên module" }, "aria-label": { type: 'static', value: "Tên module" } } };
-            const __sc53 = { classes: [{ type: 'static', value: "y360-zonemap" }], attrs: { "role": { type: 'static', value: "radiogroup" }, "aria-label": { type: 'static', value: "Vị trí" } } };
-            const __sc54 = { classes: [{ type: 'static', value: "is-top" }] };
-            const __sc55 = { attrs: { "type": { type: 'static', value: "radio" }, "name": { type: 'static', value: "zone" }, "value": { type: 'static', value: "top" } } };
-            const __sc56 = { attrs: { "type": { type: 'static', value: "radio" }, "name": { type: 'static', value: "zone" }, "value": { type: 'static', value: "col_left" } } };
-            const __sc57 = { attrs: { "type": { type: 'static', value: "radio" }, "name": { type: 'static', value: "zone" }, "value": { type: 'static', value: "col_main" } } };
-            const __sc58 = { attrs: { "type": { type: 'static', value: "radio" }, "name": { type: 'static', value: "zone" }, "value": { type: 'static', value: "col_right" }, "checked": { type: 'static', value: true } } };
-            const __sc59 = { classes: [{ type: 'static', value: "is-bottom" }] };
-            const __sc60 = { attrs: { "type": { type: 'static', value: "radio" }, "name": { type: 'static', value: "zone" }, "value": { type: 'static', value: "bottom" } } };
-            const __sc61 = { attrs: { "type": { type: 'static', value: "button" }, "popovertarget": { type: 'static', value: "y360-dlg-module" }, "popovertargetaction": { type: 'static', value: "hide" } } };
-            const __sc62 = { classes: [{ type: 'static', value: "y360-blog-banner" }], attrs: { "id": { type: 'static', value: "yblogtitle" } } };
-            const __sc63 = { classes: [{ type: 'static', value: "y360-blog-banner-bar" }, { type: 'static', value: "mbd" }] };
-            const __sc64 = { classes: [{ type: 'static', value: "y360-blog-banner-title" }] };
-            const __sc65 = { classes: [{ type: 'static', value: "y360-blog-banner-desc" }] };
-            const __sc66 = { classes: [{ type: 'static', value: "platform-protected-island" }], attrs: { "style": { type: 'static', value: "display:flex;gap:8px;flex-wrap:wrap;align-items:center;" } } };
-            const __sc67 = { classes: [{ type: 'static', value: "y360-btn" }, { type: 'static', value: "y360-btn-secondary" }], attrs: { "type": { type: 'static', value: "button" }, "id": { type: 'static', value: "y360-portal-edit-toggle" } } };
-            const __sc68 = { classes: [{ type: 'static', value: "y360-btn" }], attrs: { "href": { type: 'static', value: "/viet-bai" } } };
-            const __sc69 = { classes: [{ type: 'static', value: "y360-btn" }, { type: 'static', value: "y360-btn-secondary" }], attrs: { "href": { type: 'static', value: "/cai-dat-blog" } } };
-            const __sc70 = { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "_method" }, "value": { type: 'static', value: "DELETE" } } };
-            const __sc71 = { classes: [{ type: 'static', value: "y360-blog-subnav" }], attrs: { "aria-label": { type: 'static', value: "Điều hướng trong Blog" } } };
-            const __sc72 = { classes: [{ type: 'static', value: "y360-portal-zone-top" }], attrs: { "data-portal-zone": { type: 'static', value: "top" } } };
-            const __sc73 = { classes: [{ type: 'static', value: "y360-portal-columns" }] };
-            const __sc74 = { classes: [{ type: 'static', value: "y360-portal-col" }, { type: 'static', value: "y360-col-left" }], attrs: { "data-portal-zone": { type: 'static', value: "col_left" } } };
-            const __sc75 = { classes: [{ type: 'static', value: "y360-portal-col" }, { type: 'static', value: "y360-col-main" }], attrs: { "data-portal-zone": { type: 'static', value: "col_main" } } };
-            const __sc76 = { classes: [{ type: 'static', value: "y360-portal-col" }, { type: 'static', value: "y360-col-right" }], attrs: { "data-portal-zone": { type: 'static', value: "col_right" } } };
-            const __sc77 = { classes: [{ type: 'static', value: "y360-portal-zone-bottom" }], attrs: { "data-portal-zone": { type: 'static', value: "bottom" } } };
-            const __sc78 = { classes: [{ type: 'static', value: "y360-report-bar" }, { type: 'static', value: "platform-protected-island" }] };
-            const __sc79 = { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "reason" }, "value": { type: 'static', value: "content_violation" } } };
-            const __sc80 = { classes: [{ type: 'static', value: "y360-mini-btn" }], attrs: { "type": { type: 'static', value: "submit" } } };
+            const __sc44 = { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "css_submitted" }, "value": { type: 'static', value: "1" } } };
+            const __sc45 = { classes: [{ type: 'static', value: "y360-color-table" }] };
+            const __sc46 = { classes: [{ type: 'static', value: "y360-css-box" }], attrs: { "for": { type: 'static', value: "y360-dlg-css" } } };
+            const __sc47 = { attrs: { "href": { type: 'static', value: "/huong-dan-css" } } };
+            const __sc48 = { attrs: { "type": { type: 'static', value: "submit" }, "name": { type: 'static', value: "_method" }, "value": { type: 'static', value: "POST" }, "formaction": { type: 'static', value: "/kho-giao-dien/xem-thu" } } };
+            const __sc49 = { attrs: { "type": { type: 'static', value: "button" }, "popovertarget": { type: 'static', value: "y360-dlg-theme-custom" }, "popovertargetaction": { type: 'static', value: "hide" } } };
+            const __sc50 = { classes: [{ type: 'static', value: "y360-dlg" }], attrs: { "id": { type: 'static', value: "y360-dlg-module" }, "popover": { type: 'static', value: true } } };
+            const __sc51 = { attrs: { "type": { type: 'static', value: "button" }, "popovertarget": { type: 'static', value: "y360-dlg-module" }, "popovertargetaction": { type: 'static', value: "hide" }, "aria-label": { type: 'static', value: "Đóng" } } };
+            const __sc52 = { attrs: { "method": { type: 'static', value: "post" }, "action": { type: 'static', value: "/cai-dat-blog/modules" }, "data-layout-autosave": { type: 'static', value: true } } };
+            const __sc53 = { classes: [{ type: 'static', value: "y360-input" }], attrs: { "name": { type: 'static', value: "title" }, "required": { type: 'static', value: true }, "maxlength": { type: 'static', value: "80" }, "placeholder": { type: 'static', value: "Tên module" }, "aria-label": { type: 'static', value: "Tên module" } } };
+            const __sc54 = { classes: [{ type: 'static', value: "y360-zonemap" }], attrs: { "role": { type: 'static', value: "radiogroup" }, "aria-label": { type: 'static', value: "Vị trí" } } };
+            const __sc55 = { classes: [{ type: 'static', value: "is-top" }] };
+            const __sc56 = { attrs: { "type": { type: 'static', value: "radio" }, "name": { type: 'static', value: "zone" }, "value": { type: 'static', value: "top" } } };
+            const __sc57 = { attrs: { "type": { type: 'static', value: "radio" }, "name": { type: 'static', value: "zone" }, "value": { type: 'static', value: "col_left" } } };
+            const __sc58 = { attrs: { "type": { type: 'static', value: "radio" }, "name": { type: 'static', value: "zone" }, "value": { type: 'static', value: "col_main" } } };
+            const __sc59 = { attrs: { "type": { type: 'static', value: "radio" }, "name": { type: 'static', value: "zone" }, "value": { type: 'static', value: "col_right" }, "checked": { type: 'static', value: true } } };
+            const __sc60 = { classes: [{ type: 'static', value: "is-bottom" }] };
+            const __sc61 = { attrs: { "type": { type: 'static', value: "radio" }, "name": { type: 'static', value: "zone" }, "value": { type: 'static', value: "bottom" } } };
+            const __sc62 = { attrs: { "type": { type: 'static', value: "button" }, "popovertarget": { type: 'static', value: "y360-dlg-module" }, "popovertargetaction": { type: 'static', value: "hide" } } };
+            const __sc63 = { classes: [{ type: 'static', value: "y360-blog-banner" }], attrs: { "id": { type: 'static', value: "yblogtitle" } } };
+            const __sc64 = { classes: [{ type: 'static', value: "y360-blog-banner-bar" }, { type: 'static', value: "mbd" }] };
+            const __sc65 = { classes: [{ type: 'static', value: "y360-blog-banner-title" }] };
+            const __sc66 = { classes: [{ type: 'static', value: "y360-blog-banner-desc" }] };
+            const __sc67 = { classes: [{ type: 'static', value: "platform-protected-island" }], attrs: { "style": { type: 'static', value: "display:flex;gap:8px;flex-wrap:wrap;align-items:center;" } } };
+            const __sc68 = { classes: [{ type: 'static', value: "y360-btn" }, { type: 'static', value: "y360-btn-secondary" }], attrs: { "type": { type: 'static', value: "button" }, "id": { type: 'static', value: "y360-portal-edit-toggle" } } };
+            const __sc69 = { classes: [{ type: 'static', value: "y360-btn" }], attrs: { "href": { type: 'static', value: "/viet-bai" } } };
+            const __sc70 = { classes: [{ type: 'static', value: "y360-btn" }, { type: 'static', value: "y360-btn-secondary" }], attrs: { "href": { type: 'static', value: "/cai-dat-blog" } } };
+            const __sc71 = { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "_method" }, "value": { type: 'static', value: "DELETE" } } };
+            const __sc72 = { classes: [{ type: 'static', value: "y360-blog-subnav" }], attrs: { "aria-label": { type: 'static', value: "Điều hướng trong Blog" } } };
+            const __sc73 = { classes: [{ type: 'static', value: "y360-portal-zone-top" }], attrs: { "data-portal-zone": { type: 'static', value: "top" } } };
+            const __sc74 = { classes: [{ type: 'static', value: "y360-portal-columns" }] };
+            const __sc75 = { classes: [{ type: 'static', value: "y360-portal-col" }, { type: 'static', value: "y360-col-left" }], attrs: { "data-portal-zone": { type: 'static', value: "col_left" } } };
+            const __sc76 = { classes: [{ type: 'static', value: "y360-portal-col" }, { type: 'static', value: "y360-col-main" }], attrs: { "data-portal-zone": { type: 'static', value: "col_main" } } };
+            const __sc77 = { classes: [{ type: 'static', value: "y360-portal-col" }, { type: 'static', value: "y360-col-right" }], attrs: { "data-portal-zone": { type: 'static', value: "col_right" } } };
+            const __sc78 = { classes: [{ type: 'static', value: "y360-portal-zone-bottom" }], attrs: { "data-portal-zone": { type: 'static', value: "bottom" } } };
+            const __sc79 = { classes: [{ type: 'static', value: "y360-report-bar" }, { type: 'static', value: "platform-protected-island" }] };
+            const __sc80 = { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "reason" }, "value": { type: 'static', value: "content_violation" } } };
+            const __sc81 = { classes: [{ type: 'static', value: "y360-mini-btn" }], attrs: { "type": { type: 'static', value: "submit" } } };
             this.section('meta:title', { type: 'reactive', contentType: 'text', stateKeys: ["blogSettings"] }, () => blogSettings['blog_title'] + ' — ' + __site['general']['website_name']);
             this.section('meta:description', { type: 'reactive', contentType: 'text', stateKeys: ["blogSettings"] }, () => blogSettings['blog_description'] !== '' ? blogSettings['blog_description'] : __site['seo']['meta_description']);
             this.section('meta:og:image', { type: 'reactive', contentType: 'text', stateKeys: ["blogSettings"] }, () => blogSettings['header_image_url'] !== '' ? blogSettings['header_image_url'] : __site['seo']['og_image_url']);
@@ -835,49 +836,52 @@ class ViewView extends View {
                                     this.html(`scontent-1r2k11e12_24`, "input", parentElement, { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "base_preset_id" }, "value": { type: 'binding', value: themeEditor['current'] ?? 'classic', factory: () => themeEditor['current'] ?? 'classic', stateKeys: ["themeEditor"] } } }),
                                     this.text('\n'),
                                     this.text('                        '),
-                                    this.html(`scontent-1r2k11e12_25`, "div", parentElement,
+                                    this.html(`scontent-1r2k11e12_25`, "input", parentElement, __sc44),
+                                    this.text('\n'),
+                                    this.text('                        '),
+                                    this.html(`scontent-1r2k11e12_26`, "div", parentElement,
                                         __sc20,
                                         (parentElement: any) => [
                                         this.text('\n'),
                                         this.text('                            '),
-                                        this.html(`scontent-1r2k11e12_251`, "p", parentElement, {}, (parentElement: any) => [
+                                        this.html(`scontent-1r2k11e12_261`, "p", parentElement, {}, (parentElement: any) => [
                                             this.text('Bạn chỉnh màu từng phần, hoặc giữ nguyên.')
                                         ]),
                                         this.text('\n'),
                                         this.text('                            '),
-                                        this.html(`scontent-1r2k11e12_252`, "div", parentElement,
-                                            __sc44,
+                                        this.html(`scontent-1r2k11e12_262`, "div", parentElement,
+                                            __sc45,
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                                '),
-                                            this.reactive(`scontent-1r2k11e12_252l1`, "foreach", parentReactive, parentElement, ["themeEditor"], (parentReactive: any, parentElement: any) => {
+                                            this.reactive(`scontent-1r2k11e12_262l1`, "foreach", parentReactive, parentElement, ["themeEditor"], (parentReactive: any, parentElement: any) => {
                                                 return this.__foreach(themeEditor['colors'] ?? [], (c: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                                    this.html(`scontent-1r2k11e12_252l11-${c['name']}`, "label", parentElement, {}, (parentElement: any) => [
-                                                        this.html(`scontent-1r2k11e12_252l111-${c['name']}`, "span", parentElement, {}, (parentElement: any) => [
-                                                            this.output(`scontent-1r2k11e12_252l111o1-${c['name']}`, parentElement, true, [], (parentElement: any) => c['label'])
+                                                    this.html(`scontent-1r2k11e12_262l11-${c['name']}`, "label", parentElement, {}, (parentElement: any) => [
+                                                        this.html(`scontent-1r2k11e12_262l111-${c['name']}`, "span", parentElement, {}, (parentElement: any) => [
+                                                            this.output(`scontent-1r2k11e12_262l111o1-${c['name']}`, parentElement, true, [], (parentElement: any) => c['label'])
                                                         ]),
-                                                        this.html(`scontent-1r2k11e12_252l112-${c['name']}`, "input", parentElement, { attrs: { "type": { type: 'static', value: "color" }, "name": { type: 'binding', value: c['name'], factory: () => c['name'], stateKeys: [] }, "value": { type: 'binding', value: c['value'], factory: () => c['value'], stateKeys: [] } } })
+                                                        this.html(`scontent-1r2k11e12_262l112-${c['name']}`, "input", parentElement, { attrs: { "type": { type: 'static', value: "color" }, "name": { type: 'binding', value: c['name'], factory: () => c['name'], stateKeys: [] }, "value": { type: 'binding', value: c['value'], factory: () => c['value'], stateKeys: [] } } })
                                                     ]),
                                                     this.text('\n')
-                                                ], (c: any) => c['name'], true, "block-content-div-1-rc-if-2-case_1-div-1-div-12-form-2-div-5-div-2-foreach-1", 1, [])
+                                                ], (c: any) => c['name'], true, "block-content-div-1-rc-if-2-case_1-div-1-div-12-form-2-div-6-div-2-foreach-1", 1, [])
                                             }),
                                             this.text('                            ')
                                             ]),
                                         this.text('\n'),
                                         this.text('                            '),
-                                        this.html(`scontent-1r2k11e12_253`, "label", parentElement,
-                                            __sc45,
+                                        this.html(`scontent-1r2k11e12_263`, "label", parentElement,
+                                            __sc46,
                                             (parentElement: any) => [
                                             this.text('CSS tự tạo')
                                             ]),
                                         this.text('\n'),
                                         this.text('                            '),
-                                        this.html(`scontent-1r2k11e12_254`, "textarea", parentElement, { classes: [{ type: 'static', value: "y360-textarea" }], attrs: { "id": { type: 'static', value: "y360-dlg-css" }, "name": { type: 'static', value: "raw_custom_css" }, "rows": { type: 'static', value: "6" }, "maxlength": { type: 'static', value: "40000" } }, content: { factory: () => String(themeEditor['css'] ?? ''), stateKeys: ["themeEditor"] } }),
+                                        this.html(`scontent-1r2k11e12_264`, "textarea", parentElement, { classes: [{ type: 'static', value: "y360-textarea" }], attrs: { "id": { type: 'static', value: "y360-dlg-css" }, "name": { type: 'static', value: "raw_custom_css" }, "rows": { type: 'static', value: "6" }, "maxlength": { type: 'static', value: "40000" } }, content: { factory: () => String(themeEditor['css'] ?? ''), stateKeys: ["themeEditor"] } }),
                                         this.text('\n'),
                                         this.text('                            '),
-                                        this.html(`scontent-1r2k11e12_255`, "p", parentElement, {}, (parentElement: any) => [
-                                            this.html(`scontent-1r2k11e12_2551`, "a", parentElement,
-                                                __sc46,
+                                        this.html(`scontent-1r2k11e12_265`, "p", parentElement, {}, (parentElement: any) => [
+                                            this.html(`scontent-1r2k11e12_2651`, "a", parentElement,
+                                                __sc47,
                                                 (parentElement: any) => [
                                                 this.text('Hướng dẫn viết CSS')
                                                 ])
@@ -887,26 +891,26 @@ class ViewView extends View {
                                         ]),
                                     this.text('\n'),
                                     this.text('                        '),
-                                    this.html(`scontent-1r2k11e12_26`, "div", parentElement,
+                                    this.html(`scontent-1r2k11e12_27`, "div", parentElement,
                                         __sc22,
                                         (parentElement: any) => [
-                                        this.html(`scontent-1r2k11e12_261`, "button", parentElement,
-                                            __sc47,
+                                        this.html(`scontent-1r2k11e12_271`, "button", parentElement,
+                                            __sc48,
                                             (parentElement: any) => [
                                             this.text('Xem trước CSS')
                                             ]),
-                                        this.html(`scontent-1r2k11e12_262`, "button", parentElement,
+                                        this.html(`scontent-1r2k11e12_272`, "button", parentElement,
                                             __sc39,
                                             (parentElement: any) => [
                                             this.text('Trước')
                                             ]),
-                                        this.html(`scontent-1r2k11e12_263`, "button", parentElement,
+                                        this.html(`scontent-1r2k11e12_273`, "button", parentElement,
                                             __sc40,
                                             (parentElement: any) => [
                                             this.text('Xong')
                                             ]),
-                                        this.html(`scontent-1r2k11e12_264`, "button", parentElement,
-                                            __sc48,
+                                        this.html(`scontent-1r2k11e12_274`, "button", parentElement,
+                                            __sc49,
                                             (parentElement: any) => [
                                             this.text('Hủy')
                                             ])
@@ -921,7 +925,7 @@ class ViewView extends View {
                             this.text('\n'),
                             this.text('                '),
                             this.html(`scontent-1r2k11e13_`, "div", parentElement,
-                                __sc49,
+                                __sc50,
                                 (parentElement: any) => [
                                 this.text('\n'),
                                 this.text('                    '),
@@ -932,7 +936,7 @@ class ViewView extends View {
                                         this.text('Thêm module')
                                     ]),
                                     this.html(`scontent-1r2k11e13_12`, "button", parentElement,
-                                        __sc50,
+                                        __sc51,
                                         (parentElement: any) => [
                                         this.text('✕')
                                         ])
@@ -940,7 +944,7 @@ class ViewView extends View {
                                 this.text('\n'),
                                 this.text('                    '),
                                 this.html(`scontent-1r2k11e13_2`, "form", parentElement,
-                                    __sc51,
+                                    __sc52,
                                     (parentElement: any) => [
                                     this.text('\n'),
                                     this.text('                        '),
@@ -955,7 +959,7 @@ class ViewView extends View {
                                         (parentElement: any) => [
                                         this.text('\n'),
                                         this.text('                            '),
-                                        this.html(`scontent-1r2k11e13_231`, "input", parentElement, __sc52),
+                                        this.html(`scontent-1r2k11e13_231`, "input", parentElement, __sc53),
                                         this.text('\n'),
                                         this.text('                            '),
                                         this.html(`scontent-1r2k11e13_232`, "textarea", parentElement, { classes: [{ type: 'static', value: "y360-textarea" }], attrs: { "name": { type: 'static', value: "content_text" }, "rows": { type: 'static', value: "3" }, "maxlength": { type: 'static', value: "10000" }, "placeholder": { type: 'static', value: "Nội dung" }, "aria-label": { type: 'static', value: "Nội dung module" } }, content: { factory: () => '', stateKeys: [] } }),
@@ -967,40 +971,40 @@ class ViewView extends View {
                                         this.text('\n'),
                                         this.text('                            '),
                                         this.html(`scontent-1r2k11e13_234`, "div", parentElement,
-                                            __sc53,
+                                            __sc54,
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                                '),
                                             this.html(`scontent-1r2k11e13_2341`, "label", parentElement,
-                                                __sc54,
+                                                __sc55,
                                                 (parentElement: any) => [
-                                                this.html(`scontent-1r2k11e13_23411`, "input", parentElement, __sc55),
+                                                this.html(`scontent-1r2k11e13_23411`, "input", parentElement, __sc56),
                                                 this.text(' Đầu trang')
                                                 ]),
                                             this.text('\n'),
                                             this.text('                                '),
                                             this.html(`scontent-1r2k11e13_2342`, "label", parentElement, {}, (parentElement: any) => [
-                                                this.html(`scontent-1r2k11e13_23421`, "input", parentElement, __sc56),
+                                                this.html(`scontent-1r2k11e13_23421`, "input", parentElement, __sc57),
                                                 this.text(' Cột trái')
                                             ]),
                                             this.text('\n'),
                                             this.text('                                '),
                                             this.html(`scontent-1r2k11e13_2343`, "label", parentElement, {}, (parentElement: any) => [
-                                                this.html(`scontent-1r2k11e13_23431`, "input", parentElement, __sc57),
+                                                this.html(`scontent-1r2k11e13_23431`, "input", parentElement, __sc58),
                                                 this.text(' Cột giữa')
                                             ]),
                                             this.text('\n'),
                                             this.text('                                '),
                                             this.html(`scontent-1r2k11e13_2344`, "label", parentElement, {}, (parentElement: any) => [
-                                                this.html(`scontent-1r2k11e13_23441`, "input", parentElement, __sc58),
+                                                this.html(`scontent-1r2k11e13_23441`, "input", parentElement, __sc59),
                                                 this.text(' Cột phải')
                                             ]),
                                             this.text('\n'),
                                             this.text('                                '),
                                             this.html(`scontent-1r2k11e13_2345`, "label", parentElement,
-                                                __sc59,
+                                                __sc60,
                                                 (parentElement: any) => [
-                                                this.html(`scontent-1r2k11e13_23451`, "input", parentElement, __sc60),
+                                                this.html(`scontent-1r2k11e13_23451`, "input", parentElement, __sc61),
                                                 this.text(' Cuối trang')
                                                 ]),
                                             this.text('\n'),
@@ -1020,7 +1024,7 @@ class ViewView extends View {
                                             this.text('Đồng ý')
                                             ]),
                                         this.html(`scontent-1r2k11e13_242`, "button", parentElement,
-                                            __sc61,
+                                            __sc62,
                                             (parentElement: any) => [
                                             this.text('Hủy')
                                             ])
@@ -1042,7 +1046,7 @@ class ViewView extends View {
                 this.text('\n'),
                 this.text('            '),
                 this.html(`scontent-11`, "div", parentElement,
-                    __sc62,
+                    __sc63,
                     (parentElement: any) => [
                     this.text('\n'),
                     this.text('                '),
@@ -1058,7 +1062,7 @@ class ViewView extends View {
                     }),
                     this.text('                '),
                     this.html(`scontent-111`, "div", parentElement,
-                        __sc63,
+                        __sc64,
                         (parentElement: any) => [
                         this.text('\n'),
                         this.text('                    '),
@@ -1066,7 +1070,7 @@ class ViewView extends View {
                             this.text('\n'),
                             this.text('                        '),
                             this.html(`scontent-11111`, "h1", parentElement,
-                                __sc64,
+                                __sc65,
                                 (parentElement: any) => [
                                 this.output(`scontent-11111o1`, parentElement, true, ["blogSettings"], (parentElement: any) => blogSettings['blog_title'])
                                 ]),
@@ -1077,7 +1081,7 @@ class ViewView extends View {
                                 if (blogSettings['blog_description'] !== '') {
                                     reactiveContents.push(
                                     this.html(`scontent-1111r1k11`, "p", parentElement,
-                                        __sc65,
+                                        __sc66,
                                         (parentElement: any) => [
                                         this.output(`scontent-1111r1k11o1`, parentElement, true, ["blogSettings"], (parentElement: any) => blogSettings['blog_description'])
                                         ]),
@@ -1091,7 +1095,7 @@ class ViewView extends View {
                         this.text('\n'),
                         this.text('                    '),
                         this.html(`scontent-1112`, "div", parentElement,
-                            __sc66,
+                            __sc67,
                             (parentElement: any) => [
                             this.text('\n'),
                             this.text('                        '),
@@ -1100,7 +1104,7 @@ class ViewView extends View {
                                 if (isOwner) {
                                     reactiveContents.push(
                                     this.html(`scontent-1112r1k11`, "button", parentElement,
-                                        __sc67,
+                                        __sc68,
                                         (parentElement: any) => [
                                         this.text('⚙ '),
                                         this.text(String(App.Helper.trans('y360.portal.edit_layout') ?? ''))
@@ -1116,7 +1120,7 @@ class ViewView extends View {
                                 if (isOwner) {
                                     reactiveContents.push(
                                     this.html(`scontent-1112r2k11`, "a", parentElement,
-                                        __sc68,
+                                        __sc69,
                                         (parentElement: any) => [
                                         this.text('✍️ '),
                                         this.text(String(App.Helper.trans('y360.nav.write') ?? ''))
@@ -1132,7 +1136,7 @@ class ViewView extends View {
                                 if (isOwner) {
                                     reactiveContents.push(
                                     this.html(`scontent-1112r3k11`, "a", parentElement,
-                                        __sc69,
+                                        __sc70,
                                         (parentElement: any) => [
                                         this.text('🎨 Blog Studio')
                                         ]),
@@ -1181,7 +1185,7 @@ class ViewView extends View {
                                         this.html(`scontent-1112r5k111`, "input", parentElement, { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "_token" }, "value": { type: 'binding', value: csrfToken, factory: () => csrfToken, stateKeys: ["csrfToken"] } } }),
                                         this.text('\n'),
                                         this.text('                            '),
-                                        this.html(`scontent-1112r5k112`, "input", parentElement, __sc70),
+                                        this.html(`scontent-1112r5k112`, "input", parentElement, __sc71),
                                         this.text('\n'),
                                         this.text('                            '),
                                         this.html(`scontent-1112r5k113`, "button", parentElement,
@@ -1205,7 +1209,7 @@ class ViewView extends View {
                     this.text('\n'),
                     this.text('                '),
                     this.html(`scontent-112`, "nav", parentElement,
-                        __sc71,
+                        __sc72,
                         (parentElement: any) => [
                         this.text('\n'),
                         this.text('                    '),
@@ -1252,7 +1256,7 @@ class ViewView extends View {
                 this.text('\n'),
                 this.text('            '),
                 this.html(`scontent-12`, "div", parentElement,
-                    __sc72,
+                    __sc73,
                     (parentElement: any) => [
                     this.text('\n'),
                     this.text('                '),
@@ -1273,12 +1277,12 @@ class ViewView extends View {
                 this.text('\n'),
                 this.text('            '),
                 this.html(`scontent-13`, "div", parentElement,
-                    __sc73,
+                    __sc74,
                     (parentElement: any) => [
                     this.text('\n'),
                     this.text('                '),
                     this.html(`scontent-131`, "div", parentElement,
-                        __sc74,
+                        __sc75,
                         (parentElement: any) => [
                         this.text('\n'),
                         this.text('                    '),
@@ -1299,7 +1303,7 @@ class ViewView extends View {
                     this.text('\n'),
                     this.text('                '),
                     this.html(`scontent-132`, "div", parentElement,
-                        __sc75,
+                        __sc76,
                         (parentElement: any) => [
                         this.text('\n'),
                         this.text('                    '),
@@ -1320,7 +1324,7 @@ class ViewView extends View {
                     this.text('\n'),
                     this.text('                '),
                     this.html(`scontent-133`, "div", parentElement,
-                        __sc76,
+                        __sc77,
                         (parentElement: any) => [
                         this.text('\n'),
                         this.text('                    '),
@@ -1344,7 +1348,7 @@ class ViewView extends View {
                 this.text('\n'),
                 this.text('            '),
                 this.html(`scontent-14`, "div", parentElement,
-                    __sc77,
+                    __sc78,
                     (parentElement: any) => [
                     this.text('\n'),
                     this.text('                '),
@@ -1365,7 +1369,7 @@ class ViewView extends View {
                 this.text('\n'),
                 this.text('            '),
                 this.html(`scontent-15`, "div", parentElement,
-                    __sc78,
+                    __sc79,
                     (parentElement: any) => [
                     this.text('\n'),
                     this.text('                '),
@@ -1383,11 +1387,11 @@ class ViewView extends View {
                         this.html(`scontent-1521`, "input", parentElement, { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "_token" }, "value": { type: 'binding', value: csrfToken, factory: () => csrfToken, stateKeys: ["csrfToken"] } } }),
                         this.text('\n'),
                         this.text('                    '),
-                        this.html(`scontent-1522`, "input", parentElement, __sc79),
+                        this.html(`scontent-1522`, "input", parentElement, __sc80),
                         this.text('\n'),
                         this.text('                    '),
                         this.html(`scontent-1523`, "button", parentElement,
-                            __sc80,
+                            __sc81,
                             (parentElement: any) => [
                             this.text('⚑ '),
                             this.text(String(App.Helper.trans('y360.portal.report_blog') ?? ''))

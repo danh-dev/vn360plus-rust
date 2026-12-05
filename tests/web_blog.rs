@@ -641,3 +641,19 @@ async fn doi_theme_doi_ca_mau_va_url_theme_css(app: Application) -> laravel::Res
     assert!(app.get("/th_chu/theme.css").await.text().contains("#123456"));
     Ok(())
 }
+
+/// Xoá sạch ô "CSS tự tạo" rồi lưu phải gỡ CSS đã lưu (ô rỗng không được hiểu là "không gửi").
+#[laravel::test]
+async fn xoa_sach_css_tu_tao_thi_go_css_da_luu(app: Application) -> laravel::Result<()> {
+    let chu = register(&app, "css_chu").await;
+    app.put("/cai-dat-blog/theme").with_cookies_from(&chu).form([("base_preset_id", "classic"), ("raw_custom_css", ".y360-box { border: 3px dashed #e11d48; }")]).await.assert_redirect();
+    assert!(app.get("/css_chu/theme.css").await.text().contains("e11d48"));
+    app.put("/cai-dat-blog/theme").with_cookies_from(&chu).form([("base_preset_id", "classic"), ("css_submitted", "1"), ("raw_custom_css", "")]).await.assert_redirect();
+    assert!(!app.get("/css_chu/theme.css").await.text().contains("e11d48"));
+
+    // form không có ô CSS (chỉ đổi màu) thì giữ nguyên CSS đã lưu
+    app.put("/cai-dat-blog/theme").with_cookies_from(&chu).form([("base_preset_id", "classic"), ("css_submitted", "1"), ("raw_custom_css", ".y360-box { color: #112233; }")]).await.assert_redirect();
+    app.put("/cai-dat-blog/theme").with_cookies_from(&chu).form([("base_preset_id", "classic"), ("blog_bg_color", "#abcdef")]).await.assert_redirect();
+    assert!(app.get("/css_chu/theme.css").await.text().contains("112233"));
+    Ok(())
+}

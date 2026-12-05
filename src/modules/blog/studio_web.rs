@@ -198,6 +198,8 @@ pub struct StudioThemeInput {
     pub base_preset_id: Option<String>,
     pub apply_preset_tokens: Option<String>,
     pub raw_custom_css: Option<String>,
+    /// Form có ô CSS gửi kèm cờ này: ô rỗng nghĩa là xoá CSS (khung rỗng bị đọc thành "không gửi").
+    pub css_submitted: Option<String>,
     pub blog_cursor: Option<String>,
     pub blog_bg_color: Option<String>,
     pub module_title_color: Option<String>,
@@ -267,7 +269,8 @@ pub async fn update_theme(Authenticated(user): Authenticated<User>, session: Ses
         tokens.insert("custom_cursor_url".into(), json!(media_path(asset.id)));
         tokens.insert("blog_cursor".into(), json!("custom"));
     }
-    let (_theme, sanitized) = portal_service::update_theme(&user, input.base_preset_id.as_deref(), Some(Value::Object(tokens)), input.raw_custom_css.as_deref()).await?;
+    let raw_css = if checked(&input.css_submitted) { Some(input.raw_custom_css.clone().unwrap_or_default()) } else { input.raw_custom_css.clone() };
+    let (_theme, sanitized) = portal_service::update_theme(&user, input.base_preset_id.as_deref(), Some(Value::Object(tokens)), raw_css.as_deref()).await?;
     session.flash("css_warnings", &sanitized.warnings);
     let to = if input.r#return.as_deref() == Some("blog") { format!("/{}", user.username) } else { "/cai-dat-blog".to_owned() };
     back(&session, "Đã lưu giao diện.", &to)

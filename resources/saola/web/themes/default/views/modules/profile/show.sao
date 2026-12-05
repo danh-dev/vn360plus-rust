@@ -131,6 +131,7 @@
                         <input type="hidden" name="_method" value="PUT">
                         <input type="hidden" name="return" value="blog">
                         <input type="hidden" name="base_preset_id" value="{{ themeEditor['current'] ?? 'classic' }}">
+                        <input type="hidden" name="css_submitted" value="1">
                         <div class="y360-dlg-body">
                             <p>Bạn chỉnh màu từng phần, hoặc giữ nguyên.</p>
                             <div class="y360-color-table">

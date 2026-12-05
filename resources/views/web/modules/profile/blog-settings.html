@@ -306,18 +306,19 @@
                         <input class="{{ __VIEW_ID__ }}-scontent-1112511" type="hidden" name="_token"{% set __a = csrfToken %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
                         <input class="{{ __VIEW_ID__ }}-scontent-1112512" type="hidden" name="_method" value="PUT">
                         <input class="{{ __VIEW_ID__ }}-scontent-1112513" type="hidden" name="base_preset_id"{% set __a = blogSettings['theme'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
+                        <input class="{{ __VIEW_ID__ }}-scontent-1112514" type="hidden" name="css_submitted" value="1">
 
-                        <div class="{{ __VIEW_ID__ }}-scontent-1112514 y360-settings-section">
-                            <h3 class="{{ __VIEW_ID__ }}-scontent-11125141">CSS tự tạo</h3>
-                            <p class="{{ __VIEW_ID__ }}-scontent-11125142" style="font-size:12px;color:var(--y360-muted);">
+                        <div class="{{ __VIEW_ID__ }}-scontent-1112515 y360-settings-section">
+                            <h3 class="{{ __VIEW_ID__ }}-scontent-11125151">CSS tự tạo</h3>
+                            <p class="{{ __VIEW_ID__ }}-scontent-11125152" style="font-size:12px;color:var(--y360-muted);">
                                 Viết CSS để trang trí blog theo ý bạn. Những dòng có thể gây hại (tải tệp từ trang ngoài, che nút hệ thống…) sẽ tự bị bỏ.
                             </p>
-                            <div class="{{ __VIEW_ID__ }}-scontent-11125143 y360-field">
-                                <p class="{{ __VIEW_ID__ }}-scontent-111251431">Chưa biết bắt đầu từ đâu? <a class="{{ __VIEW_ID__ }}-scontent-1112514311" href="/huong-dan-css">Hướng dẫn thiết kế blog</a> (tải được tệp .md để nhờ AI) · <a class="{{ __VIEW_ID__ }}-scontent-1112514312" href="/kho-giao-dien">Kho giao diện</a></p>
-                                <label class="{{ __VIEW_ID__ }}-scontent-111251432" for="raw-custom-css">Mã CSS (tối đa 32 KB)</label>
-                                <textarea class="{{ __VIEW_ID__ }}-scontent-111251433 y360-textarea" id="raw-custom-css" style="font-family:monospace;" name="raw_custom_css" rows="10">{{ '' if (rawCustomCss) is none else (rawCustomCss) }}</textarea>
+                            <div class="{{ __VIEW_ID__ }}-scontent-11125153 y360-field">
+                                <p class="{{ __VIEW_ID__ }}-scontent-111251531">Chưa biết bắt đầu từ đâu? <a class="{{ __VIEW_ID__ }}-scontent-1112515311" href="/huong-dan-css">Hướng dẫn thiết kế blog</a> (tải được tệp .md để nhờ AI) · <a class="{{ __VIEW_ID__ }}-scontent-1112515312" href="/kho-giao-dien">Kho giao diện</a></p>
+                                <label class="{{ __VIEW_ID__ }}-scontent-111251532" for="raw-custom-css">Mã CSS (tối đa 32 KB)</label>
+                                <textarea class="{{ __VIEW_ID__ }}-scontent-111251533 y360-textarea" id="raw-custom-css" style="font-family:monospace;" name="raw_custom_css" rows="10">{{ '' if (rawCustomCss) is none else (rawCustomCss) }}</textarea>
                             </div>
-                            <button class="{{ __VIEW_ID__ }}-scontent-11125144 y360-btn" type="submit">Lưu CSS</button>
+                            <button class="{{ __VIEW_ID__ }}-scontent-11125154 y360-btn" type="submit">Lưu CSS</button>
                         </div>
 
                         <!--s:r:{{ __VIEW_ID__ }}-scontent-111251r1-s-->{% if (sanitizedCssPreview != '') %}<div class="{{ __VIEW_ID__ }}-scontent-111251r1k11 y360-settings-section">

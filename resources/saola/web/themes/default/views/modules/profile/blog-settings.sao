@@ -338,6 +338,7 @@
                         <input type="hidden" name="_token" value="{{ csrfToken }}">
                         <input type="hidden" name="_method" value="PUT">
                         <input type="hidden" name="base_preset_id" value="{{ blogSettings['theme'] }}">
+                        <input type="hidden" name="css_submitted" value="1">
 
                         <div class="y360-settings-section">
                             <h3>CSS tự tạo</h3>
