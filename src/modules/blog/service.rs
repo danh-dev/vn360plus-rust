@@ -184,7 +184,11 @@ pub async fn load_post_tags(post_id: Uuid) -> Result<Vec<Tag>> {
 }
 
 pub fn post_url(owner: &User, slug: &str) -> String {
-    format!("/{}/blog/{slug}", owner.username)
+    post_url_of(&owner.username, slug)
+}
+
+pub fn post_url_of(username: &str, slug: &str) -> String {
+    format!("/{username}/blog/{slug}")
 }
 
 pub(super) async fn visible_posts(blog: &Blog, viewer: Option<Uuid>) -> Result<Builder> {

@@ -2,3 +2,4 @@
 pub mod access;
 pub mod mail;
 pub mod pwa;
+pub mod seo;

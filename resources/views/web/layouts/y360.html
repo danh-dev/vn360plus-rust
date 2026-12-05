@@ -100,7 +100,7 @@
                                 <option class="{{ __VIEW_ID__ }}-sshell-1121213" value="image"{% if (searchType == 'image') %} selected{% endif %}>Hình ảnh</option>
                                 <option class="{{ __VIEW_ID__ }}-sshell-1121214" value="nickname"{% if (searchType == 'nickname') %} selected{% endif %}>Nickname</option>
                             </select>
-                            <input class="{{ __VIEW_ID__ }}-sshell-112122" type="search" name="q"{% set __a = searchQuery %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %} maxlength="80" required aria-label="Tìm trong 360°plus">
+                            <input class="{{ __VIEW_ID__ }}-sshell-112122" type="search" name="q"{% set __a = searchQuery %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %} maxlength="80" required placeholder="Nhập từ khóa cần tìm…" aria-label="Tìm trong 360°plus">
                             <button class="{{ __VIEW_ID__ }}-sshell-112123" type="submit">Tìm</button>
                         </form>
                     </div>

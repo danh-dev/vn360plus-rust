@@ -7,6 +7,8 @@ pub fn routes(route: &mut Router) {
     // địa chỉ cũ /u/ten-blog/... (bản PHP vẫn giữ) chuyển vĩnh viễn sang /ten-blog/...
     route.get("/u/{*path}", legacy_u);
     route.get("/manifest.webmanifest", crate::modules::system::pwa::manifest);
+    route.get("/robots.txt", crate::modules::system::seo::robots);
+    route.get("/sitemap.xml", crate::modules::system::seo::sitemap);
     route.get("/sw.js", crate::modules::system::pwa::service_worker);
     // Tệp ở gốc `public/` trùng dạng `/{username}`: route thắng tệp tĩnh, nên phải khai tên từng tệp.
     for file in ["favicon.ico", "favicon.svg", "apple-touch-icon.png", "install.sh", "install.ps1"] {

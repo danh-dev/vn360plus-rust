@@ -897,7 +897,7 @@ class ViewView extends View {
                                     ]),
                                 this.text('\n'),
                                 this.text('                            '),
-                                this.html(`sshell-112122`, "input", parentElement, { attrs: { "type": { type: 'static', value: "search" }, "name": { type: 'static', value: "q" }, "maxlength": { type: 'static', value: "80" }, "required": { type: 'static', value: true }, "aria-label": { type: 'static', value: "Tìm trong 360°plus" }, "value": { type: 'binding', value: searchQuery, factory: () => searchQuery, stateKeys: ["searchQuery"] } } }),
+                                this.html(`sshell-112122`, "input", parentElement, { attrs: { "type": { type: 'static', value: "search" }, "name": { type: 'static', value: "q" }, "maxlength": { type: 'static', value: "80" }, "required": { type: 'static', value: true }, "placeholder": { type: 'static', value: "Nhập từ khóa cần tìm…" }, "aria-label": { type: 'static', value: "Tìm trong 360°plus" }, "value": { type: 'binding', value: searchQuery, factory: () => searchQuery, stateKeys: ["searchQuery"] } } }),
                                 this.text('\n'),
                                 this.text('                            '),
                                 this.html(`sshell-112123`, "button", parentElement,

@@ -112,7 +112,7 @@
                                 <option value="image" @selected(searchType === 'image')>Hình ảnh</option>
                                 <option value="nickname" @selected(searchType === 'nickname')>Nickname</option>
                             </select>
-                            <input type="search" name="q" value="{{ searchQuery }}" maxlength="80" required aria-label="Tìm trong 360°plus">
+                            <input type="search" name="q" value="{{ searchQuery }}" maxlength="80" required placeholder="Nhập từ khóa cần tìm…" aria-label="Tìm trong 360°plus">
                             <button type="submit">Tìm</button>
                         </form>
                     </div>
