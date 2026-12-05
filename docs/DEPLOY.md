@@ -1,6 +1,6 @@
 # Triển khai vn360plus-rust lên production (thay bản PHP)
 
-Máy chủ: máy gehihi đang chạy bản PHP (`/var/www/vn360plus`, PHP 8.4-fpm, PostgreSQL, supervisor `vn360plus-reverb` ở 127.0.0.1:8361, nginx + certbot cho vn360plus.com). Bản Rust chạy song song trong thư mục riêng; bản PHP và DB của nó giữ nguyên để quay lại.
+Máy chủ: máy gehihi đang chạy bản PHP (`/var/www/vn360plus`, PHP 8.4-fpm, PostgreSQL, supervisor `vn360plus-reverb` ở 127.0.0.1:8361, nginx + certbot cho vn360plus.com). Bản Rust chạy trong thư mục riêng. Bản PHP và DB của nó giữ nguyên, chuyển sang `php.vn360plus.com` (noindex, Reverb PHP ở 127.0.0.1:8362) để đối chiếu và quay lại.
 
 ## 1. Thứ cần có trên máy
 
@@ -84,6 +84,8 @@ location / {
 
 ## 5. Chuyển đổi lần đầu
 
+Đã gói thành `scripts/server-cutover.sh` (gitignore như `deploy.sh`; `scripts/server-survey*.sh` là khảo sát chỉ đọc): `prepare` → `npm run deploy -- --no-restart` → `switch` (lỗi trước khi đổi nginx thì tự trả PHP về như cũ) → khi cần `rollback`. Các bước dưới đây là những gì script làm.
+
 0. **Diễn tập** trên máy dev bằng bản sao DB production: `pg_dump` production → nạp vào Postgres dev → `scripts/legacy/import.sh` + `verify.sql`. Lần chạy 04/12 mới dùng dữ liệu dev.
 1. Điền khoá bí mật vào `.env.production`; trên máy dựng các unit systemd (chưa start), DB `vn360plus_rust` (chủ sở hữu `vn360plus`). Thư mục và `.env` do bước 2 tạo.
 2. `npm run deploy -- --no-restart` (mục 6) để chép binary + tài sản.
@@ -105,6 +107,8 @@ location / {
 5. `supervisorctl stop vn360plus-reverb` (cổng 8361 về tay bản Rust), `systemctl enable --now vn360plus-web vn360plus-queue vn360plus-reverb`.
 6. Kiểm tra trước khi đổi nginx: `curl -s --resolve vn360plus.com:443:127.0.0.1 https://vn360plus.com/up`, rồi qua `127.0.0.1:8360` với `Host: vn360plus.com` cho `/`, `/cong-dong`, `/tai-ve`, `/install.sh`, một blog, đăng nhập.
 7. Đổi nginx (mục 4), `nginx -t && systemctl reload nginx`. Mọi người phải đăng nhập lại (phiên PHP không dùng được); token Buzz! vẫn giữ.
+
+DNS: thêm bản ghi A `php.vn360plus.com` → IP máy chủ, rồi `certbot --nginx -d php.vn360plus.com --redirect` (script tự chạy nếu DNS đã có). Đăng nhập Google ở bản PHP cần thêm callback `https://php.vn360plus.com/auth/google/callback` trong Google Console.
 
 **Quay lại PHP:** trả cấu hình nginx cũ, `systemctl stop vn360plus-*`, `supervisorctl start vn360plus-reverb`, `artisan up`. Dữ liệu ghi trên bản Rust sau lúc chuyển sẽ không có ở bản PHP.
 
