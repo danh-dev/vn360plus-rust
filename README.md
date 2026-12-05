@@ -1,3 +1,17 @@
+<p align="center">
+  <a href="https://crates.io/crates/laravel-rust"><img src="https://cdn.simpleicons.org/laravel" alt="Laravel" height="56"></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://www.rust-lang.org"><img src="https://cdn.simpleicons.org/rust/000000/ffffff" alt="Rust" height="56"></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://saola.saolabs.org"><img src="resources/saola/web/assets/brand/saola-mark.svg" alt="Saola" height="56"></a>
+</p>
+
+<p align="center">
+  <b>Laravel</b> · <b>Rust</b> · <b>Saola</b><br>
+  Viết bằng <a href="https://crates.io/crates/laravel-rust">Laravel for Rust</a> — trải nghiệm Laravel trên tốc độ và độ an toàn của <a href="https://www.rust-lang.org">Rust</a> —
+  giao diện dựng bằng <a href="https://saola.saolabs.org">Saola</a>: một nguồn <code>.sao</code> chạy cả SSR lẫn SPA.
+</p>
+
 # VN360Plus — Nền tảng Blog Cá nhân & Mạng xã hội 360° Plus
 
 Ứng dụng web blog cá nhân và mạng xã hội mang trọn vẹn trải nghiệm **Yahoo! 360° / Yahoo! 360° Plus**, được xây dựng bằng **Laravel for Rust (`laravel-rust`)** kết hợp **Hệ sinh thái Saola** — biên dịch giao diện một nguồn `.sao` sang **MiniJinja (SSR)** và **Claim DOM Hydration SPA**, vận hành trên kiến trúc **đa context (`web`, `admin`, `api`)** trong một binary Rust hiệu năng cao.
