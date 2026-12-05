@@ -28,7 +28,8 @@ fn icon_path(name: &str) -> &'static str {
 }
 
 /// Mục menu: `(khoá, tiêu đề, url, biểu tượng, mô-đun quyền, thao tác)`. Thứ tự như `order` của bản PHP.
-const MENU: [(&str, &str, &str, &str, &[&str], Operation); 7] = [
+type MenuItem = (&'static str, &'static str, &'static str, &'static str, &'static [&'static str], Operation);
+const MENU: [MenuItem; 7] = [
     ("users", "admin.users.title", "/admin/users", "users", &["users"], Operation::Read),
     ("posts", "admin.posts.title", "/admin/posts", "file-text", &["posts"], Operation::Read),
     ("comments", "admin.comments.title", "/admin/comments", "message-circle", &["comments"], Operation::Read),
@@ -39,10 +40,11 @@ const MENU: [(&str, &str, &str, &str, &[&str], Operation); 7] = [
 ];
 
 /// Nhóm cài đặt: `(khoá nhóm, danh mục, khoá tiêu đề danh mục, mô-đun quyền)`.
-pub const SETTING_GROUPS: [(&str, &str, &str, &str); 9] = [
+pub const SETTING_GROUPS: [(&str, &str, &str, &str); 10] = [
     ("general", "general", "admin.settings.categories.general", "settings"),
     ("branding", "general", "admin.settings.categories.general", "settings"),
     ("seo", "general", "admin.settings.categories.general", "settings"),
+    ("pwa", "general", "admin.settings.categories.general", "settings"),
     ("contact", "company", "admin.settings.categories.company", "settings"),
     ("company", "company", "admin.settings.categories.company", "settings"),
     ("system-display", "system", "admin.settings.categories.system", "system"),
@@ -145,11 +147,10 @@ pub async fn page(request: &Request, user: &User, current: &str, page_view: &str
     let token = request.session().ok().map(|s| s.token()).unwrap_or_default();
     let mut merged = shell(user, current, &token).await?;
     // Ngôn ngữ giao diện người dùng đã chọn (lưu ở phiên khi đổi), chỉ nhận nếu còn bật.
-    if let Some(chosen) = request.session().ok().and_then(|s| s.get::<String>(super::language::UI_LOCALE_KEY)) {
-        if merged["locales"].as_array().is_some_and(|l| l.iter().any(|x| x["code"] == chosen.as_str())) {
+    if let Some(chosen) = request.session().ok().and_then(|s| s.get::<String>(super::language::UI_LOCALE_KEY))
+        && merged["locales"].as_array().is_some_and(|l| l.iter().any(|x| x["code"] == chosen.as_str())) {
             merged["uiLocale"] = json!(chosen);
         }
-    }
     if let (Value::Object(m), Value::Object(extra)) = (&mut merged, data) {
         m.extend(extra);
     }

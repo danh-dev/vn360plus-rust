@@ -4,7 +4,6 @@ pub mod comments;
 mod handlers;
 pub mod models;
 pub mod web_album;
-pub mod web_handlers;
 
 use laravel::auth::Authenticate;
 use laravel::http::middleware::Throttle;
@@ -13,6 +12,14 @@ use saola_kit::module::SaolaModule;
 use saola_kit::tokens::SanctumGuard;
 
 use crate::models::User;
+use crate::http::saola::Page;
+
+/// Trang của module cho router client (xem [`Page`]).
+pub const PAGES: &[Page] = &[
+    Page::new("web.media.albums.index", "web.modules.media.album"),
+    Page::new("web.media.albums.show", "web.modules.media.photo"),
+    Page::new("web.media.albums.manage", "web.modules.media.album-manage").auth(),
+];
 
 #[derive(Debug, Clone, Default)]
 pub struct MediaModule;
@@ -33,6 +40,9 @@ impl SaolaModule for MediaModule {
                 web.get("/{username}/album/{key}", web_album::album_or_photo).name("albums.show");
                 web.group(Authenticate, |auth| {
                     auth.post("/cai-dat-blog/album", web_album::upload).name("albums.upload");
+                    auth.post("/cai-dat-blog/media", web_album::media_store)
+                        .middleware(Throttle::per_minute(30).bucket("web-media-upload"))
+                        .name("media.store");
                     auth.put("/cai-dat-blog/album-quyen", web_album::access).name("albums.access");
                     auth.delete("/cai-dat-blog/album/{id}", web_album::delete_photo).name("photos.delete");
                     auth.get("/cai-dat-blog/quan-ly-album", web_album::manage_page).name("albums.manage");

@@ -17,6 +17,24 @@ use saola_kit::module::SaolaModule;
 use saola_kit::tokens::SanctumGuard;
 
 use crate::models::User;
+use crate::http::saola::Page;
+
+/// Trang của module cho router client (xem [`Page`]).
+pub const PAGES: &[Page] = &[
+    Page::new("web.community.index", "web.modules.community.index"),
+    Page::new("web.community.home", "web.modules.community.index"),
+    Page::new("web.community.about", "web.modules.community.about"),
+    Page::new("web.community.contact", "web.modules.community.contact"),
+    Page::new("web.community.terms", "web.modules.community.terms"),
+    Page::new("web.community.privacy", "web.modules.community.privacy"),
+    Page::new("web.community.downloads", "web.modules.community.downloads"),
+    Page::new("web.community.downloads.app", "web.modules.community.download-app"),
+    Page::new("web.community.notices", "web.modules.community.notices").auth(),
+    Page::new("web.community.groups.index", "web.modules.community.groups"),
+    Page::new("web.community.groups.show", "web.modules.community.group"),
+    Page::new("web.community.groups.topic", "web.modules.community.topic"),
+    Page::new("web.community.reviews.index", "web.modules.community.reviews"),
+];
 
 #[derive(Debug, Clone, Default)]
 pub struct CommunityModule;
@@ -33,6 +51,7 @@ impl SaolaModule for CommunityModule {
     fn routes(&self, ctx: &mut ContextRoutes<'_>) {
         if ctx.is("web") {
             ctx.module("community", "/", |web| {
+                web.get("/", web_home::home).name("index");
                 web.get("/cong-dong", web_home::community)
                     .name("home");
                 web.get("/tim-kiem", web_home::search_redirect).name("search");

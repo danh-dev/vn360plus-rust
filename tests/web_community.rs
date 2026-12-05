@@ -2,7 +2,6 @@
 //! trang hiện đúng nội dung), không kiểm cấu trúc nội bộ. Trang phải do server render (có marker hydrate) lẫn dựng lại được ở client (envelope JSON).
 use laravel::testing::prelude::*;
 use laravel::testing::{TestRequest, TestResponse};
-use serde_json::json;
 
 async fn register(app: &Application, username: &str) -> TestResponse {
     let res = app
@@ -66,13 +65,13 @@ async fn nhom_chu_de_tra_loi_qua_form_web(app: Application) -> laravel::Result<(
     html(&app, &group_url).with_cookies_from(&khach).await.assert_see("Vào nhóm").assert_dont_see("Đăng chủ đề mới");
 
     // vào nhóm (POST) → rồi mới đăng được chủ đề
-    let joined = app.post(&format!("{group_url}/tham-gia")).with_cookies_from(&khach).await;
+    let joined = app.post(format!("{group_url}/tham-gia")).with_cookies_from(&khach).await;
     joined.assert_redirect_to(&group_url);
     html(&app, &group_url).with_cookies_from(&joined).await.assert_see("Đã vào nhóm.").assert_see("Đăng chủ đề mới").assert_see("Rời nhóm");
 
     // đăng chủ đề; nội dung được thoát HTML (không chạy script)
     let topic = app
-        .post(&format!("{group_url}/chu-de"))
+        .post(format!("{group_url}/chu-de"))
         .with_cookies_from(&joined)
         .form([("title", "Ống kính 50mm"), ("content", "Dòng 1\n<script>alert(1)</script>")])
         .await;
@@ -90,14 +89,14 @@ async fn nhom_chu_de_tra_loi_qua_form_web(app: Application) -> laravel::Result<(
     html(&app, &topic_url).with_cookies_from(&topic).await.assert_dont_see_html("<script>alert(1)</script>");
 
     // trả lời, rồi xóa trả lời bằng form DELETE (`_method`)
-    let replied = app.post(&format!("{topic_url}/tra-loi")).with_cookies_from(&topic).form([("content", "Tiêu cự vàng")]).await;
+    let replied = app.post(format!("{topic_url}/tra-loi")).with_cookies_from(&topic).form([("content", "Tiêu cự vàng")]).await;
     replied.assert_redirect_to(&topic_url);
     let with_reply = html(&app, &topic_url).with_cookies_from(&replied).await;
     with_reply.assert_see("Tiêu cự vàng").assert_see("Xóa</button>");
     see(&with_reply, "Trả lời (1)");
 
     // sai dữ liệu: nội dung rỗng → quay lại form kèm lỗi, không tạo trả lời
-    let bad = app.post(&format!("{topic_url}/tra-loi")).with_cookies_from(&replied).header("referer", &format!("http://localhost{topic_url}")).form([("content", "")]).await;
+    let bad = app.post(format!("{topic_url}/tra-loi")).with_cookies_from(&replied).header("referer", format!("http://localhost{topic_url}")).form([("content", "")]).await;
     bad.assert_redirect();
     let after_bad = html(&app, &topic_url).with_cookies_from(&bad).await;
     after_bad.assert_see("y360-alert-error");
@@ -105,7 +104,7 @@ async fn nhom_chu_de_tra_loi_qua_form_web(app: Application) -> laravel::Result<(
 
     // người chủ xóa chủ đề của thành viên? (moderator) — thành viên tự xóa chủ đề của mình
     let id = topic_url.rsplit('/').next().unwrap();
-    let deleted = app.post(&format!("/nhom-chu-de/{id}")).with_cookies_from(&bad).header("referer", &format!("http://localhost{group_url}")).form([("_method", "DELETE")]).await;
+    let deleted = app.post(format!("/nhom-chu-de/{id}")).with_cookies_from(&bad).header("referer", format!("http://localhost{group_url}")).form([("_method", "DELETE")]).await;
     deleted.assert_redirect();
     html(&app, &group_url).with_cookies_from(&deleted).await.assert_see("Đã xóa chủ đề.").assert_see("Chưa có chủ đề nào.");
 
@@ -145,7 +144,7 @@ async fn danh_gia_qua_form_web_va_loc_theo_loai(app: Application) -> laravel::Re
 
     // xóa bài của mình
     let id = app.get("/danh-gia").header("x-saola-client", "2").await.json()["data"]["reviews"][0]["id"].as_str().unwrap().to_owned();
-    let deleted = app.post(&format!("/danh-gia/{id}")).with_cookies_from(&bad).header("referer", "http://localhost/danh-gia").form([("_method", "DELETE")]).await;
+    let deleted = app.post(format!("/danh-gia/{id}")).with_cookies_from(&bad).header("referer", "http://localhost/danh-gia").form([("_method", "DELETE")]).await;
     deleted.assert_redirect();
     html(&app, "/danh-gia").with_cookies_from(&deleted).await.assert_see("Đã xóa đánh giá.").assert_see("Chưa có bài đánh giá nào.");
     Ok(())
@@ -154,35 +153,41 @@ async fn danh_gia_qua_form_web_va_loc_theo_loai(app: Application) -> laravel::Re
 #[laravel::test]
 async fn ban_be_chap_nhan_nhom_chan_qua_form_web(app: Application) -> laravel::Result<()> {
     let linh = register(&app, "linh").await;
-    register(&app, "nam").await;
-    // gửi lời mời kết bạn bằng API (nút gửi lời mời nằm ở trang hồ sơ, chưa thuộc cụm này)
-    let token = app.post("/api/auth/login").json(json!({ "login": "nam", "password": "secret123", "device": "web" })).await.json()["data"]["token"].as_str().unwrap().to_owned();
-    app.post("/api/friends/linh/request").header("authorization", &format!("Bearer {token}")).await.assert_status(201);
+    let nam = register(&app, "nam").await;
+    // nút «Kết bạn» trên blog của linh: gửi lời mời rồi quay lại chính trang blog đó
+    html(&app, "/linh").with_cookies_from(&nam).await.assert_see("action=\"/ban-be/linh\"");
+    let sent = app.post("/ban-be/linh").with_cookies_from(&nam).header("referer", "http://localhost/linh").await;
+    sent.assert_redirect_to("http://localhost/linh");
+    html(&app, "/linh").with_cookies_from(&sent).await.assert_see("Đã gửi lời mời kết bạn tới linh!");
+    // gửi lại không tạo lời mời thứ hai; tự kết bạn với mình bị từ chối
+    app.post("/ban-be/linh").with_cookies_from(&nam).header("referer", "http://localhost/linh").await.assert_redirect();
+    app.post("/ban-be/nam").with_cookies_from(&nam).header("referer", "http://localhost/nam").await.assert_redirect();
+    app.post("/ban-be/khong_co_ai").with_cookies_from(&nam).await.assert_not_found();
 
     let inbox = html(&app, "/ban-be").with_cookies_from(&linh).await;
     inbox.assert_ok().assert_see("<!--s:v:").assert_see("Lời mời kết bạn nhận được").assert_see("nam");
     // id của lời mời nằm ở `friendship_id` (JSON dẹt: `id` là của thành viên)
     let req_id = app.get("/ban-be").with_cookies_from(&linh).header("x-saola-client", "2").await.json()["data"]["incoming"][0]["id"].as_str().unwrap().to_owned();
 
-    let accepted = app.post(&format!("/ban-be/{req_id}/chap-nhan")).with_cookies_from(&linh).await;
-    accepted.assert_redirect_to("/ban-be");
+    let accepted = app.post(format!("/ban-be/{req_id}/chap-nhan")).with_cookies_from(&linh).header("referer", "http://localhost/ban-be").await;
+    accepted.assert_redirect_to("http://localhost/ban-be");
     let friends = html(&app, "/ban-be").with_cookies_from(&accepted).await;
     friends.assert_see("Đã chấp nhận lời mời kết bạn.").assert_see("nam");
     see(&friends, "Danh sách bạn bè (1)");
 
     // xếp nhóm "Bạn thân"
-    let circled = app.post("/ban-be/nam/nhom").with_cookies_from(&accepted).form([("_method", "PUT"), ("circle", "close")]).await;
-    circled.assert_redirect_to("/ban-be");
+    let circled = app.post("/ban-be/nam/nhom").with_cookies_from(&accepted).header("referer", "http://localhost/ban-be").form([("_method", "PUT"), ("circle", "close")]).await;
+    circled.assert_redirect_to("http://localhost/ban-be");
     html(&app, "/ban-be").with_cookies_from(&circled).await.assert_see("Đã lưu nhóm bạn bè.").assert_see("value=\"close\" selected");
 
     // chặn rồi bỏ chặn
-    let blocked = app.post("/ban-be/nam/chan").with_cookies_from(&circled).await;
-    blocked.assert_redirect_to("/ban-be");
+    let blocked = app.post("/ban-be/nam/chan").with_cookies_from(&circled).header("referer", "http://localhost/ban-be").await;
+    blocked.assert_redirect_to("http://localhost/ban-be");
     let after_block = html(&app, "/ban-be").with_cookies_from(&blocked).await;
     after_block.assert_see("Đã chặn.");
     see(&after_block, "Sổ đen (1)");
-    let unblocked = app.post("/ban-be/nam/chan").with_cookies_from(&blocked).form([("_method", "DELETE")]).await;
-    unblocked.assert_redirect_to("/ban-be");
+    let unblocked = app.post("/ban-be/nam/chan").with_cookies_from(&blocked).header("referer", "http://localhost/ban-be").form([("_method", "DELETE")]).await;
+    unblocked.assert_redirect_to("http://localhost/ban-be");
     html(&app, "/ban-be").with_cookies_from(&unblocked).await.assert_see("Đã bỏ chặn.").assert_see("Chưa chặn ai.");
     Ok(())
 }

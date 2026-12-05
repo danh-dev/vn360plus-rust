@@ -21,6 +21,12 @@
                         <input class="{{ __VIEW_ID__ }}-scontent-12152 y360-input" id="post-title" name="title" type="text"{% set __a = postData['title'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %} required maxlength="200">
                     </div>
 
+                    <!--s:r:{{ __VIEW_ID__ }}-scontent-121r4-s-->{% if truthy(isEdit) %}<div class="{{ __VIEW_ID__ }}-scontent-121r4k11 y360-field">
+                        <label class="{{ __VIEW_ID__ }}-scontent-121r4k111"><input class="{{ __VIEW_ID__ }}-scontent-121r4k1111" type="checkbox"{% if truthy(postData['slug_editing']) %} checked{% endif %}> Sửa đường dẫn bài viết</label>
+                        <input class="{{ __VIEW_ID__ }}-scontent-121r4k112 y360-input" id="post-slug" name="slug" type="text"{% set __a = postData['slug'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %} maxlength="200"{% if (not truthy(postData['slug_editing'])) %} disabled{% endif %}>
+                        <p class="{{ __VIEW_ID__ }}-scontent-121r4k113 y360-hint">Đường dẫn hiện tại: <a class="{{ __VIEW_ID__ }}-scontent-121r4k1131"{% set __a = postData['public_url'] %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %} target="_blank" rel="noopener"><!--s:o:{{ __VIEW_ID__ }}-scontent-121r4k1131o1-s-->{{ '' if (postData['public_url']) is none else (postData['public_url']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-121r4k1131o1-e--></a>. Đổi đường dẫn ảnh hưởng SEO: liên kết cũ chuyển hướng 301 sang đường dẫn mới nhưng công cụ tìm kiếm cần thời gian cập nhật, nên chỉ sửa khi thật cần. Đổi tiêu đề không làm đổi đường dẫn.</p>
+                    </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-121r4-e-->
                     <div class="{{ __VIEW_ID__ }}-scontent-1216 y360-field">
                         <label class="{{ __VIEW_ID__ }}-scontent-12161" for="post-folder">{{ '' if (trans('y360.portal.folder_label')) is none else (trans('y360.portal.folder_label')) }}</label>
                         <select class="{{ __VIEW_ID__ }}-scontent-12162 y360-select" id="post-folder" name="folder_id">

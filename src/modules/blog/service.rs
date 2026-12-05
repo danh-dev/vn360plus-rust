@@ -43,6 +43,14 @@ fn like_pattern(raw: &str) -> String {
     format!("%{escaped}%")
 }
 
+/// Blog mẫu để xem thử giao diện: `demo` nếu có, không thì blog tạo sớm nhất.
+pub async fn sample_blog() -> Result<Option<Blog>> {
+    match Blog::query().filter(Blog::slug.eq("demo")).first().await? {
+        Some(blog) => Ok(Some(blog)),
+        None => Ok(Blog::query().order_by(Blog::id.asc()).first().await?),
+    }
+}
+
 pub async fn resolve_blog(slug_or_username: &str) -> Result<(Blog, User)> {
     let slug = slug_or_username.trim().to_ascii_lowercase();
     if let Some(blog) = Blog::query().filter(Blog::slug.eq(&slug)).first().await? {
@@ -105,12 +113,12 @@ pub async fn index(
         .with_query_string();
 
     Ok(page.map(|post| LinkedPost {
-        url: post_url(owner, post.id, &post.slug),
+        url: post_url(owner, &post.slug),
         post,
     }))
 }
 
-/// `{uuid}-{slug}` (mới) hoặc `{số}-{slug}` / `{số}` (URL cũ của bản PHP, id số = giá trị cuối của uuid).
+/// Id trong URL kiểu cũ: `{uuid}-{slug}` (bản Rust trước 05/12) hoặc `{số}-{slug}` / `{số}` (bản PHP, id số = giá trị cuối của uuid).
 fn post_id_from_param(param: &str) -> Option<Uuid> {
     if let Some(uuid) = param.get(..36).and_then(|head| head.parse::<Uuid>().ok()) {
         return Some(uuid);
@@ -121,14 +129,27 @@ fn post_id_from_param(param: &str) -> Option<Uuid> {
         .flatten()
 }
 
-pub async fn show(blog: &Blog, viewer: Option<Uuid>, post_param: &str) -> Result<PostDetail> {
-    let id = post_id_from_param(post_param).ok_or_else(|| abort(404))?;
+/// Bài ứng với tham số URL: đúng slug thì hiện; slug cũ (đã đổi) hay URL kiểu cũ có id thì trả bài để handler chuyển 301 về URL chuẩn.
+pub enum PostLookup {
+    Found(PostDetail),
+    Moved(PostDetail),
+}
 
+pub async fn show(blog: &Blog, viewer: Option<Uuid>, post_param: &str) -> Result<PostLookup> {
+    if let Some(post) = visible_posts(blog, viewer).await?.filter(col("slug").eq(post_param)).first::<PostDetail>().await? {
+        return Ok(PostLookup::Found(post));
+    }
+    let old_slug: Option<Uuid> = db::table("post_slug_redirects")
+        .filter(col("blog_id").eq(blog.id) & col("slug").eq(post_param))
+        .value("post_id")
+        .await?;
+    let id = old_slug.or_else(|| post_id_from_param(post_param)).ok_or_else(|| abort(404))?;
     visible_posts(blog, viewer)
         .await?
         .filter(col("id").eq(id))
-        .first()
+        .first::<PostDetail>()
         .await?
+        .map(PostLookup::Moved)
         .ok_or_else(|| abort(404))
 }
 
@@ -162,8 +183,8 @@ pub async fn load_post_tags(post_id: Uuid) -> Result<Vec<Tag>> {
         .await
 }
 
-pub fn post_url(owner: &User, id: Uuid, slug: &str) -> String {
-    format!("/{}/blog/{id}-{slug}", owner.username)
+pub fn post_url(owner: &User, slug: &str) -> String {
+    format!("/{}/blog/{slug}", owner.username)
 }
 
 pub(super) async fn visible_posts(blog: &Blog, viewer: Option<Uuid>) -> Result<Builder> {

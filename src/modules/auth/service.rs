@@ -588,7 +588,7 @@ impl AuthService {
         let profile = self.profiles.find_profile(user.id).await?;
         let prefs = self.profiles.find_preferences(user.id).await?;
 
-        let show_online = prefs.as_ref().map_or(true, |p| p.show_online);
+        let show_online = prefs.as_ref().is_none_or(|p| p.show_online);
         let locale = prefs
             .as_ref()
             .map(|p| p.locale.as_str())
@@ -635,12 +635,12 @@ impl AuthService {
 impl AuthService {
     /// Thành viên theo email (dùng khi liên kết đăng nhập Google).
     pub async fn find_user_by_email(&self, email: &str) -> laravel::Result<Option<User>> {
-        Ok(User::query().filter(col("email").eq(email)).first().await?)
+        User::query().filter(col("email").eq(email)).first().await
     }
 
     /// Thành viên theo tên đăng nhập hoặc email (có `@` thì tra email), đã chuẩn hoá chữ thường.
     pub async fn find_user_by_login(&self, normalized: &str) -> laravel::Result<Option<User>> {
         let column = if normalized.contains('@') { "email" } else { "username" };
-        Ok(User::query().filter(col(column).eq(normalized)).first().await?)
+        User::query().filter(col(column).eq(normalized)).first().await
     }
 }

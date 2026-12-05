@@ -116,7 +116,7 @@ async fn registers_logs_in_assigns_permissions_changes_password_and_logs_out(
 
     let me_res = app
         .get("/api/auth/me")
-        .header("authorization", &format!("Bearer {token1}"))
+        .header("authorization", format!("Bearer {token1}"))
         .await;
     me_res
         .assert_ok()
@@ -136,17 +136,17 @@ async fn registers_logs_in_assigns_permissions_changes_password_and_logs_out(
         .plain_text_token;
 
     app.get("/api/auth/me")
-        .header("authorization", &format!("Bearer {chat_token}"))
+        .header("authorization", format!("Bearer {chat_token}"))
         .await
         .assert_forbidden();
 
     app.get("/api/profile/me")
-        .header("authorization", &format!("Bearer {chat_token}"))
+        .header("authorization", format!("Bearer {chat_token}"))
         .await
         .assert_forbidden();
 
     app.get("/api/friends")
-        .header("authorization", &format!("Bearer {chat_token}"))
+        .header("authorization", format!("Bearer {chat_token}"))
         .await
         .assert_forbidden();
 
@@ -164,7 +164,7 @@ async fn registers_logs_in_assigns_permissions_changes_password_and_logs_out(
 
     // Wrong current password returns 422
     app.put("/api/auth/password")
-        .header("authorization", &format!("Bearer {token2}"))
+        .header("authorization", format!("Bearer {token2}"))
         .json(json!({
             "current_password": "sai-mat-khau",
             "password": "mat-khau-moi",
@@ -174,7 +174,7 @@ async fn registers_logs_in_assigns_permissions_changes_password_and_logs_out(
 
     // Changing password keeps current token2 and revokes token1 & chat_token
     app.put("/api/auth/password")
-        .header("authorization", &format!("Bearer {token2}"))
+        .header("authorization", format!("Bearer {token2}"))
         .json(json!({
             "current_password": "mat-khau-123",
             "password": "mat-khau-moi",
@@ -184,24 +184,24 @@ async fn registers_logs_in_assigns_permissions_changes_password_and_logs_out(
         .assert_json_path("data", true);
 
     app.get("/api/auth/me")
-        .header("authorization", &format!("Bearer {token2}"))
+        .header("authorization", format!("Bearer {token2}"))
         .await
         .assert_ok();
 
     app.get("/api/auth/me")
-        .header("authorization", &format!("Bearer {token1}"))
+        .header("authorization", format!("Bearer {token1}"))
         .await
         .assert_unauthorized();
 
     // Logout revokes token2
     app.delete("/api/auth/logout")
-        .header("authorization", &format!("Bearer {token2}"))
+        .header("authorization", format!("Bearer {token2}"))
         .await
         .assert_ok()
         .assert_json_path("data", true);
 
     app.get("/api/auth/me")
-        .header("authorization", &format!("Bearer {token2}"))
+        .header("authorization", format!("Bearer {token2}"))
         .await
         .assert_unauthorized();
 
@@ -247,7 +247,7 @@ async fn updates_profile_preferences_and_replaces_avatar_cleanly(
 
     // Update profile fields
     app.put("/api/profile/me")
-        .header("authorization", &format!("Bearer {token}"))
+        .header("authorization", format!("Bearer {token}"))
         .json(json!({
             "display_name": "Minh Anh 360",
             "tagline": "Viết nhật ký mỗi ngày",
@@ -269,7 +269,7 @@ async fn updates_profile_preferences_and_replaces_avatar_cleanly(
     // Upload first avatar then second avatar; old file should be cleaned up
     let first_res = app
         .post("/api/profile/avatar")
-        .header("authorization", &format!("Bearer {token}"))
+        .header("authorization", format!("Bearer {token}"))
         .header("accept", "application/json")
         .attach("avatar", Attachment::from_data(make_png_bytes(600, 600), "a.png"))
         .await;
@@ -284,7 +284,7 @@ async fn updates_profile_preferences_and_replaces_avatar_cleanly(
 
     let second_res = app
         .post("/api/profile/avatar")
-        .header("authorization", &format!("Bearer {token}"))
+        .header("authorization", format!("Bearer {token}"))
         .header("accept", "application/json")
         .attach("avatar", Attachment::from_data(make_png_bytes(300, 300), "b.png"))
         .await;
@@ -309,7 +309,7 @@ async fn updates_profile_preferences_and_replaces_avatar_cleanly(
 
     // Hide online status via preferences -> public profile reflects online=false
     app.put("/api/profile/preferences")
-        .header("authorization", &format!("Bearer {token}"))
+        .header("authorization", format!("Bearer {token}"))
         .json(json!({
             "show_online": false,
             "locale": "en",
@@ -338,14 +338,14 @@ async fn manages_friendships_circles_and_enforces_blocks_across_friends_and_chat
 
     // Self request rejected with 422
     app.post("/api/friends/an_social/request")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .await
         .assert_status(422);
 
     // An sends request to Binh
     let req_res = app
         .post("/api/friends/binh_social/request")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .await;
     req_res
         .assert_created()
@@ -370,54 +370,54 @@ async fn manages_friendships_circles_and_enforces_blocks_across_friends_and_chat
 
     // Status reflects perspective
     app.get("/api/friends/binh_social/status")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .await
         .assert_ok()
         .assert_json_path("data.status", "pending_sent");
 
     app.get("/api/friends/an_social/status")
-        .header("authorization", &format!("Bearer {binh_token}"))
+        .header("authorization", format!("Bearer {binh_token}"))
         .await
         .assert_ok()
         .assert_json_path("data.status", "pending_received");
 
     // Overview lists outgoing for An and incoming for Binh
     app.get("/api/friends")
-        .header("authorization", &format!("Bearer {binh_token}"))
+        .header("authorization", format!("Bearer {binh_token}"))
         .await
         .assert_ok()
         .assert_json_count_at("data.incoming", 1)
         .assert_json_path("data.incoming.0.username", "an_social");
 
     // An cannot accept own outgoing request -> 403
-    app.post(&format!("/api/friends/requests/{friendship_id}/accept"))
-        .header("authorization", &format!("Bearer {an_token}"))
+    app.post(format!("/api/friends/requests/{friendship_id}/accept"))
+        .header("authorization", format!("Bearer {an_token}"))
         .await
         .assert_forbidden();
 
     // Binh accepts
-    app.post(&format!("/api/friends/requests/{friendship_id}/accept"))
-        .header("authorization", &format!("Bearer {binh_token}"))
+    app.post(format!("/api/friends/requests/{friendship_id}/accept"))
+        .header("authorization", format!("Bearer {binh_token}"))
         .await
         .assert_ok()
         .assert_json_path("data.status", "accepted");
 
     // Assign circle "close", reject invalid circle, then clear circle
     app.put("/api/friends/binh_social/circle")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .json(json!({ "circle": "close" }))
         .await
         .assert_ok()
         .assert_json_path("data.circle", "close");
 
     app.put("/api/friends/binh_social/circle")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .json(json!({ "circle": "vip" }))
         .await
         .assert_status(422);
 
     app.get("/api/friends")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .await
         .assert_ok()
         .assert_json_count_at("data.friends", 1)
@@ -439,19 +439,19 @@ async fn manages_friendships_circles_and_enforces_blocks_across_friends_and_chat
 
     // Binh blocks An -> tears down friendship, clears circles, hides from friends, closes chat
     app.post("/api/friends/an_social/block")
-        .header("authorization", &format!("Bearer {binh_token}"))
+        .header("authorization", format!("Bearer {binh_token}"))
         .await
         .assert_ok()
         .assert_json_path("data.blocked", true);
 
     app.get("/api/friends/binh_social/status")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .await
         .assert_ok()
         .assert_json_path("data.status", "blocked_by");
 
     app.get("/api/friends")
-        .header("authorization", &format!("Bearer {binh_token}"))
+        .header("authorization", format!("Bearer {binh_token}"))
         .await
         .assert_ok()
         .assert_json_count_at("data.friends", 0)
@@ -460,7 +460,7 @@ async fn manages_friendships_circles_and_enforces_blocks_across_friends_and_chat
 
     // Blocked user cannot send friend request (403)
     app.post("/api/friends/binh_social/request")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .await
         .assert_forbidden();
 
@@ -473,27 +473,27 @@ async fn manages_friendships_circles_and_enforces_blocks_across_friends_and_chat
         .plain_text_token;
 
     app.get("/api/chat/friends/binh_social/messages")
-        .header("authorization", &format!("Bearer {an_chat}"))
+        .header("authorization", format!("Bearer {an_chat}"))
         .await
         .assert_not_found();
 
     // Unblock -> allow auto-accept flow when both sides request
     app.delete("/api/friends/an_social/block")
-        .header("authorization", &format!("Bearer {binh_token}"))
+        .header("authorization", format!("Bearer {binh_token}"))
         .await
         .assert_ok()
         .assert_json_path("data.blocked", false);
 
     let r1 = app
         .post("/api/friends/binh_social/request")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .await;
     r1.assert_created().assert_json_path("data.status", "pending");
     let new_friendship_id = r1.json()["data"]["id"].as_str().unwrap().to_owned();
 
     // Mutual request auto-accepts
     app.post("/api/friends/an_social/request")
-        .header("authorization", &format!("Bearer {binh_token}"))
+        .header("authorization", format!("Bearer {binh_token}"))
         .await
         .assert_created()
         .assert_json_path("data.status", "accepted")
@@ -501,7 +501,7 @@ async fn manages_friendships_circles_and_enforces_blocks_across_friends_and_chat
         .assert_json_path("data.requester_id", an_id.clone());
 
     app.post("/api/friends/binh_social/request")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .await
         .assert_created()
         .assert_json_path("data.id", new_friendship_id.clone())
@@ -509,13 +509,13 @@ async fn manages_friendships_circles_and_enforces_blocks_across_friends_and_chat
 
     // Removing friendship cleans up friendships & circles
     app.put("/api/friends/binh_social/circle")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .json(json!({ "circle": "family" }))
         .await
         .assert_ok();
 
-    app.delete(&format!("/api/friends/{new_friendship_id}"))
-        .header("authorization", &format!("Bearer {an_token}"))
+    app.delete(format!("/api/friends/{new_friendship_id}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .await
         .assert_ok()
         .assert_json_path("data", true);

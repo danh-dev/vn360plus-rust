@@ -59,13 +59,13 @@ async fn tai_anh_xem_album_binh_luan_va_quyen_xem(app: Application) -> laravel::
     trang.assert_ok();
     assert!(plain(&trang).contains("Đà Lạt"), "{}", plain(&trang).chars().take(1500).collect::<String>());
     let envelope = app.get("/anh_chu/album").header("x-saola-client", "2").await;
-    envelope.assert_json_path("view", "web.modules.blog-portal.album").assert_json_count_at("data.photos", 1);
+    envelope.assert_json_path("view", "web.modules.media.album").assert_json_count_at("data.photos", 1);
     let photo_url = envelope.json()["data"]["photos"][0]["page_url"].as_str().unwrap().to_owned();
     let photo_id = envelope.json()["data"]["photos"][0]["id"].as_str().unwrap().to_owned();
 
     // trang ảnh + bình luận của khách
     html(&app, &photo_url).await.assert_ok();
-    app.post(&format!("/anh_chu/album/{photo_id}/binh-luan"))
+    app.post(format!("/anh_chu/album/{photo_id}/binh-luan"))
         .with_cookies_from(&khach)
         .form([("content", "Ảnh đẹp quá <b>x</b>")])
         .await
@@ -100,7 +100,7 @@ async fn quan_ly_album_them_sua_xoa(app: Application) -> laravel::Result<()> {
     let chu = register(&app, "qla_chu").await;
     app.post("/cai-dat-blog/quan-ly-album").with_cookies_from(&chu).form([("name", "Du lịch hè"), ("category", "Du lịch")]).await.assert_redirect();
     let trang = app.get("/cai-dat-blog/quan-ly-album").with_cookies_from(&chu).header("x-saola-client", "2").await;
-    trang.assert_json_path("view", "web.modules.blog-portal.album-manage").assert_json_count_at("data.albums", 1).assert_json_path("data.albums.0.category", "Du lịch");
+    trang.assert_json_path("view", "web.modules.media.album-manage").assert_json_count_at("data.albums", 1).assert_json_path("data.albums.0.category", "Du lịch");
 
     app.put("/cai-dat-blog/quan-ly-album")
         .with_cookies_from(&chu)
@@ -116,5 +116,46 @@ async fn quan_ly_album_them_sua_xoa(app: Application) -> laravel::Result<()> {
 
     app.delete("/cai-dat-blog/quan-ly-album").with_cookies_from(&chu).form([("album", "Hè 2026")]).await.assert_redirect();
     app.get("/cai-dat-blog/quan-ly-album").with_cookies_from(&chu).header("x-saola-client", "2").await.assert_json_count_at("data.albums", 0);
+    Ok(())
+}
+
+#[laravel::test]
+async fn trinh_soan_bai_tai_anh_tra_json_de_chen(app: Application) -> laravel::Result<()> {
+    // khách: phải đăng nhập
+    app.post("/cai-dat-blog/media").header("accept", "application/json").attach("file", Attachment::from_data(png(), "x.png")).await.assert_unauthorized();
+
+    let chu = register(&app, "soan_anh").await;
+    let up = app
+        .post("/cai-dat-blog/media")
+        .with_cookies_from(&chu)
+        .header("accept", "application/json")
+        .attach("file", Attachment::from_data(png(), "khoi.png"))
+        .form([("kind", "image")])
+        .await;
+    up.assert_created().assert_json_path("ok", true).assert_json_path("width", 64).assert_json_path("height", 48);
+    let url = up.json()["url"].as_str().unwrap().to_owned();
+    assert!(!url.is_empty());
+
+    // sau nginx (HTTPS): URL ảnh chèn vào bài phải là https, không thì trình duyệt chặn nội dung hỗn hợp
+    let qua_proxy = app
+        .post("/cai-dat-blog/media")
+        .with_cookies_from(&chu)
+        .header("accept", "application/json")
+        .header("x-forwarded-proto", "https")
+        .header("x-forwarded-for", "203.0.113.7")
+        .attach("file", Attachment::from_data(png(), "https.png"))
+        .await;
+    let https_url = qua_proxy.assert_created().json()["url"].as_str().unwrap().to_owned();
+    assert!(https_url.starts_with("https://"), "{https_url}");
+
+    // không phải ảnh → 422 kèm `errors` để trình soạn báo lỗi
+    let bad = app
+        .post("/cai-dat-blog/media")
+        .with_cookies_from(&chu)
+        .header("accept", "application/json")
+        .attach("file", Attachment::from_data(b"khong phai anh".to_vec(), "x.png"))
+        .await;
+    bad.assert_unprocessable();
+    assert!(bad.json()["errors"].is_object(), "{}", bad.text());
     Ok(())
 }

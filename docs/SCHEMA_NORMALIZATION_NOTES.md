@@ -127,8 +127,10 @@ thời điểm dừng ghi PHP. Ghi lại thời điểm bàn giao quyền ghi ch
 Migration `000010` tạo `blogs`, `folders` và `posts`. Khóa ngoại ghép giữ
 bài và thư mục trong cùng blog. Khi xóa thư mục, PostgreSQL bỏ liên kết
 `folder_id` và giữ bài. Bài trích dẫn có thể trỏ sang blog khác. Khóa ngoại trích
-dẫn được kiểm tra sau khi nạp đủ bài trong snapshot. ID và slug bảo toàn URL
-`/{username}/blog/{id}-{slug}`; slug bài được phép trùng.
+dẫn được kiểm tra sau khi nạp đủ bài trong snapshot. URL bài là
+`/{username}/blog/{slug}` (migration `2026_12_05_000001`): slug duy nhất trong
+blog, kể cả bài đã xóa mềm; bài trùng slug khi nhập nhận `-2`, `-3`… theo id cũ.
+URL `{id}-{slug}` cũ và slug đã đổi (`post_slug_redirects`) chuyển 301 về URL chuẩn.
 
 Hai route đọc trả phong bì JSON Saola. Danh sách có phân trang và lọc thư mục.
 Cùng một bộ lọc áp dụng cho danh sách và chi tiết, bao gồm trạng thái xóa mềm,

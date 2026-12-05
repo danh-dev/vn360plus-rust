@@ -260,7 +260,7 @@ pub async fn list_owner_assets(
         query = query.filter(MediaAsset::album_id.eq(aid));
     }
     if let Some(k) = kind.map(str::trim).filter(|s| !s.is_empty()) {
-        query = query.filter(MediaAsset::kind.eq(&k.to_ascii_lowercase()));
+        query = query.filter(MediaAsset::kind.eq(k.to_ascii_lowercase()));
     }
 
     let rows = query.order_by(MediaAsset::id.desc()).get().await?;

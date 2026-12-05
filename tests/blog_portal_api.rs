@@ -31,7 +31,7 @@ async fn theme_sanitization_and_theme_css_endpoint_serve_scoped_css(
     // 1. Portal bootstrap initializes theme and 22 default modules
     let portal_res = app
         .get("/api/blog/portal")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .await;
     portal_res
         .assert_ok()
@@ -47,17 +47,19 @@ async fn theme_sanitization_and_theme_css_endpoint_serve_scoped_css(
         .platform-protected-island { opacity: 0; }
         .ycntmod { border-radius: 14px; background-image: url(/storage/y360/bg.webp); position: fixed; }
         BODY.blog_my { opacity: 0.92; }
-    "#;
+        .own { background-image: url(APP_URL/storage/y360/own.webp); }
+        .other { background-image: url(https://other.example/a.png); }
+    "#.replace("APP_URL", laravel::config().app.url.trim_end_matches('/'));
     let update_res = app
         .put("/api/blog/theme")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({
             "base_preset_id": "plus-purple",
             "design_tokens": {
                 "blog_bg_color": "#221133",
                 "blog_cursor": "sparkle",
             },
-            "raw_custom_css": dirty_css,
+            "raw_custom_css": &dirty_css,
         }))
         .await;
     update_res
@@ -91,6 +93,9 @@ async fn theme_sanitization_and_theme_css_endpoint_serve_scoped_css(
     assert!(body.contains(&format!(r#"#blog-canvas[data-blog-id="{blog_id}"] .ycntmod"#)));
     assert!(body.contains("border-radius: 14px;"));
     assert!(!body.contains("evil.test"));
+    // url() tuyệt đối chỉ giữ khi trỏ về chính website (APP_URL), như bản PHP
+    assert!(body.contains("/storage/y360/own.webp"), "{body}");
+    assert!(!body.contains("other.example"));
     assert!(!body.contains("position: fixed"));
     assert!(!body.contains("platform-protected-island {"));
 
@@ -107,7 +112,7 @@ async fn portal_layout_save_undo_and_custom_modules_cap(
     // 1. Save layout switching preset to 2col_wide_narrow + module override
     let layout_res = app
         .put("/api/blog/layout")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({
             "layout_preset": "2col_wide_narrow",
             "zones": {
@@ -129,7 +134,7 @@ async fn portal_layout_save_undo_and_custom_modules_cap(
 
     // 2. Undo layout restores previous 3col preset
     app.post("/api/blog/layout/undo")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .await
         .assert_ok()
         .assert_json_path("data.ok", true)
@@ -137,7 +142,7 @@ async fn portal_layout_save_undo_and_custom_modules_cap(
 
     // Second undo returns 422 (only initial revision remains)
     app.post("/api/blog/layout/undo")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .await
         .assert_status(422);
 
@@ -145,7 +150,7 @@ async fn portal_layout_save_undo_and_custom_modules_cap(
     for i in 1..=10 {
         let res = app
             .post("/api/blog/modules")
-            .header("authorization", &format!("Bearer {owner_token}"))
+            .header("authorization", format!("Bearer {owner_token}"))
             .json(json!({
                 "title": format!("Khối #{i}"),
                 "content_html": format!("<p>Nội dung {i}</p><script>alert(1)</script>"),
@@ -163,7 +168,7 @@ async fn portal_layout_save_undo_and_custom_modules_cap(
     }
 
     app.post("/api/blog/modules")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({
             "title": "Khối vượt giới hạn",
             "content_html": "<p>Fail</p>",
@@ -173,17 +178,17 @@ async fn portal_layout_save_undo_and_custom_modules_cap(
 
     // Deleting built-in module fails with 422; deleting custom_1 frees slot for another
     app.delete("/api/blog/modules/mod_profile")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .await
         .assert_status(422);
 
     app.delete("/api/blog/modules/custom_1")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .await
         .assert_ok();
 
     app.post("/api/blog/modules")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({
             "title": "Khối thay thế",
             "content_html": "<p>Hợp lệ</p>",
@@ -230,7 +235,7 @@ async fn favorites_daily_stats_and_blog_reports_with_admin_moderation(
 
     // 1. Create a public post so stats reflect it
     app.post("/api/blog/posts")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({
             "title": "Bài mở đầu",
             "content_html": "<p>Xin chào</p>",
@@ -241,14 +246,14 @@ async fn favorites_daily_stats_and_blog_reports_with_admin_moderation(
 
     // 2. Reader adds owner's blog to favorites; self-favorite -> 422
     app.post("/api/blog/favorites")
-        .header("authorization", &format!("Bearer {friend_token}"))
+        .header("authorization", format!("Bearer {friend_token}"))
         .json(json!({ "target": "doc_gia" }))
         .await
         .assert_status(422);
 
     let fav_res = app
         .post("/api/blog/favorites")
-        .header("authorization", &format!("Bearer {friend_token}"))
+        .header("authorization", format!("Bearer {friend_token}"))
         .json(json!({ "target": "nha_van", "note": "Blog hay mỗi sáng" }))
         .await;
     fav_res
@@ -259,7 +264,7 @@ async fn favorites_daily_stats_and_blog_reports_with_admin_moderation(
 
     // 3. Public portal view increments pageview_count and today_views, and exposes favorites + stats
     app.get("/api/blog/nha_van/portal")
-        .header("authorization", &format!("Bearer {friend_token}"))
+        .header("authorization", format!("Bearer {friend_token}"))
         .await
         .assert_ok()
         .assert_json_path("data.stats.total_views", 1)
@@ -273,35 +278,35 @@ async fn favorites_daily_stats_and_blog_reports_with_admin_moderation(
 
     // Blocking hides public portal (404)
     app.post("/api/friends/doc_gia/block")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .await
         .assert_ok();
     app.get("/api/blog/nha_van/portal")
-        .header("authorization", &format!("Bearer {friend_token}"))
+        .header("authorization", format!("Bearer {friend_token}"))
         .await
         .assert_not_found();
 
     // Remove favorite cleans up
-    app.delete(&format!("/api/blog/favorites/{target_blog_id}"))
-        .header("authorization", &format!("Bearer {friend_token}"))
+    app.delete(format!("/api/blog/favorites/{target_blog_id}"))
+        .header("authorization", format!("Bearer {friend_token}"))
         .await
         .assert_ok();
     app.get("/api/blog/favorites")
-        .header("authorization", &format!("Bearer {friend_token}"))
+        .header("authorization", format!("Bearer {friend_token}"))
         .await
         .assert_ok()
         .assert_json_count_at("data", 0);
 
     // 4. Member submits a blog report (self-report rejected 422); non-admin cannot moderate -> 403
     app.post("/api/blog/nha_van/report")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({ "reason": "Spam" }))
         .await
         .assert_status(422);
 
     let rep_res = app
         .post("/api/blog/nha_van/report")
-        .header("authorization", &format!("Bearer {friend_token}"))
+        .header("authorization", format!("Bearer {friend_token}"))
         .json(json!({ "reason": "Nội dung vi phạm", "details": "Chi tiết kèm theo" }))
         .await;
     rep_res
@@ -311,27 +316,27 @@ async fn favorites_daily_stats_and_blog_reports_with_admin_moderation(
     let report_id = rep_res.json()["data"]["id"].as_str().unwrap().to_owned();
 
     app.get("/api/admin/blog-reports")
-        .header("authorization", &format!("Bearer {friend_token}"))
+        .header("authorization", format!("Bearer {friend_token}"))
         .await
         .assert_forbidden();
 
     // Admin with `reports` permission lists and resolves report
     app.get("/api/admin/blog-reports?status=open")
-        .header("authorization", &format!("Bearer {admin_token}"))
+        .header("authorization", format!("Bearer {admin_token}"))
         .await
         .assert_ok()
         .assert_json_count_at("data", 1)
         .assert_json_path("data.0.id", report_id.clone());
 
-    app.put(&format!("/api/admin/blog-reports/{report_id}"))
-        .header("authorization", &format!("Bearer {admin_token}"))
+    app.put(format!("/api/admin/blog-reports/{report_id}"))
+        .header("authorization", format!("Bearer {admin_token}"))
         .json(json!({ "status": "resolved" }))
         .await
         .assert_ok()
         .assert_json_path("data.status", "resolved");
 
     app.get("/api/admin/blog-reports?status=open")
-        .header("authorization", &format!("Bearer {admin_token}"))
+        .header("authorization", format!("Bearer {admin_token}"))
         .await
         .assert_ok()
         .assert_json_count_at("data", 0);

@@ -178,7 +178,7 @@ pub async fn create_group(
 ) -> laravel::Result<GroupCardDto> {
     let clean_name = name.trim();
     let name_len = clean_name.chars().count();
-    if name_len < 3 || name_len > 80 {
+    if !(3..=80).contains(&name_len) {
         return Err(fail("name", "Tên nhóm phải từ 3 đến 80 ký tự."));
     }
 

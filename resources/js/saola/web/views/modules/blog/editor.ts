@@ -168,6 +168,14 @@ class ViewView extends View {
             }
         }
 
+        function toggleSlug(event: Event) {
+            const slug = document.getElementById('post-slug') as HTMLInputElement | null;
+            if (slug && event.target instanceof HTMLInputElement) {
+                slug.disabled = !event.target.checked;
+                if (!slug.disabled) slug.focus();
+            }
+        }
+
         function handleSubmit() {
             const modeEl = document.getElementById('y360-editor-mode-input') as HTMLInputElement | null;
             if (modeEl?.value === 'html') {
@@ -194,6 +202,7 @@ class ViewView extends View {
             insertLink,
             insertImage,
             setColor,
+            toggleSlug,
             handleSubmit,
             started,
             resumed
@@ -255,30 +264,30 @@ class ViewView extends View {
             const __sc7 = { attrs: { "id": { type: 'static', value: "y360-editor-mode-input" }, "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "editor_mode" }, "value": { type: 'static', value: "blocks" } } };
             const __sc8 = { classes: [{ type: 'static', value: "y360-field" }] };
             const __sc9 = { attrs: { "for": { type: 'static', value: "post-title" } } };
-            const __sc10 = { attrs: { "for": { type: 'static', value: "post-folder" } } };
-            const __sc11 = { classes: [{ type: 'static', value: "y360-select" }], attrs: { "id": { type: 'static', value: "post-folder" }, "name": { type: 'static', value: "folder_id" } } };
-            const __sc12 = { attrs: { "value": { type: 'static', value: "" } } };
-            const __sc13 = { attrs: { "for": { type: 'static', value: "post-published" } } };
-            const __sc14 = { classes: [{ type: 'static', value: "y360-field" }], attrs: { "id": { type: 'static', value: "y360-block-editor-root" } } };
-            const __sc15 = { attrs: { "style": { type: 'static', value: "display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;" } } };
-            const __sc16 = { classes: [{ type: 'static', value: "y360-tab-link" }, { type: 'static', value: "is-active" }], attrs: { "type": { type: 'static', value: "button" }, "id": { type: 'static', value: "y360-mode-blocks-btn" } } };
-            const __sc17 = { classes: [{ type: 'static', value: "y360-tab-link" }], attrs: { "type": { type: 'static', value: "button" }, "id": { type: 'static', value: "y360-mode-html-btn" } } };
-            const __sc18 = { attrs: { "id": { type: 'static', value: "y360-blocks-mode-pane" } } };
-            const __sc19 = { classes: [{ type: 'static', value: "y360-editor-toolbar" }] };
-            const __sc20 = { attrs: { "type": { type: 'static', value: "button" }, "data-add-block": { type: 'static', value: "paragraph" } } };
-            const __sc21 = { attrs: { "type": { type: 'static', value: "button" }, "data-add-block": { type: 'static', value: "heading" } } };
-            const __sc22 = { attrs: { "type": { type: 'static', value: "button" }, "data-add-block": { type: 'static', value: "quote" } } };
-            const __sc23 = { attrs: { "type": { type: 'static', value: "button" }, "data-add-block": { type: 'static', value: "list" } } };
-            const __sc24 = { attrs: { "type": { type: 'static', value: "button" }, "data-add-block": { type: 'static', value: "image" } } };
-            const __sc25 = { classes: [{ type: 'static', value: "y360-mini-btn" }], attrs: { "style": { type: 'static', value: "display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;" } } };
-            const __sc26 = { attrs: { "id": { type: 'static', value: "y360-block-image-upload" }, "type": { type: 'static', value: "file" }, "accept": { type: 'static', value: "image/png,image/jpeg,image/gif,image/webp" }, "style": { type: 'static', value: "display:none;" } } };
-            const __sc27 = { attrs: { "type": { type: 'static', value: "button" }, "data-add-block": { type: 'static', value: "divider" } } };
-            const __sc28 = { classes: [{ type: 'static', value: "y360-album-picker" }] };
-            const __sc29 = { classes: [{ type: 'static', value: "y360-album-picker-grid" }] };
-            const __sc30 = { classes: [{ type: 'static', value: "y360-block-list" }], attrs: { "id": { type: 'static', value: "y360-block-list" } } };
-            const __sc31 = { attrs: { "id": { type: 'static', value: "y360-html-mode-pane" }, "style": { type: 'static', value: "display:none;" } } };
-            const __sc32 = { attrs: { "style": { type: 'static', value: "display:inline-flex;align-items:center;gap:4px;margin:0;font-weight:400;" } } };
-            const __sc33 = { classes: [{ type: 'static', value: "y360-hint" }] };
+            const __sc10 = { classes: [{ type: 'static', value: "y360-hint" }] };
+            const __sc11 = { attrs: { "for": { type: 'static', value: "post-folder" } } };
+            const __sc12 = { classes: [{ type: 'static', value: "y360-select" }], attrs: { "id": { type: 'static', value: "post-folder" }, "name": { type: 'static', value: "folder_id" } } };
+            const __sc13 = { attrs: { "value": { type: 'static', value: "" } } };
+            const __sc14 = { attrs: { "for": { type: 'static', value: "post-published" } } };
+            const __sc15 = { classes: [{ type: 'static', value: "y360-field" }], attrs: { "id": { type: 'static', value: "y360-block-editor-root" } } };
+            const __sc16 = { attrs: { "style": { type: 'static', value: "display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;" } } };
+            const __sc17 = { classes: [{ type: 'static', value: "y360-tab-link" }, { type: 'static', value: "is-active" }], attrs: { "type": { type: 'static', value: "button" }, "id": { type: 'static', value: "y360-mode-blocks-btn" } } };
+            const __sc18 = { classes: [{ type: 'static', value: "y360-tab-link" }], attrs: { "type": { type: 'static', value: "button" }, "id": { type: 'static', value: "y360-mode-html-btn" } } };
+            const __sc19 = { attrs: { "id": { type: 'static', value: "y360-blocks-mode-pane" } } };
+            const __sc20 = { classes: [{ type: 'static', value: "y360-editor-toolbar" }] };
+            const __sc21 = { attrs: { "type": { type: 'static', value: "button" }, "data-add-block": { type: 'static', value: "paragraph" } } };
+            const __sc22 = { attrs: { "type": { type: 'static', value: "button" }, "data-add-block": { type: 'static', value: "heading" } } };
+            const __sc23 = { attrs: { "type": { type: 'static', value: "button" }, "data-add-block": { type: 'static', value: "quote" } } };
+            const __sc24 = { attrs: { "type": { type: 'static', value: "button" }, "data-add-block": { type: 'static', value: "list" } } };
+            const __sc25 = { attrs: { "type": { type: 'static', value: "button" }, "data-add-block": { type: 'static', value: "image" } } };
+            const __sc26 = { classes: [{ type: 'static', value: "y360-mini-btn" }], attrs: { "style": { type: 'static', value: "display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;" } } };
+            const __sc27 = { attrs: { "id": { type: 'static', value: "y360-block-image-upload" }, "type": { type: 'static', value: "file" }, "accept": { type: 'static', value: "image/png,image/jpeg,image/gif,image/webp" }, "style": { type: 'static', value: "display:none;" } } };
+            const __sc28 = { attrs: { "type": { type: 'static', value: "button" }, "data-add-block": { type: 'static', value: "divider" } } };
+            const __sc29 = { classes: [{ type: 'static', value: "y360-album-picker" }] };
+            const __sc30 = { classes: [{ type: 'static', value: "y360-album-picker-grid" }] };
+            const __sc31 = { classes: [{ type: 'static', value: "y360-block-list" }], attrs: { "id": { type: 'static', value: "y360-block-list" } } };
+            const __sc32 = { attrs: { "id": { type: 'static', value: "y360-html-mode-pane" }, "style": { type: 'static', value: "display:none;" } } };
+            const __sc33 = { attrs: { "style": { type: 'static', value: "display:inline-flex;align-items:center;gap:4px;margin:0;font-weight:400;" } } };
             const __sc34 = { classes: [{ type: 'static', value: "y360-moods" }], attrs: { "role": { type: 'static', value: "radiogroup" } } };
             const __sc35 = { attrs: { "for": { type: 'static', value: "post-tags" } } };
             const __sc36 = { classes: [{ type: 'static', value: "y360-moods" }] };
@@ -415,25 +424,64 @@ class ViewView extends View {
                         this.text('\n'),
                         this.text('\n'),
                         this.text('                    '),
+                        this.reactive(`scontent-121r4`, "if", parentReactive, parentElement, ["isEdit"], (parentReactive: any, parentElement: any) => {
+                            const reactiveContents = [];
+                            if (isEdit) {
+                                reactiveContents.push(
+                                this.html(`scontent-121r4k11`, "div", parentElement,
+                                    __sc8,
+                                    (parentElement: any) => [
+                                    this.text('\n'),
+                                    this.text('                        '),
+                                    this.html(`scontent-121r4k111`, "label", parentElement, {}, (parentElement: any) => [
+                                        this.html(`scontent-121r4k1111`, "input", parentElement, { attrs: { "type": { type: 'static', value: "checkbox" } }, props: { "checked": { type: 'binding', factory: () => postData['slug_editing'], stateKeys: ["postData"] } }, events: { change: [{"handler":"toggleSlug","params":[(event: any) => event]}] } }),
+                                        this.text(' Sửa đường dẫn bài viết')
+                                    ]),
+                                    this.text('\n'),
+                                    this.text('                        '),
+                                    this.html(`scontent-121r4k112`, "input", parentElement, { classes: [{ type: 'static', value: "y360-input" }], attrs: { "id": { type: 'static', value: "post-slug" }, "name": { type: 'static', value: "slug" }, "type": { type: 'static', value: "text" }, "maxlength": { type: 'static', value: "200" }, "value": { type: 'binding', value: postData['slug'], factory: () => postData['slug'], stateKeys: ["postData"] } }, props: { "disabled": { type: 'binding', factory: () => !postData['slug_editing'], stateKeys: ["postData"] } } }),
+                                    this.text('\n'),
+                                    this.text('                        '),
+                                    this.html(`scontent-121r4k113`, "p", parentElement,
+                                        __sc10,
+                                        (parentElement: any) => [
+                                        this.text('Đường dẫn hiện tại: '),
+                                        this.html(`scontent-121r4k1131`, "a", parentElement,
+                                            { attrs: { "target": { type: 'static', value: "_blank" }, "rel": { type: 'static', value: "noopener" }, "href": { type: 'binding', value: postData['public_url'], factory: () => postData['public_url'], stateKeys: ["postData"] } } },
+                                            (parentElement: any) => [
+                                            this.output(`scontent-121r4k1131o1`, parentElement, true, ["postData"], (parentElement: any) => postData['public_url'])
+                                            ]),
+                                        this.text('. Đổi đường dẫn ảnh hưởng SEO: liên kết cũ chuyển hướng 301 sang đường dẫn mới nhưng công cụ tìm kiếm cần thời gian cập nhật, nên chỉ sửa khi thật cần. Đổi tiêu đề không làm đổi đường dẫn.')
+                                        ]),
+                                    this.text('\n'),
+                                    this.text('                    ')
+                                    ]),
+                                this.text('\n')
+                                );
+                            }
+                            return reactiveContents;
+                        }),
+                        this.text('\n'),
+                        this.text('                    '),
                         this.html(`scontent-1216`, "div", parentElement,
                             __sc8,
                             (parentElement: any) => [
                             this.text('\n'),
                             this.text('                        '),
                             this.html(`scontent-12161`, "label", parentElement,
-                                __sc10,
+                                __sc11,
                                 (parentElement: any) => [
                                 this.text(String(App.Helper.trans('y360.portal.folder_label') ?? ''))
                                 ]),
                             this.text('\n'),
                             this.text('                        '),
                             this.html(`scontent-12162`, "select", parentElement,
-                                __sc11,
+                                __sc12,
                                 (parentElement: any) => [
                                 this.text('\n'),
                                 this.text('                            '),
                                 this.html(`scontent-121621`, "option", parentElement,
-                                    __sc12,
+                                    __sc13,
                                     (parentElement: any) => [
                                     this.text(String(App.Helper.trans('y360.portal.no_folder') ?? ''))
                                     ]),
@@ -462,7 +510,7 @@ class ViewView extends View {
                             this.text('\n'),
                             this.text('                        '),
                             this.html(`scontent-12171`, "label", parentElement,
-                                __sc13,
+                                __sc14,
                                 (parentElement: any) => [
                                 this.text('Hẹn giờ đăng (để trống: đăng ngay)')
                                 ]),
@@ -476,7 +524,7 @@ class ViewView extends View {
                         this.text('\n'),
                         this.text('                    '),
                         this.html(`scontent-1218`, "div", parentElement,
-                            __sc14,
+                            __sc15,
                             (parentElement: any) => [
                             this.text('\n'),
                             this.text('                        '),
@@ -489,19 +537,19 @@ class ViewView extends View {
                                 this.text('\n'),
                                 this.text('                        '),
                                 this.html(`scontent-121821`, "div", parentElement,
-                                    __sc15,
+                                    __sc16,
                                     (parentElement: any) => [
                                     this.text('\n'),
                                     this.text('                            '),
                                     this.html(`scontent-1218211`, "button", parentElement,
-                                        __sc16,
+                                        __sc17,
                                         (parentElement: any) => [
                                         this.text('Soạn theo khối')
                                         ]),
                                     this.text('\n'),
                                     this.text('                            '),
                                     this.html(`scontent-1218212`, "button", parentElement,
-                                        __sc17,
+                                        __sc18,
                                         (parentElement: any) => [
                                         this.text('Trình HTML nâng cao')
                                         ]),
@@ -512,65 +560,65 @@ class ViewView extends View {
                                 this.text('\n'),
                                 this.text('                        '),
                                 this.html(`scontent-121822`, "div", parentElement,
-                                    __sc18,
+                                    __sc19,
                                     (parentElement: any) => [
                                     this.text('\n'),
                                     this.text('                            '),
                                     this.html(`scontent-1218221`, "div", parentElement,
-                                        __sc19,
+                                        __sc20,
                                         (parentElement: any) => [
                                         this.text('\n'),
                                         this.text('                                '),
                                         this.html(`scontent-12182211`, "button", parentElement,
-                                            __sc20,
+                                            __sc21,
                                             (parentElement: any) => [
                                             this.text('+ Đoạn văn')
                                             ]),
                                         this.text('\n'),
                                         this.text('                                '),
                                         this.html(`scontent-12182212`, "button", parentElement,
-                                            __sc21,
+                                            __sc22,
                                             (parentElement: any) => [
                                             this.text('+ Tiêu đề mục')
                                             ]),
                                         this.text('\n'),
                                         this.text('                                '),
                                         this.html(`scontent-12182213`, "button", parentElement,
-                                            __sc22,
+                                            __sc23,
                                             (parentElement: any) => [
                                             this.text('+ Trích dẫn')
                                             ]),
                                         this.text('\n'),
                                         this.text('                                '),
                                         this.html(`scontent-12182214`, "button", parentElement,
-                                            __sc23,
+                                            __sc24,
                                             (parentElement: any) => [
                                             this.text('+ Danh sách')
                                             ]),
                                         this.text('\n'),
                                         this.text('                                '),
                                         this.html(`scontent-12182215`, "button", parentElement,
-                                            __sc24,
+                                            __sc25,
                                             (parentElement: any) => [
                                             this.text('+ URL Ảnh')
                                             ]),
                                         this.text('\n'),
                                         this.text('                                '),
                                         this.html(`scontent-12182216`, "label", parentElement,
-                                            __sc25,
+                                            __sc26,
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                                    📷 Tải ảnh lên'),
                                             this.text('\n'),
                                             this.text('                                    '),
-                                            this.html(`scontent-121822161`, "input", parentElement, __sc26),
+                                            this.html(`scontent-121822161`, "input", parentElement, __sc27),
                                             this.text('\n'),
                                             this.text('                                ')
                                             ]),
                                         this.text('\n'),
                                         this.text('                                '),
                                         this.html(`scontent-12182217`, "button", parentElement,
-                                            __sc27,
+                                            __sc28,
                                             (parentElement: any) => [
                                             this.text('— Ngăn cách')
                                             ]),
@@ -584,7 +632,7 @@ class ViewView extends View {
                                         if (App.Helper.count(albumPhotos) > 0) {
                                             reactiveContents.push(
                                             this.html(`scontent-121822r1k11`, "details", parentElement,
-                                                __sc28,
+                                                __sc29,
                                                 (parentElement: any) => [
                                                 this.text('\n'),
                                                 this.text('                                '),
@@ -594,7 +642,7 @@ class ViewView extends View {
                                                 this.text('\n'),
                                                 this.text('                                '),
                                                 this.html(`scontent-121822r1k112`, "div", parentElement,
-                                                    __sc29,
+                                                    __sc30,
                                                     (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                                    '),
@@ -623,7 +671,7 @@ class ViewView extends View {
                                         return reactiveContents;
                                     }),
                                     this.text('                            '),
-                                    this.html(`scontent-1218222`, "div", parentElement, __sc30),
+                                    this.html(`scontent-1218222`, "div", parentElement, __sc31),
                                     this.text('\n'),
                                     this.text('                        ')
                                     ]),
@@ -631,12 +679,12 @@ class ViewView extends View {
                                 this.text('\n'),
                                 this.text('                        '),
                                 this.html(`scontent-121823`, "div", parentElement,
-                                    __sc31,
+                                    __sc32,
                                     (parentElement: any) => [
                                     this.text('\n'),
                                     this.text('                            '),
                                     this.html(`scontent-1218231`, "div", parentElement,
-                                        __sc19,
+                                        __sc20,
                                         (parentElement: any) => [
                                         this.text('\n'),
                                         this.text('                                '),
@@ -712,7 +760,7 @@ class ViewView extends View {
                                         this.text('\n'),
                                         this.text('                                '),
                                         this.html(`scontent-1218231e10_`, "label", parentElement,
-                                            __sc32,
+                                            __sc33,
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                                    Màu: '),
@@ -732,7 +780,7 @@ class ViewView extends View {
                                 this.text('\n'),
                                 this.text('                        '),
                                 this.html(`scontent-121824`, "p", parentElement,
-                                    __sc33,
+                                    __sc10,
                                     (parentElement: any) => [
                                     this.text('Chèn video: dán link YouTube vào một đoạn văn riêng.')
                                     ]),

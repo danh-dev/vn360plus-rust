@@ -1,4 +1,4 @@
-//! View-model của view .sao gốc cho cụm blog (`blog/index`, `blog/show`, `blog-portal/guestbook`…).
+//! View-model của view .sao gốc cho cụm blog (`blog/index`, `blog/show`, `blog/guestbook`…).
 //!
 //! Bản PHP dựng sẵn "khung blog" (`blog`, `blogSettings`, `author`…) và nhãn (`published_label`, `visibility_label`, `excerpt_html`…) trong controller;
 //! ở đây DTO của service giữ dữ liệu thô nên lớp này dựng lại: giờ UTC đổi sang múi giờ hiển thị, văn bản người dùng được thoát HTML,
@@ -161,10 +161,6 @@ pub fn latest_blast(blast: Option<&Value>) -> Value {
     })
 }
 
-pub fn flag_of(v: &Value, key: &str) -> bool {
-    flag(v, key)
-}
-
 /// Như [`post_rows`] nhưng từ JSON của một trang phân trang (`data` = các `LinkedPost` đã tuần tự hoá).
 pub fn post_rows_from_page(page: &Value, folders: &[FolderCount], tags: &std::collections::HashMap<Uuid, Vec<Tag>>) -> Vec<Value> {
     page.get("data")
@@ -221,6 +217,11 @@ pub fn post_data(base: Value, old: &dyn Fn(&str) -> Option<String>) -> Value {
     }
     if let Some(v) = old("folder_id") {
         map.insert("folder_id".into(), json!(v));
+    }
+    // Ô slug bị disabled thì không được gửi: có giá trị cũ nghĩa là người viết đã bật sửa đường dẫn.
+    if let Some(v) = old("slug") {
+        map.insert("slug".into(), json!(v));
+        map.insert("slug_editing".into(), json!(true));
     }
     Value::Object(map)
 }

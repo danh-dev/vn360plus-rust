@@ -13,6 +13,12 @@ use saola_kit::module::SaolaModule;
 use saola_kit::tokens::SanctumGuard;
 
 use crate::models::User;
+use crate::http::saola::Page;
+
+/// Trang của module cho router client (xem [`Page`]).
+pub const PAGES: &[Page] = &[
+    Page::new("web.friends.index", "web.modules.friends.index").auth(),
+];
 
 pub use block_service::BlockService;
 pub use models::{
@@ -39,6 +45,10 @@ impl SaolaModule for FriendsModule {
             ctx.module("friends", "/", |web| {
                 web.group(Authenticate, |auth| {
                     auth.get("/ban-be", web_handlers::index).name("index");
+                    // cùng đường dẫn với DELETE `/ban-be/{id}` nên phải trùng tên tham số; ở đây giá trị là username
+                    auth.post("/ban-be/{id}", web_handlers::store)
+                        .middleware(Throttle::per_minute(30).bucket("web-friends-request"))
+                        .name("store");
                     auth.post("/ban-be/{id}/chap-nhan", web_handlers::accept).name("accept");
                     auth.delete("/ban-be/{id}", web_handlers::remove).name("remove");
                     auth.put("/ban-be/{username}/nhom", web_handlers::circle).name("circle");

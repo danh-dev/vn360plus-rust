@@ -105,18 +105,18 @@ async fn admin_settings_roles_permissions_and_subject_assignments_work_on_postgr
     // 1. Guest -> 401; regular user without admin:access -> 403; chat-only token -> 403
     app.get("/api/admin/settings").await.assert_unauthorized();
     app.get("/api/admin/settings")
-        .header("authorization", &format!("Bearer {regular_token}"))
+        .header("authorization", format!("Bearer {regular_token}"))
         .await
         .assert_forbidden();
     app.get("/api/admin/settings")
-        .header("authorization", &format!("Bearer {chat_token}"))
+        .header("authorization", format!("Bearer {chat_token}"))
         .await
         .assert_forbidden();
 
     // 2. Scoped reader sees ONLY `system-display` (`canUpdate: false`), 403 on `embed-code` and PUT
     let scoped_list = app
         .get("/api/admin/settings")
-        .header("authorization", &format!("Bearer {scoped_token}"))
+        .header("authorization", format!("Bearer {scoped_token}"))
         .await;
     scoped_list
         .assert_ok()
@@ -128,7 +128,7 @@ async fn admin_settings_roles_permissions_and_subject_assignments_work_on_postgr
 
     let scoped_show = app
         .get("/api/admin/settings/system-display")
-        .header("authorization", &format!("Bearer {scoped_token}"))
+        .header("authorization", format!("Bearer {scoped_token}"))
         .await;
     scoped_show
         .assert_ok()
@@ -136,12 +136,12 @@ async fn admin_settings_roles_permissions_and_subject_assignments_work_on_postgr
     assert_eq!(scoped_show.json()["canUpdate"], false);
 
     app.get("/api/admin/settings/embed-code")
-        .header("authorization", &format!("Bearer {scoped_token}"))
+        .header("authorization", format!("Bearer {scoped_token}"))
         .await
         .assert_forbidden();
 
     app.put("/api/admin/settings/system-display")
-        .header("authorization", &format!("Bearer {scoped_token}"))
+        .header("authorization", format!("Bearer {scoped_token}"))
         .json(json!({ "revision": 0, "patch": { "values": { "items_per_page": 30 } } }))
         .await
         .assert_forbidden();
@@ -149,14 +149,14 @@ async fn admin_settings_roles_permissions_and_subject_assignments_work_on_postgr
     // 3. Super-admin syncs catalog, updates settings, verifies 409 & 422
     let sync_res = app
         .post("/api/admin/permissions/sync")
-        .header("authorization", &format!("Bearer {super_token}"))
+        .header("authorization", format!("Bearer {super_token}"))
         .await;
     sync_res.assert_ok();
     assert_eq!(sync_res.json()["data"]["created"], 0);
 
     let updated_settings = app
         .put("/api/admin/settings/system-display")
-        .header("authorization", &format!("Bearer {super_token}"))
+        .header("authorization", format!("Bearer {super_token}"))
         .json(json!({ "revision": 0, "patch": { "values": { "items_per_page": 50 } } }))
         .await;
     updated_settings
@@ -167,13 +167,13 @@ async fn admin_settings_roles_permissions_and_subject_assignments_work_on_postgr
 
     // Stale revision -> 409; out-of-range integer -> 422
     app.put("/api/admin/settings/system-display")
-        .header("authorization", &format!("Bearer {super_token}"))
+        .header("authorization", format!("Bearer {super_token}"))
         .json(json!({ "revision": 0, "patch": { "values": { "items_per_page": 25 } } }))
         .await
         .assert_status(409);
 
     app.put("/api/admin/settings/system-display")
-        .header("authorization", &format!("Bearer {super_token}"))
+        .header("authorization", format!("Bearer {super_token}"))
         .json(json!({ "revision": 1, "patch": { "values": { "items_per_page": 500 } } }))
         .await
         .assert_status(422);
@@ -181,7 +181,7 @@ async fn admin_settings_roles_permissions_and_subject_assignments_work_on_postgr
     // 4. Super-admin creates a role via HTTP, updates it, assigns it to regular_member
     let perms_res = app
         .get("/api/admin/permissions?context=admin")
-        .header("authorization", &format!("Bearer {super_token}"))
+        .header("authorization", format!("Bearer {super_token}"))
         .await;
     perms_res.assert_ok();
     let perms = perms_res.json()["data"].as_array().unwrap().clone();
@@ -198,7 +198,7 @@ async fn admin_settings_roles_permissions_and_subject_assignments_work_on_postgr
 
     let created_role = app
         .post("/api/admin/roles")
-        .header("authorization", &format!("Bearer {super_token}"))
+        .header("authorization", format!("Bearer {super_token}"))
         .json(json!({
             "name": "display-viewer",
             "description": "Can read display settings",
@@ -208,8 +208,8 @@ async fn admin_settings_roles_permissions_and_subject_assignments_work_on_postgr
     created_role.assert_created();
     let viewer_role_id = created_role.json()["data"]["id"].as_str().unwrap().to_owned();
 
-    app.put(&format!("/api/admin/roles/{viewer_role_id}"))
-        .header("authorization", &format!("Bearer {super_token}"))
+    app.put(format!("/api/admin/roles/{viewer_role_id}"))
+        .header("authorization", format!("Bearer {super_token}"))
         .json(json!({
             "name": "display-viewer",
             "description": "Updated description",
@@ -218,8 +218,8 @@ async fn admin_settings_roles_permissions_and_subject_assignments_work_on_postgr
         .assert_ok();
 
     let assign_res = app
-        .put(&format!("/api/admin/subjects/{regular_id}/roles"))
-        .header("authorization", &format!("Bearer {super_token}"))
+        .put(format!("/api/admin/subjects/{regular_id}/roles"))
+        .header("authorization", format!("Bearer {super_token}"))
         .json(json!({ "roles": [viewer_role_id] }))
         .await;
     assign_res.assert_ok();
@@ -228,19 +228,19 @@ async fn admin_settings_roles_permissions_and_subject_assignments_work_on_postgr
     // Regular member can now read `system-display` immediately (verifies cache invalidation)
     let regular_read = app
         .get("/api/admin/settings/system-display")
-        .header("authorization", &format!("Bearer {regular_token}"))
+        .header("authorization", format!("Bearer {regular_token}"))
         .await;
     regular_read.assert_ok();
     assert_eq!(regular_read.json()["data"]["values"]["items_per_page"], 50);
 
     // Deleting the role immediately revokes access
-    app.delete(&format!("/api/admin/roles/{viewer_role_id}"))
-        .header("authorization", &format!("Bearer {super_token}"))
+    app.delete(format!("/api/admin/roles/{viewer_role_id}"))
+        .header("authorization", format!("Bearer {super_token}"))
         .await
         .assert_ok();
 
     app.get("/api/admin/settings/system-display")
-        .header("authorization", &format!("Bearer {regular_token}"))
+        .header("authorization", format!("Bearer {regular_token}"))
         .await
         .assert_forbidden();
 

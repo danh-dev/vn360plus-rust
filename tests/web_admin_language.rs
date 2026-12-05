@@ -78,6 +78,11 @@ async fn ngon_ngu_trong_db(app: Application) -> laravel::Result<()> {
     let dict = app.get("/admin/_dictionary/vi").with_cookies_from(&admin).header("accept", "application/json").await;
     dict.assert_ok();
     assert_eq!(dict.json()["messages"]["admin"]["shell"]["skip"], "Nhảy tới nội dung chính");
+    // `trans()` của client (APP_CONFIGS.i18n.messages) cũng lấy bản đã xuất bản, khớp với HTML server render
+    let html = app.get("/admin/languages").with_cookies_from(&admin).header("accept", "text/html").await.text();
+    let boot = &html[html.find("window.APP_CONFIGS = ").unwrap_or_else(|| panic!("{}", &html[..html.len().min(600)])) + 21..];
+    let boot: Value = serde_json::Deserializer::from_str(boot).into_iter::<Value>().next().unwrap().unwrap();
+    assert_eq!(boot["i18n"]["messages"]["vi"]["groups"]["admin"]["shell"]["skip"], "Nhảy tới nội dung chính");
     // chọn ngôn ngữ giao diện được nhớ trong phiên: trang admin sau đó dùng ngôn ngữ đã chọn
     let en = app.get("/admin/_dictionary/en").with_cookies_from(&admin).header("accept", "application/json").await;
     en.assert_ok();

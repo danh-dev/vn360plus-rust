@@ -1,6 +1,6 @@
 //! Trang tĩnh bằng view .sao gốc: giới thiệu, điều khoản, bảo mật, tải về (từng phần mềm) và thông báo.
 //! Danh mục phần mềm là dữ liệu (`resources/data/downloads.json`); bộ cài do lệnh đồng bộ chép về đĩa `public`
-//! (`downloads/<app>/release.json`) — chưa có lệnh đó ở bản Rust, nên chưa đồng bộ thì trang chỉ có liên kết GitHub, đúng như bản PHP.
+//! (`downloads/<app>/release.json`) — lệnh `y360:downloads:sync`; chưa đồng bộ thì trang chỉ có liên kết GitHub, đúng như bản PHP.
 use laravel::auth::{Auth, Authenticated};
 use laravel::prelude::*;
 use laravel::routing::Params;
@@ -18,9 +18,18 @@ fn catalog() -> Value {
     serde_json::from_str(CATALOG).expect("downloads.json hợp lệ")
 }
 
+/// Các ứng dụng trong danh mục Tải về, theo thứ tự khai báo.
+pub fn app_slugs() -> Vec<String> {
+    catalog()["apps"].as_object().map(|apps| apps.keys().cloned().collect()).unwrap_or_default()
+}
+
+pub fn app_entry(slug: &str) -> Option<Value> {
+    catalog()["apps"].get(slug).cloned()
+}
+
 async fn page(request: &Request, user: Option<&User>, view: &str, title: &str, data: Value) -> laravel::Result<Response> {
     let name = saola::site_name().await;
-    saola::render_hybrid_page(request, "web", &format!("web.modules.home.{view}"), &format!("{title} — {name}"), data, user).await
+    saola::render_hybrid_page(request, "web", &format!("web.modules.community.{view}"), &format!("{title} — {name}"), data, user).await
 }
 
 pub async fn about(auth: Auth<User>, request: Request) -> laravel::Result<Response> {
@@ -148,6 +157,6 @@ pub async fn notices(Authenticated(user): Authenticated<User>, request: Request)
     let home = format!("/{}", blog.as_ref().map(|b| b.1.clone()).unwrap_or_else(|| user.username.clone()));
     let items = web_home::activity(&user, blog.as_ref().map(|b| (b.0, home.as_str())), &origin, 40, false, seen).await?;
     ProfileService::new().mark_notices_seen(user.id).await?;
-    let response = page(&request, Some(&user), "notices", "Thông báo", json!({ "notices": items })).await;
-    response
+    
+    page(&request, Some(&user), "notices", "Thông báo", json!({ "notices": items })).await
 }

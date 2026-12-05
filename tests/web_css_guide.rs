@@ -19,7 +19,7 @@ async fn huong_dan_css_hien_thi_va_tai_ve(app: Application) -> laravel::Result<(
     assert!(tai.text().starts_with('#'));
 
     let env = app.get("/huong-dan-css").header("x-saola-client", "2").await;
-    env.assert_json_path("view", "web.modules.blog-portal.css-guide");
+    env.assert_json_path("view", "web.modules.blog.css-guide");
     let guide = env.json()["data"]["guideHtml"].as_str().unwrap().to_owned();
     assert!(guide.len() > 2000 && !guide.contains("<script"), "không để lọt HTML thô");
     Ok(())

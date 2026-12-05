@@ -10,7 +10,7 @@ use crate::models::User;
 use crate::support::css_sanitizer::CssAstSanitizer;
 
 use super::models::Blog;
-use super::{portal_service, write_service};
+use super::{portal_service, service, write_service};
 
 pub const DRAFT: &str = "draft";
 pub const SESSION_KEY: &str = "y360_css_draft";
@@ -86,7 +86,7 @@ pub fn previewing(mode: Option<&str>, theme: Option<&str>, session: Option<&Sess
 
 /// CSS đã kiểm duyệt và khóa vào đúng blog (cộng cảnh báo của bộ lọc).
 pub fn compile(preview: &Preview, blog: &Blog) -> (String, Vec<String>) {
-    let out = CssAstSanitizer::new().sanitize(&preview.css, blog.id);
+    let out = CssAstSanitizer::for_app().sanitize(&preview.css, blog.id);
     (out.css, out.warnings)
 }
 
@@ -120,11 +120,7 @@ pub async fn show(auth: Auth<User>, request: Request) -> laravel::Result<Respons
         Some(u) => format!("/{}", write_service::ensure_blog_for_user(u).await?.slug),
         None => String::new(),
     };
-    // blog mẫu: "demo" nếu có, không thì blog đầu tiên
-    let sample = match Blog::query().filter(Blog::slug.eq("demo")).first().await? {
-        Some(b) => Some(b),
-        None => Blog::query().order_by(Blog::id.asc()).first().await?,
-    };
+    let sample = service::sample_blog().await?;
     let sample_url = sample.map(|b| format!("/{}", b.slug)).unwrap_or_else(|| mine.clone());
     let themes: Vec<Value> = all()
         .iter()
@@ -140,7 +136,7 @@ pub async fn show(auth: Auth<User>, request: Request) -> laravel::Result<Respons
         .collect();
     let draft = request.session().ok().and_then(|s| s.get::<String>(SESSION_KEY)).unwrap_or_default();
     let data = json!({ "hasBlog": user.is_some(), "themes": themes, "draftCss": draft });
-    saola::render_hybrid_page(&request, "web", "web.modules.blog-portal.gallery", "Kho giao diện", data, user.as_ref()).await
+    saola::render_hybrid_page(&request, "web", "web.modules.blog.gallery", "Kho giao diện", data, user.as_ref()).await
 }
 
 #[laravel::input]
@@ -154,8 +150,7 @@ pub struct DraftInput {
 }
 
 /// Lưu CSS dán vào session của người xem rồi mở blog của họ ở chế độ xem thử.
-pub async fn preview_draft(Authenticated(user): Authenticated<User>, session: Session, request: Request) -> laravel::Result<Response> {
-    let input = request.validate::<DraftInput>().await?;
+pub async fn preview_draft(Authenticated(user): Authenticated<User>, session: Session, Valid(input): Valid<DraftInput>) -> laravel::Result<Response> {
     let css = input.css.or(input.raw_custom_css).unwrap_or_default();
     if css.trim().is_empty() {
         return Err(laravel::validation::InvalidInput::new().with("css", "Vui lòng dán CSS muốn xem thử.").into());
@@ -232,7 +227,7 @@ fn guide_html() -> &'static str {
 
 pub async fn css_guide(auth: Auth<User>, request: Request) -> laravel::Result<Response> {
     let user = auth.user().await?;
-    saola::render_hybrid_page(&request, "web", "web.modules.blog-portal.css-guide", "Hướng dẫn thiết kế blog", json!({ "guideHtml": guide_html() }), user.as_ref()).await
+    saola::render_hybrid_page(&request, "web", "web.modules.blog.css-guide", "Hướng dẫn thiết kế blog", json!({ "guideHtml": guide_html() }), user.as_ref()).await
 }
 
 pub async fn css_guide_download() -> Response {

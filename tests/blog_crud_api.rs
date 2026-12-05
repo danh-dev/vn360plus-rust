@@ -22,14 +22,14 @@ async fn register_user(app: &Application, username: &str, email: &str) -> (Strin
 
 async fn make_friends(app: &Application, token_a: &str, username_b: &str, token_b: &str) {
     let req = app
-        .post(&format!("/api/friends/{username_b}/request"))
-        .header("authorization", &format!("Bearer {token_a}"))
+        .post(format!("/api/friends/{username_b}/request"))
+        .header("authorization", format!("Bearer {token_a}"))
         .await;
     req.assert_created();
     let friendship_id = req.json()["data"]["id"].as_str().unwrap().to_owned();
 
-    app.post(&format!("/api/friends/requests/{friendship_id}/accept"))
-        .header("authorization", &format!("Bearer {token_b}"))
+    app.post(format!("/api/friends/requests/{friendship_id}/accept"))
+        .header("authorization", format!("Bearer {token_b}"))
         .await
         .assert_ok();
 }
@@ -43,13 +43,13 @@ async fn blog_folders_posts_sanitization_and_tags_crud_flow(
 
     // 1. GET /api/blog/me lazily initializes blog; PUT updates it
     app.get("/api/blog/me")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .await
         .assert_ok()
         .assert_json_path("data.blog.slug", "ha_chi");
 
     app.put("/api/blog/me")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({
             "title": "Nhật ký Hà Chi",
             "subtitle": "Góc nhỏ mỗi ngày",
@@ -64,7 +64,7 @@ async fn blog_folders_posts_sanitization_and_tags_crud_flow(
     // 2. Folders CRUD and cross-blog ownership protection
     let folder_res = app
         .post("/api/blog/folders")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({ "name": "Đời sống Sài Gòn", "sort_order": 1 }))
         .await;
     folder_res.assert_created();
@@ -73,7 +73,7 @@ async fn blog_folders_posts_sanitization_and_tags_crud_flow(
 
     let other_folder_res = app
         .post("/api/blog/folders")
-        .header("authorization", &format!("Bearer {other_token}"))
+        .header("authorization", format!("Bearer {other_token}"))
         .json(json!({ "name": "Của người khác" }))
         .await;
     other_folder_res.assert_created();
@@ -81,7 +81,7 @@ async fn blog_folders_posts_sanitization_and_tags_crud_flow(
 
     // Cannot create post referencing another user's folder -> 422
     app.post("/api/blog/posts")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({
             "title": "Sai thư mục",
             "content_html": "<p>Test</p>",
@@ -94,7 +94,7 @@ async fn blog_folders_posts_sanitization_and_tags_crud_flow(
     let dirty_html = r#"<div>Xin chào <b>Sài Gòn</b></div><script>alert(1)</script><a href="javascript:alert(1)">bad</a><img src="https://example.com/a.jpg" onerror="evil()" alt="pic"><span style="color:red;position:fixed">ok</span>"#;
     let post_res = app
         .post("/api/blog/posts")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({
             "title": "Ngày nắng đẹp ở Sài Gòn!",
             "content_html": dirty_html,
@@ -120,32 +120,34 @@ async fn blog_folders_posts_sanitization_and_tags_crud_flow(
 
     // Filter blog index by tag slug
     app.get("/nhat-ky-ha-chi/blog?tag=sai-gon")
+        .header("accept", "application/json")
         .await
         .assert_ok()
         .assert_json_count_at("data.posts", 1)
         .assert_json_path("data.posts.0.id", post_id.clone());
 
     app.get("/nhat-ky-ha-chi/blog?tag=khong-co")
+        .header("accept", "application/json")
         .await
         .assert_ok()
         .assert_json_count_at("data.posts", 0);
 
     // Non-owner cannot update or delete -> 403
-    app.put(&format!("/api/blog/posts/{post_id}"))
-        .header("authorization", &format!("Bearer {other_token}"))
+    app.put(format!("/api/blog/posts/{post_id}"))
+        .header("authorization", format!("Bearer {other_token}"))
         .json(json!({ "title": "Hack", "content_html": "<p>Nope</p>" }))
         .await
         .assert_forbidden();
 
-    app.delete(&format!("/api/blog/posts/{post_id}"))
-        .header("authorization", &format!("Bearer {other_token}"))
+    app.delete(format!("/api/blog/posts/{post_id}"))
+        .header("authorization", format!("Bearer {other_token}"))
         .await
         .assert_forbidden();
 
     // Update post & re-sync tags
     let updated = app
-        .put(&format!("/api/blog/posts/{post_id}"))
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .put(format!("/api/blog/posts/{post_id}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({
             "title": "Ngày mưa Sài Gòn",
             "content_html": "<p>Nội dung mới</p>",
@@ -155,31 +157,91 @@ async fn blog_folders_posts_sanitization_and_tags_crud_flow(
         }))
         .await;
     updated.assert_ok();
-    assert_eq!(updated.json()["data"]["slug"], "ngay-mua-sai-gon");
+    // đổi tiêu đề không đổi URL (SEO)
+    assert_eq!(updated.json()["data"]["slug"], "ngay-nang-dep-o-sai-gon");
     assert_eq!(updated.json()["data"]["tags"].as_array().unwrap().len(), 1);
     assert_eq!(updated.json()["data"]["tags"][0]["slug"], "mua");
 
     // Delete folder preserves post with folder_id = null
-    app.delete(&format!("/api/blog/folders/{folder_id}"))
-        .header("authorization", &format!("Bearer {owner_token}"))
+    app.delete(format!("/api/blog/folders/{folder_id}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .await
         .assert_ok();
 
-    app.get(&format!("/nhat-ky-ha-chi/blog/{post_id}-ngay-mua-sai-gon"))
+    app.get("/nhat-ky-ha-chi/blog/ngay-nang-dep-o-sai-gon")
+        .header("accept", "application/json")
         .await
         .assert_ok()
         .assert_json_path("data.post.folder_name", "")
         .assert_json_path("data.post.tags.0.slug", "mua");
 
     // Soft-delete post -> public show returns 404
-    app.delete(&format!("/api/blog/posts/{post_id}"))
-        .header("authorization", &format!("Bearer {owner_token}"))
+    app.delete(format!("/api/blog/posts/{post_id}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .await
         .assert_ok();
-    app.get(&format!("/nhat-ky-ha-chi/blog/{post_id}-ngay-mua-sai-gon"))
+    app.get("/nhat-ky-ha-chi/blog/ngay-nang-dep-o-sai-gon")
+        .header("accept", "application/json")
         .await
         .assert_not_found();
 
+    Ok(())
+}
+
+#[laravel::test]
+async fn post_url_is_slug_only_unique_per_blog_and_kept_on_edit(app: Application) -> laravel::Result<()> {
+    let (token, _) = register_user(&app, "ha_chi", "hachi@example.com").await;
+    let (other_token, _) = register_user(&app, "minh_anh", "minhanh@example.com").await;
+    let create = |token: String| {
+        app.post("/api/blog/posts")
+            .header("authorization", format!("Bearer {token}"))
+            .json(json!({ "title": "Ngày mưa", "content_html": "<p>Mưa</p>", "visibility": "public" }))
+    };
+    let first = create(token.clone()).await;
+    first.assert_created();
+    assert_eq!(first.json()["data"]["slug"], "ngay-mua");
+    let second = create(token.clone()).await;
+    assert_eq!(second.json()["data"]["slug"], "ngay-mua-2");
+    let second_id = second.json()["data"]["id"].as_str().unwrap().to_owned();
+    // blog khác không ảnh hưởng
+    assert_eq!(create(other_token).await.json()["data"]["slug"], "ngay-mua");
+
+    let put = |slug: Option<&str>| {
+        let mut body = json!({ "title": "Tiêu đề mới hẳn", "content_html": "<p>Mưa</p>", "visibility": "public" });
+        if let Some(slug) = slug {
+            body["slug"] = json!(slug);
+        }
+        app.put(format!("/api/blog/posts/{second_id}")).header("authorization", format!("Bearer {token}")).json(body)
+    };
+    put(None).await.assert_ok().assert_json_path("data.slug", "ngay-mua-2");
+    put(Some("ngay-mua")).await.assert_unprocessable();
+    put(Some("Mưa chiều thứ Bảy")).await.assert_ok().assert_json_path("data.slug", "mua-chieu-thu-bay");
+
+    // URL cũ (slug trước đây, dạng {id}-{slug} của bản trước) → 301 về URL chuẩn, giữ query
+    for old in ["ngay-mua-2?trang=2".to_owned(), format!("{second_id}-ngay-mua?trang=2")] {
+        let moved = app.get(format!("/ha_chi/blog/{old}")).await;
+        assert_eq!(moved.status().as_u16(), 301, "{old}");
+        assert_eq!(moved.header("location").unwrap(), "/ha_chi/blog/mua-chieu-thu-bay?trang=2");
+    }
+    app.get("/ha_chi/blog/mua-chieu-thu-bay").header("accept", "application/json").await.assert_ok().assert_json_path("data.post.id", second_id.as_str());
+
+    // đổi lại slug cũ: không còn chuyển hướng vòng
+    put(Some("ngay-mua-2")).await.assert_ok();
+    app.get("/ha_chi/blog/ngay-mua-2").header("accept", "application/json").await.assert_ok();
+    assert_eq!(app.get("/ha_chi/blog/mua-chieu-thu-bay").await.header("location").unwrap(), "/ha_chi/blog/ngay-mua-2");
+
+    // bài mới trùng tên với slug đã nhường: lấy lại slug, bài cũ không còn bị chuyển hướng tới
+    let third = app
+        .post("/api/blog/posts")
+        .header("authorization", format!("Bearer {token}"))
+        .json(json!({ "title": "Mưa chiều thứ Bảy", "content_html": "<p>Khác</p>", "visibility": "public" }))
+        .await;
+    assert_eq!(third.json()["data"]["slug"], "mua-chieu-thu-bay");
+    app.get("/ha_chi/blog/mua-chieu-thu-bay")
+        .header("accept", "application/json")
+        .await
+        .assert_ok()
+        .assert_json_path("data.post.id", third.json()["data"]["id"].as_str().unwrap());
     Ok(())
 }
 
@@ -196,7 +258,7 @@ async fn comments_enforce_visibility_threading_allow_comments_and_blocks(
     // Create a friends-only post
     let post_res = app
         .post("/api/blog/posts")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({
             "title": "Bài riêng cho bạn bè",
             "content_html": "<p>Chia sẻ nội bộ</p>",
@@ -208,23 +270,23 @@ async fn comments_enforce_visibility_threading_allow_comments_and_blocks(
     let post_id = post_res.json()["data"]["id"].as_str().unwrap().to_owned();
 
     // Stranger cannot read or comment on friends-only post -> 404
-    app.get(&format!("/api/blog/posts/{post_id}/comments"))
+    app.get(format!("/api/blog/posts/{post_id}/comments"))
         .await
         .assert_not_found();
-    app.get(&format!("/api/blog/posts/{post_id}/comments"))
-        .header("authorization", &format!("Bearer {stranger_token}"))
+    app.get(format!("/api/blog/posts/{post_id}/comments"))
+        .header("authorization", format!("Bearer {stranger_token}"))
         .await
         .assert_not_found();
-    app.post(&format!("/api/blog/posts/{post_id}/comments"))
-        .header("authorization", &format!("Bearer {stranger_token}"))
+    app.post(format!("/api/blog/posts/{post_id}/comments"))
+        .header("authorization", format!("Bearer {stranger_token}"))
         .json(json!({ "body": "Lén bình luận" }))
         .await
         .assert_not_found();
 
     // Friend posts root comment, owner replies, friend replies to owner's reply -> flattened to root parent_id!
     let c1 = app
-        .post(&format!("/api/blog/posts/{post_id}/comments"))
-        .header("authorization", &format!("Bearer {friend_token}"))
+        .post(format!("/api/blog/posts/{post_id}/comments"))
+        .header("authorization", format!("Bearer {friend_token}"))
         .json(json!({ "body": "Bình luận gốc" }))
         .await;
     c1.assert_created();
@@ -232,8 +294,8 @@ async fn comments_enforce_visibility_threading_allow_comments_and_blocks(
     assert_eq!(c1.json()["data"]["parent_id"], Value::Null);
 
     let c2 = app
-        .post(&format!("/api/blog/posts/{post_id}/comments"))
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .post(format!("/api/blog/posts/{post_id}/comments"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({ "body": "Trả lời cấp 1", "parent_id": c1_id }))
         .await;
     c2.assert_created();
@@ -241,23 +303,23 @@ async fn comments_enforce_visibility_threading_allow_comments_and_blocks(
     assert_eq!(c2.json()["data"]["parent_id"], c1_id);
 
     let c3 = app
-        .post(&format!("/api/blog/posts/{post_id}/comments"))
-        .header("authorization", &format!("Bearer {friend_token}"))
+        .post(format!("/api/blog/posts/{post_id}/comments"))
+        .header("authorization", format!("Bearer {friend_token}"))
         .json(json!({ "body": "Trả lời vào trả lời", "parent_id": c2_id }))
         .await;
     c3.assert_created();
     let c3_id = c3.json()["data"]["id"].as_str().unwrap().to_owned();
     assert_eq!(c3.json()["data"]["parent_id"], c1_id);
 
-    app.get(&format!("/api/blog/posts/{post_id}/comments"))
-        .header("authorization", &format!("Bearer {friend_token}"))
+    app.get(format!("/api/blog/posts/{post_id}/comments"))
+        .header("authorization", format!("Bearer {friend_token}"))
         .await
         .assert_ok()
         .assert_json_count_at("data", 3);
 
     // Turning off allow_comments blocks friend (403) while owner can still comment
-    app.put(&format!("/api/blog/posts/{post_id}"))
-        .header("authorization", &format!("Bearer {owner_token}"))
+    app.put(format!("/api/blog/posts/{post_id}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({
             "title": "Bài riêng cho bạn bè",
             "content_html": "<p>Chia sẻ nội bộ</p>",
@@ -267,37 +329,37 @@ async fn comments_enforce_visibility_threading_allow_comments_and_blocks(
         .await
         .assert_ok();
 
-    app.post(&format!("/api/blog/posts/{post_id}/comments"))
-        .header("authorization", &format!("Bearer {friend_token}"))
+    app.post(format!("/api/blog/posts/{post_id}/comments"))
+        .header("authorization", format!("Bearer {friend_token}"))
         .json(json!({ "body": "Không được phép nữa" }))
         .await
         .assert_forbidden();
 
-    app.post(&format!("/api/blog/posts/{post_id}/comments"))
-        .header("authorization", &format!("Bearer {owner_token}"))
+    app.post(format!("/api/blog/posts/{post_id}/comments"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({ "body": "Chủ blog vẫn ghi chú được" }))
         .await
         .assert_created();
 
     // Stranger cannot delete; author can delete own comment; blog owner can delete friend's comment
-    app.delete(&format!("/api/blog/comments/{c1_id}"))
-        .header("authorization", &format!("Bearer {stranger_token}"))
+    app.delete(format!("/api/blog/comments/{c1_id}"))
+        .header("authorization", format!("Bearer {stranger_token}"))
         .await
         .assert_forbidden();
 
-    app.delete(&format!("/api/blog/comments/{c3_id}"))
-        .header("authorization", &format!("Bearer {friend_token}"))
+    app.delete(format!("/api/blog/comments/{c3_id}"))
+        .header("authorization", format!("Bearer {friend_token}"))
         .await
         .assert_ok();
 
-    app.delete(&format!("/api/blog/comments/{c1_id}"))
-        .header("authorization", &format!("Bearer {owner_token}"))
+    app.delete(format!("/api/blog/comments/{c1_id}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .await
         .assert_ok();
 
     // Make post public, then stranger blocks friend -> stranger no longer sees friend's comments
-    app.put(&format!("/api/blog/posts/{post_id}"))
-        .header("authorization", &format!("Bearer {owner_token}"))
+    app.put(format!("/api/blog/posts/{post_id}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({
             "title": "Bài công khai",
             "content_html": "<p>Công khai</p>",
@@ -308,20 +370,20 @@ async fn comments_enforce_visibility_threading_allow_comments_and_blocks(
         .assert_ok();
 
     let c4 = app
-        .post(&format!("/api/blog/posts/{post_id}/comments"))
-        .header("authorization", &format!("Bearer {friend_token}"))
+        .post(format!("/api/blog/posts/{post_id}/comments"))
+        .header("authorization", format!("Bearer {friend_token}"))
         .json(json!({ "body": "Bình luận công khai của bạn thân" }))
         .await;
     c4.assert_created();
 
     app.post("/api/friends/ban_than/block")
-        .header("authorization", &format!("Bearer {stranger_token}"))
+        .header("authorization", format!("Bearer {stranger_token}"))
         .await
         .assert_ok();
 
     let list_for_stranger = app
-        .get(&format!("/api/blog/posts/{post_id}/comments"))
-        .header("authorization", &format!("Bearer {stranger_token}"))
+        .get(format!("/api/blog/posts/{post_id}/comments"))
+        .header("authorization", format!("Bearer {stranger_token}"))
         .await;
     list_for_stranger.assert_ok();
     assert!(
@@ -345,14 +407,14 @@ async fn guestbook_enforces_private_entries_blocks_and_deletion(
 
     // Ensure blog exists
     app.get("/api/blog/me")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .await
         .assert_ok();
 
     // Public entry & private entry written by guest_author
     let pub_res = app
         .post("/api/blog/chu_nha/guestbook")
-        .header("authorization", &format!("Bearer {guest_author_token}"))
+        .header("authorization", format!("Bearer {guest_author_token}"))
         .json(json!({ "body": "Chúc blog vui vẻ!", "is_private": false }))
         .await;
     pub_res.assert_created();
@@ -360,7 +422,7 @@ async fn guestbook_enforces_private_entries_blocks_and_deletion(
 
     let priv_res = app
         .post("/api/blog/chu_nha/guestbook")
-        .header("authorization", &format!("Bearer {guest_author_token}"))
+        .header("authorization", format!("Bearer {guest_author_token}"))
         .json(json!({ "body": "Nhắn riêng cho chủ nhà", "is_private": true }))
         .await;
     priv_res.assert_created();
@@ -374,53 +436,53 @@ async fn guestbook_enforces_private_entries_blocks_and_deletion(
         .assert_json_path("data.0.id", pub_id.clone());
 
     app.get("/api/blog/chu_nha/guestbook")
-        .header("authorization", &format!("Bearer {other_token}"))
+        .header("authorization", format!("Bearer {other_token}"))
         .await
         .assert_ok()
         .assert_json_count_at("data", 1);
 
     app.get("/api/blog/chu_nha/guestbook")
-        .header("authorization", &format!("Bearer {guest_author_token}"))
+        .header("authorization", format!("Bearer {guest_author_token}"))
         .await
         .assert_ok()
         .assert_json_count_at("data", 2);
 
     app.get("/api/blog/chu_nha/guestbook")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .await
         .assert_ok()
         .assert_json_count_at("data", 2);
 
     // Third party cannot delete -> 403; author deletes private entry; owner deletes public entry
-    app.delete(&format!("/api/blog/guestbook/{priv_id}"))
-        .header("authorization", &format!("Bearer {other_token}"))
+    app.delete(format!("/api/blog/guestbook/{priv_id}"))
+        .header("authorization", format!("Bearer {other_token}"))
         .await
         .assert_forbidden();
 
-    app.delete(&format!("/api/blog/guestbook/{priv_id}"))
-        .header("authorization", &format!("Bearer {guest_author_token}"))
+    app.delete(format!("/api/blog/guestbook/{priv_id}"))
+        .header("authorization", format!("Bearer {guest_author_token}"))
         .await
         .assert_ok();
 
-    app.delete(&format!("/api/blog/guestbook/{pub_id}"))
-        .header("authorization", &format!("Bearer {owner_token}"))
+    app.delete(format!("/api/blog/guestbook/{pub_id}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .await
         .assert_ok();
 
     // Owner blocks guest_author -> guest_author gets 403 on write and 404 on read
     app.post("/api/friends/khach_viet/block")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .await
         .assert_ok();
 
     app.post("/api/blog/chu_nha/guestbook")
-        .header("authorization", &format!("Bearer {guest_author_token}"))
+        .header("authorization", format!("Bearer {guest_author_token}"))
         .json(json!({ "body": "Bị chặn rồi" }))
         .await
         .assert_forbidden();
 
     app.get("/api/blog/chu_nha/guestbook")
-        .header("authorization", &format!("Bearer {guest_author_token}"))
+        .header("authorization", format!("Bearer {guest_author_token}"))
         .await
         .assert_not_found();
 

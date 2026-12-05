@@ -71,7 +71,7 @@ async fn quan_ly_vai_tro_va_quyen(app: Application) -> laravel::Result<()> {
     post(json!({ "name": "Biên tập", "permissions": [] })).await.assert_status(422);
 
     // sửa: đổi quyền theo ma trận; quyền ngoài danh mục admin (context khác) của vai trò được giữ nguyên
-    let mgr = app.scope(async || laravel::resolve::<PermissionManager>().await.map(|m| m.clone())).await?;
+    let mgr = app.scope(async || laravel::resolve::<PermissionManager>().await).await?;
     let (other, _) = mgr.register_permission(&PermissionRequirement::new("chat", ["rooms"], Operation::Read).unwrap(), None).await?;
     mgr.sync_role_permission_ids(rid, &[access.parse().unwrap(), posts_read.parse().unwrap(), posts_update.parse().unwrap(), other.id]).await?;
     let edit = management(&app, &admin, &format!("/admin/roles/{rid}/edit")).await;
@@ -79,17 +79,17 @@ async fn quan_ly_vai_tro_va_quyen(app: Application) -> laravel::Result<()> {
     let on: Vec<&str> = field["value"].as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
     assert!(on.contains(&posts_read.as_str()) && !on.contains(&other.id.to_string().as_str()), "ma trận chỉ hiện quyền thuộc danh mục admin");
     let users_read = cell(&create, "users", "read");
-    app.put(&format!("/admin/roles/_api/{rid}")).with_cookies_from(&admin).json(json!({ "values": { "name": "Biên tập viên", "permissions": [access, users_read] }, "revision": "cu" })).await.assert_status(409);
-    app.put(&format!("/admin/roles/_api/{rid}")).with_cookies_from(&admin).json(json!({ "values": { "name": "Biên tập viên", "description": "", "permissions": [access, users_read] }, "revision": edit["revision"] })).await.assert_ok();
+    app.put(format!("/admin/roles/_api/{rid}")).with_cookies_from(&admin).json(json!({ "values": { "name": "Biên tập viên", "permissions": [access, users_read] }, "revision": "cu" })).await.assert_status(409);
+    app.put(format!("/admin/roles/_api/{rid}")).with_cookies_from(&admin).json(json!({ "values": { "name": "Biên tập viên", "description": "", "permissions": [access, users_read] }, "revision": edit["revision"] })).await.assert_ok();
     let ids = mgr.role_permission_ids(rid).await?;
     assert!(ids.contains(&users_read.parse().unwrap()) && ids.contains(&other.id) && !ids.contains(&posts_read.parse().unwrap()));
 
     // xoá: đang gán cho người dùng thì chặn, gỡ rồi xoá được
     mgr.assign_roles(&User::find_or_fail(user_id("vt_tv").await).await?, &[RoleRef::from(&mgr.find_role(rid).await?.unwrap())]).await?;
     let edit = management(&app, &admin, &format!("/admin/roles/{rid}/edit")).await;
-    app.post(&format!("/admin/roles/_api/{rid}/trash")).with_cookies_from(&admin).json(json!({ "revision": edit["revision"] })).await.assert_status(422);
+    app.post(format!("/admin/roles/_api/{rid}/trash")).with_cookies_from(&admin).json(json!({ "revision": edit["revision"] })).await.assert_status(422);
     mgr.sync_roles(&User::find_or_fail(user_id("vt_tv").await).await?, &[]).await?;
-    app.post(&format!("/admin/roles/_api/{rid}/trash")).with_cookies_from(&admin).json(json!({ "revision": edit["revision"] })).await.assert_ok();
+    app.post(format!("/admin/roles/_api/{rid}/trash")).with_cookies_from(&admin).json(json!({ "revision": edit["revision"] })).await.assert_ok();
     assert!(mgr.find_role(rid).await?.is_none());
     Ok(())
 }

@@ -10,7 +10,8 @@
         "build": "vp build",
         "types:check": "tsc --noEmit",
         "check": "vp check",
-        "check:fix": "vp check --fix"
+        "check:fix": "vp check --fix",
+        "deploy": "bash scripts/deploy.sh"
     },
     "dependencies": {
         "@saolabs/client": "file:../client",

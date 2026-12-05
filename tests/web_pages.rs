@@ -25,22 +25,22 @@ async fn community_groups_reviews_and_search_web_pages_serve_html_and_envelopes(
 
     // Seed a group + topic, a review, and a public post
     app.post("/api/community/groups")
-        .header("authorization", &format!("Bearer {token}"))
+        .header("authorization", format!("Bearer {token}"))
         .json(json!({ "name": "Hội Nhiếp Ảnh", "description": "Chụp ảnh phim" }))
         .await
         .assert_created();
     app.post("/api/community/groups/hoi-nhiep-anh/topics")
-        .header("authorization", &format!("Bearer {token}"))
+        .header("authorization", format!("Bearer {token}"))
         .json(json!({ "title": "Ống kính 50mm", "body": "Thảo luận tiêu cự vàng" }))
         .await
         .assert_created();
     app.post("/api/community/reviews")
-        .header("authorization", &format!("Bearer {token}"))
+        .header("authorization", format!("Bearer {token}"))
         .json(json!({ "kind": "book", "title": "Đất Rừng Phương Nam", "rating": 5, "body": "Tuyệt vời" }))
         .await
         .assert_created();
     app.post("/api/blog/posts")
-        .header("authorization", &format!("Bearer {token}"))
+        .header("authorization", format!("Bearer {token}"))
         .json(json!({ "title": "Chiều Sài Gòn", "content_html": "<p>Nắng vàng</p>", "visibility": "public" }))
         .await
         .assert_created();
@@ -51,21 +51,21 @@ async fn community_groups_reviews_and_search_web_pages_serve_html_and_envelopes(
         .await
         .assert_ok()
         .assert_header(HEADER_VIEW_REVISION, "vn360plus-rust-v1")
-        .assert_see("web.modules.home.community");
+        .assert_see("web.modules.community.index");
 
     app.get("/cong-dong?q=S%C3%A0i+G%C3%B2n")
         .header("x-saola-client", "2")
         .await
         .assert_ok()
         .assert_header(HEADER_ENVELOPE, "1")
-        .assert_json_path("view", "web.modules.home.community")
+        .assert_json_path("view", "web.modules.community.index")
         .assert_json_count_at("data.results", 1);
 
     app.get("/nhom")
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.modules.groups.index")
+        .assert_json_path("view", "web.modules.community.groups")
         .assert_json_count_at("data.groups", 1);
 
     let g_res = app
@@ -74,22 +74,22 @@ async fn community_groups_reviews_and_search_web_pages_serve_html_and_envelopes(
         .await;
     g_res
         .assert_ok()
-        .assert_json_path("view", "web.modules.groups.show")
+        .assert_json_path("view", "web.modules.community.group")
         .assert_json_count_at("data.topics", 1);
     let topic_id = g_res.json()["data"]["topics"][0]["id"].as_str().unwrap().to_owned();
 
-    app.get(&format!("/nhom/hoi-nhiep-anh/chu-de/{topic_id}"))
+    app.get(format!("/nhom/hoi-nhiep-anh/chu-de/{topic_id}"))
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.modules.groups.topic")
+        .assert_json_path("view", "web.modules.community.topic")
         .assert_json_path("data.topic.title", "Ống kính 50mm");
 
     app.get("/danh-gia?loai=book")
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.modules.reviews.index")
+        .assert_json_path("view", "web.modules.community.reviews")
         .assert_json_count_at("data.reviews", 1);
 
     // Unknown single-segment path must still return 404 (not shadowed by /{username})
@@ -106,19 +106,19 @@ async fn member_portal_guestbook_and_album_web_routes_work_and_respect_route_pri
 
     // Seed blast, public album, guestbook entry, and public post
     app.post("/api/blasts")
-        .header("authorization", &format!("Bearer {token}"))
+        .header("authorization", format!("Bearer {token}"))
         .json(json!({ "content": "Cà phê sáng thứ Bảy", "icon": "coffee" }))
         .await
         .assert_created();
 
     app.post("/api/media/albums")
-        .header("authorization", &format!("Bearer {token}"))
+        .header("authorization", format!("Bearer {token}"))
         .json(json!({ "name": "Đà Nẵng", "visibility": "public" }))
         .await
         .assert_created();
 
     app.post("/api/blog/thao_vy/guestbook")
-        .header("authorization", &format!("Bearer {token}"))
+        .header("authorization", format!("Bearer {token}"))
         .json(json!({ "body": "Chào mừng ghé thăm nhà Thảo Vy!" }))
         .await
         .assert_created();
@@ -151,21 +151,21 @@ async fn member_portal_guestbook_and_album_web_routes_work_and_respect_route_pri
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.modules.blog-portal.guestbook")
+        .assert_json_path("view", "web.modules.blog.guestbook")
         .assert_json_count_at("data.guestbookEntries", 1);
 
     app.get("/thao_vy/album")
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.modules.blog-portal.album")
+        .assert_json_path("view", "web.modules.media.album")
         .assert_json_count_at("data.albums", 1);
 
     app.get("/thao_vy/album?album=da-nang")
         .header("x-saola-client", "2")
         .await
         .assert_ok()
-        .assert_json_path("view", "web.modules.blog-portal.album")
+        .assert_json_path("view", "web.modules.media.album")
         .assert_json_path("data.activeAlbum", "Đà Nẵng");
 
     Ok(())
@@ -313,4 +313,40 @@ async fn newly_registered_user_lands_on_portal_and_uses_member_web_pages(
         .assert_json_count_at("data.friends", 0);
 
     Ok(())
+}
+
+#[laravel::test]
+async fn dia_chi_cu_u_chuyen_vinh_vien(app: Application) {
+    let res = app.get("/u/thao_vy/blog/1001-chieu").await;
+    res.assert_status(301);
+    assert_eq!(res.header("location"), Some("/thao_vy/blog/1001-chieu"));
+    let res = app.get("/u/thao_vy/album?album=da-nang").await;
+    assert_eq!(res.header("location"), Some("/thao_vy/album?album=da-nang"));
+    assert_eq!(app.get("/u//evil.example/x").await.header("location"), Some("/evil.example/x"));
+}
+
+#[laravel::test]
+async fn bot_gui_accept_tuy_y_nhan_html_chi_client_json_nhan_phong_bi(app: Application) {
+    // bot xem trước link / uptime gửi `*/*` hoặc không gửi Accept: phải nhận trang HTML như bản PHP
+    for accept in [None, Some("*/*")] {
+        let req = app.get("/gioi-thieu");
+        let res = match accept {
+            Some(a) => req.header("accept", a).await,
+            None => req.await,
+        };
+        res.assert_ok();
+        assert!(res.header("content-type").unwrap_or_default().starts_with("text/html"), "{accept:?}");
+    }
+    let json = app.get("/gioi-thieu").header("accept", "application/json").await;
+    json.assert_ok();
+    assert!(json.header("content-type").unwrap_or_default().starts_with("application/json"));
+}
+
+#[laravel::test]
+async fn tep_o_goc_public_khong_bi_route_ten_blog_che(app: Application) {
+    for path in ["/favicon.ico", "/favicon.svg", "/apple-touch-icon.png", "/install.sh", "/install.ps1"] {
+        app.get(path).await.assert_ok();
+    }
+    let trang = app.get("/gioi-thieu").header("accept", "text/html").await;
+    assert!(trang.text().contains(r#"<link rel="icon" href="/favicon.svg">"#));
 }

@@ -78,6 +78,9 @@ pub struct UpdatePostInput {
     pub is_highlighted: Option<bool>,
     pub published_at: Option<Timestamp>,
     pub tags: Option<String>,
+    /// Đường dẫn mới; bỏ trống thì giữ slug cũ.
+    #[validate(max_length(200))]
+    pub slug: Option<String>,
 }
 
 #[laravel::input]
@@ -248,7 +251,7 @@ pub async fn create_post(
             "content_html": post.content_html,
             "content_blocks": post.content_blocks,
             "tags": tags,
-            "url": service::post_url(&user, post.id, &post.slug),
+            "url": service::post_url(&user, &post.slug),
         }
     })))
 }
@@ -286,6 +289,7 @@ pub async fn update_post(
             is_highlighted: input.is_highlighted,
             published_at: input.published_at,
             tags: input.tags,
+            slug: input.slug,
         },
     )
     .await?;
@@ -308,7 +312,7 @@ pub async fn update_post(
             "content_html": post.content_html,
             "content_blocks": post.content_blocks,
             "tags": tags,
-            "url": service::post_url(&user, post.id, &post.slug),
+            "url": service::post_url(&user, &post.slug),
         }
     })))
 }

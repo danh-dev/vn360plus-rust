@@ -16,3 +16,11 @@
 .env
 /.cargo/config.local.toml
 .env.testing
+# .env của production (có APP_KEY, mật khẩu DB/SMTP): chỉ trên máy dev và máy chủ
+/.env.production
+
+# Deploy: thông tin máy chủ và script chỉ nằm trên máy dev (như bản PHP)
+/.deploy.env
+/scripts/deploy.sh
+/scripts/server-*.sh
+/target/deploy

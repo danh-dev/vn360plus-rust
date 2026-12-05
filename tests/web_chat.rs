@@ -30,9 +30,9 @@ async fn trang_chat_chi_cho_thanh_vien_va_nhan_tin_qua_phien_web(app: Applicatio
 
     // kết bạn (Bình gửi, An chấp nhận)
     let token = app.post("/api/auth/login").json(json!({ "login": "ct_binh", "password": "secret123", "device": "web" })).await.json()["data"]["token"].as_str().unwrap().to_owned();
-    app.post("/api/friends/ct_an/request").header("authorization", &format!("Bearer {token}")).await.assert_status(201);
+    app.post("/api/friends/ct_an/request").header("authorization", format!("Bearer {token}")).await.assert_status(201);
     let req_id = app.get("/ban-be").with_cookies_from(&an).header("x-saola-client", "2").await.json()["data"]["incoming"][0]["id"].as_str().unwrap().to_owned();
-    app.post(&format!("/ban-be/{req_id}/chap-nhan")).with_cookies_from(&an).await.assert_redirect();
+    app.post(format!("/ban-be/{req_id}/chap-nhan")).with_cookies_from(&an).await.assert_redirect();
 
     // danh sách bạn của An chỉ có Bình
     let ds = app.get("/tin-nhan/du-lieu/friends").with_cookies_from(&an).header("accept", "application/json").await;

@@ -53,7 +53,7 @@ async fn tai_ve_liet_ke_phan_mem_va_nhan_dien_he_dieu_hanh(app: Application) -> 
     mac.assert_ok();
     assert!(plain(&mac).contains("Máy của bạn"));
     let env = app.get("/tai-ve/buzz-messenger").header("x-saola-client", "2").header("user-agent", "Mozilla/5.0 (Windows NT 10.0)").await;
-    env.assert_json_path("view", "web.modules.home.download-app").assert_json_path("data.item.platforms.0.os", "windows");
+    env.assert_json_path("view", "web.modules.community.download-app").assert_json_path("data.item.platforms.0.os", "windows");
     // điện thoại: không nhận ra hệ điều hành → không có nền tảng "hiện tại"
     let phone = app.get("/tai-ve/buzz-messenger").header("x-saola-client", "2").header("user-agent", "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)").await;
     phone.assert_json_path("data.item.platforms.0.current", false);
@@ -71,7 +71,7 @@ async fn thong_bao_chi_cho_thanh_vien_va_to_muc_moi_mot_lan(app: Application) ->
     app.post("/tb_chu/guestbook").with_cookies_from(&khach).form([("content", "Ghé thăm <i>nhà</i> bạn")]).await.assert_redirect();
 
     let lan1 = app.get("/thong-bao").with_cookies_from(&chu).header("x-saola-client", "2").await;
-    lan1.assert_json_path("view", "web.modules.home.notices").assert_json_count_at("data.notices", 1).assert_json_path("data.notices.0.new", true).assert_json_path("data.notices.0.action", "ghi vào sổ lưu bút");
+    lan1.assert_json_path("view", "web.modules.community.notices").assert_json_count_at("data.notices", 1).assert_json_path("data.notices.0.new", true).assert_json_path("data.notices.0.action", "ghi vào sổ lưu bút");
     let trang = html(&app, "/thong-bao").with_cookies_from(&chu).await;
     let p = plain(&trang);
     assert!(p.contains("Ghé thăm") && !p.contains("<i>nhà</i>"), "{p}");
@@ -91,7 +91,7 @@ async fn khoi_dong_client_co_ssr_data_va_ban_dich(app: Application) -> laravel::
     let cfg: serde_json::Value = serde_json::from_str(text[start..end].trim().trim_end_matches(';')).expect("APP_CONFIGS là JSON");
 
     let ssr = &cfg["view"]["ssrData"];
-    let page = ssr["web.modules.home.about"]["instances"].as_object().unwrap().keys().next().unwrap().to_owned();
+    let page = ssr["web.modules.community.about"]["instances"].as_object().unwrap().keys().next().unwrap().to_owned();
     let y360 = ssr["web.layouts.y360"]["instances"].as_object().unwrap();
     let (y360_id, y360_inst) = y360.iter().next().unwrap();
     assert!(y360_id.starts_with(&format!("{page}-")) && y360_inst["parent"]["id"] == page.as_str());

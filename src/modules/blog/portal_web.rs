@@ -64,11 +64,10 @@ fn zones(snapshot: &PortalSnapshotDto, moods_nav: &Map<String, Value>, is_owner:
         .filter(|m| m.is_visible || is_owner)
         .map(|m| {
             let mut payload = module_payload(m);
-            if m.module_type == "moods" {
-                if let Some(map) = payload.as_object_mut() {
+            if m.module_type == "moods"
+                && let Some(map) = payload.as_object_mut() {
                     map.extend(moods_nav.clone());
                 }
-            }
             (m.module_key.as_str(), payload)
         })
         .collect();
@@ -118,7 +117,7 @@ async fn mood_strip(blog: &super::models::Blog, owner: &User, viewer: Option<Uui
         .take(PER as usize)
         .map(|p| {
             json!({
-                "id": p.id, "title": p.title, "url": service::post_url(owner, p.id, &p.slug),
+                "id": p.id, "title": p.title, "url": service::post_url(owner, &p.slug),
                 "mood": p.mood.clone().unwrap_or_default(), "mood_icon": web_vm::mood_icon(p.mood.as_deref().unwrap_or_default()),
                 "published_label": time_label(&json!(p.published_at)),
                 "published_day": time_label(&json!(p.published_at)).split(' ').next().unwrap_or_default(),
@@ -204,7 +203,7 @@ pub async fn home(
             json!({
                 "id": c.id, "author_name": name, "author_url": url, "author_avatar": avatar,
                 "excerpt_html": text_html(&c.body.chars().take(80).collect::<String>()), "post_title": c.title,
-                "post_url": format!("{entries_url}/{}-{}", c.post_id, c.slug), "created_label": time_label(&json!(c.created_at)),
+                "post_url": format!("{entries_url}/{}", c.slug), "created_label": time_label(&json!(c.created_at)),
             })
         })
         .collect();
@@ -326,9 +325,8 @@ pub struct WebModuleInput {
 pub async fn module_create(
     Authenticated(user): Authenticated<User>,
     session: Session,
-    request: Request,
+    Valid(input): Valid<WebModuleInput>,
 ) -> laravel::Result<Response> {
-    let input = request.validate::<WebModuleInput>().await?;
     let body = text_html(input.content_text.as_deref().unwrap_or_default()).replace('\n', "<br>");
     portal_service::create_custom_module(&user, &input.title, &format!("<p>{body}</p>"), false, input.zone.as_deref()).await?;
     done(&session, "Đã thêm module.", &format!("/{}", user.username))
@@ -380,9 +378,8 @@ pub async fn report(
     Authenticated(user): Authenticated<User>,
     Params(slug): Params<String>,
     session: Session,
-    request: Request,
+    Valid(input): Valid<WebReportInput>,
 ) -> laravel::Result<Response> {
-    let input = request.validate::<WebReportInput>().await?;
     portal_service::submit_report(&user, &slug, &input.reason, None).await?;
     done(&session, "Đã gửi báo cáo. Cảm ơn bạn.", &format!("/{slug}"))
 }
@@ -455,7 +452,7 @@ pub async fn profile_page(
     data.insert("reviews".into(), json!(reviews));
     data.insert("reviewsUrl".into(), json!(format!("/danh-gia?cua={}", owner.username)));
     let title = format!("{} — Hồ sơ", snapshot.owner.display_name);
-    saola::render_hybrid_page(&request, "web", "web.modules.blog-portal.profile", &title, Value::Object(data), user.as_ref()).await
+    saola::render_hybrid_page(&request, "web", "web.modules.blog.profile", &title, Value::Object(data), user.as_ref()).await
 }
 
 #[laravel::input]
@@ -471,9 +468,8 @@ pub async fn testimonial_create(
     Authenticated(user): Authenticated<User>,
     Params(slug): Params<String>,
     session: Session,
-    request: Request,
+    Valid(input): Valid<WebTestimonialInput>,
 ) -> laravel::Result<Response> {
-    let input = request.validate::<WebTestimonialInput>().await?;
     let (blog, _) = service::resolve_blog(&slug).await?;
     crate::modules::profile::testimonials::TestimonialService::new().write(user.id, blog.user_id, &input.content).await?;
     done(&session, "Đã gửi lời giới thiệu, chờ chủ blog duyệt.", &format!("/{slug}/profile"))

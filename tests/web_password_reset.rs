@@ -41,7 +41,7 @@ async fn quen_mat_khau_gui_thu_va_dat_lai_mot_lan(app: Application) -> laravel::
     assert_eq!(email, "qm_nam@example.com");
 
     // trang đặt lại mang sẵn token và email
-    let page = app.get(&format!("/dat-lai-mat-khau?token={token}&email={email}")).header("x-saola-client", "2").await;
+    let page = app.get(format!("/dat-lai-mat-khau?token={token}&email={email}")).header("x-saola-client", "2").await;
     page.assert_json_path("view", "web.modules.auth.reset").assert_json_path("data.token", token.as_str());
 
     // mật khẩu ngắn / không khớp / token sai: báo lỗi, chưa đổi gì

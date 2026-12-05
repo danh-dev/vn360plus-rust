@@ -185,7 +185,7 @@ async fn google_oauth_signup_auto_link_unverified_guard_and_account_linking() ->
             .to_owned();
 
         let cb_new = app
-            .get(&format!("/auth/google/callback?state={state_new}&code=code-1"))
+            .get(format!("/auth/google/callback?state={state_new}&code=code-1"))
             .with_cookies_from(&redirect_new)
             .await;
         cb_new.assert_redirect_to("/dang-ky-google");
@@ -240,7 +240,7 @@ async fn google_oauth_signup_auto_link_unverified_guard_and_account_linking() ->
             .unwrap()
             .to_owned();
         let cb_again = app
-            .get(&format!("/auth/google/callback?state={state_again}&code=code-2"))
+            .get(format!("/auth/google/callback?state={state_again}&code=code-2"))
             .with_cookies_from(&redirect_again)
             .await;
         cb_again.assert_redirect_to("/");
@@ -277,7 +277,7 @@ async fn google_oauth_signup_auto_link_unverified_guard_and_account_linking() ->
             .unwrap()
             .to_owned();
         let cb_unv = app
-            .get(&format!("/auth/google/callback?state={state_unv}&code=code-unv"))
+            .get(format!("/auth/google/callback?state={state_unv}&code=code-unv"))
             .with_cookies_from(&redirect_unv)
             .await;
         cb_unv.assert_redirect_to("/dang-nhap");
@@ -320,7 +320,7 @@ async fn google_oauth_signup_auto_link_unverified_guard_and_account_linking() ->
             .unwrap()
             .to_owned();
         let cb_ver = app
-            .get(&format!("/auth/google/callback?state={state_ver}&code=code-ver"))
+            .get(format!("/auth/google/callback?state={state_ver}&code=code-ver"))
             .with_cookies_from(&redirect_ver)
             .await;
         cb_ver.assert_redirect_to("/");
@@ -363,7 +363,7 @@ async fn google_oauth_signup_auto_link_unverified_guard_and_account_linking() ->
             .unwrap()
             .to_owned();
         let steal_cb = app
-            .get(&format!("/auth/google/callback?state={steal_state}&code=code-steal"))
+            .get(format!("/auth/google/callback?state={steal_state}&code=code-steal"))
             .with_cookies_from(&steal_redirect)
             .acting_as(&manual)
             .await;
@@ -397,7 +397,7 @@ async fn google_oauth_signup_auto_link_unverified_guard_and_account_linking() ->
             .unwrap()
             .to_owned();
         let link_cb = app
-            .get(&format!("/auth/google/callback?state={link_state}&code=code-link"))
+            .get(format!("/auth/google/callback?state={link_state}&code=code-link"))
             .with_cookies_from(&link_redirect)
             .acting_as(&manual)
             .await;

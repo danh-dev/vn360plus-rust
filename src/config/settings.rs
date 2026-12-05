@@ -121,6 +121,33 @@ fn register_site(registry: &mut SettingsRegistry) -> Result<(), SettingsError> {
             ("indexable", flag(true)),
         ],
     )?)?;
+    // Cài website như ứng dụng (khoá như `pwa` của gói admin PHP); tắt thì /manifest.webmanifest và /sw.js trả 404.
+    let mut display = select("standalone", &["standalone", "minimal-ui", "fullscreen", "browser"]);
+    display.public = true;
+    let color = || {
+        let mut field = text(7, false);
+        field.default = "#ffffff".into();
+        field
+    };
+    let mut start_url = text(2048, false);
+    start_url.default = "/".into();
+    registry.register(SettingsGroup::new(
+        "pwa",
+        1,
+        [
+            ("enabled", flag(false)),
+            ("name", text(100, true)),
+            ("short_name", text(30, true)),
+            ("description", text(300, true)),
+            ("theme_color", color()),
+            ("background_color", color()),
+            ("display", display),
+            ("start_url", start_url),
+            ("icon_192_url", text(2048, false)),
+            ("icon_512_url", text(2048, false)),
+            ("icon_maskable_url", text(2048, false)),
+        ],
+    )?)?;
     Ok(())
 }
 

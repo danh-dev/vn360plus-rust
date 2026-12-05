@@ -21,11 +21,10 @@ fn uuidize(rows: &mut [Value]) {
     for row in rows {
         let Some(map) = row.as_object_mut() else { continue };
         for (key, value) in map.iter_mut() {
-            if key == "id" || key.ends_with("_id") {
-                if let Some(n) = value.as_u64() {
+            if (key == "id" || key.ends_with("_id"))
+                && let Some(n) = value.as_u64() {
                     *value = Value::String(legacy_uuid(n).to_string());
                 }
-            }
         }
     }
 }
@@ -71,10 +70,12 @@ pub async fn insert(mut snapshot: Snapshot) -> Result<(usize, usize, usize)> {
                  (id, blog_id, author_id, folder_id, quoted_post_id, title, slug, content_html,
                   content_blocks, excerpt, visibility, mood, allow_comments, is_highlighted,
                   view_count, published_at, created_at, updated_at, deleted_at)
-             SELECT id, blog_id, author_id, folder_id, quoted_post_id, title, slug, content_html,
+             SELECT id, blog_id, author_id, folder_id, quoted_post_id, title,
+                    CASE WHEN rn = 1 THEN slug ELSE left(slug, 210) || '-' || rn END, content_html,
                     content_blocks, excerpt, visibility, mood, allow_comments, is_highlighted,
                     view_count, published_at, created_at, updated_at, deleted_at
-             FROM jsonb_populate_recordset(NULL::posts, $1)",
+             FROM (SELECT *, row_number() OVER (PARTITION BY blog_id, slug ORDER BY id) AS rn
+                   FROM jsonb_populate_recordset(NULL::posts, $1)) p",
         )
         .bind(Value::Array(snapshot.posts))
         .statement()

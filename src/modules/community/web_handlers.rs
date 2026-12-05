@@ -41,7 +41,7 @@ pub async fn community_home(auth: Auth<User>, request: Request) -> laravel::Resu
     saola::render_hybrid_page(
         &request,
         "web",
-        "web.modules.home.community",
+        "web.modules.community.index",
         &title,
         json!({
             "app_name": app_name,
@@ -71,7 +71,7 @@ pub async fn search(
     saola::render_hybrid_page(
         &request,
         "web",
-        "web.modules.home.community",
+        "web.modules.community.index",
         "Tìm kiếm cộng đồng",
         json!({
             "query": q,
@@ -96,7 +96,7 @@ pub async fn groups_index(
     saola::render_hybrid_page(
         &request,
         "web",
-        "web.modules.groups.index",
+        "web.modules.community.groups",
         "Nhóm sở thích",
         viewmodel::groups_index(&q, &json!(all_groups), &json!(my_groups)),
         user.as_ref(),
@@ -116,7 +116,7 @@ pub async fn groups_show(
     saola::render_hybrid_page(
         &request,
         "web",
-        "web.modules.groups.show",
+        "web.modules.community.group",
         &title,
         viewmodel::groups_show(&json!(detail)),
         user.as_ref(),
@@ -136,7 +136,7 @@ pub async fn groups_topic(
     saola::render_hybrid_page(
         &request,
         "web",
-        "web.modules.groups.topic",
+        "web.modules.community.topic",
         &title,
         viewmodel::groups_topic(&json!(detail)),
         user.as_ref(),
@@ -161,7 +161,7 @@ pub async fn reviews_index(
     saola::render_hybrid_page(
         &request,
         "web",
-        "web.modules.reviews.index",
+        "web.modules.community.reviews",
         "Đánh giá cộng đồng",
         viewmodel::reviews_index(&query.loai.unwrap_or_default(), &json!(kinds), &json!(rows)),
         user.as_ref(),

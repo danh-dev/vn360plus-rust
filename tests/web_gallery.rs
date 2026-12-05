@@ -17,7 +17,7 @@ async fn kho_giao_dien_xem_thu_mau_va_css_nhap(app: Application) -> laravel::Res
 
     // khách xem kho: 12 mẫu có tên/mô tả/màu, chưa có blog để thử
     let khach = app.get("/kho-giao-dien").header("x-saola-client", "2").await;
-    khach.assert_json_path("view", "web.modules.blog-portal.gallery").assert_json_count_at("data.themes", 12).assert_json_path("data.hasBlog", false);
+    khach.assert_json_path("view", "web.modules.blog.gallery").assert_json_count_at("data.themes", 12).assert_json_path("data.hasBlog", false);
     let t0 = khach.json()["data"]["themes"][0].clone();
     assert!(!t0["name"].as_str().unwrap().is_empty() && !t0["desc"].as_str().unwrap().is_empty() && t0["bg"].as_str().unwrap().starts_with('#'), "{t0}");
     assert!(t0["css"].as_str().unwrap().contains("body"));
@@ -44,7 +44,7 @@ async fn kho_giao_dien_xem_thu_mau_va_css_nhap(app: Application) -> laravel::Res
     assert!(ht.text().contains("Đang xem thử"));
 
     // theme.css xem thử mang CSS của mẫu, không cache; theme.css thường thì không
-    let css = app.get(&format!("/kg_chu/theme.css?mode=preview&theme={slug}")).await;
+    let css = app.get(format!("/kg_chu/theme.css?mode=preview&theme={slug}")).await;
     css.assert_ok().assert_header("cache-control", "private, no-store");
     assert!(css.text().contains("#yblogtitle"), "{}", css.text().chars().take(300).collect::<String>());
     // mã lạ: bỏ qua, trả CSS thường

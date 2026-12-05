@@ -60,6 +60,14 @@ function setColor(event: Event) {
     }
 }
 
+function toggleSlug(event: Event) {
+    const slug = document.getElementById('post-slug') as HTMLInputElement | null;
+    if (slug && event.target instanceof HTMLInputElement) {
+        slug.disabled = !event.target.checked;
+        if (!slug.disabled) slug.focus();
+    }
+}
+
 function handleSubmit() {
     const modeEl = document.getElementById('y360-editor-mode-input') as HTMLInputElement | null;
     if (modeEl?.value === 'html') {
@@ -105,6 +113,12 @@ function resumed() { initEditor(); }
                     <div class="y360-field">
                         <label for="post-title">{{ trans('y360.blog.title_label') }}</label>
                         <input id="post-title" class="y360-input" name="title" type="text" value="{{ postData['title'] }}" required maxlength="200">
+                    </div>
+
+                    <div #if="isEdit" class="y360-field">
+                        <label><input type="checkbox" @checked(postData['slug_editing']) @change(toggleSlug(event))> Sửa đường dẫn bài viết</label>
+                        <input id="post-slug" class="y360-input" name="slug" type="text" value="{{ postData['slug'] }}" maxlength="200" @disabled(!postData['slug_editing'])>
+                        <p class="y360-hint">Đường dẫn hiện tại: <a href="{{ postData['public_url'] }}" target="_blank" rel="noopener">{{ postData['public_url'] }}</a>. Đổi đường dẫn ảnh hưởng SEO: liên kết cũ chuyển hướng 301 sang đường dẫn mới nhưng công cụ tìm kiếm cần thời gian cập nhật, nên chỉ sửa khi thật cần. Đổi tiêu đề không làm đổi đường dẫn.</p>
                     </div>
 
                     <div class="y360-field">

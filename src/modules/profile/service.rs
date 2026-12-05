@@ -255,7 +255,7 @@ impl ProfileService {
     ) -> laravel::Result<PublicProfileDto> {
         let profile = self.find_profile(user.id).await?;
         let prefs = self.find_preferences(user.id).await?;
-        let show_online = prefs.as_ref().map_or(true, |p| p.show_online);
+        let show_online = prefs.as_ref().is_none_or(|p| p.show_online);
         let online = self.presence.is_online(user.id, show_online).await?;
 
         Ok(self.build_public_dto(user, profile.as_ref(), online, origin))
@@ -264,7 +264,7 @@ impl ProfileService {
     pub async fn my_profile(&self, user: &User, origin: &str) -> laravel::Result<MyProfileDto> {
         let profile = self.find_profile(user.id).await?;
         let prefs = self.find_preferences(user.id).await?;
-        let show_online = prefs.as_ref().map_or(true, |p| p.show_online);
+        let show_online = prefs.as_ref().is_none_or(|p| p.show_online);
         let online = self.presence.is_online(user.id, show_online).await?;
 
         Ok(MyProfileDto {
@@ -392,7 +392,7 @@ impl ProfileService {
         settings: Option<Value>,
     ) -> laravel::Result<UserPreference> {
         let existing = self.find_preferences(user_id).await?;
-        let next_show = show_online.unwrap_or_else(|| existing.as_ref().map_or(true, |p| p.show_online));
+        let next_show = show_online.unwrap_or_else(|| existing.as_ref().is_none_or(|p| p.show_online));
         let next_locale = match locale.map(str::trim).filter(|s| !s.is_empty()) {
             None => existing
                 .as_ref()
@@ -670,6 +670,6 @@ impl ProfileService {
 
     /// Thành viên theo tên đăng nhập (không phân biệt hoa thường).
     pub async fn find_user_by_username(&self, username: &str) -> laravel::Result<Option<User>> {
-        Ok(User::query().filter(col("username").eq(&username.trim().to_ascii_lowercase())).first().await?)
+        User::query().filter(col("username").eq(username.trim().to_ascii_lowercase())).first().await
     }
 }

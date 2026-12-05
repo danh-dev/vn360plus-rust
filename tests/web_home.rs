@@ -1,4 +1,4 @@
-//! Trang chủ / Cộng đồng bằng view .sao gốc `home/community`: khách, tìm kiếm, bảng tin thành viên, đăng Blast.
+//! Trang chủ / Cộng đồng bằng view .sao gốc `community/index`: khách, tìm kiếm, bảng tin thành viên, đăng Blast.
 use laravel::testing::prelude::*;
 use laravel::testing::{TestRequest, TestResponse};
 use serde_json::json;
@@ -51,7 +51,7 @@ async fn khach_thay_trang_chao_va_cong_dong_tim_kiem(app: Application) -> larave
     assert!(p.contains("Hãy cùng blog thật vui!") && p.contains("Chiều Sài Gòn"), "{}", p.chars().take(2000).collect::<String>());
     assert!(!p.contains("Bài riêng tư"));
     let env = app.get("/").header("x-saola-client", "2").await;
-    env.assert_json_path("view", "web.modules.home.community").assert_json_path("data.showWelcome", true).assert_json_path("data.showDashboard", false);
+    env.assert_json_path("view", "web.modules.community.index").assert_json_path("data.showWelcome", true).assert_json_path("data.showDashboard", false);
 
     // /cong-dong không có trang chào; tìm kiếm trả đúng loại, ra bài công khai, không ra bài riêng tư
     let cd = app.get("/cong-dong?q=S%C3%A0i&type=post").header("x-saola-client", "2").await;
@@ -77,9 +77,9 @@ async fn thanh_vien_thay_bang_tin_va_dang_blast(app: Application) -> laravel::Re
 
     // kết bạn: bạn gửi lời mời (API), tôi chấp nhận qua form web
     let token = app.post("/api/auth/login").json(json!({ "login": "bt_ban", "password": "secret123", "device": "web" })).await.json()["data"]["token"].as_str().unwrap().to_owned();
-    app.post("/api/friends/bt_toi/request").header("authorization", &format!("Bearer {token}")).await.assert_status(201);
+    app.post("/api/friends/bt_toi/request").header("authorization", format!("Bearer {token}")).await.assert_status(201);
     let req_id = app.get("/ban-be").with_cookies_from(&toi).header("x-saola-client", "2").await.json()["data"]["incoming"][0]["id"].as_str().unwrap().to_owned();
-    app.post(&format!("/ban-be/{req_id}/chap-nhan")).with_cookies_from(&toi).await.assert_redirect();
+    app.post(format!("/ban-be/{req_id}/chap-nhan")).with_cookies_from(&toi).await.assert_redirect();
 
     // đăng Blast từ ô nhập ở bảng tin
     app.post("/blast").with_cookies_from(&toi).form([("content", "Chào buổi sáng <b>cả nhà</b>"), ("mood_type", "spoken"), ("icon", "smile")]).await.assert_redirect();

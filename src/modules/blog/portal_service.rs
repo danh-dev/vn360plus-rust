@@ -428,7 +428,7 @@ async fn ensure_default_theme(blog_id: Uuid) -> laravel::Result<BlogTheme> {
 
     let now = laravel::now();
     let tokens = Value::Object(default_tokens_for_theme("classic"));
-    let empty_hash = CssAstSanitizer::new().sanitize("", blog_id).hash;
+    let empty_hash = CssAstSanitizer::for_app().sanitize("", blog_id).hash;
     let id = laravel::str::uuid7();
     db::table("blog_themes")
         .insert(
@@ -484,7 +484,7 @@ pub async fn update_theme(
 
     let raw_css = raw_custom_css
         .unwrap_or_else(|| existing_theme.raw_custom_css.as_deref().unwrap_or(""));
-    let sanitized = CssAstSanitizer::new().sanitize(raw_css, blog.id);
+    let sanitized = CssAstSanitizer::for_app().sanitize(raw_css, blog.id);
     let now = laravel::now();
 
     db::table("blog_themes")

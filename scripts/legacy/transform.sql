@@ -130,9 +130,16 @@ INSERT INTO group_members (id, group_id, user_id, created_at, updated_at)
 SELECT id, group_id, user_id, pg_temp.utc(created_at), pg_temp.utc(updated_at)
 FROM legacy.group_members ORDER BY id;
 
+-- URL bài chỉ còn slug, duy nhất trong blog: bài trùng slug (cùng tiêu đề) nhận -2, -3… theo id; URL cũ {id}-{slug} vẫn 301 về đây.
+-- ponytail: hậu tố đụng slug có sẵn (vd. đã có cả "x" lẫn "x-2") thì chỉ mục unique làm cả lần nhập dừng; diễn tập (DEPLOY.md bước 0) sẽ lộ ra.
 INSERT INTO posts (id, blog_id, author_id, folder_id, quoted_post_id, title, slug, content_html, content_blocks, excerpt, visibility, mood, allow_comments, is_highlighted, view_count, published_at, created_at, updated_at, deleted_at)
-SELECT id, (SELECT b.id FROM legacy.blogs b WHERE b.user_id = legacy.posts.user_id) AS blog_id, user_id, folder_id, quoted_post_id, title, slug, content_html, content_blocks::jsonb, excerpt, visibility, mood, allow_comments, is_highlighted, view_count, pg_temp.utc(published_at), pg_temp.utc(created_at), pg_temp.utc(updated_at), pg_temp.utc(deleted_at)
-FROM legacy.posts ORDER BY id;
+SELECT id, blog_id, user_id, folder_id, quoted_post_id, title,
+       CASE WHEN rn = 1 THEN slug ELSE left(slug, 210) || '-' || rn END,
+       content_html, content_blocks::jsonb, excerpt, visibility, mood, allow_comments, is_highlighted, view_count, pg_temp.utc(published_at), pg_temp.utc(created_at), pg_temp.utc(updated_at), pg_temp.utc(deleted_at)
+FROM (
+    SELECT p.*, b.id AS blog_id, row_number() OVER (PARTITION BY b.id, p.slug ORDER BY p.id) AS rn
+    FROM legacy.posts p LEFT JOIN legacy.blogs b ON b.user_id = p.user_id
+) p ORDER BY id;
 
 INSERT INTO post_tag (post_id, tag_id) SELECT post_id, tag_id FROM legacy.post_tag ORDER BY 1, 2;
 

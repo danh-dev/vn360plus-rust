@@ -115,7 +115,8 @@
                 "system-display": "Display & pagination",
                 "embed-code": "Embed code",
                 "system": "Maintenance",
-                "mail": "Email settings"
+                "mail": "Email settings",
+                "pwa": "Web app (PWA)"
             }
         },
         "feedback": {

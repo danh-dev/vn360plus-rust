@@ -1,4 +1,4 @@
-//! Trang tài khoản `/users/profile` (view .sao gốc `users/profile`): tên hiển thị, email, đổi mật khẩu.
+//! Trang tài khoản `/users/profile` (view .sao gốc `profile/account`): tên hiển thị, email, đổi mật khẩu.
 //! Form gửi bằng `fetch` (Accept: application/json, `_method` PUT trong FormData) rồi chuyển về trang; lỗi trả 422 `{errors}`
 //! cho `UserForms.ts` hiển thị. Gửi form thường (không JS) thì chuyển hướng về trang kèm thông báo/lỗi.
 use laravel::auth::Authenticated;
@@ -42,7 +42,7 @@ pub async fn show(Authenticated(user): Authenticated<User>, request: Request) ->
         "csrf": session.map(|s| s.token()).unwrap_or_default(),
         "notice": session.and_then(|s| s.get::<String>("status")).unwrap_or_default(),
     });
-    saola::render_hybrid_page(&request, "web", "web.modules.users.profile", "Tài khoản", data, Some(&user)).await
+    saola::render_hybrid_page(&request, "web", "web.modules.profile.account", "Tài khoản", data, Some(&user)).await
 }
 
 #[laravel::input]

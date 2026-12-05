@@ -11,6 +11,13 @@ use saola_kit::module::SaolaModule;
 use saola_kit::tokens::SanctumGuard;
 
 use crate::models::User;
+use crate::http::saola::Page;
+
+/// Trang của module cho router client (xem [`Page`]).
+pub const PAGES: &[Page] = &[
+    Page::new("web.chat.index", "web.modules.chat.index").auth(),
+    Page::new("web.chat.conversation", "web.modules.chat.index").auth(),
+];
 
 pub use events::ChatMessageSent;
 pub use models::ChatMessage;

@@ -39,10 +39,13 @@ fn lop_trinh_bay_khong_truy_cap_du_lieu_truc_tiep() {
     let mut violations = Vec::new();
     for path in all {
         let rel = path.strip_prefix(&root).unwrap().to_string_lossy().replace('\\', "/");
-        if !is_presentation(&rel) {
+        let source = fs::read_to_string(&path).unwrap();
+        // Tệp nào dựng trang hay redirect cũng là lớp trình bày, dù tên không theo quy ước.
+        let renders = source.contains("render_hybrid_page(") || source.contains("Redirect::");
+        if !is_presentation(&rel) && !(renders && !ADMIN_DATA_LAYER.contains(&rel.as_str())) {
             continue;
         }
-        for (n, line) in fs::read_to_string(&path).unwrap().lines().enumerate() {
+        for (n, line) in source.lines().enumerate() {
             if line.trim_start().starts_with("//") {
                 continue;
             }

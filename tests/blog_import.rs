@@ -71,28 +71,30 @@ async fn imports_blog_and_serves_legacy_urls_with_visibility_rules(app: Applicat
     imported.assert_successful();
 
     let legacy = |n: u64| app::modules::blog::import::legacy_uuid(n);
-    let canonical = format!("/{}/blog/{}-bai-cu", owner.username, legacy(1001));
+    // cùng slug trong một blog: bài sau nhận hậu tố theo id cũ
+    let canonical = format!("/{}/blog/bai-cu", owner.username);
     app.get("/nhat-ky-cu/blog?folder=di-hoc")
+        .header("accept", "application/json")
         .await
         .assert_ok()
         .assert_json_count_at("data.posts", 1)
         .assert_json_path("data.posts.0.url", canonical.as_str());
-    app.get(&canonical).await.assert_ok().assert_json_path("data.post.id", legacy(1001).to_string());
-    app.get("/nhat-ky-cu/blog/1001-slug-truoc-day")
-        .await
-        .assert_ok()
-        .assert_json_path("data.post.content_html", "<p>Nội dung mẫu</p>");
-    app.get("/blog-khac/blog/1001-bai-cu").await.assert_not_found();
+    app.get(&canonical).header("accept", "application/json").await.assert_ok().assert_json_path("data.post.id", legacy(1001).to_string());
+    let moved = app.get("/nhat-ky-cu/blog/1001-slug-truoc-day").await;
+    assert_eq!(moved.status().as_u16(), 301);
+    assert_eq!(moved.header("location").unwrap(), canonical.as_str());
+    app.get("/blog-khac/blog/1001-bai-cu").header("accept", "application/json").await.assert_not_found();
     for id in 1002..=1007 {
-        app.get(&format!("/nhat-ky-cu/blog/{id}")).await.assert_not_found();
+        app.get(format!("/nhat-ky-cu/blog/{id}")).await.assert_not_found();
     }
 
     app.get("/nhat-ky-cu/blog")
+        .header("accept", "application/json")
         .acting_as(&friend)
         .await
         .assert_ok()
         .assert_json_count_at("data.posts", 3);
-    app.get("/nhat-ky-cu/blog/1003-bai-cu")
+    app.get("/nhat-ky-cu/blog/bai-cu-3")
         .acting_as(&friend)
         .await
         .assert_ok();
@@ -100,7 +102,7 @@ async fn imports_blog_and_serves_legacy_urls_with_visibility_rules(app: Applicat
         .acting_as(&friend)
         .await
         .assert_not_found();
-    app.get("/nhat-ky-cu/blog/1006-bai-cu")
+    app.get("/nhat-ky-cu/blog/bai-cu-6")
         .acting_as(&owner)
         .await
         .assert_ok();
@@ -116,7 +118,7 @@ async fn imports_blog_and_serves_legacy_urls_with_visibility_rules(app: Applicat
         .await?;
 
     db::table("folders").filter(col("id").eq(legacy(601))).delete().await?;
-    app.get(&canonical).await.assert_ok().assert_json_path("data.post.folder_name", "");
+    app.get(&canonical).header("accept", "application/json").await.assert_ok().assert_json_path("data.post.folder_name", "");
     Ok(())
 }
 
@@ -164,10 +166,11 @@ async fn rehearses_exported_php_blog_snapshot(app: Application) -> laravel::Resu
     .select_one_as::<(String, laravel::str::Uuid, String)>()
     .await?
     .expect("snapshot contains a published public post");
-    app.get(&format!("/{blog_slug}/blog")).await.assert_ok();
-    app.get(&format!("/{blog_slug}/blog/{post_id}-{post_slug}"))
+    app.get(format!("/{blog_slug}/blog")).await.assert_ok();
+    app.get(format!("/{blog_slug}/blog/{post_slug}"))
+        .header("accept", "application/json")
         .await
         .assert_ok()
-        .assert_json_path("data.post.id", post_id.clone());
+        .assert_json_path("data.post.id", post_id);
     Ok(())
 }

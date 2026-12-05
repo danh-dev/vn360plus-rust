@@ -67,7 +67,7 @@ fn items(v: Option<&Value>) -> Vec<Value> {
     v.and_then(Value::as_array).cloned().unwrap_or_default()
 }
 
-/// `groups/index`: `groups`, `myGroups`, `query`.
+/// `community/groups`: `groups`, `myGroups`, `query`.
 pub fn groups_index(query: &str, groups: &Value, mine: &Value) -> Value {
     json!({
         "query": query,
@@ -88,7 +88,7 @@ fn topic_row(t: &Value) -> Value {
     })
 }
 
-/// `groups/show`.
+/// `community/group`.
 pub fn groups_show(detail: &Value) -> Value {
     let mut group = group_card(detail.get("group").unwrap_or(&Value::Null));
     let (owner_name, owner_url, _) = person(detail.get("owner"));
@@ -105,7 +105,7 @@ pub fn groups_show(detail: &Value) -> Value {
     })
 }
 
-/// `groups/topic`.
+/// `community/topic`.
 pub fn groups_topic(detail: &Value) -> Value {
     let topic = detail.get("topic").unwrap_or(&Value::Null);
     let mut head = topic_row(topic);
@@ -134,7 +134,7 @@ pub fn groups_topic(detail: &Value) -> Value {
     })
 }
 
-/// `reviews/index`.
+/// `community/reviews`.
 pub fn reviews_index(active_kind: &str, kinds: &Value, reviews: &Value) -> Value {
     let rows: Vec<Value> = items(Some(reviews))
         .iter()

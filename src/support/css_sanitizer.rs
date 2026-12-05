@@ -187,6 +187,13 @@ impl CssAstSanitizer {
         Self::default()
     }
 
+    /// Như bản PHP: `url(http(s)://…)` chỉ được trỏ về chính website (host của `APP_URL`).
+    pub fn for_app() -> Self {
+        let url = laravel::config().app.url.clone();
+        let host = url.split_once("://").map_or("", |(_, rest)| rest).split(['/', ':', '?', '#']).next().unwrap_or_default().to_owned();
+        Self::with_trusted_hosts([host])
+    }
+
     pub fn with_trusted_hosts(hosts: impl IntoIterator<Item = String>) -> Self {
         Self {
             trusted_hosts: hosts

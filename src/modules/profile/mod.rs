@@ -14,6 +14,13 @@ use saola_kit::module::SaolaModule;
 use saola_kit::tokens::SanctumGuard;
 
 use crate::models::User;
+use crate::http::saola::Page;
+
+/// Trang của module cho router client (xem [`Page`]).
+pub const PAGES: &[Page] = &[
+    Page::new("web.profile.settings", "web.modules.profile.settings").auth(),
+    Page::new("web.profile.account", "web.modules.profile.account").auth(),
+];
 
 pub use lists::{LIST_TYPES, ListService};
 pub use models::{

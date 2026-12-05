@@ -1,30 +1,26 @@
-# Laravel for Rust Application
+# VN360Plus — Laravel for Rust
 
-This is a full-stack Laravel for Rust application with an Inertia + React + TypeScript + Tailwind frontend.
+Bản Rust của vn360plus (bản PHP gốc ở `../vn360plus`). Giao diện là view `.sao` của Saola (biên dịch ra JS cho client + Jinja cho SSR), KHÔNG dùng Inertia/React của skeleton. Kiến trúc nhiều context: xem `docs/ARCHITECTURE.md`.
 
 ## Project Layout
 
-- `src/app.rs` — Application configuration (`Application::configure()`), migrations, auth, routing, and middleware.
-- `src/routes/` — Route definitions (`web.rs`, `api.rs`, `channels.rs`).
-- `src/http/handlers/` — Request handlers organized by resource.
-- `src/http/middleware/` — Application middleware (including `HandleInertiaRequests`).
-- `src/models/` — Database models and factories.
-- `src/config/` — Application configuration structs.
-- `src/console/` — Console commands.
-- `src/events/` & `src/listeners/` — Application events and listeners.
-- `database/migrations/` — SQL migrations.
-- `resources/js/pages/` — Inertia React page components.
-- `tests/` — Feature and direct component tests (`#[laravel::test]`).
+- `src/app.rs` — `Application::configure()`: context (`web`, `admin`, `api`), provider của saola-kit/saola-permission, auth, routing, middleware.
+- `src/modules/<module>/` — mỗi miền nghiệp vụ là một `SaolaModule`: route cho từng context trong `routes()` (`ctx.is("web" | "api" | "admin")`), bảng trang cho router client ở `PAGES`, handler mỏng (`*handlers.rs`, `web_*.rs`, `*_web.rs`) gọi service dùng chung (`*service.rs`). `tests/architecture.rs` chặn lớp trình bày gọi DB trực tiếp.
+- `src/modules/system/` — dịch vụ cấp hệ thống không thuộc context nào (thư, PWA, quyền truy cập).
+- `src/http/saola.rs` — render trang (SSR Jinja + phong bì JSON cho SPA), dữ liệu khởi động của client, `Page`.
+- `src/routes/` — route ngoài module (`web.rs`: trạng thái context, chuyển hướng `/u/...`, PWA; `channels.rs`: kênh broadcast).
+- `src/config/settings.rs` — các nhóm cài đặt quản trị (`__site`, mã nhúng, PWA, bảo trì…).
+- `resources/saola/<context>/themes/<theme>/views/` — view `.sao` (nguồn). `npm run build:sao` sinh `resources/js/saola/**` (client) và `resources/views/<context>/**` (Jinja) — đầu ra sinh tự động, đừng sửa tay. `resources/views/_system/app.html` là view hệ thống viết tay.
+- `lang/<locale>.json` — sinh bởi `scripts/build-lang.sh` (lang PHP gốc + `resources/lang/admin.*.json`); runtime đọc qua kho ngôn ngữ trong DB (`admin/language.rs`).
+- `database/migrations/` — migration Rust; `tests/` — feature test (`#[laravel::test]`, Postgres theo `.env.testing`).
 
 ## Commands
 
-- Run tests: `cargo test` (filter by name, e.g. `cargo test posts`)
-- Run app commands: `laravel <command>` (e.g. `laravel route:list`, `laravel list`, `laravel migrate`), or `cargo run -- <command>` if the `laravel` CLI is not installed
-- Lint Rust: `cargo clippy --all-targets`
-- Format Rust: `cargo fmt`
-- Typecheck frontend: `npm run types:check`
-- Lint/format frontend: `npm run check` / `npm run check:fix`
-- Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
+- Run tests: `cargo test` (cần Postgres test trong `.env.testing`); kiểm mọi trang SSR: `cargo test --test ssr_pages`
+- Biên dịch view: `npm run build:sao` (cần `../saola-compiler/target/debug/rust-saoc`); kiểm đầu ra đã commit còn mới: `scripts/build-sao.sh --check`
+- Run app commands: `laravel <command>` or `cargo run -- <command>` (e.g. `route:list`, `migrate`)
+- Lint/format Rust: `cargo clippy --all-targets` / `cargo fmt`
+- Typecheck/build frontend: `npm run types:check` / `npm run build`
 
 ## Conventions
 
@@ -44,4 +40,3 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
 - `auth-and-authorization` — Session/request authentication, auth pages, `#[policy]` structs, and permission checks.
 - `queues-and-workflows` — Queued jobs, durable workflows, events, listeners, and scheduled tasks.
 - `testing-laravel-rust-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
-- `inertia-frontend` — Building Inertia v3 + React + TypeScript pages, forms, shared props, and Vite Plus assets.

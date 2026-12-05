@@ -48,20 +48,6 @@ async fn seed_roles(admin: &str, editor: &str) -> laravel::Result<()> {
     Ok(())
 }
 
-fn plain(res: &TestResponse) -> String {
-    let t = res.text();
-    let (mut out, mut rest) = (String::new(), t.as_str());
-    while let Some(i) = rest.find("<!--") {
-        out.push_str(&rest[..i]);
-        match rest[i..].find("-->") {
-            Some(j) => rest = &rest[i + j + 3..],
-            None => break,
-        }
-    }
-    out.push_str(rest);
-    out
-}
-
 /// `data.management` của một trang danh sách/biểu mẫu (envelope JSON của SPA).
 async fn management(app: &Application, who: &TestResponse, path: &str) -> serde_json::Value {
     let res = app.get(path).with_cookies_from(who).header("x-saola-client", "2").await;
@@ -69,7 +55,7 @@ async fn management(app: &Application, who: &TestResponse, path: &str) -> serde_
     res.json()["data"]["management"].clone()
 }
 
-fn row<'a>(m: &'a serde_json::Value, pick: impl Fn(&serde_json::Value) -> bool) -> &'a serde_json::Value {
+fn row(m: &serde_json::Value, pick: impl Fn(&serde_json::Value) -> bool) -> &serde_json::Value {
     m["rows"].as_array().unwrap().iter().find(|r| pick(r)).expect("không thấy dòng cần tìm")
 }
 
@@ -113,7 +99,7 @@ async fn phan_quyen_trang_quan_tri(app: Application) -> laravel::Result<()> {
     // ghi cũng bị chặn theo quyền
     let m = management(&app, &admin, "/admin/users").await;
     let id = row(&m, |_| true)["id"].as_str().unwrap().to_owned();
-    app.put(&format!("/admin/users/_api/{id}")).with_cookies_from(&editor).json(json!({ "values": { "name": "x" }, "revision": "x" })).await.assert_forbidden();
+    app.put(format!("/admin/users/_api/{id}")).with_cookies_from(&editor).json(json!({ "values": { "name": "x" }, "revision": "x" })).await.assert_forbidden();
     Ok(())
 }
 
@@ -185,7 +171,7 @@ async fn noi_dung_thung_rac_bao_cao_cong_dong(app: Application) -> laravel::Resu
 
     app.post("/viet-bai").with_cookies_from(&tac_gia).form([("title", "Bài để kiểm duyệt"), ("content_html", "<p>Nội dung</p>"), ("tags", ""), ("visibility", "public"), ("allow_comments", "1")]).await.assert_redirect();
     let post_id = laravel::db::table("posts").select(("id",)).first::<(laravel::str::Uuid,)>().await?.unwrap().0;
-    app.post(&format!("/blog/{post_id}/binh-luan")).with_cookies_from(&admin).form([("content", "Bình luận cần xóa")]).await.assert_redirect();
+    app.post(format!("/blog/{post_id}/binh-luan")).with_cookies_from(&admin).form([("content", "Bình luận cần xóa")]).await.assert_redirect();
 
     // bài viết: tìm kiếm, nổi bật qua biểu mẫu, chuyển vào thùng rác (mất khỏi blog) rồi khôi phục hàng loạt
     let ds = management(&app, &admin, "/admin/posts?q=ki%E1%BB%83m").await;
@@ -193,12 +179,12 @@ async fn noi_dung_thung_rac_bao_cao_cong_dong(app: Application) -> laravel::Resu
     assert_eq!(bai["values"]["visibility"], "Công khai");
     assert!(management(&app, &admin, "/admin/posts?q=khongco").await["rows"].as_array().unwrap().is_empty());
     let edit = management(&app, &admin, &format!("/admin/posts/{post_id}/edit")).await;
-    app.put(&format!("/admin/posts/_api/{post_id}")).with_cookies_from(&admin).json(json!({ "values": { "is_highlighted": true }, "revision": edit["revision"] })).await.assert_ok();
+    app.put(format!("/admin/posts/_api/{post_id}")).with_cookies_from(&admin).json(json!({ "values": { "is_highlighted": true }, "revision": edit["revision"] })).await.assert_ok();
     assert!(laravel::db::table("posts").select(("is_highlighted",)).filter(laravel::db::col("id").eq(post_id)).first::<(bool,)>().await?.unwrap().0);
 
     let bai = row(&management(&app, &admin, "/admin/posts").await, |r| r["id"] == post_id.to_string()).clone();
-    app.post(&format!("/admin/posts/_api/{post_id}/trash")).with_cookies_from(&admin).json(json!({ "revision": "sai" })).await.assert_status(409);
-    app.post(&format!("/admin/posts/_api/{post_id}/trash")).with_cookies_from(&admin).json(json!({ "revision": bai["revision"] })).await.assert_ok();
+    app.post(format!("/admin/posts/_api/{post_id}/trash")).with_cookies_from(&admin).json(json!({ "revision": "sai" })).await.assert_status(409);
+    app.post(format!("/admin/posts/_api/{post_id}/trash")).with_cookies_from(&admin).json(json!({ "revision": bai["revision"] })).await.assert_ok();
     assert!(management(&app, &admin, "/admin/posts").await["rows"].as_array().unwrap().is_empty());
     let thung = management(&app, &admin, "/admin/posts?status=trash").await;
     assert_eq!(thung["counts"]["trash"], 1);
@@ -211,15 +197,15 @@ async fn noi_dung_thung_rac_bao_cao_cong_dong(app: Application) -> laravel::Resu
     let cid = laravel::db::table("comments").select(("id",)).first::<(laravel::str::Uuid,)>().await?.unwrap().0;
     let c = row(&management(&app, &admin, "/admin/comments").await, |r| r["id"] == cid.to_string()).clone();
     assert_eq!(c["values"]["content"], "Bình luận cần xóa");
-    app.post(&format!("/admin/comments/_api/{cid}/trash")).with_cookies_from(&admin).json(json!({ "revision": c["revision"] })).await.assert_ok();
+    app.post(format!("/admin/comments/_api/{cid}/trash")).with_cookies_from(&admin).json(json!({ "revision": c["revision"] })).await.assert_ok();
     assert!(management(&app, &admin, "/admin/comments").await["rows"].as_array().unwrap().is_empty());
 
     // báo cáo: đổi trạng thái; giá trị sai bị từ chối
     app.post("/nd_tg/bao-cao").with_cookies_from(&admin).form([("reason", "quảng cáo rác")]).await.assert_redirect();
     let rid = laravel::db::table("blog_reports").select(("id",)).first::<(laravel::str::Uuid,)>().await?.unwrap().0;
     let rep = management(&app, &admin, &format!("/admin/reports/{rid}/edit")).await;
-    app.put(&format!("/admin/reports/_api/{rid}")).with_cookies_from(&admin).json(json!({ "values": { "status": "bậy" }, "revision": rep["revision"] })).await.assert_status(422);
-    app.put(&format!("/admin/reports/_api/{rid}")).with_cookies_from(&admin).json(json!({ "values": { "status": "resolved" }, "revision": rep["revision"] })).await.assert_ok();
+    app.put(format!("/admin/reports/_api/{rid}")).with_cookies_from(&admin).json(json!({ "values": { "status": "bậy" }, "revision": rep["revision"] })).await.assert_status(422);
+    app.put(format!("/admin/reports/_api/{rid}")).with_cookies_from(&admin).json(json!({ "values": { "status": "resolved" }, "revision": rep["revision"] })).await.assert_ok();
     let sau = management(&app, &admin, "/admin/reports").await;
     assert_eq!(row(&sau, |r| r["id"] == rid.to_string())["values"]["status"], "Đã xử lý");
 
@@ -231,11 +217,11 @@ async fn noi_dung_thung_rac_bao_cao_cong_dong(app: Application) -> laravel::Resu
     assert!(app.get("/cong-dong").header("accept", "text/html").await.text().contains("Chào mừng thành viên mới"));
     let pid = laravel::db::table("community_picks").select(("id",)).first::<(laravel::str::Uuid,)>().await?.unwrap().0;
     let e = management(&app, &admin, &format!("/admin/community/{pid}/edit")).await;
-    app.put(&format!("/admin/community/_api/{pid}")).with_cookies_from(&admin).json(json!({ "values": { "title": "Mới", "url": "javascript:alert(1)" }, "revision": e["revision"] })).await.assert_status(422);
-    app.put(&format!("/admin/community/_api/{pid}")).with_cookies_from(&admin).json(json!({ "values": { "title": "Tiêu đề mới", "url": "/nhom" }, "revision": e["revision"] })).await.assert_ok();
+    app.put(format!("/admin/community/_api/{pid}")).with_cookies_from(&admin).json(json!({ "values": { "title": "Mới", "url": "javascript:alert(1)" }, "revision": e["revision"] })).await.assert_status(422);
+    app.put(format!("/admin/community/_api/{pid}")).with_cookies_from(&admin).json(json!({ "values": { "title": "Tiêu đề mới", "url": "/nhom" }, "revision": e["revision"] })).await.assert_ok();
     let p = row(&management(&app, &admin, "/admin/community").await, |r| r["id"] == pid.to_string()).clone();
     assert_eq!(p["values"]["title"], "Tiêu đề mới");
-    app.post(&format!("/admin/community/_api/{pid}/trash")).with_cookies_from(&admin).json(json!({ "revision": p["revision"] })).await.assert_ok();
+    app.post(format!("/admin/community/_api/{pid}/trash")).with_cookies_from(&admin).json(json!({ "revision": p["revision"] })).await.assert_ok();
     assert!(!app.get("/cong-dong").header("accept", "text/html").await.text().contains("Tiêu đề mới"));
     Ok(())
 }
@@ -246,7 +232,7 @@ async fn cai_dat_qua_api_va_bao_tri(app: Application) -> laravel::Result<()> {
     let khach = register(&app, "bt_khach").await;
     app.scope(async || make_admin("bt_chu", &["settings", "system"]).await).await?;
     let get = async |group: &str| {
-        let r = app.get(&format!("/admin/settings/{group}/_api")).with_cookies_from(&admin).header("accept", "application/json").await;
+        let r = app.get(format!("/admin/settings/{group}/_api")).with_cookies_from(&admin).header("accept", "application/json").await;
         r.assert_ok();
         r.json()
     };

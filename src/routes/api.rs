@@ -1,6 +1,4 @@
 use laravel::prelude::*;
-use serde_json::json;
 
-pub fn routes(route: &mut Router) {
-    route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
-}
+/// Route API nằm trong từng module (`ctx.is("api")`); tệp này để trống cho route ngoài module.
+pub fn routes(_route: &mut Router) {}

@@ -11,6 +11,16 @@ use saola_kit::module::SaolaModule;
 use saola_kit::tokens::SanctumGuard;
 
 use crate::models::User;
+use crate::http::saola::Page;
+
+/// Trang của module cho router client (xem [`Page`]).
+pub const PAGES: &[Page] = &[
+    Page::new("web.auth.login", "web.modules.auth.login").guest(),
+    Page::new("web.auth.register", "web.modules.auth.register").guest(),
+    Page::new("web.auth.forgot", "web.modules.auth.forgot").guest(),
+    Page::new("web.auth.reset", "web.modules.auth.reset").guest(),
+    Page::new("web.auth.google", "web.modules.auth.google").guest(),
+];
 
 pub use google::{GoogleOAuthService, GooglePendingSignup, GoogleProfile, PROVIDER_GOOGLE};
 pub use service::{AuthService, RESERVED_USERNAMES, TOKENABLE_TYPE};

@@ -161,8 +161,7 @@ pub struct IdentityInput {
 }
 
 /// PUT /cai-dat-blog — nhận dạng (tên, đường dẫn, mô tả, chữ ký), giao diện cơ bản (mẫu, phông, hoạ tiết) và mặc định bài viết.
-pub async fn update_identity(Authenticated(user): Authenticated<User>, session: Session, request: Request) -> laravel::Result<Response> {
-    let input = request.validate::<IdentityInput>().await?;
+pub async fn update_identity(Authenticated(user): Authenticated<User>, session: Session, Valid(input): Valid<IdentityInput>) -> laravel::Result<Response> {
     let per_page = input.posts_per_page.as_deref().and_then(|s| s.trim().parse::<i32>().ok());
     let blog = write_service::update_blog(&user, &input.blog_title, input.blog_description.as_deref(), per_page, input.blog_slug.as_deref()).await?;
     write_service::update_blog_defaults(
@@ -185,9 +184,8 @@ pub async fn update_identity(Authenticated(user): Authenticated<User>, session: 
     if header.is_some() || checked(&input.remove_header_image) {
         ProfileService::new().apply_images(user.id, ImageChanges { header, remove_header: checked(&input.remove_header_image), ..Default::default() }).await?;
     }
-    back(&session, "Đã lưu cài đặt Blog.", "/cai-dat-blog").map(|r| {
+    back(&session, "Đã lưu cài đặt Blog.", "/cai-dat-blog").inspect(|_r| {
         let _ = &blog;
-        r
     })
 }
 
@@ -220,11 +218,10 @@ pub struct StudioThemeInput {
 pub async fn update_theme(Authenticated(user): Authenticated<User>, session: Session, request: Request) -> laravel::Result<Response> {
     let input = request.validate::<StudioThemeInput>().await?;
     let mut tokens = Map::new();
-    if checked(&input.apply_preset_tokens) {
-        if let Some(preset) = input.base_preset_id.as_deref() {
+    if checked(&input.apply_preset_tokens)
+        && let Some(preset) = input.base_preset_id.as_deref() {
             tokens.extend(portal_service::default_tokens_for_theme(portal_service::normalize_preset_id(Some(preset))));
         }
-    }
     let colors = [
         ("blog_bg_color", &input.blog_bg_color), ("module_title_color", &input.module_title_color),
         ("module_title_text_color", &input.module_title_text_color), ("blog_text_color", &input.blog_text_color), ("blog_link_color", &input.blog_link_color),
@@ -302,8 +299,7 @@ pub struct StudioModuleInput {
 }
 
 /// PUT /cai-dat-blog/modules/{key}
-pub async fn update_module(Authenticated(user): Authenticated<User>, Params(key): Params<String>, session: Session, request: Request) -> laravel::Result<Response> {
-    let input = request.validate::<StudioModuleInput>().await?;
+pub async fn update_module(Authenticated(user): Authenticated<User>, Params(key): Params<String>, session: Session, Valid(input): Valid<StudioModuleInput>) -> laravel::Result<Response> {
     let html = input.content_text.as_deref().map(|t| format!("<p>{}</p>", crate::http::viewmodel::text_html(t).replace('\n', "<br>")));
     portal_service::update_module(&user, &key, input.title.as_deref(), html.as_deref(), input.hide_title.as_ref().map(|_| checked(&input.hide_title)), input.is_visible.as_ref().map(|_| checked(&input.is_visible))).await?;
     back(&session, "Đã lưu module.", "/cai-dat-blog")
@@ -366,8 +362,7 @@ pub struct StudioFolderInput {
     pub description: Option<String>,
 }
 
-pub async fn folder_create(Authenticated(user): Authenticated<User>, session: Session, request: Request) -> laravel::Result<Response> {
-    let input = request.validate::<StudioFolderInput>().await?;
+pub async fn folder_create(Authenticated(user): Authenticated<User>, session: Session, Valid(input): Valid<StudioFolderInput>) -> laravel::Result<Response> {
     let blog = write_service::ensure_blog_for_user(&user).await?;
     write_service::create_folder(blog.id, &input.name, input.description.as_deref(), None).await?;
     back(&session, "Đã tạo thư mục.", "/cai-dat-blog")

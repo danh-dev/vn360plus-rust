@@ -50,7 +50,7 @@ pub fn configure() -> ApplicationBuilder {
 
     Application::configure()
         // Mailer mặc định là `saola`: cách gửi (`.env` / SMTP / Log) theo Admin → Hệ thống → Cấu hình email.
-        .with_config(|config, env| saola_kit::smtp::use_runtime_mailer(config, env))
+        .with_config(saola_kit::smtp::use_runtime_mailer)
         .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
         .with_providers(move |providers| {
@@ -90,6 +90,8 @@ pub fn configure() -> ApplicationBuilder {
                 .health("/up");
         })
         .with_middleware(|middleware, _| {
+            // nginx cùng máy đứng trước: không tin thì mọi khách chung IP 127.0.0.1 (throttle) và URL sinh ra là http://.
+            middleware.trust_proxies(["127.0.0.1", "::1"]);
             middleware.web(|web| {
                 web.append(maintenance);
             });

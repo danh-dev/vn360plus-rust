@@ -78,9 +78,11 @@ pub async fn settings_show(Authenticated(user): Authenticated<User>, Params(grou
         let fallback = if field.localized && field.locale_fallback { doc.localized.get(&doc.default_locale).and_then(|v| v.get(name)).cloned().unwrap_or(field.default.clone()) } else { field.default.clone() };
         let inherited = if !present && field.localized && kind == "text" { fallback.as_str().unwrap_or_default().to_owned() } else { String::new() };
         let value = if present { values.and_then(|v| v.get(name)).cloned().unwrap_or(Value::Null) } else if !inherited.is_empty() { json!("") } else { fallback };
-        let is_media = name.ends_with("_url") && (name.contains("logo") || name.contains("favicon") || name.contains("image"));
+        let is_media = name.ends_with("_url") && (name.contains("logo") || name.contains("favicon") || name.contains("image") || name.contains("icon"));
+        // khoá của nhóm `pwa` trùng tên chung (`name`, `enabled`…): nhãn đặt tiền tố như gói admin PHP
+        let label = if group == "pwa" { format!("admin.settings.fields.pwa_{name}") } else { format!("admin.settings.fields.{name}") };
         fields.push(json!({
-            "key": name, "labelKey": format!("admin.settings.fields.{name}"), "placeholderKey": "", "type": kind, "localized": field.localized, "value": value, "inherited": inherited, "present": present,
+            "key": name, "labelKey": label, "placeholderKey": "", "type": kind, "localized": field.localized, "value": value, "inherited": inherited, "present": present,
             "media": is_media, "options": options.iter().map(|o| json!({ "value": o, "label": super::mail::option_label(name, o).unwrap_or(o) })).collect::<Vec<_>>(), "maxLength": max_length, "min": min, "max": max,
         }));
     }

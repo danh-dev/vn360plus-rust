@@ -76,7 +76,7 @@ async fn gop_y_lien_he(app: Application) -> laravel::Result<()> {
     assert!(rows[0]["detail"]["message"].as_str().unwrap().contains("nền tối"), "mỗi dòng mang nội dung đầy đủ cho hộp chi tiết");
     assert!(rows[0]["actions"].as_array().unwrap().is_empty(), "không có nút sửa: xem chi tiết bằng hộp thoại");
     let id = rows[0]["id"].as_str().unwrap().to_owned();
-    let edit = app.get(&format!("/admin/feedback/{id}/edit")).with_cookies_from(&admin).header("x-saola-client", "2").await;
+    let edit = app.get(format!("/admin/feedback/{id}/edit")).with_cookies_from(&admin).header("x-saola-client", "2").await;
     edit.assert_ok();
     let revision = edit.json()["data"]["management"]["revision"].clone();
     let url = format!("/admin/feedback/_api/{id}");

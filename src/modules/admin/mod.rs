@@ -23,6 +23,17 @@ use saola_permission::{
 use crate::models::User;
 use crate::modules::blog::portal_handlers;
 use crate::modules::community::handlers as community_handlers;
+use crate::http::saola::Page;
+
+/// Trang của module cho router client (xem [`Page`]).
+pub const PAGES: &[Page] = &[
+    Page::new("admin.admin.resource.index", "admin.pages.resource").auth(),
+    Page::new("admin.admin.resource.create", "admin.pages.resource").auth(),
+    Page::new("admin.admin.resource.edit", "admin.pages.resource").auth(),
+    Page::new("admin.admin.settings.show", "admin.pages.settings").auth(),
+    Page::new("admin.admin.media.editor", "admin.pages.media").auth(),
+    Page::new("admin.admin.languages.editor", "admin.pages.languages").auth(),
+];
 
 #[derive(Clone, Copy)]
 struct RequireApiTokenAbility;

@@ -126,9 +126,8 @@ pub struct UploadInput {
     pub file: Option<laravel::http::UploadedFile>,
 }
 
-pub async fn upload(Authenticated(user): Authenticated<User>, request: Request) -> laravel::Result<Response> {
+pub async fn upload(Authenticated(user): Authenticated<User>, Valid(input): Valid<UploadInput>) -> laravel::Result<Response> {
     allow(&user, Operation::Create).await?;
-    let input = request.validate::<UploadInput>().await?;
     let file = input.file.filter(|f| f.size() > 0).ok_or_else(|| fail("file", "Chọn một tệp."))?;
     let name_raw = file.client_name().to_owned();
     let bytes = file.bytes().await?;
@@ -272,7 +271,7 @@ pub async fn content(Params(id): Params<String>) -> laravel::Result<Response> {
         .into_response()
         .with_header("content-type", &mime)
         .with_header("x-content-type-options", "nosniff")
-        .with_header("content-disposition", &format!("{}; filename=\"{id}\"", if inline { "inline" } else { "attachment" }))
+        .with_header("content-disposition", format!("{}; filename=\"{id}\"", if inline { "inline" } else { "attachment" }))
         .with_header("cache-control", "public, max-age=86400")
         .with_header("content-security-policy", "default-src 'none'; sandbox"))
 }

@@ -16,10 +16,12 @@ export default defineConfig({
     },
     resolve: {
         alias: {
-            // Cây nguồn Saola (như bản PHP): '@sao' = resources/saola, '@app' = bundle chung, '@web' = context web.
+            // Quy ước Saola: '@' / '@sao/_app' = lớp hệ thống dùng chung (_app), '@<context>' = từng context (app, web, admin…).
+            '@': path.resolve(import.meta.dirname, 'resources/saola/_app'),
             '@sao': path.resolve(import.meta.dirname, 'resources/saola'),
-            '@app': path.resolve(import.meta.dirname, 'resources/saola/_app'),
+            '@app': path.resolve(import.meta.dirname, 'resources/saola/app'),
             '@web': path.resolve(import.meta.dirname, 'resources/saola/web'),
+            '@admin': path.resolve(import.meta.dirname, 'resources/saola/admin'),
         },
     },
     plugins: lazyPlugins(() => [

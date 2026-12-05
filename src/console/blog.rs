@@ -39,7 +39,7 @@ async fn normalize_imported_blogs(console: &mut Console) -> Result<()> {
             layouts += 1;
         }
         let raw = theme.raw_custom_css.clone().unwrap_or_default();
-        let clean = CssAstSanitizer::new().sanitize(&raw, blog.id);
+        let clean = CssAstSanitizer::for_app().sanitize(&raw, blog.id);
         if theme.sanitized_css.as_deref() != Some(clean.css.as_str()) || theme.css_hash.as_deref() != Some(clean.hash.as_str()) {
             let now = laravel::now();
             db::table("blog_themes")

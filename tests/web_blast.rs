@@ -35,7 +35,7 @@ async fn xem_tra_loi_xoa_va_chan(app: Application) -> laravel::Result<()> {
     let id = app.get("/").with_cookies_from(&chu).header("x-saola-client", "2").await.json()["data"]["latestBlast"]["url"].as_str().unwrap().trim_start_matches("/blast/").to_owned();
 
     // khách chưa đăng nhập xem được (server render), thấy mood + nội dung thoát HTML, không có ô trả lời
-    let trang = app.get(&format!("/blast/{id}")).header("accept", "text/html").await;
+    let trang = app.get(format!("/blast/{id}")).header("accept", "text/html").await;
     trang.assert_ok();
     assert!(trang.text().contains("data-server-rendered=\"true\""));
     let p = plain(&trang);
@@ -44,23 +44,23 @@ async fn xem_tra_loi_xoa_va_chan(app: Application) -> laravel::Result<()> {
     app.get("/blast/999999").header("accept", "text/html").await.assert_not_found();
 
     // khách trả lời; người xem lạ (guest) không trả lời được
-    app.post(&format!("/blast/{id}/tra-loi")).header("accept", "application/json").form([("content", "hi")]).await.assert_unauthorized();
-    app.post(&format!("/blast/{id}/tra-loi")).with_cookies_from(&khach).form([("content", "Đồng ý <i>luôn</i>")]).await.assert_redirect_to(&format!("/blast/{id}"));
-    app.post(&format!("/blast/{id}/tra-loi")).with_cookies_from(&khach).form([("content", "")]).await.assert_redirect();
-    let env = app.get(&format!("/blast/{id}")).with_cookies_from(&khach).header("x-saola-client", "2").await;
+    app.post(format!("/blast/{id}/tra-loi")).header("accept", "application/json").form([("content", "hi")]).await.assert_unauthorized();
+    app.post(format!("/blast/{id}/tra-loi")).with_cookies_from(&khach).form([("content", "Đồng ý <i>luôn</i>")]).await.assert_redirect_to(format!("/blast/{id}"));
+    app.post(format!("/blast/{id}/tra-loi")).with_cookies_from(&khach).form([("content", "")]).await.assert_redirect();
+    let env = app.get(format!("/blast/{id}")).with_cookies_from(&khach).header("x-saola-client", "2").await;
     env.assert_json_path("view", "web.modules.blast.show").assert_json_count_at("data.replies", 1).assert_json_path("data.canReply", true).assert_json_path("data.replies.0.can_delete", true);
     let reply_id = env.json()["data"]["replies"][0]["id"].as_str().unwrap().to_owned();
-    let ht = app.get(&format!("/blast/{id}")).with_cookies_from(&khach).header("accept", "text/html").await;
+    let ht = app.get(format!("/blast/{id}")).with_cookies_from(&khach).header("accept", "text/html").await;
     assert!(plain(&ht).contains("Đồng ý &lt;i&gt;luôn&lt;/i&gt;"));
 
     // người khác (không phải tác giả/chủ) không xóa được; chủ Blast xóa được
-    app.delete(&format!("/blast-tra-loi/{reply_id}")).with_cookies_from(&ke_xau).await.assert_forbidden();
-    app.delete(&format!("/blast-tra-loi/{reply_id}")).with_cookies_from(&chu).await.assert_redirect();
-    app.get(&format!("/blast/{id}")).header("x-saola-client", "2").await.assert_json_count_at("data.replies", 0);
+    app.delete(format!("/blast-tra-loi/{reply_id}")).with_cookies_from(&ke_xau).await.assert_forbidden();
+    app.delete(format!("/blast-tra-loi/{reply_id}")).with_cookies_from(&chu).await.assert_redirect();
+    app.get(format!("/blast/{id}")).header("x-saola-client", "2").await.assert_json_count_at("data.replies", 0);
 
     // chủ chặn kẻ xấu: không xem, không trả lời được nữa
     app.post("/ban-be/bl_xau/chan").with_cookies_from(&chu).await.assert_redirect();
-    app.get(&format!("/blast/{id}")).with_cookies_from(&ke_xau).header("accept", "text/html").await.assert_not_found();
-    app.post(&format!("/blast/{id}/tra-loi")).with_cookies_from(&ke_xau).form([("content", "alo")]).await.assert_not_found();
+    app.get(format!("/blast/{id}")).with_cookies_from(&ke_xau).header("accept", "text/html").await.assert_not_found();
+    app.post(format!("/blast/{id}/tra-loi")).with_cookies_from(&ke_xau).form([("content", "alo")]).await.assert_not_found();
     Ok(())
 }

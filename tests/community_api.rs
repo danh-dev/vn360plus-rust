@@ -46,7 +46,7 @@ async fn groups_membership_topics_replies_blocks_and_owner_moderation(
     // 1. Create two groups with same Vietnamese name -> auto slug suffix (`-2`)
     let g1 = app
         .post("/api/community/groups")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({ "name": "Hội Mê Cà Phê", "description": "Góc chia sẻ quán ngon" }))
         .await;
     g1.assert_created()
@@ -55,7 +55,7 @@ async fn groups_membership_topics_replies_blocks_and_owner_moderation(
 
     let g2 = app
         .post("/api/community/groups")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({ "name": "Hội mê cà phê" }))
         .await;
     g2.assert_created()
@@ -63,19 +63,19 @@ async fn groups_membership_topics_replies_blocks_and_owner_moderation(
 
     // 2. Non-member cannot post a topic -> 403; joins -> 200 -> creates topic -> 201
     app.post("/api/community/groups/hoi-me-ca-phe/topics")
-        .header("authorization", &format!("Bearer {member_token}"))
+        .header("authorization", format!("Bearer {member_token}"))
         .json(json!({ "title": "Quán nào ngon", "body": "Chỉ mình với" }))
         .await
         .assert_forbidden();
 
     app.post("/api/community/groups/hoi-me-ca-phe/join")
-        .header("authorization", &format!("Bearer {member_token}"))
+        .header("authorization", format!("Bearer {member_token}"))
         .await
         .assert_ok();
 
     let topic_res = app
         .post("/api/community/groups/hoi-me-ca-phe/topics")
-        .header("authorization", &format!("Bearer {member_token}"))
+        .header("authorization", format!("Bearer {member_token}"))
         .json(json!({ "title": "Quán nào ngon", "body": "Chỉ mình với :D" }))
         .await;
     topic_res.assert_created();
@@ -83,53 +83,53 @@ async fn groups_membership_topics_replies_blocks_and_owner_moderation(
 
     // Owner replies to topic -> 201
     let reply_res = app
-        .post(&format!("/api/community/groups/hoi-me-ca-phe/topics/{topic_id}/replies"))
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .post(format!("/api/community/groups/hoi-me-ca-phe/topics/{topic_id}/replies"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({ "body": "Quán đầu hẻm nhé!" }))
         .await;
     reply_res.assert_created();
 
-    app.get(&format!("/api/community/groups/hoi-me-ca-phe/topics/{topic_id}"))
+    app.get(format!("/api/community/groups/hoi-me-ca-phe/topics/{topic_id}"))
         .await
         .assert_ok()
         .assert_json_count_at("data.replies", 1)
         .assert_json_path("data.replies.0.body", "Quán đầu hẻm nhé!");
 
     // 3. Blocking: owner blocks outsider -> outsider cannot join or delete topic
-    app.delete(&format!("/api/community/topics/{topic_id}"))
-        .header("authorization", &format!("Bearer {other_token}"))
+    app.delete(format!("/api/community/topics/{topic_id}"))
+        .header("authorization", format!("Bearer {other_token}"))
         .await
         .assert_forbidden();
 
     app.delete("/api/community/groups/hoi-me-ca-phe")
-        .header("authorization", &format!("Bearer {other_token}"))
+        .header("authorization", format!("Bearer {other_token}"))
         .await
         .assert_forbidden();
 
     app.post("/api/friends/nguoi_ngoai/block")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .await
         .assert_ok();
 
     app.post("/api/community/groups/hoi-me-ca-phe/join")
-        .header("authorization", &format!("Bearer {other_token}"))
+        .header("authorization", format!("Bearer {other_token}"))
         .await
         .assert_forbidden();
 
     // Owner cannot leave own group -> 422; member can leave
     app.delete("/api/community/groups/hoi-me-ca-phe/join")
-        .header("authorization", &format!("Bearer {owner_token}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .await
         .assert_status(422);
 
     app.delete("/api/community/groups/hoi-me-ca-phe/join")
-        .header("authorization", &format!("Bearer {member_token}"))
+        .header("authorization", format!("Bearer {member_token}"))
         .await
         .assert_ok();
 
     // Owner deletes topic -> 200; groups search filters with ILIKE
-    app.delete(&format!("/api/community/topics/{topic_id}"))
-        .header("authorization", &format!("Bearer {owner_token}"))
+    app.delete(format!("/api/community/topics/{topic_id}"))
+        .header("authorization", format!("Bearer {owner_token}"))
         .await
         .assert_ok();
 
@@ -148,7 +148,7 @@ async fn reviews_validation_filtering_stars_and_deletion(app: Application) -> la
 
     // Invalid rating (6) and unknown kind rejected -> 422
     app.post("/api/community/reviews")
-        .header("authorization", &format!("Bearer {author_token}"))
+        .header("authorization", format!("Bearer {author_token}"))
         .json(json!({
             "kind": "movie",
             "title": "Phim hay",
@@ -159,7 +159,7 @@ async fn reviews_validation_filtering_stars_and_deletion(app: Application) -> la
         .assert_status(422);
 
     app.post("/api/community/reviews")
-        .header("authorization", &format!("Bearer {author_token}"))
+        .header("authorization", format!("Bearer {author_token}"))
         .json(json!({
             "kind": "invalid",
             "title": "Sai loại",
@@ -172,7 +172,7 @@ async fn reviews_validation_filtering_stars_and_deletion(app: Application) -> la
     // Valid review -> 201 with 4 stars
     let rev = app
         .post("/api/community/reviews")
-        .header("authorization", &format!("Bearer {author_token}"))
+        .header("authorization", format!("Bearer {author_token}"))
         .json(json!({
             "kind": "movie",
             "title": "Mùa Len Trâu",
@@ -201,13 +201,13 @@ async fn reviews_validation_filtering_stars_and_deletion(app: Application) -> la
         .assert_json_count_at("data.reviews", 1);
 
     // Other user cannot delete -> 403; author deletes -> 200
-    app.delete(&format!("/api/community/reviews/{review_id}"))
-        .header("authorization", &format!("Bearer {other_token}"))
+    app.delete(format!("/api/community/reviews/{review_id}"))
+        .header("authorization", format!("Bearer {other_token}"))
         .await
         .assert_forbidden();
 
-    app.delete(&format!("/api/community/reviews/{review_id}"))
-        .header("authorization", &format!("Bearer {author_token}"))
+    app.delete(format!("/api/community/reviews/{review_id}"))
+        .header("authorization", format!("Bearer {author_token}"))
         .await
         .assert_ok();
 
@@ -251,7 +251,7 @@ async fn community_home_editorial_picks_and_public_search(
 
     // 1. Blogger creates 1 public tagged post + 1 friends-only post (must NEVER leak to community home/search)
     app.post("/api/blog/posts")
-        .header("authorization", &format!("Bearer {blogger_token}"))
+        .header("authorization", format!("Bearer {blogger_token}"))
         .json(json!({
             "title": "Mùa thu Hà Nội",
             "content_html": "<p>Hoa sữa thơm góc phố</p>",
@@ -262,7 +262,7 @@ async fn community_home_editorial_picks_and_public_search(
         .assert_created();
 
     app.post("/api/blog/posts")
-        .header("authorization", &format!("Bearer {blogger_token}"))
+        .header("authorization", format!("Bearer {blogger_token}"))
         .json(json!({
             "title": "Bí mật nội bộ",
             "content_html": "<p>Chỉ bạn bè đọc</p>",
@@ -274,7 +274,7 @@ async fn community_home_editorial_picks_and_public_search(
 
     // 2. Upload 1 public photo and 1 private-album photo (search type=image must exclude private album!)
     app.post("/api/media/assets")
-        .header("authorization", &format!("Bearer {blogger_token}"))
+        .header("authorization", format!("Bearer {blogger_token}"))
         .header("accept", "application/json")
         .attach("file", Attachment::from_data(make_jpeg_bytes(400, 300), "ho_guom.jpg"))
         .form([("kind", "photo"), ("caption", "Hồ Gươm sáng sớm")])
@@ -283,7 +283,7 @@ async fn community_home_editorial_picks_and_public_search(
 
     let priv_album = app
         .post("/api/media/albums")
-        .header("authorization", &format!("Bearer {blogger_token}"))
+        .header("authorization", format!("Bearer {blogger_token}"))
         .json(json!({ "name": "Album Kín", "visibility": "private" }))
         .await;
     priv_album.assert_created();
@@ -291,7 +291,7 @@ async fn community_home_editorial_picks_and_public_search(
 
     let priv_id_str = priv_album_id.to_string();
     app.post("/api/media/assets")
-        .header("authorization", &format!("Bearer {blogger_token}"))
+        .header("authorization", format!("Bearer {blogger_token}"))
         .header("accept", "application/json")
         .attach("file", Attachment::from_data(make_jpeg_bytes(400, 300), "secret.jpg"))
         .form([
@@ -304,14 +304,14 @@ async fn community_home_editorial_picks_and_public_search(
 
     // 3. Regular member cannot create editorial pick -> 403; admin creates notice + featured blogger
     app.post("/api/admin/community-picks")
-        .header("authorization", &format!("Bearer {friend_token}"))
+        .header("authorization", format!("Bearer {friend_token}"))
         .json(json!({ "kind": "notice", "title": "Chào mừng" }))
         .await
         .assert_forbidden();
 
     let notice = app
         .post("/api/admin/community-picks")
-        .header("authorization", &format!("Bearer {admin_token}"))
+        .header("authorization", format!("Bearer {admin_token}"))
         .json(json!({
             "kind": "notice",
             "title": "Sự kiện Blog cuối năm",
@@ -323,7 +323,7 @@ async fn community_home_editorial_picks_and_public_search(
     let notice_id = notice.json()["data"]["id"].as_str().unwrap().to_owned();
 
     app.post("/api/admin/community-picks")
-        .header("authorization", &format!("Bearer {admin_token}"))
+        .header("authorization", format!("Bearer {admin_token}"))
         .json(json!({
             "kind": "featured",
             "username": "ha_noi",
@@ -341,7 +341,7 @@ async fn community_home_editorial_picks_and_public_search(
         .assert_json_path("data.latest_posts.0.title", "Mùa thu Hà Nội");
 
     let hot_count = home.json()["data"]["hot_topics"].as_array().unwrap().len();
-    assert!(hot_count >= 1 && hot_count <= 2);
+    assert!((1..=2).contains(&hot_count));
 
     // 5. Public search across post, nickname, blog, image
     app.get("/api/community/search?type=post&q=Bí+mật")
@@ -366,8 +366,8 @@ async fn community_home_editorial_picks_and_public_search(
         .assert_json_count_at("data", 1);
 
     // Deleting pick soft-deletes it from home
-    app.delete(&format!("/api/admin/community-picks/{notice_id}"))
-        .header("authorization", &format!("Bearer {admin_token}"))
+    app.delete(format!("/api/admin/community-picks/{notice_id}"))
+        .header("authorization", format!("Bearer {admin_token}"))
         .await
         .assert_ok();
 

@@ -1,4 +1,4 @@
-//! Album ảnh bằng view .sao gốc: trang album (`blog-portal/album`), trang ảnh (`photo`), quản lý album (`album-manage`) và các thao tác ghi
+//! Album ảnh bằng view .sao gốc: trang album (`media/album`), trang ảnh (`photo`), quản lý album (`album-manage`) và các thao tác ghi
 //! (tải nhiều ảnh, quyền xem từng album, xóa ảnh, bình luận ảnh). Album nhận diện theo TÊN trong form (như bản gốc), theo slug trên URL.
 use laravel::str::Uuid;
 use laravel::auth::{Auth, Authenticated};
@@ -34,7 +34,7 @@ async fn visible_photos(username: &str, viewer: Option<Uuid>, only: Option<&str>
         let (_, assets) = album_service::show_public_album(username, &album.slug, viewer, origin).await?;
         out.extend(assets.into_iter().map(|asset| (album.clone(), asset)));
     }
-    out.sort_by(|a, b| b.1.id.cmp(&a.1.id));
+    out.sort_by_key(|(_, asset)| std::cmp::Reverse(asset.id));
     Ok(out)
 }
 
@@ -77,7 +77,7 @@ pub async fn album_page(
     let user = auth.user().await?;
     let data = album_data(&username, query.album.as_deref().filter(|s| !s.is_empty()), user.as_ref(), &request).await?;
     let title = format!("Album ảnh - {}", data["blogSettings"]["blog_title"].as_str().unwrap_or_default());
-    saola::render_hybrid_page(&request, "web", "web.modules.blog-portal.album", &title, Value::Object(data), user.as_ref()).await
+    saola::render_hybrid_page(&request, "web", "web.modules.media.album", &title, Value::Object(data), user.as_ref()).await
 }
 
 /// `/{username}/album/{id}`: trang một ảnh (như bản PHP; album lọc bằng `?album=`).
@@ -123,7 +123,7 @@ pub async fn album_or_photo(
     data.insert("photoComments".into(), json!(rows));
     data.insert("canComment".into(), json!(user.is_some()));
     let title = format!("{} - Album ảnh", album.name);
-    saola::render_hybrid_page(&request, "web", "web.modules.blog-portal.photo", &title, Value::Object(data), user.as_ref()).await
+    saola::render_hybrid_page(&request, "web", "web.modules.media.photo", &title, Value::Object(data), user.as_ref()).await
 }
 
 // ---------------------------------------------------------------------------
@@ -177,6 +177,20 @@ pub async fn upload(Authenticated(user): Authenticated<User>, session: Session, 
     go(&session, &format!("Đã tải lên {} ảnh.", files.len()), &format!("/{}/album?album={}", user.username, album.slug))
 }
 
+/// POST /cai-dat-blog/media — ảnh chèn vào bài từ trình soạn khối (`BlockEditor.ts`): trả JSON để chèn ngay, không chuyển trang.
+pub async fn media_store(Authenticated(user): Authenticated<User>, request: Request) -> laravel::Result<Response> {
+    let origin = request.origin();
+    let input = request.validate::<super::handlers::UploadAssetInput>().await?;
+    let file = input.file.filter(|f| f.size() > 0).ok_or_else(|| laravel::validation::InvalidInput::new().with("file", "Vui lòng chọn tệp tải lên."))?;
+    let bytes = file.bytes().await?;
+    let dto = asset_service::upload_asset(&user, &bytes, file.client_name(), input.kind.as_deref(), None, None, &origin).await?;
+    Ok((
+        laravel::http::StatusCode::CREATED,
+        Json(json!({ "ok": true, "id": dto.id, "url": dto.url, "width": dto.width, "height": dto.height, "mime_type": dto.mime_type })),
+    )
+        .into_response())
+}
+
 #[laravel::input]
 #[serde(default)]
 #[validate(anyone)]
@@ -189,8 +203,7 @@ pub struct AlbumAccessInput {
 }
 
 /// PUT /cai-dat-blog/album-quyen — đổi quyền xem của một album.
-pub async fn access(Authenticated(user): Authenticated<User>, session: Session, request: Request) -> laravel::Result<Response> {
-    let input = request.validate::<AlbumAccessInput>().await?;
+pub async fn access(Authenticated(user): Authenticated<User>, session: Session, Valid(input): Valid<AlbumAccessInput>) -> laravel::Result<Response> {
     let album = owned_album(&user, &input.album).await?.ok_or_else(|| laravel::abort(404))?;
     album_service::update_album(&user, album.id, &album.name, album.category.as_deref(), album.description.as_deref(), Some(&input.visibility), Some(album.sort_order)).await?;
     go(&session, "Đã đổi quyền xem album.", &format!("/{}/album", user.username))
@@ -212,7 +225,7 @@ pub async fn manage_page(Authenticated(user): Authenticated<User>, request: Requ
     saola::render_hybrid_page(
         &request,
         "web",
-        "web.modules.blog-portal.album-manage",
+        "web.modules.media.album-manage",
         "Quản lý album",
         json!({ "albums": rows, "categories": CATEGORIES, "albumUrl": format!("/{}/album", user.username) }),
         Some(&user),
@@ -238,15 +251,13 @@ pub struct ManageAlbumInput {
 
 const MANAGE: &str = "/cai-dat-blog/quan-ly-album";
 
-pub async fn manage_create(Authenticated(user): Authenticated<User>, session: Session, request: Request) -> laravel::Result<Response> {
-    let input = request.validate::<ManageAlbumInput>().await?;
+pub async fn manage_create(Authenticated(user): Authenticated<User>, session: Session, Valid(input): Valid<ManageAlbumInput>) -> laravel::Result<Response> {
     let name = input.name.as_deref().unwrap_or_default();
     album_service::create_album(&user, name, input.category.as_deref().filter(|c| !c.is_empty()), None, None, None).await?;
     go(&session, "Đã thêm album.", MANAGE)
 }
 
-pub async fn manage_update(Authenticated(user): Authenticated<User>, session: Session, request: Request) -> laravel::Result<Response> {
-    let input = request.validate::<ManageAlbumInput>().await?;
+pub async fn manage_update(Authenticated(user): Authenticated<User>, session: Session, Valid(input): Valid<ManageAlbumInput>) -> laravel::Result<Response> {
     let album = owned_album(&user, input.album.as_deref().unwrap_or_default()).await?.ok_or_else(|| laravel::abort(404))?;
     let position = input.position.as_deref().and_then(|p| p.trim().parse::<i32>().ok()).unwrap_or(album.sort_order);
     album_service::update_album(
@@ -262,8 +273,7 @@ pub async fn manage_update(Authenticated(user): Authenticated<User>, session: Se
     go(&session, "Đã lưu album.", MANAGE)
 }
 
-pub async fn manage_delete(Authenticated(user): Authenticated<User>, session: Session, request: Request) -> laravel::Result<Response> {
-    let input = request.validate::<ManageAlbumInput>().await?;
+pub async fn manage_delete(Authenticated(user): Authenticated<User>, session: Session, Valid(input): Valid<ManageAlbumInput>) -> laravel::Result<Response> {
     let album = owned_album(&user, input.album.as_deref().unwrap_or_default()).await?.ok_or_else(|| laravel::abort(404))?;
     if album.photo_count > 0 {
         return Err(laravel::validation::InvalidInput::new().with("album", "Chỉ xóa được album trống.").into());

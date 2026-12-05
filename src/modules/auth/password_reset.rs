@@ -112,14 +112,13 @@ pub struct ResetInput {
     pub password_confirmation: String,
 }
 
-pub async fn reset(passwords: Passwords<User>, request: Request) -> laravel::Result<Response> {
-    let input = request.validate::<ResetInput>().await?;
+pub async fn reset(passwords: Passwords<User>, Valid(input): Valid<ResetInput>) -> laravel::Result<Response> {
     let email = input.email.trim().to_lowercase();
     if input.token.is_empty() || !email.contains('@') {
         return Err(fail("email", "Liên kết đặt lại mật khẩu không đúng hoặc đã hết hạn. Hãy yêu cầu thư mới."));
     }
     let len = input.password.chars().count();
-    if len < 8 || len > 72 {
+    if !(8..=72).contains(&len) {
         return Err(fail("password", "Mật khẩu mới phải từ 8 đến 72 ký tự."));
     }
     if input.password != input.password_confirmation {

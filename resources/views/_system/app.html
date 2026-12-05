@@ -14,6 +14,10 @@
 {%- set page_og_type %}{% block section__meta_og_type %}website{% endblock %}{% endset -%}
 {%- set page_stylesheet %}{% block section__meta_stylesheet %}{% endblock %}{% endset -%}
 {%- set page_body %}{% block page %}{% endblock %}{% endset -%}
+{#- Trang shell (khu quản trị, trang SSR lỗi rơi về CSR) không có `__site`: mọi chỗ đọc nó đi qua hai biến này -#}
+{%- set site_pwa = __site.pwa if __site is defined and __site.pwa is defined else {} -%}
+{%- set site_embed = __site.embed if __site is defined and __site.embed is defined else {} -%}
+{%- set site_favicon = __site.branding.favicon_url if __site is defined and __site.branding is defined and __site.branding.favicon_url else '/favicon.svg' -%}
 <!DOCTYPE html>
 <html lang="{{ saola_locale | default('vi') }}">
     <head>
@@ -24,6 +28,8 @@
         {% if page_keywords %}<meta name="keywords" content="{{ page_keywords }}">{% endif %}
         {% if page_robots %}<meta name="robots" content="{{ page_robots }}">{% endif %}
         {% if page_canonical %}<link rel="canonical" href="{{ page_canonical }}">{% endif %}
+        <link rel="icon" href="{{ site_favicon }}">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         <!-- Open Graph / Twitter -->
         <meta property="og:type" content="{{ page_og_type }}">
@@ -39,12 +45,19 @@
 
         {# CSS riêng của trang (vd giao diện blog của chủ blog): `@section('meta:stylesheet', url)` #}
         {% if page_stylesheet %}<link rel="stylesheet" href="{{ page_stylesheet }}" data-blog-theme="1">{% endif %}
+        {# Giao diện riêng của chủ blog: in ngay lượt render đầu để không chớp; id trùng với `syncBlogThemeStylesheet()` của client nên client không chèn thêm #}
+        {% if blog is defined and blog is mapping and blog.css_url %}<link id="y360-blog-theme-link" rel="stylesheet" href="{{ blog.css_url }}">{% endif %}
         <meta name="saola-context" content="{{ saola_context | default('web') }}">
+        {% if site_pwa.enabled is true %}<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="{{ site_pwa.theme_color }}">
+        <script>"serviceWorker"in navigator&&addEventListener("load",()=>navigator.serviceWorker.register("/sw.js"))</script>{% endif %}
         {{ vite("resources/css/app.css", "resources/js/app.ts") }}
         {# Link CSS tĩnh của layout/trang (`<link rel=stylesheet>` đứng ngoài <template>): view con nối thêm bằng {{ super() }} (tương đương @addCssLink) #}
         {% block head_assets %}{% endblock %}
+        {# Mã nhúng (Admin → Cài đặt → Mã nhúng), chỉ có ở context web: in nguyên văn #}
+        {{ site_embed.head | default('') | safe }}
     </head>
     <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+        {{ site_embed.top | default('') | safe }}
         {# Trang đã server render: client đọc `data-ref="saola-ssr"` để hydrate thay vì dựng lại #}
         <div id="app-root" data-server-rendered="{{ 'true' if page_body else 'false' }}">{{ page_body }}</div>
         <script>
@@ -52,5 +65,6 @@
         </script>
         {% if saola_ssr_boot_json %}<script type="application/json" data-ref="saola-ssr">{{ saola_ssr_boot_json | safe }}</script>{% endif %}
         <script id="saola-initial-envelope" type="application/json">{{ saola_envelope_json | safe }}</script>
+        {{ site_embed.bottom | default('') | safe }}
     </body>
 </html>

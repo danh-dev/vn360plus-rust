@@ -43,6 +43,8 @@ pub struct UpdatePostData {
     pub is_highlighted: Option<bool>,
     pub published_at: Option<Timestamp>,
     pub tags: Option<String>,
+    /// Đường dẫn mới; `None` (mặc định) giữ slug đang có.
+    pub slug: Option<String>,
 }
 
 fn fail(field: &str, message: impl Into<String>) -> laravel::Error {
@@ -174,7 +176,7 @@ pub async fn create_folder(
         .map(|s| s.chars().take(255).collect::<String>());
 
     let base_slug = html::slugify(clean_name, 88, "thu-muc");
-    let slug = unique_folder_slug(blog_id, &base_slug, None).await?;
+    let slug = unique_slug("folders", blog_id, &base_slug, 96, None).await?;
     let now = laravel::now();
 
     let id = laravel::str::uuid7();
@@ -223,7 +225,7 @@ pub async fn update_folder(
         .map(|s| s.chars().take(255).collect::<String>());
 
     let base_slug = html::slugify(clean_name, 88, "thu-muc");
-    let slug = unique_folder_slug(blog_id, &base_slug, Some(folder_id)).await?;
+    let slug = unique_slug("folders", blog_id, &base_slug, 96, Some(folder_id)).await?;
     let now = laravel::now();
 
     db::table("folders")
@@ -255,9 +257,12 @@ pub async fn delete_folder(blog_id: Uuid, folder_id: Uuid) -> laravel::Result<()
     Ok(())
 }
 
-async fn unique_folder_slug(
+/// Slug chưa có trong blog (bản ghi đã xoá mềm vẫn giữ slug): trùng thì thêm `-2`, `-3`… và cắt bớt để vừa `max_len`.
+async fn unique_slug(
+    table: &str,
     blog_id: Uuid,
     base_slug: &str,
+    max_len: usize,
     exclude_id: Option<Uuid>,
 ) -> laravel::Result<String> {
     let mut suffix = 1usize;
@@ -266,11 +271,11 @@ async fn unique_folder_slug(
             base_slug.to_owned()
         } else {
             let tail = format!("-{suffix}");
-            let prefix_max = 96usize.saturating_sub(tail.len());
+            let prefix_max = max_len.saturating_sub(tail.len());
             format!("{}{tail}", base_slug.chars().take(prefix_max).collect::<String>())
         };
 
-        let mut q = db::table("folders")
+        let mut q = db::table(table)
             .filter(col("blog_id").eq(blog_id) & col("slug").eq(&candidate));
         if let Some(id) = exclude_id {
             q = q.filter(col("id").ne(id));
@@ -305,7 +310,7 @@ pub async fn create_post(
 
     let clean_html = html::sanitize_post_html(&input.content_html);
     let excerpt = html::excerpt(&clean_html, 220);
-    let slug = html::slugify(clean_title, 200, "bai-viet");
+    let slug = unique_slug("posts", blog.id, &html::slugify(clean_title, 200, "bai-viet"), 220, None).await?;
     let mood = input
         .mood
         .as_deref()
@@ -325,6 +330,8 @@ pub async fn create_post(
     let post_id = db::transaction(async move |_tx| {
         let now = laravel::now();
         let id = laravel::str::uuid7();
+        // slug từng là slug cũ của bài khác thì nay thuộc bài này: bỏ lối chuyển hướng cũ
+        db::table("post_slug_redirects").filter(col("blog_id").eq(blog_id) & col("slug").eq(&slug)).delete().await?;
         db::table("posts")
             .insert(
                 values! {
@@ -394,7 +401,25 @@ pub async fn update_post(
 
     let clean_html = html::sanitize_post_html(&input.content_html);
     let excerpt = html::excerpt(&clean_html, 220);
-    let slug = html::slugify(clean_title, 200, "bai-viet");
+    // Giữ slug cũ (URL đã được chia sẻ, máy tìm kiếm đã ghi): chỉ đổi khi người viết chủ động sửa đường dẫn.
+    let slug = match input.slug.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        Some(wanted) => {
+            let base = html::slugify(wanted, 200, "");
+            if base.is_empty() {
+                return Err(fail("slug", "Đường dẫn phải có chữ hoặc số."));
+            }
+            if base == existing.slug {
+                base
+            } else if unique_slug("posts", blog.id, &base, 220, Some(post_id)).await? != base {
+                return Err(fail("slug", "Đường dẫn này đã dùng cho bài khác trong blog."));
+            } else {
+                base
+            }
+        }
+        None => existing.slug.clone(),
+    };
+    let old_slug = (slug != existing.slug).then(|| existing.slug.clone());
+    let blog_id = blog.id;
     let mood = input
         .mood
         .as_deref()
@@ -412,6 +437,14 @@ pub async fn update_post(
 
     db::transaction(async move |_tx| {
         let now = laravel::now();
+        if let Some(old) = old_slug.as_deref() {
+            // URL cũ chuyển 301 sang slug mới; slug mới nếu từng là lối chuyển hướng thì nay là URL thật
+            db::table("post_slug_redirects").filter(col("blog_id").eq(blog_id) & col("slug").eq(slug.as_str())).delete().await?;
+            db::table("post_slug_redirects").filter(col("blog_id").eq(blog_id) & col("slug").eq(old)).delete().await?;
+            db::table("post_slug_redirects")
+                .insert(values! { blog_id: blog_id, slug: old, post_id: post_id, created_at: &now, updated_at: &now })
+                .await?;
+        }
         db::table("posts")
             .filter(col("id").eq(post_id))
             .update(values! {
@@ -655,5 +688,5 @@ fn embed_for(provider: &str, url: &str) -> Option<String> {
 
 /// Mã và slug blog của một thành viên (chưa có blog thì `None`; không tự tạo).
 pub async fn blog_slug_of(user_id: Uuid) -> laravel::Result<Option<(Uuid, String)>> {
-    Ok(laravel::db::table("blogs").select(("id", "slug")).filter(laravel::db::col("user_id").eq(user_id)).first::<(Uuid, String)>().await?)
+    laravel::db::table("blogs").select(("id", "slug")).filter(laravel::db::col("user_id").eq(user_id)).first::<(Uuid, String)>().await
 }

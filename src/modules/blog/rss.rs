@@ -34,7 +34,7 @@ pub async fn feed(Params(username): Params<String>, request: Request) -> laravel
 
     let mut items = String::new();
     for p in &posts {
-        let link = format!("{site}{}", service::post_url(&owner, p.id, &p.slug));
+        let link = format!("{site}{}", service::post_url(&owner, &p.slug));
         items.push_str(&format!(
             "    <item>\n      <title>{}</title>\n      <link>{}</link>\n      <guid isPermaLink=\"true\">{}</guid>\n      <pubDate>{}</pubDate>\n      <description>{}</description>\n    </item>\n",
             text_html(&p.title),

@@ -14,7 +14,6 @@ async fn register_token(app: &Application, username: &str, email: &str) -> Strin
 }
 
 #[laravel::test]
-#[ignore = "WIP feat/original-sao: handler chưa trả dữ liệu theo @vars của view .sao gốc (SemiStrict báo lỗi khi thiếu khoá), xem docs/ORIGINAL_SAO_PORT.md"]
 async fn moi_trang_web_duoc_server_render(app: Application) -> laravel::Result<()> {
     let token = register_token(&app, "thao_vy", "thaovy@example.com").await;
     let auth = format!("Bearer {token}");
@@ -36,25 +35,36 @@ async fn moi_trang_web_duoc_server_render(app: Application) -> laravel::Result<(
 
     // trang không cần đăng nhập: (đường dẫn, view, chữ phải có trong HTML server render)
     let public = [
-        ("/cong-dong", "web.modules.home.community", "y360-shell"),
-        ("/tim-kiem?q=S%C3%A0i+G%C3%B2n", "web.modules.home.community", "y360-shell"),
-        ("/nhom", "web.modules.groups.index", "y360-shell"),
-        ("/nhom/hoi-nhiep-anh", "web.modules.groups.show", "y360-shell"),
-        ("/danh-gia?loai=book", "web.modules.reviews.index", "y360-shell"),
+        ("/cong-dong", "web.modules.community.index", "y360-shell"),
+        ("/cong-dong?q=S%C3%A0i+G%C3%B2n&type=post", "web.modules.community.index", "y360-shell"),
+        ("/nhom", "web.modules.community.groups", "y360-shell"),
+        ("/nhom/hoi-nhiep-anh", "web.modules.community.group", "y360-shell"),
+        ("/danh-gia?loai=book", "web.modules.community.reviews", "y360-shell"),
         ("/dang-nhap", "web.modules.auth.login", "y360-shell"),
         ("/dang-ky", "web.modules.auth.register", "y360-shell"),
-        ("/thao_vy", "web.modules.blog-portal.profile", "y360-shell"),
+        ("/thao_vy", "web.modules.profile.show", "y360-shell"),
+        ("/thao_vy/profile", "web.modules.blog.profile", "y360-shell"),
         ("/thao_vy/blog", "web.modules.blog.index", "y360-shell"),
-        ("/thao_vy/guestbook", "web.modules.blog-portal.guestbook", "y360-shell"),
-        ("/thao_vy/album", "web.modules.blog-portal.albums", "y360-shell"),
-        ("/thao_vy/album/da-nang", "web.modules.blog-portal.album", "y360-shell"),
+        ("/thao_vy/guestbook", "web.modules.blog.guestbook", "y360-shell"),
+        ("/thao_vy/album", "web.modules.media.album", "y360-shell"),
+        ("/thao_vy/album?album=da-nang", "web.modules.media.album", "y360-shell"),
+        ("/", "web.modules.community.index", "y360-shell"),
+        ("/gioi-thieu", "web.modules.community.about", "y360-shell"),
+        ("/lien-he", "web.modules.community.contact", "y360-shell"),
+        ("/dieu-khoan", "web.modules.community.terms", "y360-shell"),
+        ("/chinh-sach-bao-mat", "web.modules.community.privacy", "y360-shell"),
+        ("/tai-ve", "web.modules.community.downloads", "y360-shell"),
+        ("/kho-giao-dien", "web.modules.blog.gallery", "y360-shell"),
+        ("/huong-dan-css", "web.modules.blog.css-guide", "y360-shell"),
+        ("/quen-mat-khau", "web.modules.auth.forgot", "y360-shell"),
     ];
     let topic_path = format!("/nhom/hoi-nhiep-anh/chu-de/{topic_id}");
     for (path, view, text) in public.iter().map(|(p, v, t)| (*p, *v, *t)).chain([
-        (topic_path.as_str(), "web.modules.groups.topic", "y360-shell"),
+        (topic_path.as_str(), "web.modules.community.topic", "y360-shell"),
         (post_url.as_str(), "web.modules.blog.show", "y360-shell"),
     ]) {
         let res = app.get(path).header("accept", "text/html").await;
+        assert_eq!(res.status(), 200, "{path}");
         res.assert_ok()
             .assert_see("<!--s:v:")
             .assert_see("data-ref=\"saola-ssr\"")
@@ -70,7 +80,8 @@ async fn moi_trang_web_duoc_server_render(app: Application) -> laravel::Result<(
     // chuỗi layout y360 → base → _system.app render đủ, có marker hydrate, boot, y360.css trong <head>.
     // CSS riêng của chủ blog vào <head> qua @section('meta:stylesheet') → block của view hệ thống (lượt render đầu, không chớp)
     app.get("/thao_vy").header("accept", "text/html").await
-        .assert_see("<link rel=\"stylesheet\" href=\"/thao_vy/theme.css")
+        .assert_see("<link id=\"y360-blog-theme-link\" rel=\"stylesheet\" href=\"")
+        .assert_see("/thao_vy/theme.css")
         .assert_see("<title>");
 
     // trang của thành viên (phiên web)
@@ -83,10 +94,15 @@ async fn moi_trang_web_duoc_server_render(app: Application) -> laravel::Result<(
         ("/cai-dat", "web.modules.profile.settings", "y360-shell"),
         ("/cai-dat-blog", "web.modules.profile.blog-settings", "y360-shell"),
         ("/ban-be", "web.modules.friends.index", "y360-shell"),
-        ("/hoang_nam", "web.modules.blog-portal.profile", "y360-shell"),
+        ("/hoang_nam", "web.modules.profile.show", "y360-shell"),
+        ("/thong-bao", "web.modules.community.notices", "y360-shell"),
+        ("/tin-nhan", "web.modules.chat.index", "y360-shell"),
+        ("/users/profile", "web.modules.profile.account", "y360-shell"),
+        ("/cai-dat-blog/quan-ly-album", "web.modules.media.album-manage", "y360-shell"),
     ] {
-        app.get(path).with_cookies_from(&reg).header("accept", "text/html").await
-            .assert_ok()
+        let res = app.get(path).with_cookies_from(&reg).header("accept", "text/html").await;
+        assert_eq!(res.status(), 200, "{path}");
+        res.assert_ok()
             .assert_see("<!--s:v:")
             .assert_see(&format!("\"view\":\"{view}\""))
             .assert_see(text)

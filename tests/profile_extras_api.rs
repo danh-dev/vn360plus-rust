@@ -37,7 +37,7 @@ async fn saves_favourite_lists_and_exposes_only_non_empty_ones(
 
     // All four types are editable, with default titles
     app.get("/api/profile/me/lists")
-        .header("authorization", &bearer(&token))
+        .header("authorization", bearer(&token))
         .await
         .assert_ok()
         .assert_json_count_at("data", 4)
@@ -47,7 +47,7 @@ async fn saves_favourite_lists_and_exposes_only_non_empty_ones(
 
     // Save books (blank lines dropped) and an empty music list
     app.put("/api/profile/me/lists")
-        .header("authorization", &bearer(&token))
+        .header("authorization", bearer(&token))
         .json(json!({
             "lists": {
                 "books": { "title": "Sách gối đầu", "items": ["Dế Mèn", "  ", "Tắt đèn "] },
@@ -62,14 +62,14 @@ async fn saves_favourite_lists_and_exposes_only_non_empty_ones(
 
     // Unknown type and too many items are rejected
     app.put("/api/profile/me/lists")
-        .header("authorization", &bearer(&token))
+        .header("authorization", bearer(&token))
         .json(json!({ "lists": { "games": { "items": ["x"] } } }))
         .await
         .assert_status(422);
 
     let too_many: Vec<String> = (0..21).map(|i| format!("Mục {i}")).collect();
     app.put("/api/profile/me/lists")
-        .header("authorization", &bearer(&token))
+        .header("authorization", bearer(&token))
         .json(json!({ "lists": { "movies": { "items": too_many } } }))
         .await
         .assert_status(422);
@@ -82,7 +82,7 @@ async fn saves_favourite_lists_and_exposes_only_non_empty_ones(
         .assert_json_path("data.0.type", "books");
 
     app.put("/api/profile/me/lists")
-        .header("authorization", &bearer(&token))
+        .header("authorization", bearer(&token))
         .json(json!({ "lists": { "books": { "items": ["Số đỏ"] } } }))
         .await
         .assert_ok()
@@ -90,7 +90,7 @@ async fn saves_favourite_lists_and_exposes_only_non_empty_ones(
 
     // Clearing books removes it
     app.put("/api/profile/me/lists")
-        .header("authorization", &bearer(&token))
+        .header("authorization", bearer(&token))
         .json(json!({ "lists": { "books": { "items": [] } } }))
         .await
         .assert_ok();
@@ -106,7 +106,7 @@ async fn saves_favourite_lists_and_exposes_only_non_empty_ones(
         .await?
         .plain_text_token;
     app.get("/api/profile/me/lists")
-        .header("authorization", &bearer(&chat_token))
+        .header("authorization", bearer(&chat_token))
         .await
         .assert_forbidden();
 
@@ -123,7 +123,7 @@ async fn friends_write_testimonials_that_show_only_after_approval(
 
     // Strangers cannot write testimonials
     app.post("/api/profile/chu_nha/testimonials")
-        .header("authorization", &bearer(&stranger_token))
+        .header("authorization", bearer(&stranger_token))
         .json(json!({ "content": "Xin chào" }))
         .await
         .assert_forbidden();
@@ -141,7 +141,7 @@ async fn friends_write_testimonials_that_show_only_after_approval(
     // Friend writes a testimonial: pending, not public yet
     let written = app
         .post("/api/profile/chu_nha/testimonials")
-        .header("authorization", &bearer(&friend_token))
+        .header("authorization", bearer(&friend_token))
         .json(json!({ "content": "Người bạn tuyệt vời nhất!" }))
         .await;
     written
@@ -155,7 +155,7 @@ async fn friends_write_testimonials_that_show_only_after_approval(
         .assert_json_count_at("data", 0);
 
     app.get("/api/profile/me/testimonials")
-        .header("authorization", &bearer(&owner_token))
+        .header("authorization", bearer(&owner_token))
         .await
         .assert_ok()
         .assert_json_count_at("data", 1)
@@ -163,13 +163,13 @@ async fn friends_write_testimonials_that_show_only_after_approval(
         .assert_json_path("data.0.author.username", "ban_than");
 
     // Only the owner can approve
-    app.post(&format!("/api/profile/me/testimonials/{testimonial_id}/approve"))
-        .header("authorization", &bearer(&friend_token))
+    app.post(format!("/api/profile/me/testimonials/{testimonial_id}/approve"))
+        .header("authorization", bearer(&friend_token))
         .await
         .assert_forbidden();
 
-    app.post(&format!("/api/profile/me/testimonials/{testimonial_id}/approve"))
-        .header("authorization", &bearer(&owner_token))
+    app.post(format!("/api/profile/me/testimonials/{testimonial_id}/approve"))
+        .header("authorization", bearer(&owner_token))
         .await
         .assert_ok()
         .assert_json_path("data.approved", true);
@@ -183,7 +183,7 @@ async fn friends_write_testimonials_that_show_only_after_approval(
 
     // Rewriting resets approval (same row, hidden again)
     app.post("/api/profile/chu_nha/testimonials")
-        .header("authorization", &bearer(&friend_token))
+        .header("authorization", bearer(&friend_token))
         .json(json!({ "content": "Viết lại nè" }))
         .await
         .assert_created()
@@ -196,13 +196,13 @@ async fn friends_write_testimonials_that_show_only_after_approval(
         .assert_json_count_at("data", 0);
 
     // Approve again, then blocking the author hides it publicly
-    app.post(&format!("/api/profile/me/testimonials/{testimonial_id}/approve"))
-        .header("authorization", &bearer(&owner_token))
+    app.post(format!("/api/profile/me/testimonials/{testimonial_id}/approve"))
+        .header("authorization", bearer(&owner_token))
         .await
         .assert_ok();
 
     app.post("/api/friends/ban_than/block")
-        .header("authorization", &bearer(&owner_token))
+        .header("authorization", bearer(&owner_token))
         .await
         .assert_ok();
 
@@ -212,19 +212,19 @@ async fn friends_write_testimonials_that_show_only_after_approval(
         .assert_json_count_at("data", 0);
 
     // The author can still delete their own testimonial; strangers cannot
-    app.delete(&format!("/api/profile/me/testimonials/{testimonial_id}"))
-        .header("authorization", &bearer(&stranger_token))
+    app.delete(format!("/api/profile/me/testimonials/{testimonial_id}"))
+        .header("authorization", bearer(&stranger_token))
         .await
         .assert_forbidden();
 
-    app.delete(&format!("/api/profile/me/testimonials/{testimonial_id}"))
-        .header("authorization", &bearer(&friend_token))
+    app.delete(format!("/api/profile/me/testimonials/{testimonial_id}"))
+        .header("authorization", bearer(&friend_token))
         .await
         .assert_ok()
         .assert_json_path("data", true);
 
-    app.delete(&format!("/api/profile/me/testimonials/{testimonial_id}"))
-        .header("authorization", &bearer(&owner_token))
+    app.delete(format!("/api/profile/me/testimonials/{testimonial_id}"))
+        .header("authorization", bearer(&owner_token))
         .await
         .assert_not_found();
 
@@ -246,40 +246,40 @@ async fn records_recent_visitors_with_throttling_and_block_filtering(
 
     // Self-visits are ignored
     app.post("/api/profile/nha_an/visit")
-        .header("authorization", &bearer(&owner_token))
+        .header("authorization", bearer(&owner_token))
         .await
         .assert_ok()
         .assert_json_path("data.recorded", false);
 
     app.post("/api/profile/nha_an/visit")
-        .header("authorization", &bearer(&binh_token))
+        .header("authorization", bearer(&binh_token))
         .await
         .assert_ok()
         .assert_json_path("data.recorded", true);
 
     // A repeat visit within the throttle window is skipped
     app.post("/api/profile/nha_an/visit")
-        .header("authorization", &bearer(&binh_token))
+        .header("authorization", bearer(&binh_token))
         .await
         .assert_ok()
         .assert_json_path("data.recorded", false);
 
     app.travel(10.minutes());
     app.post("/api/profile/nha_an/visit")
-        .header("authorization", &bearer(&binh_token))
+        .header("authorization", bearer(&binh_token))
         .await
         .assert_ok()
         .assert_json_path("data.recorded", true);
 
     app.post("/api/profile/nha_an/visit")
-        .header("authorization", &bearer(&chi_token))
+        .header("authorization", bearer(&chi_token))
         .await
         .assert_ok()
         .assert_json_path("data.recorded", true);
 
     let visitors = app
         .get("/api/profile/me/visitors")
-        .header("authorization", &bearer(&owner_token))
+        .header("authorization", bearer(&owner_token))
         .await;
     visitors.assert_ok().assert_json_count_at("data", 2);
     let usernames: Vec<String> = visitors.json()["data"]
@@ -293,26 +293,26 @@ async fn records_recent_visitors_with_throttling_and_block_filtering(
 
     // Blocking a visitor hides them from the list and stops new visits being recorded
     app.post("/api/friends/khach_binh/block")
-        .header("authorization", &bearer(&owner_token))
+        .header("authorization", bearer(&owner_token))
         .await
         .assert_ok();
 
     app.get("/api/profile/me/visitors")
-        .header("authorization", &bearer(&owner_token))
+        .header("authorization", bearer(&owner_token))
         .await
         .assert_ok()
         .assert_json_count_at("data", 1)
         .assert_json_path("data.0.username", "khach_chi");
 
     app.post("/api/profile/nha_an/visit")
-        .header("authorization", &bearer(&binh_token))
+        .header("authorization", bearer(&binh_token))
         .await
         .assert_ok()
         .assert_json_path("data.recorded", false);
 
     // Unknown profile -> 404
     app.post("/api/profile/khong_ton_tai/visit")
-        .header("authorization", &bearer(&binh_token))
+        .header("authorization", bearer(&binh_token))
         .await
         .assert_not_found();
 

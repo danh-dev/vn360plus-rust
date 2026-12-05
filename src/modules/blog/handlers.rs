@@ -42,6 +42,9 @@ pub struct WebComposeInput {
     pub published_at: Option<String>,
     pub allow_comments: Option<String>,
     pub is_highlighted: Option<String>,
+    /// Chỉ gửi khi người viết bật «Sửa đường dẫn»; không có thì giữ slug cũ.
+    #[validate(max_length(200))]
+    pub slug: Option<String>,
 }
 
 impl WebComposeInput {
@@ -88,6 +91,7 @@ async fn editor_page(
             format!("/blog/{}", p.id),
             json!({
                 "id": p.id, "folder_id": p.folder_id, "title": p.title, "content_html": p.content_html,
+                "slug": p.slug, "public_url": service::post_url(user, &p.slug), "slug_editing": false,
                 "content_blocks_json": p.content_blocks.as_ref().map(|v| v.to_string()).unwrap_or_default(),
                 "visibility": p.visibility, "mood": p.mood.clone().unwrap_or_default(),
                 "tags": tags.iter().map(|t| t.name.clone()).collect::<Vec<_>>().join(", "),
@@ -99,7 +103,7 @@ async fn editor_page(
             false,
             "/viet-bai".to_owned(),
             json!({
-                "id": 0, "folder_id": 0, "title": quote.as_ref().map(|(_, q)| format!("Trích: {}", q.title)).unwrap_or_default(),
+                "id": 0, "folder_id": 0, "slug": "", "public_url": "", "slug_editing": false, "title": quote.as_ref().map(|(_, q)| format!("Trích: {}", q.title)).unwrap_or_default(),
                 "content_html": "", "content_blocks_json": "", "visibility": blog.default_visibility,
                 "mood": "", "tags": "", "allow_comments": blog.default_allow_comments, "is_highlighted": false, "published_at": "",
             }),
@@ -203,7 +207,7 @@ pub async fn store_post(
     )
     .await?;
 
-    let post_url = service::post_url(&user, post.id, &post.slug);
+    let post_url = service::post_url(&user, &post.slug);
     if wants_json {
         return Ok(Envelope::new(json!({
             "id": post.id,
@@ -229,9 +233,8 @@ pub async fn update_post_web(
     Authenticated(user): Authenticated<User>,
     Params(id): Params<Uuid>,
     session: Session,
-    request: Request,
+    Valid(input): Valid<WebComposeInput>,
 ) -> laravel::Result<Response> {
-    let input = request.validate::<WebComposeInput>().await?;
     let (_blog, post, _tags) = write_service::update_post(
         &user,
         id,
@@ -246,11 +249,12 @@ pub async fn update_post_web(
             content_html: input.content_html,
             mood: input.mood,
             tags: input.tags,
+            slug: input.slug,
         },
     )
     .await?;
     session.flash("status", "Đã cập nhật bài viết!");
-    Ok(Redirect::to(&service::post_url(&user, post.id, &post.slug)).into_response())
+    Ok(Redirect::to(service::post_url(&user, &post.slug)).into_response())
 }
 
 pub async fn guestbook(
@@ -268,7 +272,7 @@ pub async fn guestbook(
     let mut data = web_vm::chrome(&snapshot, user.as_ref(), "guestbook");
     data.insert("guestbookEntries".into(), json!(web_vm::guestbook_rows(&entries, user.as_ref(), snapshot.blog.user_id)));
 
-    saola::render_hybrid_page(&request, "web", "web.modules.blog-portal.guestbook", &title, Value::Object(data), user.as_ref()).await
+    saola::render_hybrid_page(&request, "web", "web.modules.blog.guestbook", &title, Value::Object(data), user.as_ref()).await
 }
 
 pub async fn index(
@@ -336,7 +340,14 @@ pub async fn show(
     let origin = request.origin();
     let snapshot = portal_service::public_portal_with(&username, viewer, &origin, false).await?;
     let blog = &snapshot.blog;
-    let post = service::show(blog, viewer, &post).await?;
+    let post = match service::show(blog, viewer, &post).await? {
+        service::PostLookup::Found(post) => post,
+        // slug cũ / URL `{id}-{slug}` của bản trước: chuyển vĩnh viễn để máy tìm kiếm cập nhật, giữ query string
+        service::PostLookup::Moved(moved) => {
+            let query = request.uri().query().map(|q| format!("?{q}")).unwrap_or_default();
+            return Ok(Redirect::to(format!("/{}/blog/{}{query}", snapshot.owner.username, moved.slug)).permanent().into_response());
+        }
+    };
     let tags = service::load_post_tags(post.id).await?;
     let comments = comments::list_comments(post.id, viewer, &origin).await?;
     let folders = service::folder_counts(blog, viewer).await?;
@@ -411,7 +422,7 @@ pub async fn comment_create(
     let (blog, post) = service::visible_post_by_id(post_id, Some(user.id)).await?;
     comments::add_comment(post_id, &user, &input.content, parent, &origin).await?;
     let owner = User::find_or_fail(blog.user_id).await?;
-    flash_and_go(&session, "Đã gửi bình luận.", &service::post_url(&owner, post.id, &post.slug))
+    flash_and_go(&session, "Đã gửi bình luận.", &service::post_url(&owner, &post.slug))
 }
 
 pub async fn comment_delete(

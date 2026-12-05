@@ -22,6 +22,21 @@ use saola_kit::module::SaolaModule;
 use saola_kit::tokens::SanctumGuard;
 
 use crate::models::User;
+use crate::http::saola::Page;
+
+/// Trang của module cho router client (xem [`Page`]).
+pub const PAGES: &[Page] = &[
+    Page::new("web.blog.compose", "web.modules.blog.editor").auth(),
+    Page::new("web.blog.posts.edit", "web.modules.blog.editor").auth(),
+    Page::new("web.blog.settings", "web.modules.profile.blog-settings").auth(),
+    Page::new("web.blog.gallery", "web.modules.blog.gallery"),
+    Page::new("web.blog.css-guide", "web.modules.blog.css-guide"),
+    Page::new("web.blog.portal", "web.modules.profile.show"),
+    Page::new("web.blog.profile", "web.modules.blog.profile"),
+    Page::new("web.blog.guestbook", "web.modules.blog.guestbook"),
+    Page::new("web.blog.index", "web.modules.blog.index"),
+    Page::new("web.blog.show", "web.modules.blog.show"),
+];
 
 #[derive(Debug, Clone, Default)]
 pub struct BlogModule;

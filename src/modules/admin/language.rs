@@ -310,7 +310,8 @@ async fn update_policy(revision: i64, input: &Value) -> laravel::Result<Value> {
 // ---------------------------------------------------------------------------
 
 fn now_secs() -> i64 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
+    // qua `laravel::now()` để test đóng băng/du hành thời gian được (hết hạn lô xuất/nhập)
+    laravel::now().timestamp().as_second()
 }
 
 fn uuid() -> String {

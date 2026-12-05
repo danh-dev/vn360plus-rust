@@ -16,6 +16,29 @@ use crate::models::User;
 
 pub const VIEW_REVISION: &str = "vn360plus-rust-v1";
 
+/// Một trang trong bảng route của router client: route có tên → view, kèm middleware phía client (xem `resources/js/app.ts`).
+/// Mỗi module khai báo trang của mình ở `PAGES`; `auth` phải khớp nhóm `Authenticate` của route (khách vào bằng SPA được chuyển tới
+/// /dang-nhap thay vì nhận 401), `guest` chuyển người đã đăng nhập về /.
+pub struct Page {
+    pub route: &'static str,
+    pub view: &'static str,
+    pub middleware: Option<&'static str>,
+}
+
+impl Page {
+    pub const fn new(route: &'static str, view: &'static str) -> Self {
+        Self { route, view, middleware: None }
+    }
+
+    pub const fn auth(self) -> Self {
+        Self { middleware: Some("auth"), ..self }
+    }
+
+    pub const fn guest(self) -> Self {
+        Self { middleware: Some("guest"), ..self }
+    }
+}
+
 pub fn auth_projection(user: Option<&User>) -> ClientAuthProjection {
     match user {
         Some(user) => ClientAuthProjection::authenticated(
@@ -34,7 +57,7 @@ pub fn auth_projection(user: Option<&User>) -> ClientAuthProjection {
 pub async fn site_object() -> Value {
     let mut site = serde_json::Map::new();
     if let (Ok(registry), Ok(store)) = (laravel::resolve::<SettingsRegistry>().await, laravel::resolve::<SettingsStore>().await) {
-        for key in ["general", "branding", "seo", "contact", "company"] {
+        for key in ["general", "branding", "seo", "contact", "company", "pwa"] {
             let Ok(group) = registry.get(key) else { continue };
             let values = match store.values(group, None, true).await {
                 Ok(values) => values,
@@ -51,6 +74,13 @@ pub async fn site_object() -> Value {
         general.insert("website_name".into(), json!(laravel::config().app.name.clone()));
     }
     Value::Object(site)
+}
+
+/// Mã nhúng của website (`embed-code`: head/top/bottom) — chỉ cho template SSR, không gửi xuống client trong `__site`.
+async fn embed_codes() -> Value {
+    let (Ok(registry), Ok(store)) = (laravel::resolve::<SettingsRegistry>().await, laravel::resolve::<SettingsStore>().await) else { return json!({}) };
+    let Ok(group) = registry.get("embed-code") else { return json!({}) };
+    store.values(group, None, false).await.map(|values| json!(values)).unwrap_or_else(|_| json!({}))
 }
 
 /// Tên website (`general.website_name`), mặc định là tên ứng dụng.
@@ -252,11 +282,13 @@ fn ssr_template_for(view_key: &str) -> Option<String> {
 }
 
 /// Bản dịch cho `trans()` ở client, theo từng ngôn ngữ: `{ vi: { json: {}, groups: { y360: {..}, "site.profile": {..} } } }`.
+/// Cùng nguồn với SSR (`HybridStore`: bản đã xuất bản trong DB, chưa có thì `lang/*.json`), để chữ do server render không đổi sau khi hydrate.
 fn client_messages(admin: bool) -> Value {
+    use saola_kit::i18n::LanguageStore;
+    let store = crate::modules::admin::language::store();
     let mut out = serde_json::Map::new();
     for locale in ["vi", "en"] {
-        let Ok(raw) = std::fs::read_to_string(format!("lang/{locale}.json")) else { continue };
-        let Ok(tree) = serde_json::from_str::<Value>(&raw) else { continue };
+        let Ok(tree) = serde_json::to_value(store.snapshot(locale).messages) else { continue };
         let mut groups = serde_json::Map::new();
         if admin {
             if let Some(a) = tree.get("admin") {
@@ -314,14 +346,18 @@ async fn render_page_with<T: Serialize>(
     let mut page = render(view_key, payload.clone())
         .auth(auth_projection(user))
         .title(title)
-        .locale(&ui_locale(request, context))
+        .locale(ui_locale(request, context))
         .context(context)
         .shell("_system.app")
         .view_revision(VIEW_REVISION);
 
     // Có template SSR: render CẢ TÀI LIỆU (chuỗi @extends kết thúc ở view hệ thống `_system.app`); không thì shell `_system.app` rỗng.
     if let Some(template) = ssr_template_for(view_key) {
-        page = page.ssr_document(template).ssr_site(site_object().await);
+        let mut site = site_object().await;
+        if context == "web" {
+            site["embed"] = embed_codes().await;
+        }
+        page = page.ssr_document(template).ssr_site(site);
         for (name, prefix) in system_prefixes(context) {
             page = page.ssr_system(name, prefix);
         }
@@ -340,8 +376,7 @@ async fn render_page_with<T: Serialize>(
     Ok(page.into_response_for(request))
 }
 
-/// Renders either the HTML Saola shell (for browser navigations with `Accept: text/html`) or a
-/// Saola JSON envelope (for API/JSON callers and Saola SPA requests).
+/// Renders the HTML Saola page, or a Saola JSON envelope for JSON callers and Saola SPA requests.
 pub async fn render_hybrid_page<T: Serialize>(
     request: &Request,
     context: &str,
@@ -350,11 +385,12 @@ pub async fn render_hybrid_page<T: Serialize>(
     data: T,
     user: Option<&User>,
 ) -> laravel::Result<Response> {
-    let accepts_html = request
+    // Như bản PHP: chỉ trả phong bì JSON khi client đòi JSON; `*/*` hay thiếu `Accept` (bot xem trước link, uptime) nhận HTML.
+    let wants_json = request
         .header("accept")
-        .is_some_and(|accept| accept.contains("text/html"));
+        .is_some_and(|accept| accept.contains("json") && !accept.contains("text/html"));
 
-    if !wants_saola_json(request) && accepts_html {
+    if !wants_saola_json(request) && !wants_json {
         let response = render_page(request, context, view_key, title, data, user).await?;
         return Ok(response.with_header("cache-control", "private, no-store"));
     }
@@ -388,20 +424,12 @@ async fn resolve_context_routing(
     let mut routes = Vec::new();
     let mut base = "/".to_owned();
 
-    if let Ok(registry) = laravel::resolve::<ContextRegistry>().await {
-        if let Some(spec) = registry.contexts().iter().find(|spec| spec.slug == context)
+    if let Ok(registry) = laravel::resolve::<ContextRegistry>().await
+        && let Some(spec) = registry.contexts().iter().find(|spec| spec.slug == context)
             && !spec.prefix.trim().is_empty()
         {
             base = spec.prefix.clone();
         }
-        if context == "web" {
-            routes.push(json!({
-                "name": "web.home",
-                "path": "/",
-                "component": "web.modules.home.community",
-            }));
-        }
-    }
 
     // Bảng route của router client: các route có tên của context này mà có trang (view) tương ứng.
     // `ContextRegistry` lấy qua container là bản chụp lúc đăng ký (chưa có route nào); chỉ `SharedRouteIndex` thấy route đã đăng ký,
@@ -414,14 +442,10 @@ async fn resolve_context_routing(
             if link.context != context {
                 continue;
             }
-            let component = component_for_route(&name);
-            if component == name {
-                continue; // không có view cho route này (route ghi, JSON…)
-            }
-            let mut route = json!({ "name": name, "path": link.uri, "component": component });
-            // middleware phía client (xem `resources/js/app.ts`): trang cần đăng nhập chuyển khách tới /dang-nhap, trang chỉ dành cho khách chuyển người đã đăng nhập về /
-            let guard = if AUTH_ROUTES.contains(&name.as_str()) { Some("auth") } else if GUEST_ROUTES.contains(&name.as_str()) { Some("guest") } else { None };
-            if let Some(alias) = guard {
+            // route không phải trang (ghi, JSON…) thì không vào bảng
+            let Some(page) = crate::modules::PAGES.iter().flat_map(|pages| pages.iter()).find(|p| p.route == name) else { continue };
+            let mut route = json!({ "name": name, "path": link.uri, "component": page.view });
+            if let Some(alias) = page.middleware {
                 route["meta"] = json!({ "middleware": [alias] });
             }
             routes.push(route);
@@ -458,59 +482,4 @@ async fn resolve_context_routing(
     }
 
     (routes, links, contexts, primary, base)
-}
-
-/// Route cần đăng nhập (khớp nhóm `Authenticate` ở các module): khách vào bằng SPA bị chuyển tới `/dang-nhap` thay vì nhận 401.
-const AUTH_ROUTES: &[&str] = &[
-    "admin.admin.home", "admin.admin.resource.index", "admin.admin.resource.create", "admin.admin.resource.edit",
-    "admin.admin.settings.show", "admin.admin.media.editor", "admin.admin.languages.editor",
-    "web.blog.compose", "web.blog.settings", "web.blog.posts.edit", "web.media.albums.manage", "web.profile.settings", "web.profile.account",
-    "web.friends.index", "web.chat.index", "web.chat.conversation", "web.community.notices",
-];
-/// Route chỉ dành cho khách (đã đăng nhập thì về trang chính).
-const GUEST_ROUTES: [&str; 5] = ["web.auth.login", "web.auth.register", "web.auth.forgot", "web.auth.reset", "web.auth.google"];
-
-fn component_for_route(name: &str) -> String {
-    match name {
-        "web.auth.login" => "web.modules.auth.login".to_owned(),
-        "web.auth.register" => "web.modules.auth.register".to_owned(),
-        "web.blog.css-guide" => "web.modules.blog-portal.css-guide".to_owned(),
-        "web.blog.gallery" => "web.modules.blog-portal.gallery".to_owned(),
-        "web.profile.account" => "web.modules.users.profile".to_owned(),
-        "admin.admin.resource.index" | "admin.admin.resource.create" | "admin.admin.resource.edit" => "admin.pages.resource".to_owned(),
-        "admin.admin.settings.show" => "admin.pages.settings".to_owned(),
-        "admin.admin.media.editor" => "admin.pages.media".to_owned(),
-        "admin.admin.languages.editor" => "admin.pages.languages".to_owned(),
-        "web.blast.show" => "web.modules.blast.show".to_owned(),
-        "web.auth.forgot" => "web.modules.auth.forgot".to_owned(),
-        "web.auth.reset" => "web.modules.auth.reset".to_owned(),
-        "web.auth.google" => "web.modules.auth.google".to_owned(),
-        "web.community.home" => "web.modules.home.community".to_owned(),
-        "web.community.about" => "web.modules.home.about".to_owned(),
-        "web.community.terms" => "web.modules.home.terms".to_owned(),
-        "web.community.contact" => "web.modules.home.contact".to_owned(),
-        "web.community.privacy" => "web.modules.home.privacy".to_owned(),
-        "web.community.downloads" => "web.modules.home.downloads".to_owned(),
-        "web.community.downloads.app" => "web.modules.home.download-app".to_owned(),
-        "web.community.notices" => "web.modules.home.notices".to_owned(),
-        "web.chat.index" | "web.chat.conversation" => "web.modules.chat.index".to_owned(),
-        "web.community.groups.index" => "web.modules.groups.index".to_owned(),
-        "web.community.groups.show" => "web.modules.groups.show".to_owned(),
-        "web.community.groups.topic" => "web.modules.groups.topic".to_owned(),
-        "web.community.reviews.index" => "web.modules.reviews.index".to_owned(),
-        "web.media.albums.index" => "web.modules.blog-portal.album".to_owned(),
-        "web.media.albums.show" => "web.modules.blog-portal.photo".to_owned(),
-        "web.profile.settings" => "web.modules.profile.settings".to_owned(),
-        "web.friends.index" => "web.modules.friends.index".to_owned(),
-        "web.blog.compose" => "web.modules.blog.editor".to_owned(),
-        "web.blog.settings" => "web.modules.profile.blog-settings".to_owned(),
-        "web.blog.portal" => "web.modules.profile.show".to_owned(),
-        "web.blog.profile" => "web.modules.blog-portal.profile".to_owned(),
-        "web.blog.posts.edit" => "web.modules.blog.editor".to_owned(),
-        "web.media.albums.manage" => "web.modules.blog-portal.album-manage".to_owned(),
-        "web.blog.guestbook" => "web.modules.blog-portal.guestbook".to_owned(),
-        "web.blog.index" => "web.modules.blog.index".to_owned(),
-        "web.blog.show" => "web.modules.blog.show".to_owned(),
-        other => other.to_owned(),
-    }
 }

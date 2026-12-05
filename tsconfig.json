@@ -13,10 +13,11 @@
         "resolveJsonModule": true,
         "lib": ["ESNext", "DOM", "DOM.Iterable"],
         "paths": {
-            "@/*": ["./resources/js/*"],
+            "@/*": ["./resources/saola/_app/*"],
             "@sao/*": ["./resources/saola/*"],
-            "@app/*": ["./resources/saola/_app/*"],
-            "@web/*": ["./resources/saola/web/*"]
+            "@app/*": ["./resources/saola/app/*"],
+            "@web/*": ["./resources/saola/web/*"],
+            "@admin/*": ["./resources/saola/admin/*"]
         }
     },
     "include": ["resources/js/**/*.ts", "resources/saola/**/*.ts", "vite.config.ts"],

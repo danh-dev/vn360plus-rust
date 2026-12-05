@@ -12,6 +12,21 @@ pub mod system;
 
 use saola_kit::SaolaServiceProvider;
 
+use crate::http::saola::Page;
+
+/// Trang của mọi module, cho bảng route của router client.
+pub const PAGES: [&[Page]; 9] = [
+    admin::PAGES,
+    auth::PAGES,
+    blast::PAGES,
+    blog::PAGES,
+    chat::PAGES,
+    community::PAGES,
+    friends::PAGES,
+    media::PAGES,
+    profile::PAGES,
+];
+
 /// Registers all modular domains into [`SaolaServiceProvider`].
 pub fn register(provider: SaolaServiceProvider) -> SaolaServiceProvider {
     provider

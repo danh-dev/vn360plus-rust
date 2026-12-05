@@ -2157,7 +2157,8 @@
                 "system-display": "Hiển thị & phân trang",
                 "embed-code": "Mã nhúng",
                 "system": "Bảo trì",
-                "mail": "Cấu hình email"
+                "mail": "Cấu hình email",
+                "pwa": "Ứng dụng web (PWA)"
             }
         },
         "languages": {

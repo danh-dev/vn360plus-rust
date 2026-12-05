@@ -31,10 +31,27 @@ pub async fn index(
     .await
 }
 
-// Thao tác ghi từ form web của view gốc (`/ban-be/...`): gọi cùng service với API, xong quay lại trang bạn bè kèm flash `status`.
+// Thao tác ghi từ form web của view gốc (`/ban-be/...`, cả nút trên blog và trang chủ): gọi cùng service với API, quay lại trang gửi form kèm flash `status`.
 fn done(session: &Session, message: &str) -> laravel::Result<Response> {
     session.flash("status", message);
-    Ok(Redirect::to("/ban-be").into_response())
+    Ok(Redirect::back().into_response())
+}
+
+/// Gửi lời mời kết bạn; nếu người kia đã mời mình trước thì thành bạn bè luôn.
+pub async fn store(
+    Authenticated(user): Authenticated<User>,
+    Params(username): Params<String>,
+    session: Session,
+) -> laravel::Result<Response> {
+    let service = FriendService::new();
+    let target = service.find_user_by_username(&username).await?;
+    let friendship = service.send_request(user.id, target.id).await?;
+    let message = if friendship.status == super::Friendship::STATUS_ACCEPTED {
+        format!("Đã trở thành bạn bè với {}!", target.username)
+    } else {
+        format!("Đã gửi lời mời kết bạn tới {}!", target.username)
+    };
+    done(&session, &message)
 }
 
 pub async fn accept(
@@ -60,9 +77,8 @@ pub async fn circle(
     Authenticated(user): Authenticated<User>,
     Params(username): Params<String>,
     session: Session,
-    request: Request,
+    Valid(input): Valid<SetCircleInput>,
 ) -> laravel::Result<Response> {
-    let input = request.validate::<SetCircleInput>().await?;
     let service = FriendService::new();
     let target = service.find_user_by_username(&username).await?;
     // chuỗi rỗng = "Bạn bè" thường (bỏ nhóm)

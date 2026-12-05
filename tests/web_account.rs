@@ -25,7 +25,7 @@ async fn trang_tai_khoan_doi_ten_email_mat_khau(app: Application) -> laravel::Re
     let ok = app.put("/users/profile").with_cookies_from(&toi).header("accept", "application/json").form([("name", "Tôi Mới"), ("email", "Moi@Example.com")]).await;
     ok.assert_ok();
     let env = app.get("/users/profile").with_cookies_from(&toi).header("x-saola-client", "2").await;
-    env.assert_json_path("view", "web.modules.users.profile").assert_json_path("data.user.name", "Tôi Mới").assert_json_path("data.user.email", "moi@example.com").assert_json_path("data.authUser.display_name", "Tôi Mới");
+    env.assert_json_path("view", "web.modules.profile.account").assert_json_path("data.user.name", "Tôi Mới").assert_json_path("data.user.email", "moi@example.com").assert_json_path("data.authUser.display_name", "Tôi Mới");
 
     // email trùng / sai → 422, không đổi
     app.put("/users/profile").with_cookies_from(&toi).header("accept", "application/json").form([("email", "tk_khac@example.com")]).await.assert_status(422);

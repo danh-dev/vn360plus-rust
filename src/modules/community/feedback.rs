@@ -51,11 +51,10 @@ pub async fn show(auth: Auth<User>, request: Request) -> laravel::Result<Respons
         "oldSubject": old("subject"), "oldMessage": old("message"), "oldCategory": old("category"),
     });
     let name = saola::site_name().await;
-    saola::render_hybrid_page(&request, "web", "web.modules.home.contact", &format!("Góp ý & liên hệ — {name}"), data, user.as_ref()).await
+    saola::render_hybrid_page(&request, "web", "web.modules.community.contact", &format!("Góp ý & liên hệ — {name}"), data, user.as_ref()).await
 }
 
-pub async fn store(auth: Auth<User>, request: Request) -> laravel::Result<Response> {
-    let input = request.validate::<FeedbackInput>().await?;
+pub async fn store(auth: Auth<User>, Valid(input): Valid<FeedbackInput>) -> laravel::Result<Response> {
     if !input.is_bot() {
         input.save(auth.user().await?.as_ref()).await?;
     }
@@ -63,8 +62,7 @@ pub async fn store(auth: Auth<User>, request: Request) -> laravel::Result<Respon
 }
 
 /// API (app di động): công khai, người gửi luôn điền tên và email.
-pub async fn api_store(request: Request) -> laravel::Result<Created<Value>> {
-    let input = request.validate::<FeedbackInput>().await?;
+pub async fn api_store(Valid(input): Valid<FeedbackInput>) -> laravel::Result<Created<Value>> {
     if !input.is_bot() {
         input.save(None).await?;
     }

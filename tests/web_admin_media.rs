@@ -72,7 +72,7 @@ async fn thu_vien_media_tai_sua_thung_rac(app: Application) -> laravel::Result<(
     app.post("/admin/_api/media").with_cookies_from(&admin).header("accept", "application/json").attach("file", Attachment::from_data(png(5, 5), "x.pdf")).await.assert_status(422);
 
     // phục vụ công khai, không cần đăng nhập, an toàn
-    let file = app.get(&format!("/saola/media/{id}")).await;
+    let file = app.get(format!("/saola/media/{id}")).await;
     file.assert_ok().assert_header("content-type", "image/png").assert_header("x-content-type-options", "nosniff");
     app.get("/saola/media/khong-phai-uuid").await.assert_not_found();
 
@@ -87,13 +87,13 @@ async fn thu_vien_media_tai_sua_thung_rac(app: Application) -> laravel::Result<(
 
     // tìm kiếm, thùng rác (ẩn khỏi danh sách, tệp vẫn phục vụ), khôi phục
     let ds = |q: &str| format!("/admin/_api/media?q={q}");
-    assert_eq!(app.get(&ds("%C4%91%E1%BA%B9p")).with_cookies_from(&admin).await.json()["data"]["total"], 1);
-    assert_eq!(app.get(&ds("khongco")).with_cookies_from(&admin).await.json()["data"]["total"], 0);
-    app.post(&format!("{url}/trash")).with_cookies_from(&admin).json(json!({ "revision": 2 })).await.assert_ok();
+    assert_eq!(app.get(ds("%C4%91%E1%BA%B9p")).with_cookies_from(&admin).await.json()["data"]["total"], 1);
+    assert_eq!(app.get(ds("khongco")).with_cookies_from(&admin).await.json()["data"]["total"], 0);
+    app.post(format!("{url}/trash")).with_cookies_from(&admin).json(json!({ "revision": 2 })).await.assert_ok();
     assert_eq!(app.get("/admin/_api/media").with_cookies_from(&admin).await.json()["data"]["total"], 0);
     assert_eq!(app.get("/admin/_api/media?status=trash").with_cookies_from(&admin).await.json()["data"]["total"], 1);
-    app.get(&format!("/saola/media/{id}")).await.assert_ok();
-    app.post(&format!("{url}/restore")).with_cookies_from(&admin).json(json!({ "revision": 3 })).await.assert_ok();
+    app.get(format!("/saola/media/{id}")).await.assert_ok();
+    app.post(format!("{url}/restore")).with_cookies_from(&admin).json(json!({ "revision": 3 })).await.assert_ok();
     assert_eq!(app.get("/admin/_api/media").with_cookies_from(&admin).await.json()["data"]["total"], 1);
     Ok(())
 }

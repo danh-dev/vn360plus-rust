@@ -107,7 +107,7 @@ async fn issues_chat_token_enforces_throttle_and_revokes_it(app: Application) ->
     let token = login_token(&app, "an", "mat-khau-an", "BuzzMac").await;
     let me_res = app
         .get("/api/chat/me")
-        .header("authorization", &format!("Bearer {token}"))
+        .header("authorization", format!("Bearer {token}"))
         .await;
     me_res
         .assert_ok()
@@ -125,7 +125,7 @@ async fn issues_chat_token_enforces_throttle_and_revokes_it(app: Application) ->
         .plain_text_token;
 
     app.get("/api/chat/friends")
-        .header("authorization", &format!("Bearer {other_token}"))
+        .header("authorization", format!("Bearer {other_token}"))
         .await
         .assert_forbidden();
 
@@ -133,19 +133,19 @@ async fn issues_chat_token_enforces_throttle_and_revokes_it(app: Application) ->
     let token_via_email = login_token(&app, "an@example.com", "mat-khau-an", "BuzzMac").await;
     assert_ne!(token_via_email, token);
     app.get("/api/chat/me")
-        .header("authorization", &format!("Bearer {token}"))
+        .header("authorization", format!("Bearer {token}"))
         .await
         .assert_unauthorized();
 
     // Logout revokes current token
     app.delete("/api/chat/token")
-        .header("authorization", &format!("Bearer {token_via_email}"))
+        .header("authorization", format!("Bearer {token_via_email}"))
         .await
         .assert_ok()
         .assert_json_path("data", true);
 
     app.get("/api/chat/me")
-        .header("authorization", &format!("Bearer {token_via_email}"))
+        .header("authorization", format!("Bearer {token_via_email}"))
         .await
         .assert_unauthorized();
 
@@ -178,7 +178,7 @@ async fn sends_audible_by_id_without_storing_a_file(app: Application) -> laravel
 
     let res = app
         .post("/api/chat/friends/binh/messages")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .json(json!({ "type": "audible", "body": "yodel" }))
         .await;
     res.assert_created()
@@ -194,7 +194,7 @@ async fn sends_audible_by_id_without_storing_a_file(app: Application) -> laravel
 
     for bad in ["khong-co", "../x", ""] {
         app.post("/api/chat/friends/binh/messages")
-            .header("authorization", &format!("Bearer {an_token}"))
+            .header("authorization", format!("Bearer {an_token}"))
             .json(json!({ "type": "audible", "body": bad }))
             .await
             .assert_status(422);
@@ -215,7 +215,7 @@ async fn keeps_chat_images_private_to_the_two_friends(app: Application) -> larav
 
     let res = app
         .post("/api/chat/friends/binh/messages")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .header("accept", "application/json")
         .attach("image", Attachment::from_data(large_jpg.clone(), "a.jpg"))
         .form([("type", "image"), ("client_id", "anh-1")])
@@ -232,7 +232,7 @@ async fn keeps_chat_images_private_to_the_two_friends(app: Application) -> larav
     // Idempotent retry on same client_id returns existing message without storing a duplicate
     let retry = app
         .post("/api/chat/friends/binh/messages")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .header("accept", "application/json")
         .attach("image", Attachment::from_data(make_jpeg_bytes(100, 100), "a.jpg"))
         .form([("type", "image"), ("client_id", "anh-1")])
@@ -249,7 +249,7 @@ async fn keeps_chat_images_private_to_the_two_friends(app: Application) -> larav
 
     // Invalid file bytes rejected with 422
     app.post("/api/chat/friends/binh/messages")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .header("accept", "application/json")
         .attach("image", Attachment::from_data(b"<?php echo 1;".to_vec(), "b.png"))
         .form([("type", "image"), ("client_id", "anh-2")])
@@ -258,7 +258,7 @@ async fn keeps_chat_images_private_to_the_two_friends(app: Application) -> larav
 
     // JSON spoof for type=image without file rejected with 422
     app.post("/api/chat/friends/binh/messages")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .json(json!({
             "type": "image",
             "body": r#"{"path":"../.env","width":1,"height":1}"#,
@@ -268,7 +268,7 @@ async fn keeps_chat_images_private_to_the_two_friends(app: Application) -> larav
 
     // Sending image to stranger returns 404
     app.post("/api/chat/friends/nguoi_la/messages")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .header("accept", "application/json")
         .attach("image", Attachment::from_data(make_jpeg_bytes(40, 40), "c.jpg"))
         .form([("type", "image")])
@@ -278,7 +278,7 @@ async fn keeps_chat_images_private_to_the_two_friends(app: Application) -> larav
     // Only sender and friend can fetch the private image
     let image_url = format!("/api/chat/images/{msg_id}");
     app.get(&image_url)
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .await
         .assert_ok()
         .assert_header("content-type", "image/webp")
@@ -286,13 +286,13 @@ async fn keeps_chat_images_private_to_the_two_friends(app: Application) -> larav
 
     let binh_token = login_token(&app, "binh", "mat-khau-binh", "test").await;
     app.get(&image_url)
-        .header("authorization", &format!("Bearer {binh_token}"))
+        .header("authorization", format!("Bearer {binh_token}"))
         .await
         .assert_ok();
 
     let la_token = login_token(&app, "nguoi_la", "mat-khau-la", "test").await;
     app.get(&image_url)
-        .header("authorization", &format!("Bearer {la_token}"))
+        .header("authorization", format!("Bearer {la_token}"))
         .await
         .assert_not_found();
 
@@ -302,7 +302,7 @@ async fn keeps_chat_images_private_to_the_two_friends(app: Application) -> larav
         .assert_unauthorized();
 
     // Web session endpoint serves the same image for an authenticated friend
-    app.get(&format!("/tin-nhan/du-lieu/images/{msg_id}"))
+    app.get(format!("/tin-nhan/du-lieu/images/{msg_id}"))
         .acting_as(&binh)
         .await
         .assert_ok();
@@ -311,7 +311,7 @@ async fn keeps_chat_images_private_to_the_two_friends(app: Application) -> larav
     app.scope(async || db::table("friendships").delete().await)
         .await?;
     app.get(&image_url)
-        .header("authorization", &format!("Bearer {binh_token}"))
+        .header("authorization", format!("Bearer {binh_token}"))
         .await
         .assert_not_found();
 
@@ -327,7 +327,7 @@ async fn limits_how_many_chat_images_one_member_sends(app: Application) -> larav
 
     for _ in 0..10 {
         app.post("/api/chat/friends/binh/messages")
-            .header("authorization", &format!("Bearer {an_token}"))
+            .header("authorization", format!("Bearer {an_token}"))
             .header("accept", "application/json")
             .attach("image", Attachment::from_data(gif.clone(), "a.gif"))
             .form([("type", "image")])
@@ -336,7 +336,7 @@ async fn limits_how_many_chat_images_one_member_sends(app: Application) -> larav
     }
 
     app.post("/api/chat/friends/binh/messages")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .header("accept", "application/json")
         .attach("image", Attachment::from_data(gif, "a.gif"))
         .form([("type", "image")])
@@ -345,7 +345,7 @@ async fn limits_how_many_chat_images_one_member_sends(app: Application) -> larav
 
     // Text messages are unaffected by image upload quota
     app.post("/api/chat/friends/binh/messages")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .json(json!({ "body": "chữ vẫn gửi được" }))
         .await
         .assert_created();
@@ -363,7 +363,7 @@ async fn lets_friends_exchange_messages_and_buzz_once_per_client_id(
 
     let first = app
         .post("/api/chat/friends/binh/messages")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .json(json!({ "body": "<b>chào</b>", "client_id": "c1" }))
         .await;
     first.assert_created();
@@ -371,14 +371,14 @@ async fn lets_friends_exchange_messages_and_buzz_once_per_client_id(
 
     // Retry with same client_id returns original message without inserting a second row
     app.post("/api/chat/friends/binh/messages")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .json(json!({ "body": "gửi lại", "client_id": "c1" }))
         .await
         .assert_created()
         .assert_json_path("data.id", first_id.clone());
 
     app.post("/api/chat/friends/binh/messages")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .json(json!({ "type": "buzz" }))
         .await
         .assert_created()
@@ -386,7 +386,7 @@ async fn lets_friends_exchange_messages_and_buzz_once_per_client_id(
 
     // Empty text body returns 422
     app.post("/api/chat/friends/binh/messages")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .json(json!({ "body": "" }))
         .await
         .assert_status(422);
@@ -408,7 +408,7 @@ async fn lets_friends_exchange_messages_and_buzz_once_per_client_id(
     // Recipient sees unread count & messages via API, and unread via web endpoint
     let binh_token = login_token(&app, "binh", "mat-khau-binh", "test").await;
     app.get("/api/chat/friends")
-        .header("authorization", &format!("Bearer {binh_token}"))
+        .header("authorization", format!("Bearer {binh_token}"))
         .await
         .assert_ok()
         .assert_json_path("data.0.username", "an")
@@ -422,7 +422,7 @@ async fn lets_friends_exchange_messages_and_buzz_once_per_client_id(
 
     let history_res = app
         .get("/api/chat/friends/an/messages")
-        .header("authorization", &format!("Bearer {binh_token}"))
+        .header("authorization", format!("Bearer {binh_token}"))
         .await;
     history_res.assert_ok();
     let list = history_res.json()["data"].as_array().unwrap().clone();
@@ -433,22 +433,22 @@ async fn lets_friends_exchange_messages_and_buzz_once_per_client_id(
     let msg0_id = list[0]["id"].as_str().unwrap().to_owned();
     let msg1_id = list[1]["id"].as_str().unwrap().to_owned();
 
-    app.get(&format!("/api/chat/friends/an/messages?after={msg0_id}"))
-        .header("authorization", &format!("Bearer {binh_token}"))
+    app.get(format!("/api/chat/friends/an/messages?after={msg0_id}"))
+        .header("authorization", format!("Bearer {binh_token}"))
         .await
         .assert_ok()
         .assert_json_count_at("data", 1)
         .assert_json_path("data.0.id", msg1_id.clone());
 
-    app.get(&format!("/api/chat/friends/an/messages?before={msg1_id}"))
-        .header("authorization", &format!("Bearer {binh_token}"))
+    app.get(format!("/api/chat/friends/an/messages?before={msg1_id}"))
+        .header("authorization", format!("Bearer {binh_token}"))
         .await
         .assert_ok()
         .assert_json_count_at("data", 1)
         .assert_json_path("data.0.id", msg0_id.clone());
 
     app.post("/api/chat/friends/an/read")
-        .header("authorization", &format!("Bearer {binh_token}"))
+        .header("authorization", format!("Bearer {binh_token}"))
         .json(json!({ "up_to": msg1_id }))
         .await
         .assert_ok()
@@ -471,18 +471,18 @@ async fn never_opens_a_conversation_with_a_stranger_and_unfriending_closes_it(
     let la_token = login_token(&app, "nguoi_la", "mat-khau-la", "test").await;
 
     app.post("/api/chat/friends/an/messages")
-        .header("authorization", &format!("Bearer {la_token}"))
+        .header("authorization", format!("Bearer {la_token}"))
         .json(json!({ "body": "spam" }))
         .await
         .assert_not_found();
 
     app.get("/api/chat/friends/an/messages")
-        .header("authorization", &format!("Bearer {la_token}"))
+        .header("authorization", format!("Bearer {la_token}"))
         .await
         .assert_not_found();
 
     app.get("/api/chat/friends")
-        .header("authorization", &format!("Bearer {la_token}"))
+        .header("authorization", format!("Bearer {la_token}"))
         .await
         .assert_ok()
         .assert_json_count_at("data", 0);
@@ -492,7 +492,7 @@ async fn never_opens_a_conversation_with_a_stranger_and_unfriending_closes_it(
 
     let an_token = login_token(&app, "an", "mat-khau-an", "test").await;
     app.get("/api/chat/friends/binh/messages")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .await
         .assert_not_found();
 
@@ -542,7 +542,7 @@ async fn signs_the_private_socket_channel_only_for_its_owner_with_a_chat_token()
 
     // `/api/chat/me` now returns populated Reverb socket config
     app.get("/api/chat/me")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .await
         .assert_ok()
         .assert_json_path("data.socket.key", "k-test")
@@ -553,7 +553,7 @@ async fn signs_the_private_socket_channel_only_for_its_owner_with_a_chat_token()
     // Owner with chat token gets valid Reverb signature
     let res = app
         .post("/broadcasting/auth")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .json(json!({
             "socket_id": "1.2",
             "channel_name": format!("private-chat.{}", an.id),
@@ -564,7 +564,7 @@ async fn signs_the_private_socket_channel_only_for_its_owner_with_a_chat_token()
 
     // Other user's private channel -> 403
     app.post("/broadcasting/auth")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .json(json!({
             "socket_id": "1.2",
             "channel_name": format!("private-chat.{}", binh.id),
@@ -582,7 +582,7 @@ async fn signs_the_private_socket_channel_only_for_its_owner_with_a_chat_token()
         .plain_text_token;
 
     app.post("/broadcasting/auth")
-        .header("authorization", &format!("Bearer {read_only}"))
+        .header("authorization", format!("Bearer {read_only}"))
         .json(json!({
             "socket_id": "1.2",
             "channel_name": format!("private-chat.{}", an.id),
@@ -612,14 +612,14 @@ async fn resolves_profile_preferences_and_cache_presence_without_bloating_user(
     // Before login and without a user_profiles row: fallback to username + default avatar, offline.
     let an_token = login_token(&app, "an", "mat-khau-an", "desktop").await;
     app.get("/api/chat/me")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .await
         .assert_ok()
         .assert_json_path("data.name", "an")
         .assert_json_path("data.status", "");
 
     app.get("/api/chat/friends")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .await
         .assert_ok()
         .assert_json_path("data.0.username", "binh")
@@ -644,7 +644,7 @@ async fn resolves_profile_preferences_and_cache_presence_without_bloating_user(
 
     let friends_res = app
         .get("/api/chat/friends")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .await;
     friends_res
         .assert_ok()
@@ -662,7 +662,7 @@ async fn resolves_profile_preferences_and_cache_presence_without_bloating_user(
     app.scope(async || ProfileService::new().set_show_online(binh.id, false).await)
         .await?;
     app.get("/api/chat/friends")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .await
         .assert_ok()
         .assert_json_path("data.0.online", false);
@@ -671,14 +671,14 @@ async fn resolves_profile_preferences_and_cache_presence_without_bloating_user(
     app.scope(async || ProfileService::new().set_show_online(binh.id, true).await)
         .await?;
     app.get("/api/chat/friends")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .await
         .assert_ok()
         .assert_json_path("data.0.online", true);
 
     // Logout clears presence in cache immediately.
     app.delete("/api/chat/token")
-        .header("authorization", &format!("Bearer {binh_token}"))
+        .header("authorization", format!("Bearer {binh_token}"))
         .await
         .assert_ok();
 
@@ -688,7 +688,7 @@ async fn resolves_profile_preferences_and_cache_presence_without_bloating_user(
     assert!(!active);
 
     app.get("/api/chat/friends")
-        .header("authorization", &format!("Bearer {an_token}"))
+        .header("authorization", format!("Bearer {an_token}"))
         .await
         .assert_ok()
         .assert_json_path("data.0.online", false);

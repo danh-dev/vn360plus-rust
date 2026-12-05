@@ -1,4 +1,4 @@
-//! Trang chủ và Cộng đồng bằng view .sao gốc `home/community`: một view cho ba trạng thái, như bản PHP —
+//! Trang chủ và Cộng đồng bằng view .sao gốc `community/index`: một view cho ba trạng thái, như bản PHP —
 //! khách ở `/` (trang chào + blog mỗi ngày), mọi người ở `/cong-dong` (+ tìm kiếm), thành viên ở `/` (bảng tin).
 use laravel::str::Uuid;
 use laravel::auth::{Auth, Authenticated};
@@ -133,7 +133,7 @@ pub async fn home(
             (title, None)
         }
     };
-    saola::render_hybrid_page(&request, "web", "web.modules.home.community", &title, Value::Object(data), user_ref).await
+    saola::render_hybrid_page(&request, "web", "web.modules.community.index", &title, Value::Object(data), user_ref).await
 }
 
 #[laravel::query]
@@ -167,7 +167,7 @@ pub async fn community(auth: Auth<User>, Query(query): Query<CommunityQuery>, re
     data.insert("results".into(), json!(results));
     let title = format!("Cộng đồng — {name}");
     meta(&mut data, &title, DESCRIPTION);
-    saola::render_hybrid_page(&request, "web", "web.modules.home.community", &title, Value::Object(data), user.as_ref()).await
+    saola::render_hybrid_page(&request, "web", "web.modules.community.index", &title, Value::Object(data), user.as_ref()).await
 }
 
 /// Đường tìm kiếm cũ của bản Rust: chuyển sang `/cong-dong` như bản gốc.
@@ -220,7 +220,7 @@ async fn dashboard(me: &User, page: usize, origin: &str) -> laravel::Result<Map<
             (ts, json!({
                 "key": format!("post-{}", p.id), "type": "post", "type_label": "Bài blog mới", "time_label": when(p.published_at),
                 "author_name": name, "author_url": format!("/{}", p.username), "title": p.title, "excerpt_html": text_html(&p.excerpt),
-                "url": format!("/{}/blog/{}-{}", p.username, p.id, p.slug),
+                "url": format!("/{}/blog/{}", p.username, p.slug),
                 "symbol": "", "content_html": "", "reply_url": "", "reply_count": 0, "mood_symbol": "", "mood_label": "",
             }))
         })
@@ -237,7 +237,7 @@ async fn dashboard(me: &User, page: usize, origin: &str) -> laravel::Result<Map<
             "content_html": text_html(&b.content),
         })));
     }
-    items.sort_by(|a, b| b.0.cmp(&a.0));
+    items.sort_by_key(|i| std::cmp::Reverse(i.0));
     let total = items.len();
     let slice: Vec<Value> = items.into_iter().skip((page - 1) * FEED_PER_PAGE).take(FEED_PER_PAGE).map(|(_, v)| v).collect();
     let prev = if page > 1 { if page == 2 { "/".to_owned() } else { format!("/?page={}", page - 1) } } else { String::new() };
@@ -261,7 +261,7 @@ async fn dashboard(me: &User, page: usize, origin: &str) -> laravel::Result<Map<
     ]));
     out.insert("myUrl".into(), json!(home_url));
     out.insert("myPosts".into(), json!(my_posts.iter().map(|p| json!({
-        "id": p.id, "title": p.title, "url": format!("/{}/blog/{}-{}", me.username, p.id, p.slug),
+        "id": p.id, "title": p.title, "url": format!("/{}/blog/{}", me.username, p.slug),
         "meta": format!("{} · {} xem · {} bình luận", visibility_label(&p.visibility), p.view_count, p.comments),
     })).collect::<Vec<_>>()));
     out.insert("myFriends".into(), json!(friends.iter().take(12).map(|f| json!({

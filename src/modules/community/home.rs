@@ -67,7 +67,7 @@ impl PublicPostRow {
             id: self.id,
             title: self.title.clone(),
             excerpt: self.excerpt.clone(),
-            url: format!("/{}/blog/{}-{}", self.username, self.id, self.slug),
+            url: format!("/{}/blog/{}", self.username, self.slug),
             author_name,
             author_url: format!("/{}", self.username),
             avatar_url: avatar_url_from_path(self.avatar_path.as_deref(), origin),
@@ -302,7 +302,7 @@ pub async fn community_home(origin: &str) -> laravel::Result<CommunityHomeDto> {
         })
         .collect();
 
-    qualified.sort_by(|a, b| b.1.cmp(&a.1));
+    qualified.sort_by_key(|q| std::cmp::Reverse(q.1));
     for (uid, _) in qualified {
         if picked_set.insert(uid) {
             featured_ids.push(uid);
