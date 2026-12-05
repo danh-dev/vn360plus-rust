@@ -27,3 +27,6 @@
 
 # Symlink tới gói saola-admin (scripts/link-admin.sh)
 /.saola-admin
+
+# Sinh bởi scripts/publish-assets.sh từ resources/saola/**/assets
+/public/static/saola/

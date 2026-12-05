@@ -11,7 +11,7 @@ Bản Rust của vn360plus (bản PHP gốc ở `../vn360plus`). Giao diện là
 - `src/routes/` — route ngoài module (`web.rs`: trạng thái context, chuyển hướng `/u/...`, PWA; `channels.rs`: kênh broadcast).
 - `src/config/settings.rs` — các nhóm cài đặt quản trị (`__site`, mã nhúng, PWA, bảo trì…).
 - `resources/saola/<context>/themes/<theme>/views/` — view `.sao` (nguồn). `npm run build:sao` sinh `resources/js/saola/**` (client) và `resources/views/<context>/**` (Jinja) — đầu ra sinh tự động, đừng sửa tay. `resources/views/_system/app.html` là view hệ thống viết tay.
-- Tài nguyên (CSS, ảnh, font, thư viện JS…) mà code Saola dùng nằm trong `resources/saola/`: `assets/` dùng chung, `<context>/assets/` riêng context, `<context>/themes/<slug>/assets/` riêng theme. Không tạo `resources/css` hay `resources/images`; `public/static/saola/` hiện còn các tệp viết tay cũ (`y360.css`, font, emoticon, âm thanh) chưa chuyển.
+- Tài nguyên (CSS, ảnh, font, thư viện JS…) mà code Saola dùng nằm trong `resources/saola/`: `assets/` dùng chung, `<context>/assets/` riêng context, `<context>/themes/<slug>/assets/` riêng theme. Không tạo `resources/css` hay `resources/images`. `scripts/publish-assets.sh` (chạy trong `npm run build` / `dev:vite`) chép ra `public/static/saola/` (URL `/static/saola/...`, thư mục ignore, đừng sửa tay).
 - `lang/<locale>.json` — sinh bởi `scripts/build-lang.sh` (lang PHP gốc + `resources/lang/admin.*.json`); runtime đọc qua kho ngôn ngữ trong DB (`admin/language.rs`).
 - `database/migrations/` — migration Rust; `tests/` — feature test (`#[laravel::test]`, Postgres theo `.env.testing`).
 
