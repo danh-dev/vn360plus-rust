@@ -16,9 +16,9 @@ pub fn group() -> Result<SettingsGroup, SettingsError> {
         1,
         [
             ("driver", select("env", &["env", "smtp", "log"])),
+            ("encryption", select("ssl", &["ssl", "tls"])),
             ("host", text(253)),
             ("port", SettingsField::new(FieldKind::Integer { min: 1, max: 65_535 }, 465)),
-            ("encryption", select("ssl", &["ssl", "tls"])),
             ("username", text(255)),
             ("password", SettingsField::new(FieldKind::Secret { max_length: 512 }, "")),
             ("from_address", text(254)),

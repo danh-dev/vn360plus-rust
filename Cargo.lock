@@ -3852,9 +3852,9 @@ dependencies = [
 
 [[package]]
 name = "saola-admin"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0db823997bc58c915307ca6f9cc54a6d924b5fe3426951f9dd12fae0e6d2758f"
+checksum = "db496a8d394faee75cf1be49a0001568c996b4f4241d26a438e91d72f9902704"
 dependencies = [
  "getrandom 0.4.3",
  "hex",
