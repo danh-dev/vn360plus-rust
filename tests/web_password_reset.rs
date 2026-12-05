@@ -1,5 +1,7 @@
 //! Quên / đặt lại mật khẩu: thư tiếng Việt, câu trả lời không lộ email, liên kết dùng một lần, đổi xong đăng nhập bằng mật khẩu mới.
+use app::models::User;
 use app::modules::auth::password_reset::ResetYourPassword;
+use laravel::db::col;
 use laravel::mail;
 use laravel::testing::prelude::*;
 use laravel::testing::TestResponse;
@@ -11,6 +13,11 @@ async fn register(app: &Application, username: &str) -> TestResponse {
         .await;
     res.assert_redirect();
     res
+}
+
+async fn verified(username: &str) -> laravel::Result<bool> {
+    let user = User::query().filter(col("username").eq(username)).first().await?.expect("user");
+    Ok(user.email_verified_at.is_some())
 }
 
 fn query_of(url: &str, key: &str) -> String {
@@ -51,12 +58,16 @@ async fn quen_mat_khau_gui_thu_va_dat_lai_mot_lan(app: Application) -> laravel::
         app.post("/dang-nhap").form([("login", "qm_nam"), ("password", "secret123")]).await.assert_redirect_to("/");
     }
 
+    // đăng ký bằng mật khẩu chưa xác minh email; mở được thư đặt lại thì coi như đã xác minh (để Google cùng email tự liên kết)
+    assert!(!verified("qm_nam").await?);
+
     // đúng: đổi được, về trang đăng nhập; mật khẩu cũ hết dùng, mới dùng được
     let ok = app.post("/dat-lai-mat-khau").form([("token", token.as_str()), ("email", email.as_str()), ("password", "matkhau-moi-1"), ("password_confirmation", "matkhau-moi-1")]).await;
     ok.assert_redirect_to("/dang-nhap");
     let old = app.post("/dang-nhap").form([("login", "qm_nam"), ("password", "secret123")]).await;
     assert_ne!(old.header("location"), Some("/"), "mật khẩu cũ không được vào nữa");
     app.post("/dang-nhap").form([("login", "qm_nam"), ("password", "matkhau-moi-1")]).await.assert_redirect_to("/");
+    assert!(verified("qm_nam").await?);
 
     // liên kết chỉ dùng một lần
     let again = app.post("/dat-lai-mat-khau").form([("token", token.as_str()), ("email", email.as_str()), ("password", "lan-hai-12345"), ("password_confirmation", "lan-hai-12345")]).await;

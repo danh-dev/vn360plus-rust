@@ -130,6 +130,8 @@ pub async fn reset(passwords: Passwords<User>, Valid(input): Valid<ResetInput>) 
     let password = laravel::hash::Password::from(input.password.as_str());
     let user = passwords.reset(&email, &input.token, &password).await?;
     // đổi mật khẩu thì mọi token API (Buzz!, ứng dụng) cũng hết hiệu lực, như đổi mật khẩu trong Cài đặt
-    AuthService::new().revoke_tokens(user.id).await?;
+    let auth = AuthService::new();
+    auth.revoke_tokens(user.id).await?;
+    auth.mark_email_verified(user.id).await?;
     Ok(Redirect::to("/dang-nhap").with("status", "Đã đặt mật khẩu mới. Mời bạn đăng nhập.").into_response())
 }

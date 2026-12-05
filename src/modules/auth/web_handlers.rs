@@ -324,11 +324,14 @@ pub async fn google_callback(
             if let Some(existing) = service.find_user_by_email(&profile.email).await?
             {
                 // Security invariant: never auto-link to an unverified account or one that already has a Google identity.
-                if existing.email_verified_at.is_none()
-                    || service.has_identity(existing.id, PROVIDER_GOOGLE).await?
-                {
+                if existing.email_verified_at.is_none() {
                     return Ok(fail(
-                        "Email này đã có tài khoản. Hãy đăng nhập bằng mật khẩu, rồi liên kết Google trong Thông tin tài khoản.",
+                        "Email này đã có tài khoản nhưng chưa xác minh. Hãy đăng nhập bằng mật khẩu rồi liên kết Google trong Thông tin tài khoản. Quên mật khẩu thì đặt lại qua email, sau đó đăng nhập Google được ngay.",
+                    ));
+                }
+                if service.has_identity(existing.id, PROVIDER_GOOGLE).await? {
+                    return Ok(fail(
+                        "Email này đã có tài khoản liên kết với một tài khoản Google khác. Hãy đăng nhập bằng mật khẩu.",
                     ));
                 }
                 service

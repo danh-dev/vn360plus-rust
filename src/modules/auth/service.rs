@@ -549,6 +549,15 @@ impl AuthService {
         Ok(())
     }
 
+    /// Mở được thư đặt lại mật khẩu là đã chứng minh sở hữu email; nhờ đó Google cùng email được tự liên kết.
+    pub async fn mark_email_verified(&self, user_id: Uuid) -> laravel::Result<()> {
+        db::table("users")
+            .filter(col("id").eq(user_id) & col("email_verified_at").is_null())
+            .update(values! { email_verified_at: laravel::now() })
+            .await?;
+        Ok(())
+    }
+
     pub async fn change_password(
         &self,
         user: &User,
