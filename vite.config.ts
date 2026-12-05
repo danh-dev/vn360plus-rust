@@ -1,9 +1,12 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
-const adminDir = path.resolve(import.meta.dirname, process.env.SAOLA_ADMIN_DIR ?? '../saola-admin', 'resources/saola/admin');
+// `.saola-admin` là symlink do scripts/link-admin.sh tạo (npm chạy nó trước dev/build/types:check).
+const adminDir = path.resolve(import.meta.dirname, '.saola-admin/resources/saola/admin');
+const adminReal = fs.realpathSync(adminDir);
 
 export default defineConfig({
     lint: {
@@ -45,7 +48,7 @@ export default defineConfig({
     },
     server: {
         host: 'localhost',
-        fs: { allow: [import.meta.dirname, adminDir] },
+        fs: { allow: [import.meta.dirname, adminReal] },
         watch: { ignored: ['**/storage/**', '**/target/**'] },
     },
 });

@@ -17,7 +17,7 @@ Bản Rust của vn360plus (bản PHP gốc ở `../vn360plus`). Giao diện là
 ## Commands
 
 - Run tests: `cargo test` (cần Postgres test trong `.env.testing`); kiểm mọi trang SSR: `cargo test --test ssr_pages`
-- Biên dịch view: `npm run build:sao` (cần `../saola-compiler/target/debug/rust-saoc`); kiểm đầu ra đã commit còn mới: `scripts/build-sao.sh --check`
+- Biên dịch view: `npm run build:sao` (cần `../saola-compiler/target/debug/rust-saoc`; nguồn giao diện admin lấy từ gói `saola-admin` cargo đã tải qua symlink `.saola-admin`; sửa gói cục bộ thì đặt `SAOLA_ADMIN_DIR=../saola-admin`); kiểm đầu ra đã commit còn mới: `scripts/build-sao.sh --check`
 - Run app commands: `laravel <command>` or `cargo run -- <command>` (e.g. `route:list`, `migrate`)
 - Lint/format Rust: `cargo clippy --all-targets` / `cargo fmt`
 - Typecheck/build frontend: `npm run types:check` / `npm run build`

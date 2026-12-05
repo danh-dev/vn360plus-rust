@@ -24,3 +24,6 @@
 /scripts/deploy.sh
 /scripts/server-*.sh
 /target/deploy
+
+# Symlink tới gói saola-admin (scripts/link-admin.sh)
+/.saola-admin
