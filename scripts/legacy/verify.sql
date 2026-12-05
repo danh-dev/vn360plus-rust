@@ -30,5 +30,5 @@ UNION ALL SELECT 'phân quyền: gán vai trò và quyền của vai trò', (SEL
   + (SELECT count(*) FROM legacy.permission_role o WHERE NOT EXISTS (SELECT 1 FROM permission_role n WHERE n.role_id = o.role_id AND n.permission_id = o.permission_id))
 UNION ALL SELECT 'ràng buộc mới: mọi bài có chủ blog = tác giả', count(*) FROM posts p JOIN blogs b ON b.id = p.blog_id WHERE b.user_id <> p.author_id
 UNION ALL SELECT 'ràng buộc mới: ảnh trong album thuộc cùng blog', count(*) FROM media_assets a JOIN media_albums m ON m.id = a.album_id WHERE m.blog_id <> a.blog_id
-UNION ALL SELECT 'ràng buộc mới: tên đăng nhập hợp lệ (<=30, a-z0-9_)', count(*) FROM users WHERE length(username) > 30 OR username !~ '^[a-z0-9_]+$'
+UNION ALL SELECT 'ràng buộc mới: tên đăng nhập hợp lệ (<=30, a-z0-9_ và dấu chấm như AuthService::validate_username)', count(*) FROM users WHERE length(username) > 30 OR username !~ '^[a-z0-9_]+(\.[a-z0-9_]+)*$'
 ORDER BY 1;
