@@ -1,115 +1,103 @@
 <!DOCTYPE html>
-<!-- Nguồn của resources/saola/web/assets/brand/og-image.png (1200×630). Xuất lại:
-     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --screenshot=resources/saola/web/assets/brand/og-image.png "file://$PWD/docs/brand/og-image.html" -->
 <html lang="vi"><head><meta charset="utf-8">
+<!-- Nguồn của resources/saola/web/assets/brand/og-image.png: bố cục 800×420 theo đúng CSS trang chủ (y360.css), chụp ở hệ số 1,5 → 1200×630.
+     Ảnh là bộ ảnh trang chủ đang dùng (resources/saola/web/assets/decor/classic). Xuất lại từ thư mục gốc dự án:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --force-device-scale-factor=1.5 --window-size=800,420 --screenshot=resources/saola/web/assets/brand/og-image.png "file://$PWD/docs/brand/og-image.html" -->
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 1200px; height: 630px; overflow: hidden; }
-body {
-  font-family: Arial, Tahoma, Verdana, sans-serif; color: #333; position: relative;
-  background:
-    repeating-linear-gradient(45deg, rgba(255,255,255,.06) 0 2px, transparent 2px 9px),
-    repeating-linear-gradient(-45deg, rgba(255,255,255,.06) 0 2px, transparent 2px 9px),
-    linear-gradient(180deg, #8c4aa0 0%, #a865bb 38%, #c9a3d6 72%, #efe6f3 100%);
-}
-.swirl { position: absolute; opacity: .16; }
-/* đầu trang tối như 2011 */
-.top { height: 62px; background: linear-gradient(#3a3a3a, #1f1f1f); display: flex; align-items: center; padding: 0 44px; border-bottom: 1px solid #000; }
-.logo { color: #fff; font: bold 34px/1 Arial, sans-serif; letter-spacing: -1px; }
-.logo sup { font-size: 20px; vertical-align: 14px; }
-.logo i { font-style: italic; color: #f7c93c; font-weight: bold; }
-.top .url { margin-left: auto; color: #cfcfcf; font: 18px Tahoma, sans-serif; }
-.top .url b { color: #fff; }
-.menu { height: 40px; background: linear-gradient(#4a4a4a, #333); display: flex; align-items: stretch; padding: 0 30px; box-shadow: 0 2px 4px rgba(0,0,0,.35); }
-.menu span { color: #e6e6e6; font: bold 16px Tahoma, sans-serif; display: flex; align-items: center; padding: 0 16px; border-right: 1px solid #555; }
-.menu span.on { background: linear-gradient(#6a6a6a, #505050); color: #fff; }
-.menu span small { font-size: 10px; margin-left: 6px; color: #aaa; }
+html, body { width: 800px; height: 420px; overflow: hidden; }
+body { font: 12px/1.4 Arial, Helvetica, sans-serif; color: #111; background: #f3f3f3 url(../../resources/saola/web/assets/decor/classic/idx_bkgrnd.jpg) repeat-x 0 0; }
+a { color: #1d7bd6; text-decoration: none; }
 
-.main { display: flex; gap: 36px; padding: 34px 44px 0; }
-/* khung module tím viền dày */
-.box { width: 560px; background: #fff; border: 7px solid #934e9e; border-radius: 10px; box-shadow: 0 6px 18px rgba(60,10,70,.35); overflow: hidden; }
-.box h3 { background: linear-gradient(#b676c9, #9c51af); color: #fff; font: bold 19px Tahoma, sans-serif; padding: 9px 14px; text-shadow: 0 1px 0 rgba(0,0,0,.25); }
-.box .in { padding: 16px 18px 12px; display: flex; gap: 18px; }
-.avatar { width: 128px; height: 128px; flex: none; border: 1px solid #ccc; padding: 4px; background: #fff; box-shadow: 1px 1px 3px rgba(0,0,0,.2); }
-.avatar div { width: 100%; height: 100%; background: linear-gradient(#8fc6ee 0%, #cfe8f8 60%, #9ccc6a 60%, #6da63c 100%); position: relative; overflow: hidden; }
-.avatar div::before { content: ""; position: absolute; left: 36px; top: 26px; width: 46px; height: 46px; border-radius: 50%; background: #f3c9a0; box-shadow: 0 -10px 0 2px #4a2f22; }
-.avatar div::after { content: ""; position: absolute; left: 22px; top: 76px; width: 74px; height: 70px; border-radius: 37px 37px 0 0; background: #e8577a; }
-.info { flex: 1; min-width: 0; }
-.name { color: #2a6fb8; font: bold 21px Arial, sans-serif; text-decoration: underline; }
-.blast { margin-top: 10px; position: relative; background: #fffbe0; border: 1px solid #e3cf6b; border-radius: 8px; padding: 10px 12px; font: italic 17px/1.35 Georgia, serif; color: #5a4a1a; }
-.blast::before { content: ""; position: absolute; left: -9px; top: 14px; border: 8px solid transparent; border-right-color: #e3cf6b; border-left: 0; }
-.mood { margin-top: 12px; display: flex; align-items: center; gap: 6px; font: 15px Tahoma, sans-serif; color: #555; }
-.mood svg { width: 22px; height: 22px; }
-.posts { margin: 0 18px; border-top: 1px dotted #bbb; padding-top: 10px; }
-.posts h4 { font: bold 16px Tahoma, sans-serif; color: #934e9e; margin-bottom: 6px; }
-.posts li { list-style: none; font: 16px/1.6 Tahoma, sans-serif; color: #2a6fb8; }
-.posts li::before { content: "» "; color: #999; }
-.posts li span { color: #999; font-size: 13px; margin-left: 6px; }
-.counter { margin: 10px 18px 14px; display: flex; align-items: center; gap: 10px; font: 15px Tahoma, sans-serif; color: #666; border-top: 1px dotted #bbb; padding-top: 12px; }
-.counter .d { display: flex; gap: 2px; }
-.counter .d b { background: linear-gradient(#333, #000); color: #7cfc7c; font: bold 18px "Courier New", monospace; width: 20px; text-align: center; border-radius: 2px; padding: 2px 0; }
+.topbar { background: radial-gradient(circle at 12% -40%, #5a2a66 0, transparent 38%), radial-gradient(circle at 78% 140%, #3c3c44 0, transparent 34%), #1b1b1d; color: #cfcfcf; }
+.row1 { display: flex; align-items: center; padding: 9px 12px 7px; }
+.row1 img { width: 210px; height: auto; display: block; }
+.toplinks { margin-left: auto; color: #8fd0ef; font-size: 12px; }
+.toplinks i { font-style: normal; color: #8a8a90; margin: 0 7px; }
+.menubar { background: linear-gradient(#5d5d61 0, #38383b 48%, #1f1f21 52%, #2c2c2f 100%); border-block: 1px solid #000; display: flex; align-items: center; padding: 0 4px; }
+.nav { display: flex; }
+.nav span { color: #fff; font-size: 12.5px; padding: 8px 11px; border-right: 1px solid #1a1a1a; box-shadow: inset -1px 0 #55555a; }
+.nav span.on { font-weight: bold; }
+.nav span em { font-style: normal; font-size: 8px; margin-left: 4px; vertical-align: 1px; }
+.search { margin-left: auto; display: flex; gap: 4px; padding: 4px 4px; }
+.search div { background: #fff; border: 1px solid #000; padding: 2px 6px; font-size: 12px; color: #111; }
+.search .sel { width: 74px; }
+.search .sel::after { content: "▾"; float: right; color: #555; }
+.search .inp { width: 108px; color: #999; }
+.search b { background: linear-gradient(#ffc355, #f08a00); border: 1px solid #a85d00; border-radius: 3px; color: #3a2000; font-size: 12px; padding: 2px 13px; }
 
-.pitch { flex: 1; color: #fff; padding-top: 8px; }
-.pitch h1 { font: bold 58px/1.05 Arial, sans-serif; letter-spacing: -1px; text-shadow: 0 2px 0 rgba(70,20,80,.45); }
-.pitch p { margin-top: 16px; font: 23px/1.35 Tahoma, sans-serif; color: #fbf3ff; text-shadow: 0 1px 0 rgba(70,20,80,.4); }
-.btn { display: inline-block; margin-top: 28px; padding: 13px 30px; font: bold 24px Arial, sans-serif; color: #3d2a00; border: 1px solid #c99a1e; border-radius: 6px; background: linear-gradient(#fff1a8 0%, #ffd84d 50%, #f6bf22 51%, #f9d35a 100%); box-shadow: 0 3px 0 rgba(90,40,100,.35); }
-.smileys { margin-top: 26px; display: flex; gap: 12px; }
-.smileys svg { width: 40px; height: 40px; filter: drop-shadow(0 2px 1px rgba(60,10,70,.35)); }
+.main { display: grid; grid-template-columns: 526px 1fr; gap: 10px; padding: 10px 8px 0; }
+.col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+/* khung có tiêu đề: viền 7px, đầu gradient (y360.css .y360-box:has(> .y360-box-head)) */
+.box { --frame: #934e9e; --frame-top: #b979cd; border-radius: 8px; padding: 0 7px 7px; background: linear-gradient(var(--frame-top), var(--frame) 36px) var(--frame); }
+.box.gray { --frame: #646464; --frame-top: #919091; }
+.box > h3 { color: #fff; font-size: 15px; min-height: 31px; padding: 6px 7px 5px; }
+.box > .body { background: #fff; }
+/* khung chào: viền liền 7px */
+.hero { background: #fff; border: 7px solid #934e9e; border-radius: 8px; display: flex; align-items: center; gap: 14px; padding: 10px 16px; }
+.hero > img { width: 92px; height: 92px; }
+.hero h1 { font-size: 17px; font-weight: normal; color: #1d7bd6; margin-bottom: 7px; }
+.hero p { font-size: 12.5px; line-height: 1.35; }
+.join { margin-left: auto; text-align: center; font-size: 12.5px; }
+.join .btn { display: block; width: 140px; height: 30px; margin: 0 auto 8px; border-bottom: 1px solid #f2b632; border-radius: 4px; background: #ffda4f url(../../resources/saola/web/assets/decor/classic/yel_btn_1.png) left top no-repeat; color: #111; font-size: 15px; line-height: 29px; }
+.join a { color: #00c; }
 
-.foot { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: linear-gradient(#5e5e5e, #3f3f3f); color: #ddd; display: flex; align-items: center; justify-content: center; gap: 14px; font: 16px Tahoma, sans-serif; }
-.foot b { color: #fff; }
+.daily { padding: 8px 16px 12px; display: grid; grid-template-columns: 196px 1fr; column-gap: 14px; }
+.daily h2 { grid-column: 1 / -1; font-size: 18px; font-weight: normal; color: #1d7bd6; margin-bottom: 8px; }
+.daily .ph { width: 196px; height: 130px; border: 1px solid #ccc; background:
+  radial-gradient(circle at 50% 56%, #fff6c8 0 17px, transparent 18px),
+  linear-gradient(#ffd27f 0%, #ff9a62 58%, #6b4c8a 59%, #3d2d5c 100%); }
+.daily p { font-size: 12.5px; line-height: 1.5; color: #333; }
+.daily .more { margin-top: 6px; }
+.daily .by { margin-top: 6px; color: #666; }
+.pages { grid-column: 2; display: flex; gap: 5px; justify-content: flex-end; margin-top: 8px; }
+.pages b { width: 33px; height: 26px; line-height: 26px; text-align: center; font-size: 13px; color: #1d7bd6; background: url(../../resources/saola/web/assets/decor/classic/module_icons.png) -162px -69px no-repeat; }
+.pages b.on { background-position: -208px -69px; color: #fff; }
+
+.news { padding: 10px 10px 4px; }
+.item { display: grid; grid-template-columns: 54px 1fr; column-gap: 9px; padding-bottom: 9px; margin-bottom: 9px; border-bottom: 1px dashed #ccc; }
+.item:last-child { border: 0; margin: 0; }
+.item::before { content: ""; grid-row: 1 / span 3; width: 54px; height: 42px; background: url(../../resources/saola/web/assets/decor/classic/module_icons.png) -62px -9px no-repeat; }
+.item b { font-size: 13.5px; color: #1d7bd6; }
+.item span { font-size: 12.5px; color: #333; line-height: 1.4; }
+.item small { color: #666; font-size: 11.5px; }
 </style></head>
 <body>
-<svg width="0" height="0" style="position:absolute">
-  <defs>
-    <radialGradient id="face" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff59a"/><stop offset=".6" stop-color="#ffd21f"/><stop offset="1" stop-color="#e9a400"/></radialGradient>
-    <symbol id="smile" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="url(#face)" stroke="#b07800" stroke-width="1.5"/><ellipse cx="14" cy="15" rx="2.4" ry="3.6" fill="#3a2a00"/><ellipse cx="26" cy="15" rx="2.4" ry="3.6" fill="#3a2a00"/><path d="M11 23 Q20 32 29 23" fill="none" stroke="#3a2a00" stroke-width="2.4" stroke-linecap="round"/></symbol>
-    <symbol id="grin" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="url(#face)" stroke="#b07800" stroke-width="1.5"/><path d="M11 15 q3 -4 6 0 M23 15 q3 -4 6 0" fill="none" stroke="#3a2a00" stroke-width="2.2" stroke-linecap="round"/><path d="M10 21 Q20 35 30 21 Z" fill="#7a1f1f" stroke="#3a2a00" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 22.5 H27" stroke="#fff" stroke-width="2.4"/></symbol>
-    <symbol id="wink" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="url(#face)" stroke="#b07800" stroke-width="1.5"/><path d="M10.5 15.5 h7" stroke="#3a2a00" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="26" cy="15" rx="2.4" ry="3.6" fill="#3a2a00"/><path d="M12 24 Q21 31 29 22" fill="none" stroke="#3a2a00" stroke-width="2.4" stroke-linecap="round"/></symbol>
-    <symbol id="love" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="url(#face)" stroke="#b07800" stroke-width="1.5"/><path d="M14 18 l-4 -4 a2.6 2.6 0 0 1 4 -3 a2.6 2.6 0 0 1 4 3 z M26 18 l-4 -4 a2.6 2.6 0 0 1 4 -3 a2.6 2.6 0 0 1 4 3 z" fill="#e0223f"/><path d="M12 24 Q20 31 28 24" fill="none" stroke="#3a2a00" stroke-width="2.4" stroke-linecap="round"/></symbol>
-    <symbol id="cool" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="url(#face)" stroke="#b07800" stroke-width="1.5"/><path d="M7 13 H33 L31 19 Q27 22 23 19 L21 15 H19 L17 19 Q13 22 9 19 Z" fill="#111"/><path d="M13 26 Q20 30 28 25" fill="none" stroke="#3a2a00" stroke-width="2.4" stroke-linecap="round"/></symbol>
-  </defs>
-</svg>
-
-<!-- hoa văn xoáy nhạt như nền trang chủ 2009 -->
-<svg class="swirl" style="right:-60px; top:70px" width="520" height="520" viewBox="0 0 200 200"><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M100 100 m0 -10 a10 10 0 1 1 -10 10 a20 20 0 1 1 20 20 a32 32 0 1 1 -32 -32 a46 46 0 1 1 46 46 a62 62 0 1 1 -62 -62"/></g></svg>
-<svg class="swirl" style="left:-90px; bottom:-40px" width="380" height="380" viewBox="0 0 200 200"><g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M100 100 m0 -10 a10 10 0 1 1 -10 10 a20 20 0 1 1 20 20 a32 32 0 1 1 -32 -32 a46 46 0 1 1 46 46"/></g></svg>
-
-<div class="top">
-  <div class="logo">VN 360<sup>°</sup><i>plus</i></div>
-  <div class="url"><b>vn360plus.com</b></div>
-</div>
-<div class="menu">
-  <span class="on">Trang chính</span><span>Blog của tôi<small>▼</small></span><span>Viết blog<small>▼</small></span><span>Hình ảnh<small>▼</small></span><span>Kết nối<small>▼</small></span>
+<div class="topbar">
+  <div class="row1"><img src="../../resources/saola/web/assets/decor/classic/360plus_w.png" alt="">
+    <div class="toplinks">Đăng nhập<i>|</i>Đăng ký<i>|</i>Giới thiệu<i>|</i>Hướng dẫn</div></div>
+  <div class="menubar">
+    <div class="nav"><span class="on">Trang chính</span><span>Blog của tôi<em>▼</em></span><span>Viết blog<em>▼</em></span><span>Hình ảnh<em>▼</em></span><span>Kết nối<em>▼</em></span><span>Tải về</span></div>
+    <div class="search"><div class="sel">Bài viết</div><div class="inp">Nhập từ khóa</div><b>Tìm</b></div>
+  </div>
 </div>
 
 <div class="main">
-  <div class="box">
-    <h3>Blog của tôi</h3>
-    <div class="in">
-      <div class="avatar"><div></div></div>
-      <div class="info">
-        <div class="name">Cô bé mùa đông</div>
-        <div class="blast">Ngồi đổi theme blog lần thứ năm trong tuần, ai ghé thì để lại lời nhắn nha ^^</div>
-        <div class="mood">Tâm trạng: <svg><use href="#love"/></svg> Đang yêu đời</div>
+  <div class="col">
+    <div class="hero">
+      <img src="../../resources/saola/web/assets/decor/classic/joinus.jpg" alt="">
+      <div><h1>Hãy cùng blog thật vui!</h1><p>Nhiều tính năng tùy chỉnh hấp dẫn<br>Kết nối với nhiều bạn bè hơn<br>Thêm nhiều module thú vị vào trang</p></div>
+      <div class="join"><span class="btn">Đăng ký!</span>Đã có tài khoản <a>Đăng nhập</a>.</div>
+    </div>
+    <div class="box"><h3>Blog mỗi ngày</h3>
+      <div class="body daily">
+        <h2>Hoàng hôn trên sân thượng ký túc xá</h2>
+        <div class="ph"></div>
+        <div><p>Chiều nay mất điện, cả phòng kéo nhau lên sân thượng ngồi ngắm trời. Về viết vội vài dòng kẻo quên…</p>
+          <div class="more"><a>Xem thêm »</a></div>
+          <div class="by"><a>Mây Trắng 1991</a> · 12/06/2009 18:42</div></div>
+        <div class="pages"><b class="on">1</b><b>2</b><b>3</b><b>4</b><b>5</b></div>
       </div>
     </div>
-    <div class="posts"><h4>Bài mới nhất</h4><ul>
-      <li>Mưa đầu mùa, ngồi nghe lại băng cát-xét cũ<span>(3 bình luận)</span></li>
-      <li>Ảnh lớp đi dã ngoại cuối năm<span>(12 bình luận)</span></li>
-    </ul></div>
-    <div class="counter">Số người ghé thăm:
-      <span class="d"><b>0</b><b>0</b><b>2</b><b>0</b><b>0</b><b>9</b></span>
+  </div>
+  <div class="col">
+    <div class="box gray"><h3>Biên tập viên</h3>
+      <div class="body news">
+        <div class="item"><b>Album ảnh đã mở cửa</b><span>Giờ bạn có thể tải nhiều ảnh một lúc và chia theo album.</span><small>29/11/2009</small></div>
+        <div class="item"><b>Cuộc thi “Góc blog dễ thương”</b><span>Trang trí blog rồi để lại địa chỉ trong sổ lưu bút.</span><small>29/11/2009</small></div>
+        <div class="item"><b>Offline blogger cuối tuần</b><span>Hẹn nhau 8 giờ sáng, nhớ mang theo sổ lưu bút giấy nhé!</span><small>29/11/2009</small></div>
+      </div>
     </div>
   </div>
-
-  <div class="pitch">
-    <h1>Blog như<br>ngày ấy</h1>
-    <p>Viết nhật ký, treo ảnh, đổi câu blast<br>và ghé sổ lưu bút của bạn bè.</p>
-    <div class="btn">Mở lại blog của bạn »</div>
-    <div class="smileys"><svg><use href="#smile"/></svg><svg><use href="#grin"/></svg><svg><use href="#wink"/></svg><svg><use href="#love"/></svg><svg><use href="#cool"/></svg></div>
-  </div>
 </div>
-
-<div class="foot">Góc nhỏ trên mạng của riêng bạn · Viết blog · Treo ảnh · Kết bạn · Lưu bút</div>
 </body></html>
