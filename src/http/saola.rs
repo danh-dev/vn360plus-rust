@@ -73,6 +73,12 @@ pub async fn site_object() -> Value {
     {
         general.insert("website_name".into(), json!(laravel::config().app.name.clone()));
     }
+    // chưa đặt địa chỉ website: dùng APP_URL (og:image cần URL tuyệt đối, ghép từ đây)
+    if let Some(general) = site.get_mut("general").and_then(Value::as_object_mut)
+        && general.get("website_url").and_then(Value::as_str).is_none_or(|u| u.trim().is_empty())
+    {
+        general.insert("website_url".into(), json!(laravel::config().app.url.trim_end_matches('/')));
+    }
     Value::Object(site)
 }
 

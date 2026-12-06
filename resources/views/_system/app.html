@@ -17,6 +17,10 @@
 {#- Trang shell (khu quản trị, trang SSR lỗi rơi về CSR) không có `__site`: mọi chỗ đọc nó đi qua hai biến này -#}
 {%- set site_pwa = __site.pwa if __site is defined and __site.pwa is defined else {} -%}
 {%- set site_embed = __site.embed if __site is defined and __site.embed is defined else {} -%}
+{#- Ảnh chia sẻ: trang không đặt thì dùng ảnh mặc định của SEO; mạng xã hội chỉ nhận URL tuyệt đối nên đường dẫn `/...` được ghép địa chỉ website -#}
+{%- set page_image = page_image | trim -%}
+{%- if not page_image and __site is defined and __site.seo is defined and __site.seo.og_image_url %}{% set page_image = __site.seo.og_image_url %}{% endif -%}
+{%- if page_image[:1] == '/' and page_image[:2] != '//' and __site is defined and __site.general is defined and __site.general.website_url %}{% set page_image = (__site.general.website_url | trim('/')) ~ page_image %}{% endif -%}
 {%- set site_favicon = __site.branding.favicon_url if __site is defined and __site.branding is defined and __site.branding.favicon_url else '/favicon.svg' -%}
 <!DOCTYPE html>
 <html lang="{{ saola_locale | default('vi') }}">
