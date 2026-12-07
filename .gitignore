@@ -30,3 +30,5 @@
 
 # Sinh bởi scripts/publish-assets.sh từ resources/saola/**/assets
 /public/static/saola/
+
+.DS_Store
