@@ -36,15 +36,15 @@
 
 `vn360plus-rust` vận hành trên nền **Laravel for Rust** (`Axum + Tokio`) và bộ thư viện chuẩn của **Saola Ecosystem**, đóng gói gọn nhẹ mà vẫn giữ trải nghiệm phát triển nhất quán từ backend tới frontend:
 
-| Thành phần | Vai trò trong dự án |
-|---|---|
-| **`laravel-rust`** | Nền tảng ứng dụng Rust: routing, ORM/migrations PostgreSQL, auth/session/CSRF, queue, mail, events, cache Redis và WebSocket broadcasting (`reverb`). |
-| **`saola-compiler` (`rust-saoc`)** | Biên dịch nguồn `.sao` một lần qua Saola IR ra đồng thời class view TypeScript (`resources/js/saola/**`) và template MiniJinja SSR gắn hydration markers (`resources/views/**`). |
-| **`saola-kit`** | Lõi đa context (`ContextSpec`, `SharedRouteIndex`), phong bì JSON SPA (`Envelope` `{ data, view, auth }`), hợp đồng SSR `SSR_HELPERS`, xác thực Bearer `SanctumGuard`, đa ngôn ngữ `ClientCatalogs` và runtime SMTP. |
-| **`saola-permission`** | Phân quyền RBAC theo phạm vi (`context` + `module_path` + `operation`), mã băm `scope_key` SHA-256 và cache 2 tầng với khóa chủ thể `UUID`. |
-| **`saola-admin`** | Quản lý schema & kho cài đặt đa ngôn ngữ (`SettingsRegistry`, `SettingsStore` cho `__site`, SEO, thương hiệu, PWA, mã nhúng, chế độ bảo trì). |
-| **`@saolabs/client`** | Runtime SPA phía trình duyệt: nhận HTML đã render sẵn từ server, **hydrate (claim) DOM tại chỗ** ở lần tải đầu và điều hướng tức thì qua JSON envelope ở các lượt tiếp theo. |
-| **Vite Plus (`vp`) + Tailwind v4** | Đóng gói bundle frontend, kiểm kiểu TypeScript và hot-reload trong quá trình phát triển. |
+| Thành phần | Phiên bản | Vai trò trong dự án |
+|---|---|---|
+| **`laravel-rust`** | 0.2.0 | Nền tảng ứng dụng Rust: routing, ORM/migrations PostgreSQL, auth/session/CSRF, queue, mail, events, cache Redis và WebSocket broadcasting (`reverb`). |
+| **`saola-compiler` (`rust-saoc`)** | 0.0.2 | Biên dịch nguồn `.sao` một lần qua Saola IR ra đồng thời class view TypeScript (`resources/js/saola/**`) và template MiniJinja SSR gắn hydration markers (`resources/views/**`). |
+| **`saola-kit`** | 0.3.0 | Lõi đa context (`ContextSpec`, `SharedRouteIndex`), phong bì JSON SPA (`Envelope` `{ data, view, auth }`), hợp đồng SSR `SSR_HELPERS`, xác thực Bearer `SanctumGuard`, đa ngôn ngữ `ClientCatalogs` và runtime SMTP. |
+| **`saola-permission`** | 0.2.0 | Phân quyền RBAC theo phạm vi (`context` + `module_path` + `operation`), mã băm `scope_key` SHA-256 và cache 2 tầng với khóa chủ thể `UUID`. |
+| **`saola-admin`** | 0.2.2 | Quản lý schema & kho cài đặt đa ngôn ngữ (`SettingsRegistry`, `SettingsStore` cho `__site`, SEO, thương hiệu, PWA, mã nhúng, chế độ bảo trì), giao diện admin Classic/Material, media, ngôn ngữ và engine trang danh sách/biểu mẫu. |
+| **`@saolabs/client`** | 1.14 | Runtime SPA phía trình duyệt: nhận HTML đã render sẵn từ server, **hydrate (claim) DOM tại chỗ** ở lần tải đầu và điều hướng tức thì qua JSON envelope ở các lượt tiếp theo. |
+| **Vite Plus (`vp`) + Tailwind v4** | — | Đóng gói bundle frontend, kiểm kiểu TypeScript và hot-reload trong quá trình phát triển. |
 
 ---
 
@@ -64,11 +64,11 @@ Nhờ tách tầng **Service dùng chung** khỏi lớp trình bày theo context
 
 | Tầng | Vị trí | Trách nhiệm | Nguyên tắc |
 |---|---|---|---|
-| **Trình bày (Presentation)** | `web_handlers.rs`, `handlers.rs` (API), `admin/*.rs`, view `.sao` | Đọc input, kiểm quyền, gọi Service, trả HTML SSR / JSON Envelope / Redirect | **Cấm** truy vấn DB trực tiếp hoặc chứa luật nghiệp vụ |
+| **Trình bày (Presentation)** | `web_handlers.rs`, `handlers.rs` (API), `admin/*_handlers.rs`, view `.sao` | Đọc input, kiểm quyền, gọi Service, trả HTML SSR / JSON Envelope / Redirect | **Cấm** truy vấn DB trực tiếp hoặc chứa luật nghiệp vụ |
 | **Nghiệp vụ (Shared Services)** | `*service.rs`, `service.rs`, `modules/system/*` | Luật nghiệp vụ, kiểm tra dữ liệu, truy vấn PostgreSQL, giao dịch | Độc lập hoàn toàn với context đang gọi, không trả HTML |
 | **Dữ liệu (Models / DTOs)** | `models.rs`, `src/models/` | Ánh xạ bảng CSDL, kiểu dữ liệu miền, factory kiểm thử | Khóa chính **UUID**, mốc giờ chuẩn **UTC** |
 
-- **Kiểm soát kiến trúc tự động (`tests/architecture.rs`)**: Quét toàn bộ `src/modules/` và báo lỗi ngay nếu phát hiện file trình bày gọi `db::table(`, `db::query!` hay `::query()` trực tiếp.
+- **Kiểm soát kiến trúc tự động (`tests/architecture.rs`)**: Quét toàn bộ `src/modules/` và báo lỗi ngay nếu phát hiện file trình bày gọi `db::table(`, `db::query!` hay `::query()` trực tiếp. Không có ngoại lệ, kể cả module `admin`.
 - **Bảng trang SPA tự động (`PAGES`)**: Mỗi module khai báo trang của mình qua hằng `PAGES` (`src/modules/<module>/mod.rs`) với cờ `.auth()` / `.guest()`; `src/http/saola.rs` tự động hợp nhất thành bảng route cho client và được kiểm chéo bởi `tests/welcome.rs` cùng `tests/ssr_pages.rs`.
 
 ---
@@ -79,11 +79,12 @@ Nhờ tách tầng **Service dùng chung** khỏi lớp trình bày theo context
 - **`profile`**: Hồ sơ cá nhân (`user_profiles`), tùy chọn (`user_preferences`), danh sách sở thích (`user_lists`), lời chứng thực (`testimonials`) và khách ghé thăm (`profile_visits`).
 - **`presence`**: Trạng thái trực tuyến hoạt động qua **Cache TTL 5 phút** (`PresenceService`).
 - **`friends`**: Kết bạn, vòng tròn bạn bè (`friend_circles`: Gia đình, Bạn thân) và sổ đen hai chiều (`user_blocks`).
-- **`chat`**: Nhắn tin trực tiếp giữa bạn bè & phát sự kiện realtime qua Reverb WebSocket.
+- **`chat`**: Nhắn tin trực tiếp giữa bạn bè, realtime qua Reverb WebSocket trên cả web (`/tin-nhan`) lẫn app Buzz!.
+- **`notifications`**: Hộp thông báo (`/thong-bao`) và badge realtime cho lời mời kết bạn, bình luận, lưu bút, ảnh, Blast, lời giới thiệu và trả lời chủ đề nhóm; thư thông báo bật/tắt theo nhóm ở Cài đặt (mặc định bật), thư tin nhắn chưa đọc gửi sau 3 phút khi người nhận không online.
 - **`blog`**: Blog Portal đa cột (`blogs`, `blog_modules`, `blog_themes`, `layout_revisions`), bài viết (`posts`, `folders`, `tags`, `comments`), sổ lưu bút (`guestbook_entries`), blog yêu thích, thống kê ngày (`blog_daily_stats`) và báo cáo vi phạm (`blog_reports`).
 - **`media`**: Album ảnh (`media_albums`), tải lên kiểm tra magic bytes lưu trữ riêng tư theo quyền xem/vòng bạn bè, âm thanh, con trỏ chuột và bình luận ảnh (`media_comments`).
 - **`blast`**: Dòng trạng thái nhanh 6 sắc thái (`blasts`) và chuỗi trả lời (`blast_replies`).
-- **`community`**: Trang Cộng đồng, tìm kiếm đa thực thể, Nhóm sở thích (`interest_groups`, `group_topics`, `group_replies`), Đánh giá 5 sao (`reviews`), Góp ý (`feedback`), Kho giao diện và Hướng dẫn CSS.
+- **`community`**: Trang Cộng đồng (kèm khối «Chào thành viên mới»), tìm kiếm đa thực thể, Nhóm sở thích (`interest_groups`, `group_topics`, `group_replies`), Đánh giá 5 sao (`reviews`), Góp ý (`feedback`), Kho giao diện và Hướng dẫn CSS.
 - **`admin` & `system`**: Quản trị tài nguyên, phân quyền RBAC (`saola-permission`), kho ngôn ngữ lai file + DB (`vi`/`en`), cấu hình PWA (`/manifest.webmanifest`, `/sw.js`), chế độ bảo trì và cấu hình SMTP runtime.
 
 ---
