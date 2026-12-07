@@ -1,4 +1,4 @@
-{% set pageTheme = pageTheme | default('classic') %}{% set authUser = authUser | default({}) %}{% set csrfToken = csrfToken | default('') %}{% set flashNotice = flashNotice | default('') %}{% set formErrors = formErrors | default([]) %}{% set profile = profile | default({}) %}{% set themes = themes | default([]) %}{% set lists = lists | default([]) %}{% set googleLogin = googleLogin | default(false) %}{% set googleLinked = googleLinked | default(false) %}{% set interests = interests | default([]) %}{% set __P93922aa1 = __VIEW_ID__ %}{% set __VIEW_ID__ = __VIEW_ID__ ~ '-036645' %}{% set pageTheme = pageTheme %}{% set authUser = authUser %}{% set csrfToken = csrfToken %}{% set flashNotice = flashNotice %}{% extends (__layout__ ~ "y360") %}{% block section__html_lang %}{% set __VIEW_ID__ = __P93922aa1 %}{{ 'vi' }}{% endblock %}{% block section__meta_title %}{% set __VIEW_ID__ = __P93922aa1 %}{{ trans('y360.profile.settings_title') }}{% endblock %}{% block content %}{% set __VIEW_ID__ = __P93922aa1 %}<!--s:b:{{ __VIEW_ID__ }}-block-content-s-->        <div class="{{ __VIEW_ID__ }}-scontent-1 y360-settings y360-classic y360-classic-green">
+{% set pageTheme = pageTheme | default('classic') %}{% set authUser = authUser | default({}) %}{% set csrfToken = csrfToken | default('') %}{% set flashNotice = flashNotice | default('') %}{% set formErrors = formErrors | default([]) %}{% set profile = profile | default({}) %}{% set themes = themes | default([]) %}{% set lists = lists | default([]) %}{% set googleLogin = googleLogin | default(false) %}{% set googleLinked = googleLinked | default(false) %}{% set interests = interests | default([]) %}{% set mailTopics = mailTopics | default([]) %}{% set __P93922aa1 = __VIEW_ID__ %}{% set __VIEW_ID__ = __VIEW_ID__ ~ '-036645' %}{% set pageTheme = pageTheme %}{% set authUser = authUser %}{% set csrfToken = csrfToken %}{% set flashNotice = flashNotice %}{% extends (__layout__ ~ "y360") %}{% block section__html_lang %}{% set __VIEW_ID__ = __P93922aa1 %}{{ 'vi' }}{% endblock %}{% block section__meta_title %}{% set __VIEW_ID__ = __P93922aa1 %}{{ trans('y360.profile.settings_title') }}{% endblock %}{% block content %}{% set __VIEW_ID__ = __P93922aa1 %}<!--s:b:{{ __VIEW_ID__ }}-block-content-s-->        <div class="{{ __VIEW_ID__ }}-scontent-1 y360-settings y360-classic y360-classic-green">
         <!--s:c:{{ __VIEW_ID__ }}-scontent-1c1-s-->{% with username=(authUser['username'] if (authUser['username'] is defined and authUser['username'] is not none) else ''), home=(authUser['username'] if (authUser['username'] is defined and authUser['username'] is not none) else ''), current='profile', __VIEW_ID__=__VIEW_ID__ ~ '-scontent-1c1' %}{% include (__base__ ~ 'components.settings-nav') %}{% endwith %}<!--s:c:{{ __VIEW_ID__ }}-scontent-1c1-e-->        <div class="{{ __VIEW_ID__ }}-scontent-11 y360-settings-main">
         <section class="{{ __VIEW_ID__ }}-scontent-111 y360-box">
             <div class="{{ __VIEW_ID__ }}-scontent-1111 y360-box-head">
@@ -113,6 +113,22 @@
             </div>
         </section>
 
+        <section class="{{ __VIEW_ID__ }}-scontent-112 y360-box" id="thong-bao">
+            <div class="{{ __VIEW_ID__ }}-scontent-1121 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-11211">Thư thông báo</span></div>
+            <div class="{{ __VIEW_ID__ }}-scontent-1122 y360-box-body">
+                <form class="{{ __VIEW_ID__ }}-scontent-11221" method="post" action="/cai-dat/thong-bao">
+                    <input class="{{ __VIEW_ID__ }}-scontent-112211" type="hidden" name="_token"{% set __a = csrfToken %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
+                    <input class="{{ __VIEW_ID__ }}-scontent-112212" type="hidden" name="_method" value="PUT">
+                    <p class="{{ __VIEW_ID__ }}-scontent-112213" style="margin:0 0 8px;">Gửi thư tới email của bạn khi:</p>
+                    <!--s:r:{{ __VIEW_ID__ }}-scontent-11221l1-s-->{% for t in mailTopics %}{% set __l1 = t['key'] %}<div class="{{ __VIEW_ID__ }}-scontent-11221l11-{{ __l1 }} y360-field">
+                        <input class="{{ __VIEW_ID__ }}-scontent-11221l111-{{ __l1 }}" type="hidden"{% set __a = t['key'] %}{% if __a is not none and __a is not false %} name="{{ __a }}"{% endif %} value="0">
+                        <label class="{{ __VIEW_ID__ }}-scontent-11221l112-{{ __l1 }}" style="display:inline-flex;align-items:center;gap:6px;font-weight:400;"><input class="{{ __VIEW_ID__ }}-scontent-11221l1121-{{ __l1 }}" type="checkbox"{% set __a = t['key'] %}{% if __a is not none and __a is not false %} name="{{ __a }}"{% endif %} value="1"{% if truthy(t['on']) %} checked{% endif %}> <!--s:o:{{ __VIEW_ID__ }}-scontent-11221l112o1-{{ __l1 }}-s-->{{ '' if (t['label']) is none else (t['label']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-11221l112o1-{{ __l1 }}-e--></label>
+                    </div>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-11221l1-e-->                    <button class="{{ __VIEW_ID__ }}-scontent-112214 y360-btn" type="submit">Lưu</button>
+                </form>
+            </div>
+        </section>
+
         <!--s:r:{{ __VIEW_ID__ }}-scontent-11r1-s-->{% if truthy(googleLogin) %}<section class="{{ __VIEW_ID__ }}-scontent-11r1k11 y360-box">
             <div class="{{ __VIEW_ID__ }}-scontent-11r1k111 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-11r1k1111">Đăng nhập bằng Google</span></div>
             <div class="{{ __VIEW_ID__ }}-scontent-11r1k112 y360-box-body">
@@ -122,25 +138,25 @@
 {% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-11r1k112r1-e-->            </div>
         </section>
 {% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-11r1-e-->
-        <section class="{{ __VIEW_ID__ }}-scontent-112 y360-box" id="doi-mat-khau">
-            <div class="{{ __VIEW_ID__ }}-scontent-1121 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-11211">Đổi mật khẩu</span></div>
-            <div class="{{ __VIEW_ID__ }}-scontent-1122 y360-box-body">
-                <form class="{{ __VIEW_ID__ }}-scontent-11221" method="post" action="/cai-dat/mat-khau">
-                    <input class="{{ __VIEW_ID__ }}-scontent-112211" type="hidden" name="_token"{% set __a = csrfToken %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
-                    <input class="{{ __VIEW_ID__ }}-scontent-112212" type="hidden" name="_method" value="PUT">
-                    <div class="{{ __VIEW_ID__ }}-scontent-112213 y360-field">
-                        <label class="{{ __VIEW_ID__ }}-scontent-1122131" for="pw-current">Mật khẩu hiện tại</label>
-                        <input class="{{ __VIEW_ID__ }}-scontent-1122132 y360-input" id="pw-current" type="password" name="current_password" required autocomplete="current-password">
+        <section class="{{ __VIEW_ID__ }}-scontent-113 y360-box" id="doi-mat-khau">
+            <div class="{{ __VIEW_ID__ }}-scontent-1131 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-11311">Đổi mật khẩu</span></div>
+            <div class="{{ __VIEW_ID__ }}-scontent-1132 y360-box-body">
+                <form class="{{ __VIEW_ID__ }}-scontent-11321" method="post" action="/cai-dat/mat-khau">
+                    <input class="{{ __VIEW_ID__ }}-scontent-113211" type="hidden" name="_token"{% set __a = csrfToken %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
+                    <input class="{{ __VIEW_ID__ }}-scontent-113212" type="hidden" name="_method" value="PUT">
+                    <div class="{{ __VIEW_ID__ }}-scontent-113213 y360-field">
+                        <label class="{{ __VIEW_ID__ }}-scontent-1132131" for="pw-current">Mật khẩu hiện tại</label>
+                        <input class="{{ __VIEW_ID__ }}-scontent-1132132 y360-input" id="pw-current" type="password" name="current_password" required autocomplete="current-password">
                     </div>
-                    <div class="{{ __VIEW_ID__ }}-scontent-112214 y360-field">
-                        <label class="{{ __VIEW_ID__ }}-scontent-1122141" for="pw-new">Mật khẩu mới (ít nhất 8 ký tự)</label>
-                        <input class="{{ __VIEW_ID__ }}-scontent-1122142 y360-input" id="pw-new" type="password" name="password" required minlength="8" autocomplete="new-password">
+                    <div class="{{ __VIEW_ID__ }}-scontent-113214 y360-field">
+                        <label class="{{ __VIEW_ID__ }}-scontent-1132141" for="pw-new">Mật khẩu mới (ít nhất 8 ký tự)</label>
+                        <input class="{{ __VIEW_ID__ }}-scontent-1132142 y360-input" id="pw-new" type="password" name="password" required minlength="8" autocomplete="new-password">
                     </div>
-                    <div class="{{ __VIEW_ID__ }}-scontent-112215 y360-field">
-                        <label class="{{ __VIEW_ID__ }}-scontent-1122151" for="pw-new2">Nhập lại mật khẩu mới</label>
-                        <input class="{{ __VIEW_ID__ }}-scontent-1122152 y360-input" id="pw-new2" type="password" name="password_confirmation" required minlength="8" autocomplete="new-password">
+                    <div class="{{ __VIEW_ID__ }}-scontent-113215 y360-field">
+                        <label class="{{ __VIEW_ID__ }}-scontent-1132151" for="pw-new2">Nhập lại mật khẩu mới</label>
+                        <input class="{{ __VIEW_ID__ }}-scontent-1132152 y360-input" id="pw-new2" type="password" name="password_confirmation" required minlength="8" autocomplete="new-password">
                     </div>
-                    <button class="{{ __VIEW_ID__ }}-scontent-112216 y360-btn" type="submit">Đổi mật khẩu</button>
+                    <button class="{{ __VIEW_ID__ }}-scontent-113216 y360-btn" type="submit">Đổi mật khẩu</button>
                 </form>
             </div>
         </section>

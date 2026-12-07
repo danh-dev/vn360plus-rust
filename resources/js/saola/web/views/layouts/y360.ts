@@ -108,8 +108,8 @@ class ViewView extends View {
             viewId: __VIEW_ID__,
             path: __VIEW_PATH__,
             scripts: [],
-            styles: [{"type":"href","href":"/static/saola/y360.css?v=20261205a"}],
-            resources: [{"tag":"link","uuid":"link-0","attrs":{"rel":"stylesheet","href":"/static/saola/y360.css?v=20261205a"}}],
+            styles: [{"type":"href","href":"/static/saola/y360.css?v=20261207b"}],
+            resources: [{"tag":"link","uuid":"link-0","attrs":{"rel":"stylesheet","href":"/static/saola/y360.css?v=20261207b"}}],
             commitConstructorData: function(this: ViewConfigThis) {
                 // Then update states from data
 
@@ -154,33 +154,33 @@ class ViewView extends View {
             const __sc9 = { attrs: { "type": { type: 'static', value: "submit" } } };
             const __sc10 = { attrs: { "href": { type: 'static', value: "/cai-dat" } } };
             const __sc11 = { classes: [{ type: 'static', value: "y360-toplinks" }] };
-            const __sc12 = { attrs: { "href": { type: 'static', value: "/tin-nhan" } } };
-            const __sc13 = { attrs: { "href": { type: 'static', value: "/dang-nhap" } } };
-            const __sc14 = { attrs: { "href": { type: 'static', value: "/dang-ky" } } };
-            const __sc15 = { attrs: { "href": { type: 'static', value: "/gioi-thieu" } } };
-            const __sc16 = { attrs: { "href": { type: 'static', value: "/huong-dan-css" } } };
-            const __sc17 = { classes: [{ type: 'static', value: "y360-menubar" }] };
-            const __sc18 = { classes: [{ type: 'static', value: "y360-container" }] };
-            const __sc19 = { classes: [{ type: 'static', value: "y360-nav" }, { type: 'static', value: "y360-homenav" }], attrs: { "aria-label": { type: 'static', value: "Điều hướng chính" } } };
-            const __sc20 = { classes: [{ type: 'static', value: "y360-navgroup" }] };
-            const __sc21 = { classes: [{ type: 'static', value: "y360-nav-home" }], attrs: { "href": { type: 'static', value: "/" } } };
-            const __sc22 = { classes: [{ type: 'static', value: "y360-menu" }] };
-            const __sc23 = { attrs: { "aria-hidden": { type: 'static', value: "true" } } };
-            const __sc24 = { classes: [{ type: 'static', value: "y360-submenu" }] };
-            const __sc25 = { attrs: { "href": { type: 'static', value: "/" } } };
-            const __sc26 = { attrs: { "href": { type: 'static', value: "/cai-dat-blog#tab-identity" } } };
-            const __sc27 = { attrs: { "href": { type: 'static', value: "/viet-bai" } } };
-            const __sc28 = { attrs: { "href": { type: 'static', value: "/cai-dat-blog#tab-audio" } } };
-            const __sc29 = { attrs: { "href": { type: 'static', value: "/cai-dat-blog/quan-ly-album" } } };
-            const __sc30 = { attrs: { "href": { type: 'static', value: "/cong-dong" } } };
-            const __sc31 = { attrs: { "href": { type: 'static', value: "/ban-be" } } };
-            const __sc32 = { attrs: { "href": { type: 'static', value: "/nhom" } } };
-            const __sc33 = { attrs: { "href": { type: 'static', value: "/danh-gia" } } };
-            const __sc34 = { attrs: { "href": { type: 'static', value: "/tai-ve" } } };
-            const __sc35 = { classes: [{ type: 'static', value: "y360-search" }, { type: 'static', value: "y360-homesearch" }], attrs: { "method": { type: 'static', value: "get" }, "action": { type: 'static', value: "/cong-dong" }, "role": { type: 'static', value: "search" } } };
-            const __sc36 = { attrs: { "name": { type: 'static', value: "type" }, "aria-label": { type: 'static', value: "Tìm theo" } } };
-            const __sc37 = { classes: [{ type: 'static', value: "y360-main" }] };
-            const __sc38 = { classes: [{ type: 'static', value: "y360-alert" }, { type: 'static', value: "y360-alert-ok" }, { type: 'static', value: "y360-flash" }, { type: 'static', value: "platform-shell" }, { type: 'static', value: "platform-protected-island" }], attrs: { "role": { type: 'static', value: "status" } } };
+            const __sc12 = { attrs: { "href": { type: 'static', value: "/thong-bao" } } };
+            const __sc13 = { attrs: { "href": { type: 'static', value: "/tin-nhan" } } };
+            const __sc14 = { attrs: { "href": { type: 'static', value: "/dang-nhap" } } };
+            const __sc15 = { attrs: { "href": { type: 'static', value: "/dang-ky" } } };
+            const __sc16 = { attrs: { "href": { type: 'static', value: "/gioi-thieu" } } };
+            const __sc17 = { attrs: { "href": { type: 'static', value: "/huong-dan-css" } } };
+            const __sc18 = { classes: [{ type: 'static', value: "y360-menubar" }] };
+            const __sc19 = { classes: [{ type: 'static', value: "y360-container" }] };
+            const __sc20 = { classes: [{ type: 'static', value: "y360-nav" }, { type: 'static', value: "y360-homenav" }], attrs: { "aria-label": { type: 'static', value: "Điều hướng chính" } } };
+            const __sc21 = { classes: [{ type: 'static', value: "y360-navgroup" }] };
+            const __sc22 = { classes: [{ type: 'static', value: "y360-nav-home" }], attrs: { "href": { type: 'static', value: "/" } } };
+            const __sc23 = { classes: [{ type: 'static', value: "y360-menu" }] };
+            const __sc24 = { attrs: { "aria-hidden": { type: 'static', value: "true" } } };
+            const __sc25 = { classes: [{ type: 'static', value: "y360-submenu" }] };
+            const __sc26 = { attrs: { "href": { type: 'static', value: "/" } } };
+            const __sc27 = { attrs: { "href": { type: 'static', value: "/cai-dat-blog#tab-identity" } } };
+            const __sc28 = { attrs: { "href": { type: 'static', value: "/viet-bai" } } };
+            const __sc29 = { attrs: { "href": { type: 'static', value: "/cai-dat-blog#tab-audio" } } };
+            const __sc30 = { attrs: { "href": { type: 'static', value: "/cai-dat-blog/quan-ly-album" } } };
+            const __sc31 = { attrs: { "href": { type: 'static', value: "/cong-dong" } } };
+            const __sc32 = { attrs: { "href": { type: 'static', value: "/ban-be" } } };
+            const __sc33 = { attrs: { "href": { type: 'static', value: "/nhom" } } };
+            const __sc34 = { attrs: { "href": { type: 'static', value: "/danh-gia" } } };
+            const __sc35 = { attrs: { "href": { type: 'static', value: "/tai-ve" } } };
+            const __sc36 = { classes: [{ type: 'static', value: "y360-search" }, { type: 'static', value: "y360-homesearch" }], attrs: { "method": { type: 'static', value: "get" }, "action": { type: 'static', value: "/cong-dong" }, "role": { type: 'static', value: "search" } } };
+            const __sc37 = { attrs: { "name": { type: 'static', value: "type" }, "aria-label": { type: 'static', value: "Tìm theo" } } };
+            const __sc38 = { classes: [{ type: 'static', value: "y360-main" }] };
             const __sc39 = { classes: [{ type: 'static', value: "y360-footer" }, { type: 'static', value: "platform-shell" }, { type: 'static', value: "platform-protected-island" }] };
             const __sc40 = { classes: [{ type: 'static', value: "y360-footer-card" }] };
             const __sc41 = { classes: [{ type: 'static', value: "y360-footer-site" }] };
@@ -344,8 +344,8 @@ class ViewView extends View {
                                     this.html(`sshell-1112r1k11`, "a", parentElement,
                                         __sc12,
                                         (parentElement: any) => [
-                                        this.text('Tin nhắn'),
-                                        this.html(`sshell-1112r1k111`, "b", parentElement, { classes: [{ type: 'static', value: "y360-msgcount" }], attrs: { "title": { type: 'static', value: "Tin nhắn chưa đọc" }, "data-unread-messages": { type: 'binding', value: authUser['unread_messages'], factory: () => authUser['unread_messages'], stateKeys: ["authUser"] } } })
+                                        this.text('Thông báo'),
+                                        this.html(`sshell-1112r1k111`, "b", parentElement, { classes: [{ type: 'static', value: "y360-msgcount" }], attrs: { "title": { type: 'static', value: "Thông báo chưa xem" }, "data-unread-notices": { type: 'binding', value: authUser['unread_notices'], factory: () => authUser['unread_notices'], stateKeys: ["authUser"] } } })
                                         ]),
                                     this.text('\n')
                                     );
@@ -355,12 +355,13 @@ class ViewView extends View {
                             this.text('                        '),
                             this.reactive(`sshell-1112r2`, "if", parentReactive, parentElement, ["authUser"], (parentReactive: any, parentElement: any) => {
                                 const reactiveContents = [];
-                                if (App.Helper.count(authUser) === 0) {
+                                if (App.Helper.count(authUser) > 0) {
                                     reactiveContents.push(
                                     this.html(`sshell-1112r2k11`, "a", parentElement,
                                         __sc13,
                                         (parentElement: any) => [
-                                        this.text(String(App.Helper.trans('y360.nav.login') ?? ''))
+                                        this.text('Tin nhắn'),
+                                        this.html(`sshell-1112r2k111`, "b", parentElement, { classes: [{ type: 'static', value: "y360-msgcount" }], attrs: { "title": { type: 'static', value: "Tin nhắn chưa đọc" }, "data-unread-messages": { type: 'binding', value: authUser['unread_messages'], factory: () => authUser['unread_messages'], stateKeys: ["authUser"] } } })
                                         ]),
                                     this.text('\n')
                                     );
@@ -375,6 +376,21 @@ class ViewView extends View {
                                     this.html(`sshell-1112r3k11`, "a", parentElement,
                                         __sc14,
                                         (parentElement: any) => [
+                                        this.text(String(App.Helper.trans('y360.nav.login') ?? ''))
+                                        ]),
+                                    this.text('\n')
+                                    );
+                                }
+                                return reactiveContents;
+                            }),
+                            this.text('                        '),
+                            this.reactive(`sshell-1112r4`, "if", parentReactive, parentElement, ["authUser"], (parentReactive: any, parentElement: any) => {
+                                const reactiveContents = [];
+                                if (App.Helper.count(authUser) === 0) {
+                                    reactiveContents.push(
+                                    this.html(`sshell-1112r4k11`, "a", parentElement,
+                                        __sc15,
+                                        (parentElement: any) => [
                                         this.text(String(App.Helper.trans('y360.nav.register') ?? ''))
                                         ]),
                                     this.text('\n')
@@ -384,14 +400,14 @@ class ViewView extends View {
                             }),
                             this.text('                        '),
                             this.html(`sshell-11121`, "a", parentElement,
-                                __sc15,
+                                __sc16,
                                 (parentElement: any) => [
                                 this.text('Giới thiệu')
                                 ]),
                             this.text('\n'),
                             this.text('                        '),
                             this.html(`sshell-11122`, "a", parentElement,
-                                __sc16,
+                                __sc17,
                                 (parentElement: any) => [
                                 this.text('Hướng dẫn')
                                 ]),
@@ -404,36 +420,36 @@ class ViewView extends View {
                     this.text('\n'),
                     this.text('                '),
                     this.html(`sshell-112`, "div", parentElement,
-                        __sc17,
+                        __sc18,
                         (parentElement: any) => [
                         this.text('\n'),
                         this.text('                    '),
                         this.html(`sshell-1121`, "div", parentElement,
-                            __sc18,
+                            __sc19,
                             (parentElement: any) => [
                             this.text('\n'),
                             this.text('                        '),
                             this.text('\n'),
                             this.text('                        '),
                             this.html(`sshell-11211`, "nav", parentElement,
-                                __sc19,
+                                __sc20,
                                 (parentElement: any) => [
                                 this.text('\n'),
                                 this.text('                            '),
                                 this.html(`sshell-112111`, "div", parentElement,
-                                    __sc20,
+                                    __sc21,
                                     (parentElement: any) => [
                                     this.text('\n'),
                                     this.text('                                '),
                                     this.html(`sshell-1121111`, "a", parentElement,
-                                        __sc21,
+                                        __sc22,
                                         (parentElement: any) => [
                                         this.text(String(App.Helper.trans('y360.nav.home') ?? ''))
                                         ]),
                                     this.text('\n'),
                                     this.text('                                '),
                                     this.html(`sshell-1121112`, "div", parentElement,
-                                        __sc22,
+                                        __sc23,
                                         (parentElement: any) => [
                                         this.text('\n'),
                                         this.text('                                    '),
@@ -442,7 +458,7 @@ class ViewView extends View {
                                             (parentElement: any) => [
                                             this.text('Blog của tôi '),
                                             this.html(`sshell-112111211`, "i", parentElement,
-                                                __sc23,
+                                                __sc24,
                                                 (parentElement: any) => [
                                                 this.text('▾')
                                                 ])
@@ -454,19 +470,19 @@ class ViewView extends View {
                                             if (App.Helper.count(authUser) > 0) {
                                                 reactiveContents.push(
                                                 this.html(`sshell-1121112r1k11`, "div", parentElement,
-                                                    __sc24,
+                                                    __sc25,
                                                     (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                                        '),
                                                     this.html(`sshell-1121112r1k111`, "a", parentElement,
-                                                        __sc25,
+                                                        __sc26,
                                                         (parentElement: any) => [
                                                         this.text('Cập nhật')
                                                         ]),
                                                     this.text('\n'),
                                                     this.text('                                        '),
                                                     this.html(`sshell-1121112r1k112`, "a", parentElement,
-                                                        __sc25,
+                                                        __sc26,
                                                         (parentElement: any) => [
                                                         this.text('Đổi câu blast')
                                                         ]),
@@ -521,7 +537,7 @@ class ViewView extends View {
                                                     this.text('\n'),
                                                     this.text('                                        '),
                                                     this.html(`sshell-1121112r1k11e11_`, "a", parentElement,
-                                                        __sc26,
+                                                        __sc27,
                                                         (parentElement: any) => [
                                                         this.text('Sửa URL')
                                                         ]),
@@ -545,19 +561,19 @@ class ViewView extends View {
                                             else {
                                                 reactiveContents.push(
                                                 this.html(`sshell-1121112r1k21`, "div", parentElement,
-                                                    __sc24,
+                                                    __sc25,
                                                     (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                                        '),
                                                     this.html(`sshell-1121112r1k211`, "a", parentElement,
-                                                        __sc13,
+                                                        __sc14,
                                                         (parentElement: any) => [
                                                         this.text(String(App.Helper.trans('y360.nav.login') ?? ''))
                                                         ]),
                                                     this.text('\n'),
                                                     this.text('                                        '),
                                                     this.html(`sshell-1121112r1k212`, "a", parentElement,
-                                                        __sc14,
+                                                        __sc15,
                                                         (parentElement: any) => [
                                                         this.text(String(App.Helper.trans('y360.nav.register') ?? ''))
                                                         ]),
@@ -574,17 +590,17 @@ class ViewView extends View {
                                     this.text('\n'),
                                     this.text('                                '),
                                     this.html(`sshell-1121113`, "div", parentElement,
-                                        __sc22,
+                                        __sc23,
                                         (parentElement: any) => [
                                         this.text('\n'),
                                         this.text('                                    '),
                                         this.html(`sshell-11211131`, "a", parentElement,
-                                            __sc27,
+                                            __sc28,
                                             (parentElement: any) => [
                                             this.text(String(App.Helper.trans('y360.nav.write') ?? '')),
                                             this.text(' '),
                                             this.html(`sshell-112111311`, "i", parentElement,
-                                                __sc23,
+                                                __sc24,
                                                 (parentElement: any) => [
                                                 this.text('▾')
                                                 ])
@@ -592,12 +608,12 @@ class ViewView extends View {
                                         this.text('\n'),
                                         this.text('                                    '),
                                         this.html(`sshell-11211132`, "div", parentElement,
-                                            __sc24,
+                                            __sc25,
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                                        '),
                                             this.html(`sshell-112111321`, "a", parentElement,
-                                                __sc27,
+                                                __sc28,
                                                 (parentElement: any) => [
                                                 this.text('Viết bài mới')
                                                 ]),
@@ -608,7 +624,7 @@ class ViewView extends View {
                                                 if (App.Helper.count(authUser) > 0) {
                                                     reactiveContents.push(
                                                     this.html(`sshell-11211132r1k11`, "a", parentElement,
-                                                        __sc28,
+                                                        __sc29,
                                                         (parentElement: any) => [
                                                         this.text('Quản lý thư mục')
                                                         ]),
@@ -640,7 +656,7 @@ class ViewView extends View {
                                     this.text('\n'),
                                     this.text('                                '),
                                     this.html(`sshell-1121114`, "div", parentElement,
-                                        __sc22,
+                                        __sc23,
                                         (parentElement: any) => [
                                         this.text('\n'),
                                         this.text('                                    '),
@@ -649,7 +665,7 @@ class ViewView extends View {
                                             (parentElement: any) => [
                                             this.text('Hình ảnh '),
                                             this.html(`sshell-112111411`, "i", parentElement,
-                                                __sc23,
+                                                __sc24,
                                                 (parentElement: any) => [
                                                 this.text('▾')
                                                 ])
@@ -661,7 +677,7 @@ class ViewView extends View {
                                             if (App.Helper.count(authUser) > 0) {
                                                 reactiveContents.push(
                                                 this.html(`sshell-1121114r1k11`, "div", parentElement,
-                                                    __sc24,
+                                                    __sc25,
                                                     (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                                        '),
@@ -673,7 +689,7 @@ class ViewView extends View {
                                                     this.text('\n'),
                                                     this.text('                                        '),
                                                     this.html(`sshell-1121114r1k112`, "a", parentElement,
-                                                        __sc29,
+                                                        __sc30,
                                                         (parentElement: any) => [
                                                         this.text('Quản lý album')
                                                         ]),
@@ -690,16 +706,16 @@ class ViewView extends View {
                                     this.text('\n'),
                                     this.text('                                '),
                                     this.html(`sshell-1121115`, "div", parentElement,
-                                        __sc22,
+                                        __sc23,
                                         (parentElement: any) => [
                                         this.text('\n'),
                                         this.text('                                    '),
                                         this.html(`sshell-11211151`, "a", parentElement,
-                                            __sc30,
+                                            __sc31,
                                             (parentElement: any) => [
                                             this.text('Kết nối '),
                                             this.html(`sshell-112111511`, "i", parentElement,
-                                                __sc23,
+                                                __sc24,
                                                 (parentElement: any) => [
                                                 this.text('▾')
                                                 ])
@@ -707,7 +723,7 @@ class ViewView extends View {
                                         this.text('\n'),
                                         this.text('                                    '),
                                         this.html(`sshell-11211152`, "div", parentElement,
-                                            __sc24,
+                                            __sc25,
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                                        '),
@@ -716,7 +732,7 @@ class ViewView extends View {
                                                 if (App.Helper.count(authUser) > 0) {
                                                     reactiveContents.push(
                                                     this.html(`sshell-11211152r1k11`, "a", parentElement,
-                                                        __sc12,
+                                                        __sc13,
                                                         (parentElement: any) => [
                                                         this.text('Tin nhắn')
                                                         ]),
@@ -731,7 +747,7 @@ class ViewView extends View {
                                                 if (App.Helper.count(authUser) > 0) {
                                                     reactiveContents.push(
                                                     this.html(`sshell-11211152r2k11`, "a", parentElement,
-                                                        __sc31,
+                                                        __sc32,
                                                         (parentElement: any) => [
                                                         this.text('Ai kết mình')
                                                         ]),
@@ -787,7 +803,7 @@ class ViewView extends View {
                                                 if (App.Helper.count(authUser) > 0) {
                                                     reactiveContents.push(
                                                     this.html(`sshell-11211152r6k11`, "a", parentElement,
-                                                        __sc31,
+                                                        __sc32,
                                                         (parentElement: any) => [
                                                         this.text('Sổ đen')
                                                         ]),
@@ -809,21 +825,21 @@ class ViewView extends View {
                                             }),
                                             this.text('                                        '),
                                             this.html(`sshell-112111521`, "a", parentElement,
-                                                __sc30,
+                                                __sc31,
                                                 (parentElement: any) => [
                                                 this.text('Mạng lưới blog')
                                                 ]),
                                             this.text('\n'),
                                             this.text('                                        '),
                                             this.html(`sshell-112111522`, "a", parentElement,
-                                                __sc32,
+                                                __sc33,
                                                 (parentElement: any) => [
                                                 this.text('Nhóm sở thích')
                                                 ]),
                                             this.text('\n'),
                                             this.text('                                        '),
                                             this.html(`sshell-112111523`, "a", parentElement,
-                                                __sc33,
+                                                __sc34,
                                                 (parentElement: any) => [
                                                 this.text('Đánh giá')
                                                 ]),
@@ -836,12 +852,12 @@ class ViewView extends View {
                                     this.text('\n'),
                                     this.text('                                '),
                                     this.html(`sshell-1121116`, "div", parentElement,
-                                        __sc22,
+                                        __sc23,
                                         (parentElement: any) => [
                                         this.text('\n'),
                                         this.text('                                    '),
                                         this.html(`sshell-11211161`, "a", parentElement,
-                                            __sc34,
+                                            __sc35,
                                             (parentElement: any) => [
                                             this.text('Tải về')
                                             ]),
@@ -857,12 +873,12 @@ class ViewView extends View {
                             this.text('\n'),
                             this.text('                        '),
                             this.html(`sshell-11212`, "form", parentElement,
-                                __sc35,
+                                __sc36,
                                 (parentElement: any) => [
                                 this.text('\n'),
                                 this.text('                            '),
                                 this.html(`sshell-112121`, "select", parentElement,
-                                    __sc36,
+                                    __sc37,
                                     (parentElement: any) => [
                                     this.text('\n'),
                                     this.text('                                '),
@@ -921,12 +937,12 @@ class ViewView extends View {
                 this.text('\n'),
                 this.text('            '),
                 this.html(`sshell-12`, "main", parentElement,
-                    __sc37,
+                    __sc38,
                     (parentElement: any) => [
                     this.text('\n'),
                     this.text('                '),
                     this.html(`sshell-121`, "div", parentElement,
-                        __sc18,
+                        __sc19,
                         (parentElement: any) => [
                         this.text('\n'),
                         this.text('                    '),
@@ -934,11 +950,7 @@ class ViewView extends View {
                             const reactiveContents = [];
                             if (flashNotice !== '') {
                                 reactiveContents.push(
-                                this.html(`sshell-121r1k11`, "div", parentElement,
-                                    __sc38,
-                                    (parentElement: any) => [
-                                    this.output(`sshell-121r1k11o1`, parentElement, true, ["flashNotice"], (parentElement: any) => flashNotice)
-                                    ]),
+                                this.html(`sshell-121r1k11`, "div", parentElement, { attrs: { "hidden": { type: 'static', value: true }, "data-flash": { type: 'binding', value: flashNotice, factory: () => flashNotice, stateKeys: ["flashNotice"] } } }),
                                 this.text('\n')
                                 );
                             }

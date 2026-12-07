@@ -1,3 +1,5 @@
+@await
+<script setup lang="ts">
 @vars(
     pageTheme: string = 'classic',
     authUser: Record<string, any> = {},
@@ -9,9 +11,10 @@
     lists: Record<string, any>[] = [],
     googleLogin: boolean = false,
     googleLinked: boolean = false,
-    interests: Record<string, any>[] = []
+    interests: Record<string, any>[] = [],
+    mailTopics: Record<string, any>[] = []
 )
-@await
+</script>
 <template>
     @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
     @section('html:lang', 'vi')
@@ -129,6 +132,22 @@
                             </div>
                         </div>
                     </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="y360-box" id="thong-bao">
+            <div class="y360-box-head"><span>Thư thông báo</span></div>
+            <div class="y360-box-body">
+                <form method="post" action="/cai-dat/thong-bao">
+                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                    <input type="hidden" name="_method" value="PUT">
+                    <p style="margin:0 0 8px;">Gửi thư tới email của bạn khi:</p>
+                    <div #foreach="mailTopics as t" #key="t['key']" class="y360-field">
+                        <input type="hidden" name="{{ t['key'] }}" value="0">
+                        <label style="display:inline-flex;align-items:center;gap:6px;font-weight:400;"><input type="checkbox" name="{{ t['key'] }}" value="1" @checked(t['on'])> {{ t['label'] }}</label>
+                    </div>
+                    <button type="submit" class="y360-btn">Lưu</button>
                 </form>
             </div>
         </section>

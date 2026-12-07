@@ -10,6 +10,7 @@ use crate::modules::friends::block_service::BlockService;
 use crate::modules::friends::models::{
     FriendItemDto, FriendsOverviewDto, Friendship, PendingRequestDto, RelationshipStatusDto,
 };
+use crate::modules::notifications::{Kind, Notice, notify};
 use crate::modules::presence::PresenceService;
 use crate::modules::profile::ProfileService;
 
@@ -40,11 +41,7 @@ impl FriendService {
             .ok_or_else(|| laravel::abort(404))
     }
 
-    pub async fn find_between(
-        &self,
-        user_a_id: Uuid,
-        user_b_id: Uuid,
-    ) -> laravel::Result<Option<Friendship>> {
+    pub async fn find_between(&self, user_a_id: Uuid, user_b_id: Uuid) -> laravel::Result<Option<Friendship>> {
         Friendship::query()
             .filter(
                 (col("requester_id").eq(user_a_id) & col("addressee_id").eq(user_b_id))
@@ -156,44 +153,62 @@ impl FriendService {
         })
     }
 
-    pub async fn send_request(
-        &self,
-        requester_id: Uuid,
-        addressee_id: Uuid,
-    ) -> laravel::Result<Friendship> {
+    pub async fn send_request(&self, requester_id: Uuid, addressee_id: Uuid) -> laravel::Result<Friendship> {
         if requester_id == addressee_id {
             return Err(InvalidInput::new()
                 .with("username", "Không thể tự kết bạn với chính mình.")
                 .into());
         }
 
-        db::transaction(async |tx| {
+        let (friendship, kind) = db::transaction(async |tx| {
             lock_pair(tx, requester_id, addressee_id).await?;
             self.blocks.refuse_if_blocked(requester_id, addressee_id).await?;
 
             if let Some(existing) = self.find_between(requester_id, addressee_id).await? {
-                return if existing.addressee_id == requester_id {
-                    Self::mark_accepted(existing).await
+                // bên kia đã mời mình: gửi lời mời = đồng ý
+                return if existing.addressee_id == requester_id && existing.status != Friendship::STATUS_ACCEPTED {
+                    Ok((Self::mark_accepted(existing).await?, Some(Kind::FriendAccepted)))
                 } else {
-                    Ok(existing)
+                    Ok((existing, None))
                 };
             }
 
-            create!(Friendship {
+            let created = create!(Friendship {
                 requester_id: requester_id,
                 addressee_id: addressee_id,
                 status: Friendship::STATUS_PENDING,
             })
-            .await
+            .await?;
+            Ok((created, Some(Kind::FriendRequest)))
         })
-        .await
+        .await?;
+        if let Some(kind) = kind {
+            Self::notify_friend(requester_id, addressee_id, kind).await?;
+        }
+        Ok(friendship)
     }
 
-    pub async fn accept_request(
-        &self,
-        actor_id: Uuid,
-        friendship_id: Uuid,
-    ) -> laravel::Result<Friendship> {
+    async fn notify_friend(actor_id: Uuid, to: Uuid, kind: Kind) -> laravel::Result<()> {
+        let Some(actor) = User::find(actor_id).await? else {
+            return Ok(());
+        };
+        let url = match kind {
+            Kind::FriendRequest => "/ban-be".to_owned(),
+            _ => format!("/{}", actor.username),
+        };
+        notify(Notice {
+            to,
+            actor: &actor,
+            kind,
+            url,
+            subject: "",
+            excerpt: "",
+        })
+        .await;
+        Ok(())
+    }
+
+    pub async fn accept_request(&self, actor_id: Uuid, friendship_id: Uuid) -> laravel::Result<Friendship> {
         let friendship = Friendship::find(friendship_id)
             .await?
             .ok_or_else(|| laravel::abort(404))?;
@@ -202,15 +217,20 @@ impl FriendService {
         }
 
         let requester_id = friendship.requester_id;
-        db::transaction(async |tx| {
+        let (accepted, changed) = db::transaction(async |tx| {
             lock_pair(tx, requester_id, actor_id).await?;
             self.blocks.refuse_if_blocked(requester_id, actor_id).await?;
             let current = Friendship::find(friendship_id)
                 .await?
                 .ok_or_else(|| laravel::abort(404))?;
-            Self::mark_accepted(current).await
+            let changed = current.status != Friendship::STATUS_ACCEPTED;
+            Ok((Self::mark_accepted(current).await?, changed))
         })
-        .await
+        .await?;
+        if changed {
+            Self::notify_friend(actor_id, requester_id, Kind::FriendAccepted).await?;
+        }
+        Ok(accepted)
     }
 
     async fn mark_accepted(friendship: Friendship) -> laravel::Result<Friendship> {
@@ -253,8 +273,7 @@ impl FriendService {
 
             db::table("friend_circles")
                 .filter(
-                    (col("user_id").eq(a) & col("friend_id").eq(b))
-                        | (col("user_id").eq(b) & col("friend_id").eq(a)),
+                    (col("user_id").eq(a) & col("friend_id").eq(b)) | (col("user_id").eq(b) & col("friend_id").eq(a)),
                 )
                 .delete()
                 .await?;
@@ -280,7 +299,7 @@ impl FriendService {
         .await
     }
 
-    pub async fn overview(&self, me: &User, origin: &str) -> laravel::Result<FriendsOverviewDto> {
+    pub async fn overview(&self, me: &User) -> laravel::Result<FriendsOverviewDto> {
         let friendships = Friendship::query()
             .filter(col("requester_id").eq(me.id) | col("addressee_id").eq(me.id))
             .latest(Friendship::updated_at)
@@ -338,7 +357,7 @@ impl FriendService {
             let Some(other) = users_map.get(&other_id) else {
                 continue;
             };
-            let member = ProfileService::member_summary(other, profiles_map.get(&other_id), origin);
+            let member = ProfileService::member_summary(other, profiles_map.get(&other_id));
 
             if f.status == Friendship::STATUS_ACCEPTED {
                 let show_online = show_online_map.get(&other_id).copied().unwrap_or(true);
@@ -350,20 +369,24 @@ impl FriendService {
                     member,
                 });
             } else if f.addressee_id == me.id {
-                incoming.push(PendingRequestDto { id: f.id, friendship_id: f.id, member });
+                incoming.push(PendingRequestDto {
+                    id: f.id,
+                    friendship_id: f.id,
+                    member,
+                });
             } else {
-                outgoing.push(PendingRequestDto { id: f.id, friendship_id: f.id, member });
+                outgoing.push(PendingRequestDto {
+                    id: f.id,
+                    friendship_id: f.id,
+                    member,
+                });
             }
         }
 
         let mut blocked = Vec::new();
         for blocked_id in blocked_ids {
             if let Some(other) = users_map.get(&blocked_id) {
-                blocked.push(ProfileService::member_summary(
-                    other,
-                    profiles_map.get(&blocked_id),
-                    origin,
-                ));
+                blocked.push(ProfileService::member_summary(other, profiles_map.get(&blocked_id)));
             }
         }
         blocked.sort_by(|a, b| a.username.cmp(&b.username));

@@ -1,7 +1,7 @@
-use laravel::str::Uuid;
 use laravel::auth::{Auth, Authenticated};
 use laravel::http::{IntoResponse, Redirect, StatusCode};
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use saola_kit::envelope::{Envelope, wants_saola_json};
 use serde_json::{Value, json};
 
@@ -49,11 +49,19 @@ pub struct WebComposeInput {
 
 impl WebComposeInput {
     fn folder(&self) -> Option<Uuid> {
-        self.folder_id.as_deref().map(str::trim).filter(|s| !s.is_empty()).and_then(|s| s.parse::<Uuid>().ok())
+        self.folder_id
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .and_then(|s| s.parse::<Uuid>().ok())
     }
 
     fn blocks(&self) -> Option<Value> {
-        self.content_blocks.as_deref().map(str::trim).filter(|s| !s.is_empty()).and_then(|s| serde_json::from_str(s).ok())
+        self.content_blocks
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .and_then(|s| serde_json::from_str(s).ok())
     }
 
     fn checked(value: &Option<String>) -> bool {
@@ -113,11 +121,29 @@ async fn editor_page(
     if let Some(map) = post_data.as_object_mut() {
         // checkbox: có dữ liệu cũ (form đã gửi) thì theo dữ liệu cũ
         if session.old::<String>("title").is_some() {
-            map.insert("allow_comments".into(), json!(session.old::<String>("allow_comments").is_some_and(|v| !v.is_empty() && v != "0")));
-            map.insert("is_highlighted".into(), json!(session.old::<String>("is_highlighted").is_some_and(|v| !v.is_empty() && v != "0")));
+            map.insert(
+                "allow_comments".into(),
+                json!(
+                    session
+                        .old::<String>("allow_comments")
+                        .is_some_and(|v| !v.is_empty() && v != "0")
+                ),
+            );
+            map.insert(
+                "is_highlighted".into(),
+                json!(
+                    session
+                        .old::<String>("is_highlighted")
+                        .is_some_and(|v| !v.is_empty() && v != "0")
+                ),
+            );
         }
     }
-    let title = if is_edit { "Chỉnh sửa bài viết" } else { "Viết bài mới" };
+    let title = if is_edit {
+        "Chỉnh sửa bài viết"
+    } else {
+        "Viết bài mới"
+    };
 
     saola::render_hybrid_page(
         request,
@@ -169,7 +195,8 @@ pub async fn edit_post(
 }
 
 fn parse_published(raw: &Option<String>) -> Option<laravel::time::Timestamp> {
-    raw.as_deref().and_then(crate::http::viewmodel::local_datetime_to_timestamp)
+    raw.as_deref()
+        .and_then(crate::http::viewmodel::local_datetime_to_timestamp)
 }
 
 /// Khi SỬA từ form web: ô hẹn giờ luôn có mặt (điền sẵn giờ cũ) và Laravel đổi chuỗi rỗng thành `None`, nên `None` = người dùng đã xoá ô
@@ -194,9 +221,13 @@ pub async fn store_post(
         write_service::CreatePostData {
             folder_id: input.folder(),
             content_blocks: input.blocks(),
-            quoted_post_id: input.quoted_post_id.as_deref().and_then(|q| q.trim().parse::<Uuid>().ok()),
+            quoted_post_id: input
+                .quoted_post_id
+                .as_deref()
+                .and_then(|q| q.trim().parse::<Uuid>().ok()),
             visibility: input.visibility.clone().unwrap_or_else(|| "public".to_owned()),
-            allow_comments: WebComposeInput::checked(&input.allow_comments) || input.allow_comments.is_none() && !wants_form(&request),
+            allow_comments: WebComposeInput::checked(&input.allow_comments)
+                || input.allow_comments.is_none() && !wants_form(&request),
             is_highlighted: WebComposeInput::checked(&input.is_highlighted),
             published_at: parse_published(&input.published_at),
             title: input.title,
@@ -226,7 +257,9 @@ pub async fn store_post(
 
 /// Form HTML gửi checkbox chưa tích thì KHÔNG có trường; client JSON thì mặc định cho phép bình luận.
 fn wants_form(request: &Request) -> bool {
-    request.header("content-type").is_some_and(|ct| ct.contains("application/x-www-form-urlencoded") || ct.contains("multipart/form-data"))
+    request
+        .header("content-type")
+        .is_some_and(|ct| ct.contains("application/x-www-form-urlencoded") || ct.contains("multipart/form-data"))
 }
 
 pub async fn update_post_web(
@@ -264,15 +297,25 @@ pub async fn guestbook(
 ) -> laravel::Result<Response> {
     let user = auth.user().await?;
     let viewer = user.as_ref().map(|u| u.id);
-    let origin = request.origin();
-    let snapshot = portal_service::public_portal_with(&username, viewer, &origin, false).await?;
-    let entries = guestbook::list_entries(&username, viewer, &origin).await?;
+    let snapshot = portal_service::public_portal_with(&username, viewer, false).await?;
+    let entries = guestbook::list_entries(&username, viewer).await?;
     let title = format!("Lưu bút - {}", snapshot.blog.title);
 
     let mut data = web_vm::chrome(&snapshot, user.as_ref(), "guestbook");
-    data.insert("guestbookEntries".into(), json!(web_vm::guestbook_rows(&entries, user.as_ref(), snapshot.blog.user_id)));
+    data.insert(
+        "guestbookEntries".into(),
+        json!(web_vm::guestbook_rows(&entries, user.as_ref(), snapshot.blog.user_id)),
+    );
 
-    saola::render_hybrid_page(&request, "web", "web.modules.blog.guestbook", &title, Value::Object(data), user.as_ref()).await
+    saola::render_hybrid_page(
+        &request,
+        "web",
+        "web.modules.blog.guestbook",
+        &title,
+        Value::Object(data),
+        user.as_ref(),
+    )
+    .await
 }
 
 pub async fn index(
@@ -283,8 +326,7 @@ pub async fn index(
 ) -> laravel::Result<Response> {
     let user = auth.user().await?;
     let viewer = user.as_ref().map(|u| u.id);
-    let origin = request.origin();
-    let snapshot = portal_service::public_portal_with(&username, viewer, &origin, false).await?;
+    let snapshot = portal_service::public_portal_with(&username, viewer, false).await?;
     let blog = &snapshot.blog;
     let owner = User::find_or_fail(blog.user_id).await?;
     let filter = service::PostFilter {
@@ -299,22 +341,43 @@ pub async fn index(
     let _ = posts;
     let folders = service::folder_counts(blog, viewer).await?;
     let blog_tags = service::blog_tags(blog, viewer).await?;
-    let ids: Vec<Uuid> = page_json["data"].as_array().map(|rows| rows.iter().filter_map(|r| r["id"].as_str().and_then(|s| s.parse().ok())).collect()).unwrap_or_default();
+    let ids: Vec<Uuid> = page_json["data"]
+        .as_array()
+        .map(|rows| {
+            rows.iter()
+                .filter_map(|r| r["id"].as_str().and_then(|s| s.parse().ok()))
+                .collect()
+        })
+        .unwrap_or_default();
     let tags = service::tags_for_posts(&ids).await?;
     let visitors = if viewer == Some(blog.user_id) {
-        VisitorService::new().recent_for(blog.user_id, &origin).await?
+        VisitorService::new().recent_for(blog.user_id).await?
     } else {
         Vec::new()
     };
-    let blast = blast::service::latest_for_user(blog.user_id, &origin).await?;
+    let blast = blast::service::latest_for_user(blog.user_id).await?;
 
     let mut data = web_vm::chrome(&snapshot, user.as_ref(), "blog");
     let entries_url = data["blog"]["entries_url"].as_str().unwrap_or_default().to_owned();
-    data.insert("posts".into(), json!(web_vm::post_rows_from_page(&page_json, &folders, &tags)));
+    data.insert(
+        "posts".into(),
+        json!(web_vm::post_rows_from_page(&page_json, &folders, &tags)),
+    );
     data.insert("folders".into(), json!(web_vm::folder_rows(&folders, &entries_url)));
-    data.insert("authorTags".into(), json!(blog_tags.iter().map(|t| json!({"slug": t.slug, "name": t.name})).collect::<Vec<_>>()));
+    data.insert(
+        "authorTags".into(),
+        json!(
+            blog_tags
+                .iter()
+                .map(|t| json!({"slug": t.slug, "name": t.name}))
+                .collect::<Vec<_>>()
+        ),
+    );
     data.insert("recentVisitors".into(), json!(visitors));
-    data.insert("latestBlast".into(), web_vm::latest_blast(blast.map(|b| json!(b)).as_ref()));
+    data.insert(
+        "latestBlast".into(),
+        web_vm::latest_blast(blast.map(|b| json!(b)).as_ref()),
+    );
     if let (Some(extra), Some(map)) = (web_vm::pagination(&page_json).as_object(), Some(&mut data)) {
         map.extend(extra.clone());
     }
@@ -327,7 +390,15 @@ pub async fn index(
     );
     data.extend(active.as_object().cloned().unwrap_or_default());
 
-    saola::render_hybrid_page(&request, "web", "web.modules.blog.index", &blog.title, Value::Object(data), user.as_ref()).await
+    saola::render_hybrid_page(
+        &request,
+        "web",
+        "web.modules.blog.index",
+        &blog.title,
+        Value::Object(data),
+        user.as_ref(),
+    )
+    .await
 }
 
 pub async fn show(
@@ -337,19 +408,22 @@ pub async fn show(
 ) -> laravel::Result<Response> {
     let user = auth.user().await?;
     let viewer = user.as_ref().map(|u| u.id);
-    let origin = request.origin();
-    let snapshot = portal_service::public_portal_with(&username, viewer, &origin, false).await?;
+    let snapshot = portal_service::public_portal_with(&username, viewer, false).await?;
     let blog = &snapshot.blog;
     let post = match service::show(blog, viewer, &post).await? {
         service::PostLookup::Found(post) => post,
         // slug cũ / URL `{id}-{slug}` của bản trước: chuyển vĩnh viễn để máy tìm kiếm cập nhật, giữ query string
         service::PostLookup::Moved(moved) => {
             let query = request.uri().query().map(|q| format!("?{q}")).unwrap_or_default();
-            return Ok(Redirect::to(format!("/{}/blog/{}{query}", snapshot.owner.username, moved.slug)).permanent().into_response());
+            return Ok(
+                Redirect::to(format!("/{}/blog/{}{query}", snapshot.owner.username, moved.slug))
+                    .permanent()
+                    .into_response(),
+            );
         }
     };
     let tags = service::load_post_tags(post.id).await?;
-    let comments = comments::list_comments(post.id, viewer, &origin).await?;
+    let comments = comments::list_comments(post.id, viewer).await?;
     let folders = service::folder_counts(blog, viewer).await?;
     let title = format!("{} - {}", post.title, blog.title);
     let is_owner = viewer == Some(blog.user_id);
@@ -372,13 +446,27 @@ pub async fn show(
             "edit_url": format!("/blog/{}/sua", post.id),
         }),
     );
-    data.insert("comments".into(), json!(web_vm::comment_rows(&comments, user.as_ref(), blog.user_id)));
+    data.insert(
+        "comments".into(),
+        json!(web_vm::comment_rows(&comments, user.as_ref(), blog.user_id)),
+    );
     data.insert("quoted".into(), json!({}));
     data.insert("quoteUrl".into(), json!(""));
     data.insert("canManage".into(), json!(is_owner));
-    data.insert("canComment".into(), json!(user.is_some() && (post.allow_comments || is_owner)));
+    data.insert(
+        "canComment".into(),
+        json!(user.is_some() && (post.allow_comments || is_owner)),
+    );
 
-    saola::render_hybrid_page(&request, "web", "web.modules.blog.show", &title, Value::Object(data), user.as_ref()).await
+    saola::render_hybrid_page(
+        &request,
+        "web",
+        "web.modules.blog.show",
+        &title,
+        Value::Object(data),
+        user.as_ref(),
+    )
+    .await
 }
 
 // ---------------------------------------------------------------------------
@@ -416,11 +504,10 @@ pub async fn comment_create(
     session: Session,
     request: Request,
 ) -> laravel::Result<Response> {
-    let origin = request.origin();
     let input = request.validate::<WebCommentInput>().await?;
     let parent = input.parent_id.as_deref().and_then(|p| p.trim().parse::<Uuid>().ok());
     let (blog, post) = service::visible_post_by_id(post_id, Some(user.id)).await?;
-    comments::add_comment(post_id, &user, &input.content, parent, &origin).await?;
+    comments::add_comment(post_id, &user, &input.content, parent).await?;
     let owner = User::find_or_fail(blog.user_id).await?;
     flash_and_go(&session, "Đã gửi bình luận.", &service::post_url(&owner, &post.slug))
 }
@@ -441,10 +528,9 @@ pub async fn guestbook_create(
     session: Session,
     request: Request,
 ) -> laravel::Result<Response> {
-    let origin = request.origin();
     let input = request.validate::<WebGuestbookInput>().await?;
     let private = input.is_private.as_deref().is_some_and(|v| !v.is_empty() && v != "0");
-    guestbook::add_entry(&username, &user, &input.content, private, &origin).await?;
+    guestbook::add_entry(&username, &user, &input.content, private).await?;
     flash_and_go(&session, "Đã gửi lưu bút.", &format!("/{username}/guestbook"))
 }
 

@@ -1,9 +1,11 @@
+<script setup lang="ts">
 @props({
     label: '',
     title: '',
     lang: 'none',
     dark: false
 })
+</script>
 <template>
     <div @class({'code-window', 'code-window-dark': dark, 'code-window-plain': !label && !title})>
         <div #if="label || title" class="window-bar">

@@ -23,10 +23,11 @@
                         <span class="{{ __VIEW_ID__ }}-sshell-111r2k116">]</span>
                     </div>
 {% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-111r2-e-->                    <div class="{{ __VIEW_ID__ }}-sshell-1112 y360-toplinks">
-                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1112r1-s-->{% if (count(authUser) > 0) %}<a class="{{ __VIEW_ID__ }}-sshell-1112r1k11" href="/tin-nhan">Tin nhắn<b class="{{ __VIEW_ID__ }}-sshell-1112r1k111 y360-msgcount"{% set __a = authUser['unread_messages'] %}{% if __a is not none and __a is not false %} data-unread-messages="{{ __a }}"{% endif %} title="Tin nhắn chưa đọc"></b></a>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1112r1-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1112r2-s-->{% if (count(authUser) == 0) %}<a class="{{ __VIEW_ID__ }}-sshell-1112r2k11" href="/dang-nhap">{{ '' if (trans('y360.nav.login')) is none else (trans('y360.nav.login')) }}</a>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1112r2-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1112r3-s-->{% if (count(authUser) == 0) %}<a class="{{ __VIEW_ID__ }}-sshell-1112r3k11" href="/dang-ky">{{ '' if (trans('y360.nav.register')) is none else (trans('y360.nav.register')) }}</a>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1112r3-e-->                        <a class="{{ __VIEW_ID__ }}-sshell-11121" href="/gioi-thieu">Giới thiệu</a>
+                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1112r1-s-->{% if (count(authUser) > 0) %}<a class="{{ __VIEW_ID__ }}-sshell-1112r1k11" href="/thong-bao">Thông báo<b class="{{ __VIEW_ID__ }}-sshell-1112r1k111 y360-msgcount"{% set __a = authUser['unread_notices'] %}{% if __a is not none and __a is not false %} data-unread-notices="{{ __a }}"{% endif %} title="Thông báo chưa xem"></b></a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1112r1-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1112r2-s-->{% if (count(authUser) > 0) %}<a class="{{ __VIEW_ID__ }}-sshell-1112r2k11" href="/tin-nhan">Tin nhắn<b class="{{ __VIEW_ID__ }}-sshell-1112r2k111 y360-msgcount"{% set __a = authUser['unread_messages'] %}{% if __a is not none and __a is not false %} data-unread-messages="{{ __a }}"{% endif %} title="Tin nhắn chưa đọc"></b></a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1112r2-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1112r3-s-->{% if (count(authUser) == 0) %}<a class="{{ __VIEW_ID__ }}-sshell-1112r3k11" href="/dang-nhap">{{ '' if (trans('y360.nav.login')) is none else (trans('y360.nav.login')) }}</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1112r3-e-->                        <!--s:r:{{ __VIEW_ID__ }}-sshell-1112r4-s-->{% if (count(authUser) == 0) %}<a class="{{ __VIEW_ID__ }}-sshell-1112r4k11" href="/dang-ky">{{ '' if (trans('y360.nav.register')) is none else (trans('y360.nav.register')) }}</a>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-1112r4-e-->                        <a class="{{ __VIEW_ID__ }}-sshell-11121" href="/gioi-thieu">Giới thiệu</a>
                         <a class="{{ __VIEW_ID__ }}-sshell-11122" href="/huong-dan-css">Hướng dẫn</a>
                     </div>
                 </div>
@@ -109,7 +110,7 @@
 
             <main class="{{ __VIEW_ID__ }}-sshell-12 y360-main">
                 <div class="{{ __VIEW_ID__ }}-sshell-121 y360-container">
-                    <!--s:r:{{ __VIEW_ID__ }}-sshell-121r1-s-->{% if (flashNotice != '') %}<div class="{{ __VIEW_ID__ }}-sshell-121r1k11 y360-alert y360-alert-ok y360-flash platform-shell platform-protected-island" role="status"><!--s:o:{{ __VIEW_ID__ }}-sshell-121r1k11o1-s-->{{ '' if (flashNotice) is none else (flashNotice) }}<!--s:o:{{ __VIEW_ID__ }}-sshell-121r1k11o1-e--></div>
+                    <!--s:r:{{ __VIEW_ID__ }}-sshell-121r1-s-->{% if (flashNotice != '') %}<div class="{{ __VIEW_ID__ }}-sshell-121r1k11" hidden{% set __a = flashNotice %}{% if __a is not none and __a is not false %} data-flash="{{ __a }}"{% endif %}></div>
 {% endif %}<!--s:r:{{ __VIEW_ID__ }}-sshell-121r1-e-->                    <!--s:bo:{{ __VIEW_ID__ }}-sshell-121b1-s-->{% block content %}{% endblock %}<!--s:bo:{{ __VIEW_ID__ }}-sshell-121b1-e-->                </div>
             </main>
 
@@ -153,4 +154,4 @@
                 </div>
             </footer>
         </div>
-    <!--s:b:{{ __VIEW_ID__ }}-block-shell-e-->{% endblock %}{% block head_assets %}{{ super() }}<link rel="stylesheet" href="/static/saola/y360.css?v=20261205a">{% endblock %}
+    <!--s:b:{{ __VIEW_ID__ }}-block-shell-e-->{% endblock %}{% block head_assets %}{{ super() }}<link rel="stylesheet" href="/static/saola/y360.css?v=20261207b">{% endblock %}

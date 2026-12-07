@@ -1,8 +1,8 @@
-use laravel::str::Uuid;
 use laravel::auth::{Authenticated, RequestGuard};
 use laravel::http::{Created, IntoResponse, Json, Query, Response, StatusCode, UploadedFile};
 use laravel::prelude::*;
 use laravel::routing::Params;
+use laravel::str::Uuid;
 use laravel::validation::{InvalidInput, Valid};
 use saola_kit::tokens::{SanctumGuard, current_access_token, token_can};
 use serde_json::{Value, json};
@@ -145,10 +145,7 @@ pub async fn delete_album(
     Ok(Json(json!({ "data": true })))
 }
 
-pub async fn public_albums(
-    Params(username): Params<String>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn public_albums(Params(username): Params<String>, request: Request) -> laravel::Result<Json<Value>> {
     let viewer = optional_viewer(&request).await?;
     let (blog, _owner, albums) = album_service::list_public_albums(&username, viewer).await?;
     Ok(Json(json!({
@@ -164,8 +161,7 @@ pub async fn show_public_album(
     request: Request,
 ) -> laravel::Result<Json<Value>> {
     let viewer = optional_viewer(&request).await?;
-    let (album, assets) =
-        album_service::show_public_album(&username, &slug, viewer, &request.origin()).await?;
+    let (album, assets) = album_service::show_public_album(&username, &slug, viewer).await?;
     Ok(Json(json!({
         "data": {
             "album": album,
@@ -181,16 +177,9 @@ pub async fn show_public_album(
 pub async fn list_my_assets(
     Authenticated(user): Authenticated<User>,
     Query(query): Query<AssetListQuery>,
-    request: Request,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
-    let assets = asset_service::list_owner_assets(
-        &user,
-        query.album_id,
-        query.kind.as_deref(),
-        &request.origin(),
-    )
-    .await?;
+    let assets = asset_service::list_owner_assets(&user, query.album_id, query.kind.as_deref()).await?;
     Ok(Json(json!({ "data": assets })))
 }
 
@@ -199,19 +188,13 @@ pub async fn upload_asset(
     request: Request,
 ) -> laravel::Result<Created<Value>> {
     ensure_api_actor()?;
-    let origin = request.origin();
     let input = request.validate::<UploadAssetInput>().await?;
 
     let Some(file) = input.file else {
         return Err(fail("file", "Vui lòng chọn tệp tải lên."));
     };
 
-    let album_id = match input
-        .album_id
-        .as_deref()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-    {
+    let album_id = match input.album_id.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
         Some(raw) => {
             let parsed = raw
                 .parse::<Uuid>()
@@ -230,7 +213,6 @@ pub async fn upload_asset(
         input.kind.as_deref(),
         album_id,
         input.caption.as_deref(),
-        &origin,
     )
     .await?;
 
@@ -243,16 +225,11 @@ pub async fn update_asset(
     request: Request,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
-    let origin = request.origin();
     let raw_json = request
         .content()
         .and_then(|bytes| serde_json::from_slice::<Value>(bytes).ok());
-    let has_album_key = raw_json
-        .as_ref()
-        .is_some_and(|val| val.get("album_id").is_some());
-    let has_caption_key = raw_json
-        .as_ref()
-        .is_some_and(|val| val.get("caption").is_some());
+    let has_album_key = raw_json.as_ref().is_some_and(|val| val.get("album_id").is_some());
+    let has_caption_key = raw_json.as_ref().is_some_and(|val| val.get("caption").is_some());
 
     let input = request.validate::<UpdateAssetInput>().await?;
     let album_id = if input.album_id.is_some() {
@@ -271,7 +248,7 @@ pub async fn update_asset(
         None
     };
 
-    let dto = asset_service::update_asset(&user, id, caption, album_id, &origin).await?;
+    let dto = asset_service::update_asset(&user, id, caption, album_id).await?;
     Ok(Json(json!({ "data": dto })))
 }
 
@@ -287,7 +264,7 @@ pub async fn delete_asset(
 pub async fn show_asset(Params(id): Params<Uuid>, request: Request) -> laravel::Result<Json<Value>> {
     let viewer = optional_viewer(&request).await?;
     let (asset, _is_public) = asset_service::visible_asset(id, viewer).await?;
-    Ok(Json(json!({ "data": asset.to_dto(&request.origin()) })))
+    Ok(Json(json!({ "data": asset.to_dto() })))
 }
 
 pub async fn serve_asset_file(Params(id): Params<Uuid>, request: Request) -> laravel::Result<Response> {
@@ -311,12 +288,9 @@ pub async fn serve_asset_file(Params(id): Params<Uuid>, request: Request) -> lar
 // Media comments
 // ---------------------------------------------------------------------------
 
-pub async fn list_comments(
-    Params(asset_id): Params<Uuid>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn list_comments(Params(asset_id): Params<Uuid>, request: Request) -> laravel::Result<Json<Value>> {
     let viewer = optional_viewer(&request).await?;
-    let rows = comments::list_comments(asset_id, viewer, &request.origin()).await?;
+    let rows = comments::list_comments(asset_id, viewer).await?;
     Ok(Json(json!({ "data": rows })))
 }
 
@@ -326,9 +300,8 @@ pub async fn add_comment(
     request: Request,
 ) -> laravel::Result<Created<Value>> {
     ensure_api_actor()?;
-    let origin = request.origin();
     let input = request.validate::<AddMediaCommentInput>().await?;
-    let item = comments::add_comment(asset_id, &user, &input.body, &origin).await?;
+    let item = comments::add_comment(asset_id, &user, &input.body).await?;
     Ok(Created(json!({ "data": item })))
 }
 

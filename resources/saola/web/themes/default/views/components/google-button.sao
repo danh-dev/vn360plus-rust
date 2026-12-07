@@ -1,4 +1,6 @@
+<script setup lang="ts">
 @vars(label: string = 'Đăng nhập bằng Google')
+</script>
 <template>
     <!-- data-nav="false": đường này rời sang Google, router SPA không được chặn. -->
     <a class="y360-google" href="/auth/google" data-nav="false">

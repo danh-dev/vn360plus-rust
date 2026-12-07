@@ -1,8 +1,10 @@
+<script setup lang="ts">
 @vars(
     username: string = '',
     home: string = '',
     current: string = ''
 )
+</script>
 <template>
     <!-- Cột trái trang thiết lập như bản gốc: khung "cơ bản" xanh ngọc, khung "nâng cao" xám. -->
     <nav class="y360-setnav" aria-label="Thiết lập">

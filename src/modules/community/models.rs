@@ -1,6 +1,6 @@
-use laravel::str::Uuid;
 use laravel::db;
 use laravel::model::model;
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use serde::Serialize;
 
@@ -186,6 +186,7 @@ pub struct CommunityPersonCardDto {
     pub tagline: String,
     pub image: String,
     pub url: String,
+    pub joined_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Clone, Serialize)]

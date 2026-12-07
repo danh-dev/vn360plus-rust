@@ -30,12 +30,7 @@ Không viết lại luật nghiệp vụ. Nếu thấy mình cần sao chép m�
 ## Cổng kiểm tra
 
 `tests/architecture.rs` quét `src/modules/`: tệp trình bày mà gọi `db::table(`, `db::query!`, `::query()` … trực tiếp thì test đỏ.
-Ngoại lệ có chủ đích (lớp đọc-ghi riêng của khu quản trị, danh sách động theo bảng): `admin/resource.rs`, `admin/language.rs`, `admin/media.rs`. Mỗi ngoại lệ mới phải ghi lý do ở `ADMIN_DATA_LAYER`.
-
-## Còn nợ
-
-- `admin/resource.rs` vẫn chứa SQL của danh sách/thùng rác cho bài viết, bình luận, báo cáo, người dùng (đọc-ghi quản trị); tách dần nếu mobile cần các thao tác quản trị.
-- Một số service nhận `origin` rồi trả DTO có URL tuyệt đối; nên để lớp trình bày dựng URL.
+Không có ngoại lệ. Khu quản trị cũng theo cùng luật: `admin/*_handlers.rs` chỉ bọc HTTP quanh gói `saola_admin`; `admin/resource.rs` khai báo tài nguyên (cột, trường — SQL danh sách/thùng rác do engine của gói chạy theo khai báo) và ghi qua service của từng module; `admin/language.rs` là kho từ điển (tầng dữ liệu, không phải lớp trình bày).
 
 ## Khóa chính uuid (04/12/2026)
 - Mọi bảng nghiệp vụ dùng `uuid` v7 làm khóa chính (sinh theo thời gian, sắp xếp được); khóa ngoại cũng là `uuid`. Service tự sinh `laravel::str::uuid7()` khi chèn; migration `…_default_uuid_v7_ids` thêm hàm `uuid_v7()` làm giá trị mặc định cho câu INSERT không đặt `id`.

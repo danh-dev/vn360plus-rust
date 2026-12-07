@@ -1,8 +1,8 @@
-use laravel::str::Uuid;
 use laravel::auth::Authenticated;
 use laravel::http::Redirect;
 use laravel::prelude::*;
 use laravel::routing::Params;
+use laravel::str::Uuid;
 use serde_json::json;
 
 use crate::http::{saola, viewmodel};
@@ -12,13 +12,8 @@ use super::block_service::BlockService;
 use super::handlers::SetCircleInput;
 use super::service::FriendService;
 
-pub async fn index(
-    Authenticated(user): Authenticated<User>,
-    request: Request,
-) -> laravel::Result<Response> {
-    let overview = FriendService::new()
-        .overview(&user, &request.origin())
-        .await?;
+pub async fn index(Authenticated(user): Authenticated<User>, request: Request) -> laravel::Result<Response> {
+    let overview = FriendService::new().overview(&user).await?;
 
     saola::render_hybrid_page(
         &request,

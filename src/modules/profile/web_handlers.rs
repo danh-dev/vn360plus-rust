@@ -1,7 +1,7 @@
-use laravel::str::Uuid;
 use laravel::auth::Authenticated;
 use laravel::http::{IntoResponse, Redirect};
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use saola_kit::envelope::{Envelope, wants_saola_json};
 
 use crate::http::saola;
@@ -20,8 +20,26 @@ use super::lists::ListService;
 
 /// Danh mục sở thích để chọn (tối đa 10) — `config/yahoo360.php` → `interests`.
 const INTERESTS: [&str; 20] = [
-    "Máy tính/Internet", "Âm nhạc", "Điện ảnh", "Đọc sách", "Du lịch", "Thể thao", "Game", "Nhiếp ảnh", "Hội họa", "Thời trang",
-    "Ẩm thực", "Mua sắm", "Thú cưng", "Cây cảnh", "Khiêu vũ", "Ô tô/Xe máy", "Sưu tầm", "Học ngoại ngữ", "Hoạt động ngoài trời", "Tán gẫu",
+    "Máy tính/Internet",
+    "Âm nhạc",
+    "Điện ảnh",
+    "Đọc sách",
+    "Du lịch",
+    "Thể thao",
+    "Game",
+    "Nhiếp ảnh",
+    "Hội họa",
+    "Thời trang",
+    "Ẩm thực",
+    "Mua sắm",
+    "Thú cưng",
+    "Cây cảnh",
+    "Khiêu vũ",
+    "Ô tô/Xe máy",
+    "Sưu tầm",
+    "Học ngoại ngữ",
+    "Hoạt động ngoài trời",
+    "Tán gẫu",
 ];
 
 /// Giao diện của tài khoản (`pageTheme` của khung trang): mẫu trong `user_preferences.settings.theme`, mặc định `classic`.
@@ -85,13 +103,9 @@ fn checked(v: &Option<String>) -> Option<bool> {
     v.as_deref().map(|v| !v.is_empty() && v != "0" && v != "false")
 }
 
-pub async fn settings_page(
-    Authenticated(user): Authenticated<User>,
-    request: Request,
-) -> laravel::Result<Response> {
-    let origin = request.origin();
+pub async fn settings_page(Authenticated(user): Authenticated<User>, request: Request) -> laravel::Result<Response> {
     let service = ProfileService::new();
-    let me = service.my_profile(&user, &origin).await?;
+    let me = service.my_profile(&user).await?;
     let theme = account_theme(user.id).await;
     let stored = service.find_profile(user.id).await?;
     let slots: Vec<Value> = ProfileService::extra_avatar_slots(stored.as_ref())
@@ -106,7 +120,11 @@ pub async fn settings_page(
         .map(|l| json!({ "type": l.kind, "title": l.title, "items_text": l.items.join("\n") }))
         .collect();
     let chosen: std::collections::HashSet<&str> = me.profile.interests.iter().map(String::as_str).collect();
-    let interests: Vec<Value> = INTERESTS.iter().enumerate().map(|(i, name)| json!({ "id": i + 1, "name": name, "checked": chosen.contains(name) })).collect();
+    let interests: Vec<Value> = INTERESTS
+        .iter()
+        .enumerate()
+        .map(|(i, name)| json!({ "id": i + 1, "name": name, "checked": chosen.contains(name) }))
+        .collect();
     let themes: Vec<Value> = portal_service::built_in_presets()
         .iter()
         .map(|p| json!({ "key": p["id"], "label": p["label"], "locked": false }))
@@ -120,7 +138,15 @@ pub async fn settings_page(
         "birthday": me.profile.birthday.clone().unwrap_or_default(), "gender": me.profile.gender.clone().unwrap_or_default(),
         "is_plus": false,
     });
-    let google_linked = AuthService::new().has_identity(user.id, "google").await.unwrap_or(false);
+    let google_linked = AuthService::new()
+        .has_identity(user.id, "google")
+        .await
+        .unwrap_or(false);
+    let mail_topics: Vec<Value> = crate::modules::notifications::service::mail_settings(user.id)
+        .await?
+        .into_iter()
+        .map(|(topic, on)| json!({ "key": topic.key(), "label": topic.label(), "on": on }))
+        .collect();
 
     saola::render_hybrid_page(
         &request,
@@ -128,7 +154,7 @@ pub async fn settings_page(
         "web.modules.profile.settings",
         "Cài đặt tài khoản",
         json!({
-            "profile": profile, "themes": themes, "lists": lists, "interests": interests,
+            "profile": profile, "themes": themes, "lists": lists, "interests": interests, "mailTopics": mail_topics,
             "googleLogin": GoogleOAuthService::enabled(), "googleLinked": google_linked,
             // lỗi khi liên kết Google (callback chuyển về đây kèm `google_error`); lỗi validate của form do with_shared cấp
             "formErrors": request.session().ok().and_then(|s| s.get::<String>("google_error")).into_iter().collect::<Vec<_>>(),
@@ -143,13 +169,16 @@ pub async fn update_settings(
     session: Session,
     request: Request,
 ) -> laravel::Result<Response> {
-    let origin = request.origin();
     let wants_json = wants_saola_json(&request);
     let input = request.validate::<WebUpdateProfileInput>().await?;
     let service = ProfileService::new();
 
     // sở thích: chỉ cập nhật khi form có nhóm này; "bỏ hết" = nhóm có mặt nhưng không chọn ô nào
-    let interests = if input.has_interests.is_some() || input.interests.is_some() { Some(input.interests.clone().unwrap_or_default()) } else { None };
+    let interests = if input.has_interests.is_some() || input.interests.is_some() {
+        Some(input.interests.clone().unwrap_or_default())
+    } else {
+        None
+    };
     service
         .update_profile(
             user.id,
@@ -168,21 +197,40 @@ pub async fn update_settings(
 
     // tuỳ chọn tài khoản: hiện trạng thái trực tuyến + giao diện
     let prefs = service.find_preferences(user.id).await?;
-    let mut settings = prefs.as_ref().and_then(|p| p.settings.clone()).unwrap_or_else(|| json!({}));
+    let mut settings = prefs
+        .as_ref()
+        .and_then(|p| p.settings.clone())
+        .unwrap_or_else(|| json!({}));
     if let Some(theme) = input.theme.as_deref().filter(|t| !t.is_empty()) {
-        if !portal_service::built_in_presets().iter().any(|p| p["id"] == json!(theme)) {
-            return Err(laravel::validation::InvalidInput::new().with("theme", "Giao diện không hợp lệ.").into());
+        if !portal_service::built_in_presets()
+            .iter()
+            .any(|p| p["id"] == json!(theme))
+        {
+            return Err(laravel::validation::InvalidInput::new()
+                .with("theme", "Giao diện không hợp lệ.")
+                .into());
         }
         settings["theme"] = json!(theme);
     }
-    service.update_preferences(user.id, checked(&input.show_online), None, Some(settings)).await?;
+    service
+        .update_preferences(user.id, checked(&input.show_online), None, Some(settings))
+        .await?;
 
     // danh sách sở thích: mỗi dòng một mục
     if let Some(Value::Object(lists)) = &input.lists {
         let mut raw = serde_json::Map::new();
         for (kind, entry) in lists {
-            let items: Vec<String> = entry.get("items_text").and_then(Value::as_str).unwrap_or_default().lines().map(str::to_owned).collect();
-            raw.insert(kind.clone(), json!({ "title": entry.get("title").cloned().unwrap_or(Value::Null), "items": items }));
+            let items: Vec<String> = entry
+                .get("items_text")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .lines()
+                .map(str::to_owned)
+                .collect();
+            raw.insert(
+                kind.clone(),
+                json!({ "title": entry.get("title").cloned().unwrap_or(Value::Null), "items": items }),
+            );
         }
         ListService::new().save(user.id, &Value::Object(raw)).await?;
     }
@@ -191,18 +239,25 @@ pub async fn update_settings(
     let mut changes = super::service::ImageChanges {
         avatar: file_bytes(input.avatar.as_ref()).await?,
         header: file_bytes(input.header_image.as_ref()).await?,
-        main_slot: input.main_avatar.as_deref().and_then(|v| v.trim().parse::<usize>().ok()),
+        main_slot: input
+            .main_avatar
+            .as_deref()
+            .and_then(|v| v.trim().parse::<usize>().ok()),
         ..Default::default()
     };
     for i in 0..3 {
         let key = i.to_string();
         changes.extra[i] = file_bytes(input.extra_avatars.as_ref().and_then(|m| m.get(&key))).await?;
-        changes.remove_extra[i] = input.remove_avatars.as_ref().and_then(|m| m.get(&key)).is_some_and(|v| !v.is_empty() && v != "0");
+        changes.remove_extra[i] = input
+            .remove_avatars
+            .as_ref()
+            .and_then(|m| m.get(&key))
+            .is_some_and(|v| !v.is_empty() && v != "0");
     }
     service.apply_images(user.id, changes).await?;
 
     if wants_json {
-        let dto = service.my_profile(&user, &origin).await?;
+        let dto = service.my_profile(&user).await?;
         return Ok(Envelope::ok(json!({
             "profile": dto,
             "message": "Đã cập nhật hồ sơ.",

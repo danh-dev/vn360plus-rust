@@ -1,12 +1,12 @@
 /**
  * Trang Tin nhắn: danh sách bạn bên trái, cửa sổ hội thoại kiểu Buzz! Messenger bên phải.
- * ponytail: hỏi tin mới mỗi 3 giây; đông người dùng thì chuyển sang socket Reverb (kênh private-chat.{id} đã có,
- * cần cho phiên web ký kênh).
+ * Tin mới và «Đã xem» đến qua socket Reverb (`Realtime.ts`); socket chưa thông hoặc không có thì hỏi mỗi 3 giây.
  */
 import faces from './emoticons.json';
 import audibles from './audibles.json';
 import { fitSide } from './ImageShrink';
 import { showUnread } from './UnreadBadge';
+import { live, onChat, type ChatEvent } from './Realtime';
 
 export type ChatMessage = { id: string; from: string; to: string; type: string; body: string; sound?: { id: string; name: string; url: string }; image?: { width: number; height: number }; sent_at: string; read_at: string | null };
 type Friend = { id: string; username: string; name: string; avatar_url: string; status: string; online: boolean; unread: number; last_message: ChatMessage | null };
@@ -491,7 +491,12 @@ export function mountChatPage(): void {
     }
 
     async function poll(): Promise<void> {
-        if (!root!.isConnected) return void window.clearInterval(timer); // đã rời trang
+        if (!root!.isConnected) { // đã rời trang
+            window.removeEventListener('focus', seen);
+            document.removeEventListener('visibilitychange', seen);
+            unlisten();
+            return void window.clearInterval(timer);
+        }
         if (polling || document.hidden) return;
         polling = true;
         try {
@@ -584,7 +589,41 @@ export function mountChatPage(): void {
         }
     });
 
-    const timer = window.setInterval(() => void poll(), 3000);
+    let friendsTimer = 0;
+    const refreshFriends = () => {
+        window.clearTimeout(friendsTimer);
+        friendsTimer = window.setTimeout(() => void loadFriends().catch(fail), 300);
+    };
+    async function receive(event: ChatEvent): Promise<void> {
+        if (event.type === 'notifications.changed') return;
+        if (event.type === 'messages.read') {
+            if (event.by !== active) return refreshFriends(); // mình xem ở tab khác: số chưa đọc đổi
+            let changed = false;
+            for (const m of messages.values()) {
+                if (m.from === me && !m.read_at && m.id <= event.up_to) { m.read_at = event.read_at; changed = true; } // uuid v7 sắp theo thời gian
+            }
+            if (changed) renderLog(false);
+            return;
+        }
+        const m = event.message;
+        const peer = m.from === me ? m.to : m.from;
+        if (peer === active) {
+            const fresh = merge([m]);
+            renderLog(m.from === me);
+            announce(fresh);
+            await markRead(active);
+        }
+        refreshFriends(); // dòng xem trước, số chưa đọc, tiếng báo của bạn khác
+    }
+    const unlisten = onChat((event) => {
+        if (!root!.isConnected) return unlisten(); // đã rời trang
+        receive(event).catch(fail);
+    }, () => void poll());
+    // Xem tin chỉ tính khi cửa sổ đang dùng: quay lại tab thì đánh dấu đã xem.
+    const seen = () => { if (root!.isConnected && active) markRead(active).catch(fail); };
+    window.addEventListener('focus', seen);
+    document.addEventListener('visibilitychange', seen);
+    const timer = window.setInterval(() => { if (!live()) void poll(); }, 3000);
     renderLog(false);
     loadFriends()
         .then(() => {

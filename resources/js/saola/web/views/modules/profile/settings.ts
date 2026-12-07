@@ -50,6 +50,7 @@ export interface ViewProps {
     googleLogin?: boolean;
     googleLinked?: boolean;
     interests?: Record<string, any>[];
+    mailTopics?: Record<string, any>[];
     /** viewId server gán khi hydrate */
     __SSR_VIEW_ID__?: string;
     [key: string]: any;
@@ -94,7 +95,7 @@ class ViewView extends View {
 
 
         const __UPDATE_DATA_TRAIT__: any = {};
-        let {pageTheme = 'classic', authUser = {}, csrfToken = '', flashNotice = '', formErrors = [], profile = {}, themes = [], lists = [], googleLogin = false, googleLinked = false, interests = []}: { pageTheme?: string; authUser?: Record<string, any>; csrfToken?: string; flashNotice?: string; formErrors?: string[]; profile?: Record<string, any>; themes?: Record<string, any>[]; lists?: Record<string, any>[]; googleLogin?: boolean; googleLinked?: boolean; interests?: Record<string, any>[] } = __data__;
+        let {pageTheme = 'classic', authUser = {}, csrfToken = '', flashNotice = '', formErrors = [], profile = {}, themes = [], lists = [], googleLogin = false, googleLinked = false, interests = [], mailTopics = []}: { pageTheme?: string; authUser?: Record<string, any>; csrfToken?: string; flashNotice?: string; formErrors?: string[]; profile?: Record<string, any>; themes?: Record<string, any>[]; lists?: Record<string, any>[]; googleLogin?: boolean; googleLinked?: boolean; interests?: Record<string, any>[]; mailTopics?: Record<string, any>[] } = __data__;
         __STATE__.__.register('pageTheme', pageTheme);
         __STATE__.__.register('authUser', authUser);
         __STATE__.__.register('csrfToken', csrfToken);
@@ -106,6 +107,7 @@ class ViewView extends View {
         __STATE__.__.register('googleLogin', googleLogin);
         __STATE__.__.register('googleLinked', googleLinked);
         __STATE__.__.register('interests', interests);
+        __STATE__.__.register('mailTopics', mailTopics);
         __UPDATE_DATA_TRAIT__.pageTheme = (__next: any) => { pageTheme = __next; updateStateByKey('pageTheme', __next); };
         __UPDATE_DATA_TRAIT__.authUser = (__next: any) => { authUser = __next; updateStateByKey('authUser', __next); };
         __UPDATE_DATA_TRAIT__.csrfToken = (__next: any) => { csrfToken = __next; updateStateByKey('csrfToken', __next); };
@@ -117,7 +119,8 @@ class ViewView extends View {
         __UPDATE_DATA_TRAIT__.googleLogin = (__next: any) => { googleLogin = __next; updateStateByKey('googleLogin', __next); };
         __UPDATE_DATA_TRAIT__.googleLinked = (__next: any) => { googleLinked = __next; updateStateByKey('googleLinked', __next); };
         __UPDATE_DATA_TRAIT__.interests = (__next: any) => { interests = __next; updateStateByKey('interests', __next); };
-        const __VARIABLE_LIST__: any = ["pageTheme", "authUser", "csrfToken", "flashNotice", "formErrors", "profile", "themes", "lists", "googleLogin", "googleLinked", "interests"];
+        __UPDATE_DATA_TRAIT__.mailTopics = (__next: any) => { mailTopics = __next; updateStateByKey('mailTopics', __next); };
+        const __VARIABLE_LIST__: any = ["pageTheme", "authUser", "csrfToken", "flashNotice", "formErrors", "profile", "themes", "lists", "googleLogin", "googleLinked", "interests", "mailTopics"];
 
 
 
@@ -213,14 +216,17 @@ class ViewView extends View {
             const __sc38 = { classes: [{ type: 'static', value: "y360-form-actions" }] };
             const __sc39 = { classes: [{ type: 'static', value: "y360-btn" }], attrs: { "type": { type: 'static', value: "submit" } } };
             const __sc40 = { classes: [{ type: 'static', value: "y360-btn" }, { type: 'static', value: "y360-btn-secondary" }], attrs: { "type": { type: 'static', value: "reset" } } };
-            const __sc41 = { classes: [{ type: 'static', value: "y360-box" }], attrs: { "id": { type: 'static', value: "doi-mat-khau" } } };
-            const __sc42 = { attrs: { "method": { type: 'static', value: "post" }, "action": { type: 'static', value: "/cai-dat/mat-khau" } } };
-            const __sc43 = { attrs: { "for": { type: 'static', value: "pw-current" } } };
-            const __sc44 = { classes: [{ type: 'static', value: "y360-input" }], attrs: { "id": { type: 'static', value: "pw-current" }, "type": { type: 'static', value: "password" }, "name": { type: 'static', value: "current_password" }, "required": { type: 'static', value: true }, "autocomplete": { type: 'static', value: "current-password" } } };
-            const __sc45 = { attrs: { "for": { type: 'static', value: "pw-new" } } };
-            const __sc46 = { classes: [{ type: 'static', value: "y360-input" }], attrs: { "id": { type: 'static', value: "pw-new" }, "type": { type: 'static', value: "password" }, "name": { type: 'static', value: "password" }, "required": { type: 'static', value: true }, "minlength": { type: 'static', value: "8" }, "autocomplete": { type: 'static', value: "new-password" } } };
-            const __sc47 = { attrs: { "for": { type: 'static', value: "pw-new2" } } };
-            const __sc48 = { classes: [{ type: 'static', value: "y360-input" }], attrs: { "id": { type: 'static', value: "pw-new2" }, "type": { type: 'static', value: "password" }, "name": { type: 'static', value: "password_confirmation" }, "required": { type: 'static', value: true }, "minlength": { type: 'static', value: "8" }, "autocomplete": { type: 'static', value: "new-password" } } };
+            const __sc41 = { classes: [{ type: 'static', value: "y360-box" }], attrs: { "id": { type: 'static', value: "thong-bao" } } };
+            const __sc42 = { attrs: { "method": { type: 'static', value: "post" }, "action": { type: 'static', value: "/cai-dat/thong-bao" } } };
+            const __sc43 = { attrs: { "style": { type: 'static', value: "margin:0 0 8px;" } } };
+            const __sc44 = { classes: [{ type: 'static', value: "y360-box" }], attrs: { "id": { type: 'static', value: "doi-mat-khau" } } };
+            const __sc45 = { attrs: { "method": { type: 'static', value: "post" }, "action": { type: 'static', value: "/cai-dat/mat-khau" } } };
+            const __sc46 = { attrs: { "for": { type: 'static', value: "pw-current" } } };
+            const __sc47 = { classes: [{ type: 'static', value: "y360-input" }], attrs: { "id": { type: 'static', value: "pw-current" }, "type": { type: 'static', value: "password" }, "name": { type: 'static', value: "current_password" }, "required": { type: 'static', value: true }, "autocomplete": { type: 'static', value: "current-password" } } };
+            const __sc48 = { attrs: { "for": { type: 'static', value: "pw-new" } } };
+            const __sc49 = { classes: [{ type: 'static', value: "y360-input" }], attrs: { "id": { type: 'static', value: "pw-new" }, "type": { type: 'static', value: "password" }, "name": { type: 'static', value: "password" }, "required": { type: 'static', value: true }, "minlength": { type: 'static', value: "8" }, "autocomplete": { type: 'static', value: "new-password" } } };
+            const __sc50 = { attrs: { "for": { type: 'static', value: "pw-new2" } } };
+            const __sc51 = { classes: [{ type: 'static', value: "y360-input" }], attrs: { "id": { type: 'static', value: "pw-new2" }, "type": { type: 'static', value: "password" }, "name": { type: 'static', value: "password_confirmation" }, "required": { type: 'static', value: true }, "minlength": { type: 'static', value: "8" }, "autocomplete": { type: 'static', value: "new-password" } } };
             this.block('block-content', 'content', (parentElement: any) => [
             this.text('        '),
             this.html(`scontent-1`, "div", parentElement,
@@ -784,6 +790,84 @@ class ViewView extends View {
                     this.text('\n'),
                     this.text('\n'),
                     this.text('        '),
+                    this.html(`scontent-112`, "section", parentElement,
+                        __sc41,
+                        (parentElement: any) => [
+                        this.text('\n'),
+                        this.text('            '),
+                        this.html(`scontent-1121`, "div", parentElement,
+                            __sc4,
+                            (parentElement: any) => [
+                            this.html(`scontent-11211`, "span", parentElement, {}, (parentElement: any) => [
+                                this.text('Thư thông báo')
+                            ])
+                            ]),
+                        this.text('\n'),
+                        this.text('            '),
+                        this.html(`scontent-1122`, "div", parentElement,
+                            __sc6,
+                            (parentElement: any) => [
+                            this.text('\n'),
+                            this.text('                '),
+                            this.html(`scontent-11221`, "form", parentElement,
+                                __sc42,
+                                (parentElement: any) => [
+                                this.text('\n'),
+                                this.text('                    '),
+                                this.html(`scontent-112211`, "input", parentElement, { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "_token" }, "value": { type: 'binding', value: csrfToken, factory: () => csrfToken, stateKeys: ["csrfToken"] } } }),
+                                this.text('\n'),
+                                this.text('                    '),
+                                this.html(`scontent-112212`, "input", parentElement, __sc9),
+                                this.text('\n'),
+                                this.text('                    '),
+                                this.html(`scontent-112213`, "p", parentElement,
+                                    __sc43,
+                                    (parentElement: any) => [
+                                    this.text('Gửi thư tới email của bạn khi:')
+                                    ]),
+                                this.text('\n'),
+                                this.text('                    '),
+                                this.reactive(`scontent-11221l1`, "foreach", parentReactive, parentElement, ["mailTopics"], (parentReactive: any, parentElement: any) => {
+                                    return this.__foreach(mailTopics, (t: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                        this.html(`scontent-11221l11-${t['key']}`, "div", parentElement,
+                                            __sc11,
+                                            (parentElement: any) => [
+                                            this.text('\n'),
+                                            this.text('                        '),
+                                            this.html(`scontent-11221l111-${t['key']}`, "input", parentElement, { attrs: { "type": { type: 'static', value: "hidden" }, "value": { type: 'static', value: "0" }, "name": { type: 'binding', value: t['key'], factory: () => t['key'], stateKeys: [] } } }),
+                                            this.text('\n'),
+                                            this.text('                        '),
+                                            this.html(`scontent-11221l112-${t['key']}`, "label", parentElement,
+                                                __sc25,
+                                                (parentElement: any) => [
+                                                this.html(`scontent-11221l1121-${t['key']}`, "input", parentElement, { attrs: { "type": { type: 'static', value: "checkbox" }, "value": { type: 'static', value: "1" }, "name": { type: 'binding', value: t['key'], factory: () => t['key'], stateKeys: [] } }, props: { "checked": { type: 'binding', factory: () => t['on'], stateKeys: [] } } }),
+                                                this.text(' '),
+                                                this.output(`scontent-11221l112o1-${t['key']}`, parentElement, true, [], (parentElement: any) => t['label'])
+                                                ]),
+                                            this.text('\n'),
+                                            this.text('                    ')
+                                            ]),
+                                        this.text('\n')
+                                    ], (t: any) => t['key'], true, "block-content-div-1-div-1-section-2-div-2-form-1-foreach-1", 1, [])
+                                }),
+                                this.text('                    '),
+                                this.html(`scontent-112214`, "button", parentElement,
+                                    __sc39,
+                                    (parentElement: any) => [
+                                    this.text('Lưu')
+                                    ]),
+                                this.text('\n'),
+                                this.text('                ')
+                                ]),
+                            this.text('\n'),
+                            this.text('            ')
+                            ]),
+                        this.text('\n'),
+                        this.text('        ')
+                        ]),
+                    this.text('\n'),
+                    this.text('\n'),
+                    this.text('        '),
                     this.reactive(`scontent-11r1`, "if", parentReactive, parentElement, ["googleLogin"], (parentReactive: any, parentElement: any) => {
                         const reactiveContents = [];
                         if (googleLogin) {
@@ -843,91 +927,91 @@ class ViewView extends View {
                     }),
                     this.text('\n'),
                     this.text('        '),
-                    this.html(`scontent-112`, "section", parentElement,
-                        __sc41,
+                    this.html(`scontent-113`, "section", parentElement,
+                        __sc44,
                         (parentElement: any) => [
                         this.text('\n'),
                         this.text('            '),
-                        this.html(`scontent-1121`, "div", parentElement,
+                        this.html(`scontent-1131`, "div", parentElement,
                             __sc4,
                             (parentElement: any) => [
-                            this.html(`scontent-11211`, "span", parentElement, {}, (parentElement: any) => [
+                            this.html(`scontent-11311`, "span", parentElement, {}, (parentElement: any) => [
                                 this.text('Đổi mật khẩu')
                             ])
                             ]),
                         this.text('\n'),
                         this.text('            '),
-                        this.html(`scontent-1122`, "div", parentElement,
+                        this.html(`scontent-1132`, "div", parentElement,
                             __sc6,
                             (parentElement: any) => [
                             this.text('\n'),
                             this.text('                '),
-                            this.html(`scontent-11221`, "form", parentElement,
-                                __sc42,
+                            this.html(`scontent-11321`, "form", parentElement,
+                                __sc45,
                                 (parentElement: any) => [
                                 this.text('\n'),
                                 this.text('                    '),
-                                this.html(`scontent-112211`, "input", parentElement, { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "_token" }, "value": { type: 'binding', value: csrfToken, factory: () => csrfToken, stateKeys: ["csrfToken"] } } }),
+                                this.html(`scontent-113211`, "input", parentElement, { attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "_token" }, "value": { type: 'binding', value: csrfToken, factory: () => csrfToken, stateKeys: ["csrfToken"] } } }),
                                 this.text('\n'),
                                 this.text('                    '),
-                                this.html(`scontent-112212`, "input", parentElement, __sc9),
+                                this.html(`scontent-113212`, "input", parentElement, __sc9),
                                 this.text('\n'),
                                 this.text('                    '),
-                                this.html(`scontent-112213`, "div", parentElement,
+                                this.html(`scontent-113213`, "div", parentElement,
                                     __sc11,
                                     (parentElement: any) => [
                                     this.text('\n'),
                                     this.text('                        '),
-                                    this.html(`scontent-1122131`, "label", parentElement,
-                                        __sc43,
+                                    this.html(`scontent-1132131`, "label", parentElement,
+                                        __sc46,
                                         (parentElement: any) => [
                                         this.text('Mật khẩu hiện tại')
                                         ]),
                                     this.text('\n'),
                                     this.text('                        '),
-                                    this.html(`scontent-1122132`, "input", parentElement, __sc44),
+                                    this.html(`scontent-1132132`, "input", parentElement, __sc47),
                                     this.text('\n'),
                                     this.text('                    ')
                                     ]),
                                 this.text('\n'),
                                 this.text('                    '),
-                                this.html(`scontent-112214`, "div", parentElement,
+                                this.html(`scontent-113214`, "div", parentElement,
                                     __sc11,
                                     (parentElement: any) => [
                                     this.text('\n'),
                                     this.text('                        '),
-                                    this.html(`scontent-1122141`, "label", parentElement,
-                                        __sc45,
+                                    this.html(`scontent-1132141`, "label", parentElement,
+                                        __sc48,
                                         (parentElement: any) => [
                                         this.text('Mật khẩu mới (ít nhất 8 ký tự)')
                                         ]),
                                     this.text('\n'),
                                     this.text('                        '),
-                                    this.html(`scontent-1122142`, "input", parentElement, __sc46),
+                                    this.html(`scontent-1132142`, "input", parentElement, __sc49),
                                     this.text('\n'),
                                     this.text('                    ')
                                     ]),
                                 this.text('\n'),
                                 this.text('                    '),
-                                this.html(`scontent-112215`, "div", parentElement,
+                                this.html(`scontent-113215`, "div", parentElement,
                                     __sc11,
                                     (parentElement: any) => [
                                     this.text('\n'),
                                     this.text('                        '),
-                                    this.html(`scontent-1122151`, "label", parentElement,
-                                        __sc47,
+                                    this.html(`scontent-1132151`, "label", parentElement,
+                                        __sc50,
                                         (parentElement: any) => [
                                         this.text('Nhập lại mật khẩu mới')
                                         ]),
                                     this.text('\n'),
                                     this.text('                        '),
-                                    this.html(`scontent-1122152`, "input", parentElement, __sc48),
+                                    this.html(`scontent-1132152`, "input", parentElement, __sc51),
                                     this.text('\n'),
                                     this.text('                    ')
                                     ]),
                                 this.text('\n'),
                                 this.text('                    '),
-                                this.html(`scontent-112216`, "button", parentElement,
+                                this.html(`scontent-113216`, "button", parentElement,
                                     __sc39,
                                     (parentElement: any) => [
                                     this.text('Đổi mật khẩu')

@@ -1,8 +1,7 @@
-use laravel::str::Uuid;
 use laravel::auth::Authenticated;
 use laravel::http::{Created, Json};
-use laravel::prelude::*;
 use laravel::routing::Params;
+use laravel::str::Uuid;
 use laravel::validation::Valid;
 use saola_kit::tokens::{current_access_token, token_can};
 use serde_json::{Value, json};
@@ -28,12 +27,9 @@ fn ensure_api_actor() -> laravel::Result<()> {
     Ok(())
 }
 
-pub async fn index(
-    Authenticated(user): Authenticated<User>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
-    let overview = FriendService::new().overview(&user, &request.origin()).await?;
+    let overview = FriendService::new().overview(&user).await?;
     Ok(Json(json!({ "data": overview })))
 }
 
@@ -98,7 +94,9 @@ pub async fn block(
     ensure_api_actor()?;
     let target = FriendService::new().find_user_by_username(&username).await?;
     BlockService::new().block(user.id, target.id).await?;
-    Ok(Json(json!({ "data": { "blocked": true, "username": target.username } })))
+    Ok(Json(
+        json!({ "data": { "blocked": true, "username": target.username } }),
+    ))
 }
 
 pub async fn unblock(
@@ -108,7 +106,9 @@ pub async fn unblock(
     ensure_api_actor()?;
     let target = FriendService::new().find_user_by_username(&username).await?;
     BlockService::new().unblock(user.id, target.id).await?;
-    Ok(Json(json!({ "data": { "blocked": false, "username": target.username } })))
+    Ok(Json(
+        json!({ "data": { "blocked": false, "username": target.username } }),
+    ))
 }
 
 pub async fn circle(
@@ -119,9 +119,7 @@ pub async fn circle(
     ensure_api_actor()?;
     let service = FriendService::new();
     let target = service.find_user_by_username(&username).await?;
-    let circle = service
-        .set_circle(user.id, target.id, input.circle.as_deref())
-        .await?;
+    let circle = service.set_circle(user.id, target.id, input.circle.as_deref()).await?;
 
     Ok(Json(json!({
         "data": {

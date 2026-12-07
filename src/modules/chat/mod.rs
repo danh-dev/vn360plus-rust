@@ -5,13 +5,14 @@ pub mod service;
 pub mod web_page;
 
 use laravel::auth::Authenticate;
+use laravel::broadcast::Channels;
 use laravel::http::middleware::Throttle;
 use saola_kit::context::ContextRoutes;
 use saola_kit::module::SaolaModule;
 use saola_kit::tokens::SanctumGuard;
 
-use crate::models::User;
 use crate::http::saola::Page;
+use crate::models::User;
 
 /// Trang của module cho router client (xem [`Page`]).
 pub const PAGES: &[Page] = &[
@@ -19,7 +20,7 @@ pub const PAGES: &[Page] = &[
     Page::new("web.chat.conversation", "web.modules.chat.index").auth(),
 ];
 
-pub use events::ChatMessageSent;
+pub use events::{ChatMessageSent, ChatMessagesRead};
 pub use models::ChatMessage;
 pub use service::ChatService;
 
@@ -62,6 +63,12 @@ impl SaolaModule for ChatModule {
                     auth.get("/unread", handlers::unread)
                         .middleware(Throttle::per_minute(120).bucket("chat-unread"))
                         .name("unread");
+                    // Echo của phiên web ký kênh `private-chat.{id}` ở đây (`/broadcasting/auth` chỉ nhận token Buzz!).
+                    let mut channels = Channels::default();
+                    crate::routes::channels::routes(&mut channels);
+                    auth.post("/socket", channels)
+                        .middleware(Throttle::per_minute(60).bucket("chat-socket"))
+                        .name("socket");
                     register_shared_chat_endpoints(auth);
                 });
             });

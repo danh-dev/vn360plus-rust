@@ -6,6 +6,7 @@ pub mod chat;
 pub mod community;
 pub mod friends;
 pub mod media;
+pub mod notifications;
 pub mod presence;
 pub mod profile;
 pub mod system;
@@ -15,7 +16,7 @@ use saola_kit::SaolaServiceProvider;
 use crate::http::saola::Page;
 
 /// Trang của mọi module, cho bảng route của router client.
-pub const PAGES: [&[Page]; 9] = [
+pub const PAGES: [&[Page]; 10] = [
     admin::PAGES,
     auth::PAGES,
     blast::PAGES,
@@ -24,6 +25,7 @@ pub const PAGES: [&[Page]; 9] = [
     community::PAGES,
     friends::PAGES,
     media::PAGES,
+    notifications::PAGES,
     profile::PAGES,
 ];
 
@@ -38,5 +40,6 @@ pub fn register(provider: SaolaServiceProvider) -> SaolaServiceProvider {
         .with_module(community::CommunityModule)
         .with_module(friends::FriendsModule)
         .with_module(media::MediaModule)
+        .with_module(notifications::NotificationsModule)
         .with_module(profile::ProfileModule)
 }

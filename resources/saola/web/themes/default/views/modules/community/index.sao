@@ -1,3 +1,5 @@
+@await
+<script setup lang="ts">
 @vars(
     pageTheme: string = 'classic',
     authUser: Record<string, any> = {},
@@ -28,9 +30,10 @@
     metaDescription: string = '',
     myPosts: Record<string, any>[] = [],
     activity: Record<string, any>[] = [],
-    myFriends: Record<string, any>[] = []
+    myFriends: Record<string, any>[] = [],
+    newMembers: Record<string, any>[] = []
 )
-@await
+</script>
 <template>
     @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, searchQuery: searchQuery, searchType: searchType })
     @section('html:lang', 'vi')
@@ -346,6 +349,16 @@
                                 <li>Thêm module thú vị vào trang</li>
                             </ul>
                             <p><a class="y360-btn" href="/dang-ky">Đăng ký</a> <a class="y360-btn y360-btn-secondary" href="/dang-nhap">Đăng nhập</a></p>
+                        </div>
+                    </section>
+
+                    <section #if="count(newMembers) > 0" class="y360-box">
+                        <div class="y360-box-head"><span>Chào thành viên mới</span></div>
+                        <div class="y360-box-body">
+                            <a #foreach="newMembers as m" #key="m['key']" class="y360-activity" href="{{ m['url'] }}">
+                                <img src="{{ m['image'] }}" alt="" loading="lazy">
+                                <span><strong>{{ m['title'] }}</strong><small>Tham gia {{ m['joined'] }}</small></span>
+                            </a>
                         </div>
                     </section>
 

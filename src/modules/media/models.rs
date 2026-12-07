@@ -1,6 +1,6 @@
-use laravel::str::Uuid;
 use laravel::db;
 use laravel::model::model;
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use serde::Serialize;
 
@@ -51,8 +51,7 @@ impl MediaAsset {
     pub const KIND_AUDIO: &'static str = "audio";
     pub const KIND_CURSOR: &'static str = "cursor";
 
-    pub fn to_dto(&self, origin: &str) -> MediaAssetDto {
-        let base = origin.trim_end_matches('/');
+    pub fn to_dto(&self) -> MediaAssetDto {
         MediaAssetDto {
             id: self.id,
             user_id: self.user_id,
@@ -65,7 +64,7 @@ impl MediaAsset {
             width: self.width,
             height: self.height,
             caption: self.caption.clone(),
-            url: format!("{base}/api/media/assets/{}/file", self.id),
+            url: laravel::url::to(&format!("/api/media/assets/{}/file", self.id)),
             created_at: self.created_at,
             updated_at: self.updated_at,
         }

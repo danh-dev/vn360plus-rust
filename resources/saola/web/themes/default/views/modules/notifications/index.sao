@@ -1,3 +1,5 @@
+@await
+<script setup lang="ts">
 @vars(
     pageTheme: string = 'classic',
     authUser: Record<string, any> = {},
@@ -5,19 +7,19 @@
     flashNotice: string = '',
     notices: Record<string, any>[] = []
 )
-@await
+</script>
 <template>
     @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
     @section('html:lang', 'vi')
     @section('meta:title', 'Thông báo — ' + __site['general']['website_name'])
     @block('content')
         <section class="y360-box" style="max-width:640px;margin:0 auto;">
-            <div class="y360-box-head"><span>Thông báo</span></div>
+            <div class="y360-box-head"><span>Thông báo</span><a href="/cai-dat#thong-bao" style="margin-left:auto;font-weight:400;">Cài đặt thư thông báo</a></div>
             <div class="y360-box-body">
                 <p #if="count(notices) === 0">Chưa có thông báo nào.</p>
                 <a #foreach="notices as n" #key="n['key']" class="y360-activity {{ n['new'] ? 'is-new' : '' }}" href="{{ n['url'] }}">
                     <img src="{{ n['avatar'] }}" alt="" loading="lazy">
-                    <span><strong>{{ n['who'] }}</strong> {{ n['action'] }}<span #if="n['new']" class="y360-badge">Mới</span><small>{!! n['text_html'] !!}</small><small>{{ n['time_label'] }}</small></span>
+                    <span><strong>{{ n['who'] }}</strong> {{ n['action'] }}<span #if="n['new']" class="y360-badge">Mới</span><small #if="n['text_html'] !== ''">{!! n['text_html'] !!}</small><small>{{ n['time_label'] }}</small></span>
                 </a>
             </div>
         </section>

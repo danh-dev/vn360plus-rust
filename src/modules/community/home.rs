@@ -9,8 +9,7 @@ use crate::models::User;
 use crate::modules::profile::UserProfile;
 
 use super::models::{
-    CommunityHomeDto, CommunityPersonCardDto, CommunityPickDto, CommunityPostCardDto,
-    HotTopicDto, SearchResultDto,
+    CommunityHomeDto, CommunityPersonCardDto, CommunityPickDto, CommunityPostCardDto, HotTopicDto, SearchResultDto,
 };
 
 fn fail(field: &str, message: impl Into<String>) -> laravel::Error {
@@ -18,9 +17,7 @@ fn fail(field: &str, message: impl Into<String>) -> laravel::Error {
 }
 
 fn escape_like(raw: &str) -> String {
-    raw.replace('\\', "\\\\")
-        .replace('%', "\\%")
-        .replace('_', "\\_")
+    raw.replace('\\', "\\\\").replace('%', "\\%").replace('_', "\\_")
 }
 
 #[derive(Debug, Clone, db::FromRow)]
@@ -40,21 +37,20 @@ struct PublicPostRow {
     distinct_commenters: i64,
 }
 
-fn avatar_url_from_path(avatar_path: Option<&str>, origin: &str) -> String {
-    let base = origin.trim_end_matches('/');
+fn avatar_url_from_path(avatar_path: Option<&str>) -> String {
     let rel = match avatar_path.map(str::trim).filter(|s| !s.is_empty()) {
         Some(path) => format!("/storage/{}", path.trim_start_matches('/')),
         None => UserProfile::DEFAULT_AVATAR.to_owned(),
     };
     if rel.starts_with('/') {
-        format!("{base}/{}", rel.trim_start_matches('/'))
+        laravel::url::to(&rel)
     } else {
         rel
     }
 }
 
 impl PublicPostRow {
-    fn to_card(&self, origin: &str) -> CommunityPostCardDto {
+    fn to_card(&self) -> CommunityPostCardDto {
         let author_name = self
             .display_name
             .as_deref()
@@ -70,7 +66,7 @@ impl PublicPostRow {
             url: format!("/{}/blog/{}", self.username, self.slug),
             author_name,
             author_url: format!("/{}", self.username),
-            avatar_url: avatar_url_from_path(self.avatar_path.as_deref(), origin),
+            avatar_url: avatar_url_from_path(self.avatar_path.as_deref()),
             published_at: self.published_at,
             view_count: self.view_count,
             comment_count: self.comment_count,
@@ -99,10 +95,11 @@ struct PersonRow {
     tagline: Option<String>,
     blog_slug: Option<String>,
     blog_title: Option<String>,
+    joined_at: Option<Timestamp>,
 }
 
 impl PersonRow {
-    fn to_card(&self, origin: &str) -> CommunityPersonCardDto {
+    fn to_card(&self) -> CommunityPersonCardDto {
         let title = self
             .display_name
             .as_deref()
@@ -124,8 +121,9 @@ impl PersonRow {
             title,
             subtitle,
             tagline: self.tagline.clone().unwrap_or_default(),
-            image: avatar_url_from_path(self.avatar_path.as_deref(), origin),
+            image: avatar_url_from_path(self.avatar_path.as_deref()),
             url: format!("/{slug}"),
+            joined_at: self.joined_at,
         }
     }
 }
@@ -139,7 +137,7 @@ struct MediaSearchRow {
     blog_title: Option<String>,
 }
 
-pub async fn community_home(origin: &str) -> laravel::Result<CommunityHomeDto> {
+pub async fn community_home() -> laravel::Result<CommunityHomeDto> {
     let now_zdt = laravel::now();
     let now = now_zdt.timestamp();
     let thirty_days_ago = (now_zdt.clone() - 30.days()).timestamp();
@@ -185,7 +183,7 @@ pub async fn community_home(origin: &str) -> laravel::Result<CommunityHomeDto> {
             break;
         }
         if seen_authors.insert(post.author_id) {
-            daily_blogs.push(post.to_card(origin));
+            daily_blogs.push(post.to_card());
         }
     }
 
@@ -249,7 +247,7 @@ pub async fn community_home(origin: &str) -> laravel::Result<CommunityHomeDto> {
                 break;
             }
             if author_seen.insert(p.author_id) {
-                topic_posts.push(p.to_card(origin));
+                topic_posts.push(p.to_card());
             }
         }
 
@@ -284,14 +282,8 @@ pub async fn community_home(origin: &str) -> laravel::Result<CommunityHomeDto> {
             let enough_posts = posts.len() >= 2;
             let total_commenters: i64 = posts.iter().map(|p| p.distinct_commenters).sum();
             let total_views: i64 = posts.iter().map(|p| p.view_count.min(100)).sum();
-            let profile_complete = posts[0]
-                .avatar_path
-                .as_deref()
-                .is_some_and(|s| !s.trim().is_empty())
-                && posts[0]
-                    .tagline
-                    .as_deref()
-                    .is_some_and(|s| !s.trim().is_empty());
+            let profile_complete = posts[0].avatar_path.as_deref().is_some_and(|s| !s.trim().is_empty())
+                && posts[0].tagline.as_deref().is_some_and(|s| !s.trim().is_empty());
 
             if enough_posts && total_commenters >= 3 && total_views >= 100 && profile_complete {
                 let total_score: i64 = posts.iter().map(|p| p.score()).sum();
@@ -310,7 +302,7 @@ pub async fn community_home(origin: &str) -> laravel::Result<CommunityHomeDto> {
     }
     featured_ids.truncate(8);
 
-    let featured_bloggers = load_person_cards(&featured_ids, origin).await?;
+    let featured_bloggers = load_person_cards(&featured_ids).await?;
 
     // Latest 8 public posts overall
     let latest_rows = db::query!(
@@ -341,7 +333,7 @@ pub async fn community_home(origin: &str) -> laravel::Result<CommunityHomeDto> {
     .select_as::<PublicPostRow>()
     .await?;
 
-    let latest_posts = latest_rows.into_iter().map(|p| p.to_card(origin)).collect();
+    let latest_posts = latest_rows.into_iter().map(|p| p.to_card()).collect();
 
     Ok(CommunityHomeDto {
         daily_blogs,
@@ -352,10 +344,7 @@ pub async fn community_home(origin: &str) -> laravel::Result<CommunityHomeDto> {
     })
 }
 
-async fn load_person_cards(
-    ids: &[Uuid],
-    origin: &str,
-) -> laravel::Result<Vec<CommunityPersonCardDto>> {
+async fn load_person_cards(ids: &[Uuid]) -> laravel::Result<Vec<CommunityPersonCardDto>> {
     if ids.is_empty() {
         return Ok(Vec::new());
     }
@@ -366,7 +355,8 @@ async fn load_person_cards(
                 up.avatar_path,
                 up.tagline,
                 b.slug AS blog_slug,
-                b.title AS blog_title
+                b.title AS blog_title,
+                u.created_at AS joined_at
          FROM users u
          LEFT JOIN user_profiles up ON up.user_id = u.id
          LEFT JOIN blogs b ON b.user_id = u.id"
@@ -377,20 +367,35 @@ async fn load_person_cards(
     let by_id: HashMap<Uuid, CommunityPersonCardDto> = rows
         .into_iter()
         .filter(|r| ids.contains(&r.user_id))
-        .map(|r| (r.user_id, r.to_card(origin)))
+        .map(|r| (r.user_id, r.to_card()))
         .collect();
 
-    Ok(ids
-        .iter()
-        .filter_map(|id| by_id.get(id).cloned())
-        .collect())
+    Ok(ids.iter().filter_map(|id| by_id.get(id).cloned()).collect())
 }
 
-pub async fn search(
-    query: &str,
-    search_type: &str,
-    origin: &str,
-) -> laravel::Result<Vec<SearchResultDto>> {
+/// Người đăng ký gần nhất, mới nhất trước.
+pub async fn new_members(limit: i64) -> laravel::Result<Vec<CommunityPersonCardDto>> {
+    let rows = db::query!(
+        "SELECT u.id AS user_id,
+                u.username,
+                up.display_name,
+                up.avatar_path,
+                up.tagline,
+                b.slug AS blog_slug,
+                b.title AS blog_title,
+                u.created_at AS joined_at
+         FROM users u
+         LEFT JOIN user_profiles up ON up.user_id = u.id
+         LEFT JOIN blogs b ON b.user_id = u.id
+         ORDER BY u.created_at DESC, u.id DESC
+         LIMIT {limit}"
+    )
+    .select_as::<PersonRow>()
+    .await?;
+    Ok(rows.iter().map(PersonRow::to_card).collect())
+}
+
+pub async fn search(query: &str, search_type: &str) -> laravel::Result<Vec<SearchResultDto>> {
     let trimmed = query.trim();
     if trimmed.is_empty() {
         return Ok(Vec::new());
@@ -398,7 +403,6 @@ pub async fn search(
 
     let truncated: String = trimmed.chars().take(80).collect();
     let like = format!("%{}%", escape_like(&truncated));
-    let base = origin.trim_end_matches('/');
 
     match search_type.trim() {
         "blog" => {
@@ -409,7 +413,8 @@ pub async fn search(
                         up.avatar_path,
                         up.tagline,
                         b.slug AS blog_slug,
-                        b.title AS blog_title
+                        b.title AS blog_title,
+                        u.created_at AS joined_at
                  FROM blogs b
                  JOIN users u ON u.id = b.user_id
                  LEFT JOIN user_profiles up ON up.user_id = u.id
@@ -423,7 +428,7 @@ pub async fn search(
             Ok(rows
                 .into_iter()
                 .map(|r| {
-                    let card = r.to_card(origin);
+                    let card = r.to_card();
                     SearchResultDto {
                         key: format!("blog-{}", r.user_id),
                         title: card.subtitle,
@@ -442,7 +447,8 @@ pub async fn search(
                         up.avatar_path,
                         up.tagline,
                         b.slug AS blog_slug,
-                        b.title AS blog_title
+                        b.title AS blog_title,
+                        u.created_at AS joined_at
                  FROM users u
                  LEFT JOIN user_profiles up ON up.user_id = u.id
                  LEFT JOIN blogs b ON b.user_id = u.id
@@ -456,7 +462,7 @@ pub async fn search(
             Ok(rows
                 .into_iter()
                 .map(|r| {
-                    let card = r.to_card(origin);
+                    let card = r.to_card();
                     SearchResultDto {
                         key: card.key,
                         title: card.title,
@@ -491,12 +497,9 @@ pub async fn search(
                 .into_iter()
                 .map(|m| SearchResultDto {
                     key: format!("img-{}", m.id),
-                    title: m
-                        .caption
-                        .or(m.album_name)
-                        .unwrap_or_else(|| "Hình ảnh".to_owned()),
+                    title: m.caption.or(m.album_name).unwrap_or_else(|| "Hình ảnh".to_owned()),
                     subtitle: m.blog_title.unwrap_or_default(),
-                    image: format!("{base}/api/media/assets/{}/file", m.id),
+                    image: laravel::url::to(&format!("/api/media/assets/{}/file", m.id)),
                     url: format!("/{}", m.blog_slug.unwrap_or_default()),
                 })
                 .collect())
@@ -535,7 +538,7 @@ pub async fn search(
             Ok(rows
                 .into_iter()
                 .map(|p| {
-                    let card = p.to_card(origin);
+                    let card = p.to_card();
                     SearchResultDto {
                         key: format!("post-{}", card.id),
                         title: card.title,
@@ -583,10 +586,7 @@ fn validate_pick_url(raw: Option<&str>) -> laravel::Result<Option<String>> {
     let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
         return Ok(None);
     };
-    if trimmed.chars().count() > 500
-        || trimmed.bytes().any(|b| b <= 0x20)
-        || trimmed.starts_with("//")
-    {
+    if trimmed.chars().count() > 500 || trimmed.bytes().any(|b| b <= 0x20) || trimmed.starts_with("//") {
         return Err(fail("url", "Liên kết không hợp lệ."));
     }
     let lower = trimmed.to_ascii_lowercase();
@@ -653,29 +653,28 @@ pub async fn create_pick(
     let now = laravel::now();
     let id = laravel::str::uuid7();
     db::table("community_picks")
-        .insert(
-            values! {
-            id: id,
-                kind: clean_kind.as_str(),
-                user_id: user_id,
-                title: clean_title.as_deref(),
-                body: clean_body.as_deref(),
-                url: clean_url.as_deref(),
-                created_at: &now,
-                updated_at: &now,
-            },
-        )
+        .insert(values! {
+        id: id,
+            kind: clean_kind.as_str(),
+            user_id: user_id,
+            title: clean_title.as_deref(),
+            body: clean_body.as_deref(),
+            url: clean_url.as_deref(),
+            created_at: &now,
+            updated_at: &now,
+        })
         .await?;
 
-    db::query!(
-        "SELECT c.id, c.kind, c.user_id, u.username, c.title, c.body, c.url, c.created_at
-         FROM community_picks c
-         LEFT JOIN users u ON u.id = c.user_id
-         WHERE c.id = {id}"
-    )
-    .select_one_as::<CommunityPickDto>()
-    .await?
-    .ok_or_else(|| laravel::Error::msg("Inserted community pick could not be loaded"))
+    find_pick(id)
+        .await?
+        .ok_or_else(|| laravel::Error::msg("Inserted community pick could not be loaded"))
+}
+
+/// Một mục chưa xoá, kèm tên đăng nhập của thành viên được nêu (nếu có).
+pub async fn find_pick(id: Uuid) -> laravel::Result<Option<CommunityPickDto>> {
+    db::query!("SELECT c.id, c.kind, c.user_id, u.username, c.title, c.body, c.url, c.created_at FROM community_picks c LEFT JOIN users u ON u.id = c.user_id WHERE c.id = {id} AND c.deleted_at IS NULL")
+        .select_one_as::<CommunityPickDto>()
+        .await
 }
 
 pub async fn delete_pick(id: Uuid) -> laravel::Result<()> {
@@ -696,10 +695,7 @@ pub async fn delete_pick(id: Uuid) -> laravel::Result<()> {
 
 /// Sửa tiêu đề/nội dung/liên kết của một mục (loại và thành viên nổi bật giữ nguyên).
 pub async fn update_pick(id: Uuid, title: Option<&str>, body: Option<&str>, url: Option<&str>) -> laravel::Result<()> {
-    let pick = db::query!("SELECT c.id, c.kind, c.user_id, u.username, c.title, c.body, c.url, c.created_at FROM community_picks c LEFT JOIN users u ON u.id = c.user_id WHERE c.id = {id} AND c.deleted_at IS NULL")
-        .select_one_as::<CommunityPickDto>()
-        .await?
-        .ok_or_else(|| laravel::abort(404))?;
+    let pick = find_pick(id).await?.ok_or_else(|| laravel::abort(404))?;
     let clean_title = match title.map(str::trim).filter(|s| !s.is_empty()) {
         Some(t) if t.chars().count() > 160 => return Err(fail("title", "Tiêu đề tối đa 160 ký tự.")),
         Some(t) => Some(t.to_owned()),

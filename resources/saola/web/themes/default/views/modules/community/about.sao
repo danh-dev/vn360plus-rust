@@ -1,10 +1,12 @@
+@await
+<script setup lang="ts">
 @vars(
     pageTheme: string = 'classic',
     authUser: Record<string, any> = {},
     csrfToken: string = '',
     flashNotice: string = ''
 )
-@await
+</script>
 <template>
     @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
     @section('html:lang', 'vi')

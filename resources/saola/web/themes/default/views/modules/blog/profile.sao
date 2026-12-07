@@ -1,3 +1,5 @@
+@await
+<script setup lang="ts">
 @vars(
     pageTheme: string = 'classic',
     authUser: Record<string, any> = {},
@@ -18,7 +20,7 @@
     reviewsUrl: string = '',
     formErrors: string[] = []
 )
-@await
+</script>
 <template>
     @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, blogCssUrl: blog['css_url'] })
     @section('html:lang', 'vi')
@@ -96,7 +98,7 @@
                 </section>
             </div>
 
-            <section class="y360-box ycntmod">
+            <section id="loi-gioi-thieu" class="y360-box ycntmod">
                 <div class="y360-box-head rctop"><span>Lời giới thiệu từ bạn bè ({{ count(testimonials) }})</span></div>
                 <div class="y360-box-body mbd bd">
                     <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">

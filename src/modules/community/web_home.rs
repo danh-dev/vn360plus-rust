@@ -1,9 +1,9 @@
 //! Trang chủ và Cộng đồng bằng view .sao gốc `community/index`: một view cho ba trạng thái, như bản PHP —
 //! khách ở `/` (trang chào + blog mỗi ngày), mọi người ở `/cong-dong` (+ tìm kiếm), thành viên ở `/` (bảng tin).
-use laravel::str::Uuid;
 use laravel::auth::{Auth, Authenticated};
 use laravel::http::{IntoResponse, Query, Redirect};
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use serde_json::{Map, Value, json};
 
@@ -17,7 +17,12 @@ use super::dashboard_service as dashboard;
 use super::home;
 use super::models::{CommunityPersonCardDto, CommunityPostCardDto};
 
-const SEARCH_TYPES: [(&str, &str); 4] = [("post", "Bài viết"), ("blog", "Tên blog"), ("image", "Hình ảnh"), ("nickname", "Nickname")];
+const SEARCH_TYPES: [(&str, &str); 4] = [
+    ("post", "Bài viết"),
+    ("blog", "Tên blog"),
+    ("image", "Hình ảnh"),
+    ("nickname", "Nickname"),
+];
 const FEED_PER_PAGE: usize = 8;
 /// Sáu mẫu đầu của kho giao diện (tên + tệp `bia-<slug>.svg`).
 const THEME_SAMPLES: [(&str, &str); 6] = [
@@ -45,17 +50,23 @@ fn person(p: &CommunityPersonCardDto) -> Value {
 }
 
 /// Dữ liệu chung của trang chủ khách, Cộng đồng và bảng tin: blog mỗi ngày, thông báo biên tập, chủ đề nóng, blogger nổi bật, bài mới.
-async fn page_data(origin: &str) -> laravel::Result<Map<String, Value>> {
-    let h = home::community_home(origin).await?;
+async fn page_data() -> laravel::Result<Map<String, Value>> {
+    let h = home::community_home().await?;
     let mut out = Map::new();
     out.insert(
         "dailyBlogs".into(),
-        json!(h.daily_blogs.iter().enumerate().map(|(i, p)| {
-            let mut card = post_card(p);
-            card["index"] = json!(i + 1);
-            card["image"] = json!(p.avatar_url);
-            card
-        }).collect::<Vec<_>>()),
+        json!(
+            h.daily_blogs
+                .iter()
+                .enumerate()
+                .map(|(i, p)| {
+                    let mut card = post_card(p);
+                    card["index"] = json!(i + 1);
+                    card["image"] = json!(p.avatar_url);
+                    card
+                })
+                .collect::<Vec<_>>()
+        ),
     );
     out.insert(
         "notices".into(),
@@ -71,8 +82,14 @@ async fn page_data(origin: &str) -> laravel::Result<Map<String, Value>> {
             "posts": t.posts.iter().map(|p| json!({ "id": p.id, "url": p.url, "title": p.title, "avatar": p.avatar_url, "author_name": p.author_name })).collect::<Vec<_>>(),
         })).collect::<Vec<_>>()),
     );
-    out.insert("featuredBloggers".into(), json!(h.featured_bloggers.iter().map(person).collect::<Vec<_>>()));
-    out.insert("latestPosts".into(), json!(h.latest_posts.iter().map(post_card).collect::<Vec<_>>()));
+    out.insert(
+        "featuredBloggers".into(),
+        json!(h.featured_bloggers.iter().map(person).collect::<Vec<_>>()),
+    );
+    out.insert(
+        "latestPosts".into(),
+        json!(h.latest_posts.iter().map(post_card).collect::<Vec<_>>()),
+    );
     Ok(out)
 }
 
@@ -98,18 +115,13 @@ fn base() -> Map<String, Value> {
 const DESCRIPTION: &str = "Blog mỗi ngày, blogger nổi bật và bài mới nhất từ cộng đồng.";
 
 /// `/`: khách thấy trang chào, thành viên thấy bảng tin.
-pub async fn home(
-    auth: Auth<User>,
-    Query(query): Query<PageQuery>,
-    request: Request,
-) -> laravel::Result<Response> {
+pub async fn home(auth: Auth<User>, Query(query): Query<PageQuery>, request: Request) -> laravel::Result<Response> {
     let user = auth.user().await?;
-    let origin = request.origin();
     let name = saola::site_name().await;
-    let mut data = page_data(&origin).await?;
+    let mut data = page_data().await?;
     let (title, user_ref) = match &user {
         Some(me) => {
-            data.extend(dashboard(me, query.page.unwrap_or(1).max(1), &origin).await?);
+            data.extend(dashboard(me, query.page.unwrap_or(1).max(1)).await?);
             data.insert("showDashboard".into(), json!(true));
             data.insert("showWelcome".into(), json!(false));
             truncate(&mut data, "latestPosts", 5);
@@ -124,16 +136,42 @@ pub async fn home(
             truncate(&mut data, "latestPosts", 5);
             truncate(&mut data, "featuredBloggers", 4);
             data.insert("hotTopics".into(), json!([]));
-            data.insert("themeSamples".into(), json!(THEME_SAMPLES.iter().map(|(slug, name)| json!({ "slug": slug, "name": name })).collect::<Vec<_>>()));
+            data.insert(
+                "themeSamples".into(),
+                json!(
+                    THEME_SAMPLES
+                        .iter()
+                        .map(|(slug, name)| json!({ "slug": slug, "name": name }))
+                        .collect::<Vec<_>>()
+                ),
+            );
             // trang chủ của khách lấy tiêu đề và mô tả ở Quản trị → SEO (trống thì dùng tên website và mô tả mặc định)
             let seo = saola::site_object().await["seo"].clone();
-            let pick = |key: &str| seo[key].as_str().map(str::trim).filter(|s| !s.is_empty()).map(str::to_owned);
+            let pick = |key: &str| {
+                seo[key]
+                    .as_str()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(str::to_owned)
+            };
             let title = pick("meta_title").unwrap_or_else(|| name.clone());
-            meta(&mut data, &title, &pick("meta_description").unwrap_or_else(|| DESCRIPTION.to_owned()));
+            meta(
+                &mut data,
+                &title,
+                &pick("meta_description").unwrap_or_else(|| DESCRIPTION.to_owned()),
+            );
             (title, None)
         }
     };
-    saola::render_hybrid_page(&request, "web", "web.modules.community.index", &title, Value::Object(data), user_ref).await
+    saola::render_hybrid_page(
+        &request,
+        "web",
+        "web.modules.community.index",
+        &title,
+        Value::Object(data),
+        user_ref,
+    )
+    .await
 }
 
 #[laravel::query]
@@ -151,23 +189,53 @@ pub struct CommunityQuery {
 }
 
 /// `/cong-dong` (+ `?q=&type=`): Cộng đồng và tìm kiếm.
-pub async fn community(auth: Auth<User>, Query(query): Query<CommunityQuery>, request: Request) -> laravel::Result<Response> {
+pub async fn community(
+    auth: Auth<User>,
+    Query(query): Query<CommunityQuery>,
+    request: Request,
+) -> laravel::Result<Response> {
     let user = auth.user().await?;
-    let origin = request.origin();
     let name = saola::site_name().await;
     let q: String = query.q.unwrap_or_default().trim().chars().take(80).collect();
-    let kind = query.search_type.filter(|t| SEARCH_TYPES.iter().any(|(k, _)| k == t)).unwrap_or_else(|| "post".into());
-    let results = if q.is_empty() { vec![] } else { home::search(&q, &kind, &origin).await? };
+    let kind = query
+        .search_type
+        .filter(|t| SEARCH_TYPES.iter().any(|(k, _)| k == t))
+        .unwrap_or_else(|| "post".into());
+    let results = if q.is_empty() {
+        vec![]
+    } else {
+        home::search(&q, &kind).await?
+    };
 
     let mut data = base();
-    data.extend(page_data(&origin).await?);
+    data.extend(page_data().await?);
     data.insert("searchQuery".into(), json!(q));
     data.insert("searchType".into(), json!(kind));
-    data.insert("searchTypes".into(), json!(SEARCH_TYPES.iter().map(|(k, l)| json!({ "key": k, "label": l })).collect::<Vec<_>>()));
+    data.insert(
+        "searchTypes".into(),
+        json!(
+            SEARCH_TYPES
+                .iter()
+                .map(|(k, l)| json!({ "key": k, "label": l }))
+                .collect::<Vec<_>>()
+        ),
+    );
     data.insert("results".into(), json!(results));
+    data.insert(
+        "newMembers".into(),
+        json!(home::new_members(8).await?.iter().map(|p| json!({ "key": p.key, "title": p.title, "image": p.image, "url": p.url, "joined": when(p.joined_at).chars().take(10).collect::<String>() })).collect::<Vec<_>>()),
+    );
     let title = format!("Cộng đồng — {name}");
     meta(&mut data, &title, DESCRIPTION);
-    saola::render_hybrid_page(&request, "web", "web.modules.community.index", &title, Value::Object(data), user.as_ref()).await
+    saola::render_hybrid_page(
+        &request,
+        "web",
+        "web.modules.community.index",
+        &title,
+        Value::Object(data),
+        user.as_ref(),
+    )
+    .await
 }
 
 /// Đường tìm kiếm cũ của bản Rust: chuyển sang `/cong-dong` như bản gốc.
@@ -177,7 +245,13 @@ pub async fn search_redirect(Query(query): Query<CommunityQuery>) -> Redirect {
         .as_deref()
         .unwrap_or_default()
         .bytes()
-        .map(|b| if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") })
+        .map(|b| {
+            if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) {
+                (b as char).to_string()
+            } else {
+                format!("%{b:02X}")
+            }
+        })
         .collect();
     let kind = query.search_type.unwrap_or_else(|| "post".into());
     Redirect::to(format!("/cong-dong?q={q}&type={kind}"))
@@ -199,13 +273,17 @@ fn visibility_label(v: &str) -> &'static str {
 
 fn short(raw: &str) -> String {
     let t = raw.trim();
-    if t.chars().count() > 90 { format!("{}…", t.chars().take(89).collect::<String>()) } else { t.to_owned() }
+    if t.chars().count() > 90 {
+        format!("{}…", t.chars().take(89).collect::<String>())
+    } else {
+        t.to_owned()
+    }
 }
 
-async fn dashboard(me: &User, page: usize, origin: &str) -> laravel::Result<Map<String, Value>> {
+async fn dashboard(me: &User, page: usize) -> laravel::Result<Map<String, Value>> {
     let uid = me.id;
     let now = laravel::now().timestamp();
-    let overview = FriendService::new().overview(me, origin).await?;
+    let overview = FriendService::new().overview(me).await?;
     let friend_ids: Vec<Uuid> = overview.friends.iter().map(|f| f.member.id).collect();
 
     // dòng tin: bài của tôi (mọi mức) + bài của bạn bè (công khai/bạn bè), trộn với Blast, mới nhất trước
@@ -225,9 +303,13 @@ async fn dashboard(me: &User, page: usize, origin: &str) -> laravel::Result<Map<
             }))
         })
         .collect();
-    for b in blast_service::feed(me, 30, origin).await? {
+    for b in blast_service::feed(me, 30).await? {
         let author = b.author.as_ref();
-        let mood_label = blast_service::MOOD_TYPES.iter().find(|(k, _, _)| *k == b.mood_type).map(|(_, l, _)| *l).unwrap_or_default();
+        let mood_label = blast_service::MOOD_TYPES
+            .iter()
+            .find(|(k, _, _)| *k == b.mood_type)
+            .map(|(_, l, _)| *l)
+            .unwrap_or_default();
         items.push((b.created_at.as_second(), json!({
             "key": format!("blast-{}", b.id), "type": "blast", "type_label": "Blast", "time_label": time_label(&json!(b.created_at)),
             "author_name": author.map(|a| a.display_name.clone()).unwrap_or_default(),
@@ -239,42 +321,85 @@ async fn dashboard(me: &User, page: usize, origin: &str) -> laravel::Result<Map<
     }
     items.sort_by_key(|i| std::cmp::Reverse(i.0));
     let total = items.len();
-    let slice: Vec<Value> = items.into_iter().skip((page - 1) * FEED_PER_PAGE).take(FEED_PER_PAGE).map(|(_, v)| v).collect();
-    let prev = if page > 1 { if page == 2 { "/".to_owned() } else { format!("/?page={}", page - 1) } } else { String::new() };
-    let next = if page * FEED_PER_PAGE < total { format!("/?page={}", page + 1) } else { String::new() };
+    let slice: Vec<Value> = items
+        .into_iter()
+        .skip((page - 1) * FEED_PER_PAGE)
+        .take(FEED_PER_PAGE)
+        .map(|(_, v)| v)
+        .collect();
+    let prev = if page > 1 {
+        if page == 2 {
+            "/".to_owned()
+        } else {
+            format!("/?page={}", page - 1)
+        }
+    } else {
+        String::new()
+    };
+    let next = if page * FEED_PER_PAGE < total {
+        format!("/?page={}", page + 1)
+    } else {
+        String::new()
+    };
 
     // khung quanh dòng tin
     let mine = dashboard::my_overview(uid).await?;
     let blog = mine.blog;
-    let home_url = format!("/{}", blog.as_ref().map(|b| b.slug.clone()).unwrap_or_else(|| me.username.clone()));
+    let home_url = format!(
+        "/{}",
+        blog.as_ref()
+            .map(|b| b.slug.clone())
+            .unwrap_or_else(|| me.username.clone())
+    );
     let (post_stats, views, guestbook, my_posts) = (mine.posts, mine.views, mine.guestbook, mine.recent);
 
     let mut friends: Vec<_> = overview.friends.iter().collect();
     friends.sort_by(|a, b| a.member.username.cmp(&b.member.username));
 
     let mut out = Map::new();
-    out.insert("myStats".into(), json!([
-        { "key": "posts", "label": "Bài viết", "value": post_stats, "url": format!("/{}/blog", me.username) },
-        { "key": "views", "label": "Lượt xem", "value": views, "url": home_url },
-        { "key": "friends", "label": "Bạn bè", "value": friend_ids.len(), "url": "/ban-be" },
-        { "key": "guestbook", "label": "Lưu bút", "value": guestbook, "url": format!("{home_url}/guestbook") },
-    ]));
+    out.insert(
+        "myStats".into(),
+        json!([
+            { "key": "posts", "label": "Bài viết", "value": post_stats, "url": format!("/{}/blog", me.username) },
+            { "key": "views", "label": "Lượt xem", "value": views, "url": home_url },
+            { "key": "friends", "label": "Bạn bè", "value": friend_ids.len(), "url": "/ban-be" },
+            { "key": "guestbook", "label": "Lưu bút", "value": guestbook, "url": format!("{home_url}/guestbook") },
+        ]),
+    );
     out.insert("myUrl".into(), json!(home_url));
-    out.insert("myPosts".into(), json!(my_posts.iter().map(|p| json!({
+    out.insert(
+        "myPosts".into(),
+        json!(my_posts.iter().map(|p| json!({
         "id": p.id, "title": p.title, "url": format!("/{}/blog/{}", me.username, p.slug),
         "meta": format!("{} · {} xem · {} bình luận", visibility_label(&p.visibility), p.view_count, p.comments),
-    })).collect::<Vec<_>>()));
-    out.insert("myFriends".into(), json!(friends.iter().take(12).map(|f| json!({
+    })).collect::<Vec<_>>()),
+    );
+    out.insert(
+        "myFriends".into(),
+        json!(friends.iter().take(12).map(|f| json!({
         "username": f.member.username, "name": f.member.display_name, "avatar": f.member.avatar_url, "online": f.online,
-    })).collect::<Vec<_>>()));
-    out.insert("pendingRequests".into(), json!(overview.incoming.iter().map(|r| json!({
-        "id": r.friendship_id, "username": r.member.username, "display_name": r.member.display_name,
-    })).collect::<Vec<_>>()));
-    out.insert("activity".into(), json!(activity(me, blog.as_ref().map(|b| (b.id, home_url.as_str())), origin, 6, true, None).await?));
+    })).collect::<Vec<_>>()),
+    );
+    out.insert(
+        "pendingRequests".into(),
+        json!(
+            overview
+                .incoming
+                .iter()
+                .map(|r| json!({
+                    "id": r.friendship_id, "username": r.member.username, "display_name": r.member.display_name,
+                }))
+                .collect::<Vec<_>>()
+        ),
+    );
+    out.insert(
+        "activity".into(),
+        json!(activity(me, blog.as_ref().map(|b| (b.id, home_url.as_str())), 6, true, None).await?),
+    );
     out.insert("feedItems".into(), json!(slice));
     out.insert("prevUrl".into(), json!(prev));
     out.insert("nextUrl".into(), json!(next));
-    out.insert("latestBlast".into(), match blast_service::latest_for_user(uid, origin).await? {
+    out.insert("latestBlast".into(), match blast_service::latest_for_user(uid).await? {
         Some(b) => json!({
             "symbol": b.icon_symbol, "content_html": text_html(&b.content), "link": b.link.clone().unwrap_or_default(),
             "url": format!("/blast/{}", b.id), "reply_count": b.reply_count,
@@ -287,12 +412,20 @@ async fn dashboard(me: &User, page: usize, origin: &str) -> laravel::Result<Map<
 }
 
 /// Hoạt động mới trên blog của tôi, suy từ dữ liệu sẵn có (không có bảng thông báo): bình luận bài, trả lời Blast, bình luận ảnh, lưu bút.
-pub(super) async fn activity(me: &User, blog: Option<(Uuid, &str)>, origin: &str, limit: i64, blog_only: bool, seen: Option<Timestamp>) -> laravel::Result<Vec<Value>> {
+pub(super) async fn activity(
+    me: &User,
+    blog: Option<(Uuid, &str)>,
+    limit: i64,
+    blog_only: bool,
+    seen: Option<Timestamp>,
+) -> laravel::Result<Vec<Value>> {
     let uid = me.id;
-    let (blog_id, home) = blog.map(|(id, h)| (Some(id), h.to_owned())).unwrap_or((None, format!("/{}", me.username)));
+    let (blog_id, home) = blog
+        .map(|(id, h)| (Some(id), h.to_owned()))
+        .unwrap_or((None, format!("/{}", me.username)));
     let rows = dashboard::activity_rows(uid, blog_id, blog_only, limit).await?;
     let ids: Vec<Uuid> = rows.iter().map(|r| r.who_id).collect();
-    let members = crate::modules::profile::ProfileService::new().members_map(&ids, origin).await?;
+    let members = crate::modules::profile::ProfileService::new().members_map(&ids).await?;
     Ok(rows
         .iter()
         .map(|r| {
@@ -334,10 +467,20 @@ pub struct BlastInput {
     pub link: Option<String>,
 }
 
-pub async fn blast_store(Authenticated(user): Authenticated<User>, session: Session, request: Request) -> laravel::Result<Response> {
-    let origin = request.origin();
+pub async fn blast_store(
+    Authenticated(user): Authenticated<User>,
+    session: Session,
+    request: Request,
+) -> laravel::Result<Response> {
     let input = request.validate::<BlastInput>().await?;
-    blast_service::post_blast(&user, &input.content, input.icon.as_deref(), input.mood_type.as_deref(), input.link.as_deref(), &origin).await?;
+    blast_service::post_blast(
+        &user,
+        &input.content,
+        input.icon.as_deref(),
+        input.mood_type.as_deref(),
+        input.link.as_deref(),
+    )
+    .await?;
     session.flash("status", "Đã đăng Blast.");
     Ok(Redirect::to("/").into_response())
 }

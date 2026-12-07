@@ -1,9 +1,9 @@
-use laravel::str::Uuid;
 use laravel::auth::{Auth, Authenticated};
 use laravel::http::Query;
+use laravel::http::Redirect;
 use laravel::prelude::*;
 use laravel::routing::Params;
-use laravel::http::Redirect;
+use laravel::str::Uuid;
 use serde_json::json;
 
 use crate::http::{saola, viewmodel};
@@ -35,7 +35,7 @@ pub struct ReviewFilterQuery {
 pub async fn community_home(auth: Auth<User>, request: Request) -> laravel::Result<Response> {
     let user = auth.user().await?;
     let app_name = laravel::config().app.name.clone();
-    let community_data = home::community_home(&request.origin()).await?;
+    let community_data = home::community_home().await?;
     let title = format!("Cộng đồng - {app_name}");
 
     saola::render_hybrid_page(
@@ -53,11 +53,7 @@ pub async fn community_home(auth: Auth<User>, request: Request) -> laravel::Resu
     .await
 }
 
-pub async fn search(
-    Query(query): Query<SearchQuery>,
-    auth: Auth<User>,
-    request: Request,
-) -> laravel::Result<Response> {
+pub async fn search(Query(query): Query<SearchQuery>, auth: Auth<User>, request: Request) -> laravel::Result<Response> {
     let user = auth.user().await?;
     let q = query.q.unwrap_or_default();
     let search_type = query
@@ -66,7 +62,7 @@ pub async fn search(
         .filter(|s| !s.trim().is_empty())
         .unwrap_or("post")
         .to_owned();
-    let results = home::search(&q, &search_type, &request.origin()).await?;
+    let results = home::search(&q, &search_type).await?;
 
     saola::render_hybrid_page(
         &request,
@@ -90,8 +86,7 @@ pub async fn groups_index(
 ) -> laravel::Result<Response> {
     let user = auth.user().await?;
     let q = query.q.unwrap_or_default();
-    let (all_groups, my_groups) =
-        groups::list_groups(Some(&q), user.as_ref().map(|u| u.id)).await?;
+    let (all_groups, my_groups) = groups::list_groups(Some(&q), user.as_ref().map(|u| u.id)).await?;
 
     saola::render_hybrid_page(
         &request,
@@ -110,7 +105,7 @@ pub async fn groups_show(
     request: Request,
 ) -> laravel::Result<Response> {
     let user = auth.user().await?;
-    let detail = groups::show_group(&slug, user.as_ref(), &request.origin()).await?;
+    let detail = groups::show_group(&slug, user.as_ref()).await?;
     let title = format!("{} - Nhóm sở thích", detail.group.name);
 
     saola::render_hybrid_page(
@@ -130,7 +125,7 @@ pub async fn groups_topic(
     request: Request,
 ) -> laravel::Result<Response> {
     let user = auth.user().await?;
-    let detail = groups::show_topic(&slug, id, user.as_ref(), &request.origin()).await?;
+    let detail = groups::show_topic(&slug, id, user.as_ref()).await?;
     let title = format!("{} - {}", detail.topic.title, detail.group.name);
 
     saola::render_hybrid_page(
@@ -150,13 +145,7 @@ pub async fn reviews_index(
     request: Request,
 ) -> laravel::Result<Response> {
     let user = auth.user().await?;
-    let (kinds, rows) = reviews::list_reviews(
-        query.loai.as_deref(),
-        query.cua.as_deref(),
-        user.as_ref(),
-        &request.origin(),
-    )
-    .await?;
+    let (kinds, rows) = reviews::list_reviews(query.loai.as_deref(), query.cua.as_deref(), user.as_ref()).await?;
 
     saola::render_hybrid_page(
         &request,
@@ -256,9 +245,8 @@ pub async fn topic_create(
     session: Session,
     request: Request,
 ) -> laravel::Result<Response> {
-    let origin = request.origin();
     let input = request.validate::<WebTopicInput>().await?;
-    let topic = groups::create_topic(&slug, &user, &input.title, &input.content, &origin).await?;
+    let topic = groups::create_topic(&slug, &user, &input.title, &input.content).await?;
     done(&session, "Đã đăng chủ đề.", &topic.url)
 }
 
@@ -268,9 +256,8 @@ pub async fn topic_reply(
     session: Session,
     request: Request,
 ) -> laravel::Result<Response> {
-    let origin = request.origin();
     let input = request.validate::<WebReplyInput>().await?;
-    groups::reply_topic(&slug, id, &user, &input.content, &origin).await?;
+    groups::reply_topic(&slug, id, &user, &input.content).await?;
     done(&session, "Đã gửi trả lời.", &format!("/nhom/{slug}/chu-de/{id}"))
 }
 
@@ -299,9 +286,8 @@ pub async fn review_create(
     session: Session,
     request: Request,
 ) -> laravel::Result<Response> {
-    let origin = request.origin();
     let input = request.validate::<WebReviewInput>().await?;
-    reviews::create_review(&user, &input.kind, &input.title, input.rating, &input.content, &origin).await?;
+    reviews::create_review(&user, &input.kind, &input.title, input.rating, &input.content).await?;
     done(&session, "Đã đăng đánh giá.", "/danh-gia")
 }
 

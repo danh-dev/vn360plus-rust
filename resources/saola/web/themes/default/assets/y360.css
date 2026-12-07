@@ -152,6 +152,8 @@ a:hover { text-decoration: underline; }
 .y360-toplinks > * + *::before { content: "|"; display: inline-block; margin: 0 8px; color: #8a8a90; }
 .y360-msgcount::after { content: attr(data-unread-messages); display: inline-block; min-width: 16px; margin-left: 4px; padding: 0 4px; border-radius: 8px; background: #e0242f; color: #fff; font: 700 11px/16px Arial, sans-serif; text-align: center; }
 .y360-msgcount[data-unread-messages="0"] { display: none; }
+.y360-msgcount[data-unread-notices]::after { content: attr(data-unread-notices); }
+.y360-msgcount[data-unread-notices="0"] { display: none; }
 .y360-menubar { background: linear-gradient(#5d5d61 0, #38383b 48%, #1f1f21 52%, #2c2c2f 100%); border-block: 1px solid #000; }
 .y360-menubar .y360-container { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .y360-nav { display: flex; flex-wrap: wrap; }
@@ -1524,9 +1526,16 @@ a:hover { text-decoration: underline; }
 .y360-topbar .y360-nav .y360-submenu a[aria-current="page"] { background: none; color: #555; font-weight: 700; box-shadow: none; text-shadow: none; }
 /* Cao hơn thông báo và các vùng bảo vệ (60) để menu xổ xuống không bị che. */
 .y360-topbar.platform-protected-island { position: relative; z-index: 70 !important; }
-/* Thông báo thành công tự ẩn sau vài giây; lỗi biểu mẫu thì giữ nguyên. */
-.y360-flash { overflow: hidden; max-height: 200px; animation: y360-flash-out .4s ease 4s forwards; }
-@keyframes y360-flash-out { to { opacity: 0; max-height: 0; margin: 0; padding-block: 0; border-width: 0; visibility: hidden; } }
+/* Toast (services/Toast.ts): nổi ở cuối màn hình, tự tắt; lỗi biểu mẫu vẫn hiện tại chỗ trong form. */
+.y360-toasts { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 1000; display: grid; gap: 8px; width: min(480px, calc(100vw - 24px)); pointer-events: none; }
+.y360-toast { display: flex; align-items: center; gap: 10px; padding: 9px 8px 9px 14px; border: 1px solid #c9d4e6; border-radius: 6px; background: #fff; color: #222; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); font-size: 13px; line-height: 1.45; pointer-events: auto; animation: y360-toast-in .2s ease-out; }
+.y360-toast.is-success { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
+.y360-toast.is-error { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+.y360-toast span { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.y360-toast button { flex-shrink: 0; border: 0; border-radius: 4px; background: none; color: inherit; opacity: .6; font-size: 18px; line-height: 1; padding: 2px 6px; cursor: pointer; }
+.y360-toast button:hover, .y360-toast button:focus-visible { opacity: 1; background: rgba(0, 0, 0, .06); }
+@keyframes y360-toast-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .y360-toast { animation: none; } }
 
 /* Trang chung theo ảnh chụp trang chủ 360plus: khung viền dày, cột phụ viền xám */
 /* Trang chức năng: khung phẳng, viền mảnh, không bo tròn lớn, không gradient. */
@@ -1623,8 +1632,8 @@ a:hover { text-decoration: underline; }
 
 /* ===== Điện thoại: bố cục hiện đại, thanh ứng dụng + menu mở ra, thẻ phẳng, ẩn phần phụ ===== */
 .y360-navbtn { display: none; }
-.y360-topbar:has(.y360-msgcount:not([data-unread-messages="0"])) .y360-navbtn { position: relative; }
-.y360-topbar:has(.y360-msgcount:not([data-unread-messages="0"])) .y360-navbtn::after { content: ""; position: absolute; top: 8px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: #e0242f; }
+.y360-topbar:has(.y360-msgcount:not([data-unread-messages="0"], [data-unread-notices="0"])) .y360-navbtn { position: relative; }
+.y360-topbar:has(.y360-msgcount:not([data-unread-messages="0"], [data-unread-notices="0"])) .y360-navbtn::after { content: ""; position: absolute; top: 8px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: #e0242f; }
 @media (max-width: 720px) {
   .y360-shell .y360-topbar { position: sticky !important; top: env(safe-area-inset-top, 0px); display: flex; flex-direction: column; margin: 0; padding: 0; background: #2f2f33; box-shadow: 0 2px 10px rgba(0, 0, 0, .18); max-height: 100dvh; overflow-y: auto; }
   .y360-shell .y360-topbar-inner { order: 1; position: sticky; top: 0; z-index: 80; justify-content: space-between; gap: 10px; padding: 8px 14px; margin: 0; background: #2f2f33; }

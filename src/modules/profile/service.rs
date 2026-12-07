@@ -10,9 +10,7 @@ use crate::models::User;
 use crate::modules::presence::PresenceService;
 use crate::support::images;
 
-use super::models::{
-    MemberSummaryDto, MyProfileDto, PreferencesDto, PublicProfileDto, UserPreference, UserProfile,
-};
+use super::models::{MemberSummaryDto, MyProfileDto, PreferencesDto, PublicProfileDto, UserPreference, UserProfile};
 
 #[derive(Debug, Clone, Default)]
 pub struct ProfileUpdateData {
@@ -44,10 +42,7 @@ impl ProfileService {
         UserPreference::find(user_id).await
     }
 
-    pub async fn profiles_map(
-        &self,
-        user_ids: &[Uuid],
-    ) -> laravel::Result<HashMap<Uuid, UserProfile>> {
+    pub async fn profiles_map(&self, user_ids: &[Uuid]) -> laravel::Result<HashMap<Uuid, UserProfile>> {
         if user_ids.is_empty() {
             return Ok(HashMap::new());
         }
@@ -100,52 +95,37 @@ impl ProfileService {
         slots
     }
 
-    pub fn full_avatar_url(profile: Option<&UserProfile>, origin: &str) -> String {
-        let base = origin.trim_end_matches('/');
+    pub fn full_avatar_url(profile: Option<&UserProfile>) -> String {
         let rel = Self::avatar_url(profile);
-        format!("{base}/{}", rel.trim_start_matches('/'))
+        laravel::url::to(&rel)
     }
 
     pub fn tagline(profile: Option<&UserProfile>) -> String {
-        profile
-            .and_then(|p| p.tagline.clone())
-            .unwrap_or_default()
+        profile.and_then(|p| p.tagline.clone()).unwrap_or_default()
     }
 
-    pub fn member_summary(
-        user: &User,
-        profile: Option<&UserProfile>,
-        origin: &str,
-    ) -> MemberSummaryDto {
-        let base = origin.trim_end_matches('/');
+    pub fn member_summary(user: &User, profile: Option<&UserProfile>) -> MemberSummaryDto {
         MemberSummaryDto {
             id: user.id,
             username: user.username.clone(),
             display_name: Self::display_name(profile, &user.username),
-            avatar_url: Self::full_avatar_url(profile, origin),
+            avatar_url: Self::full_avatar_url(profile),
             tagline: Self::tagline(profile),
-            profile_url: format!("{base}/{}", user.username),
+            profile_url: laravel::url::to(&user.username),
         }
     }
 
     /// Batch-loads member cards (users + profiles) in two queries.
-    pub async fn members_map(
-        &self,
-        user_ids: &[Uuid],
-        origin: &str,
-    ) -> laravel::Result<HashMap<Uuid, MemberSummaryDto>> {
+    pub async fn members_map(&self, user_ids: &[Uuid]) -> laravel::Result<HashMap<Uuid, MemberSummaryDto>> {
         if user_ids.is_empty() {
             return Ok(HashMap::new());
         }
-        let users = User::query()
-            .filter(col("id").is_in(user_ids.to_vec()))
-            .get()
-            .await?;
+        let users = User::query().filter(col("id").is_in(user_ids.to_vec())).get().await?;
         let profiles = self.profiles_map(user_ids).await?;
 
         Ok(users
             .iter()
-            .map(|u| (u.id, Self::member_summary(u, profiles.get(&u.id), origin)))
+            .map(|u| (u.id, Self::member_summary(u, profiles.get(&u.id))))
             .collect())
     }
 
@@ -188,10 +168,7 @@ impl ProfileService {
         UserProfile::find_or_fail(user_id).await
     }
 
-    pub async fn show_online_map(
-        &self,
-        user_ids: &[Uuid],
-    ) -> laravel::Result<HashMap<Uuid, bool>> {
+    pub async fn show_online_map(&self, user_ids: &[Uuid]) -> laravel::Result<HashMap<Uuid, bool>> {
         if user_ids.is_empty() {
             return Ok(HashMap::new());
         }
@@ -248,27 +225,23 @@ impl ProfileService {
         Ok(())
     }
 
-    pub async fn public_profile(
-        &self,
-        user: &User,
-        origin: &str,
-    ) -> laravel::Result<PublicProfileDto> {
+    pub async fn public_profile(&self, user: &User) -> laravel::Result<PublicProfileDto> {
         let profile = self.find_profile(user.id).await?;
         let prefs = self.find_preferences(user.id).await?;
         let show_online = prefs.as_ref().is_none_or(|p| p.show_online);
         let online = self.presence.is_online(user.id, show_online).await?;
 
-        Ok(self.build_public_dto(user, profile.as_ref(), online, origin))
+        Ok(self.build_public_dto(user, profile.as_ref(), online))
     }
 
-    pub async fn my_profile(&self, user: &User, origin: &str) -> laravel::Result<MyProfileDto> {
+    pub async fn my_profile(&self, user: &User) -> laravel::Result<MyProfileDto> {
         let profile = self.find_profile(user.id).await?;
         let prefs = self.find_preferences(user.id).await?;
         let show_online = prefs.as_ref().is_none_or(|p| p.show_online);
         let online = self.presence.is_online(user.id, show_online).await?;
 
         Ok(MyProfileDto {
-            profile: self.build_public_dto(user, profile.as_ref(), online, origin),
+            profile: self.build_public_dto(user, profile.as_ref(), online),
             email: user.email.clone(),
             extra_avatars: profile.as_ref().and_then(|p| p.extra_avatars.clone()),
             preferences: PreferencesDto {
@@ -278,20 +251,13 @@ impl ProfileService {
                     .map(|p| p.locale.clone())
                     .filter(|s| !s.is_empty())
                     .unwrap_or_else(|| "vi".to_owned()),
-                notices_seen_at: prefs
-                    .as_ref()
-                    .and_then(|p| p.notices_seen_at)
-                    .map(|ts| ts.to_string()),
+                notices_seen_at: prefs.as_ref().and_then(|p| p.notices_seen_at).map(|ts| ts.to_string()),
                 settings: prefs.as_ref().and_then(|p| p.settings.clone()),
             },
         })
     }
 
-    pub async fn update_profile(
-        &self,
-        user_id: Uuid,
-        data: ProfileUpdateData,
-    ) -> laravel::Result<UserProfile> {
+    pub async fn update_profile(&self, user_id: Uuid, data: ProfileUpdateData) -> laravel::Result<UserProfile> {
         let clean_gender = match data.gender.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
             None => None,
             Some(g @ ("nam" | "nu" | "khac")) => Some(g.to_owned()),
@@ -302,12 +268,7 @@ impl ProfileService {
             }
         };
 
-        let parsed_birthday = match data
-            .birthday
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-        {
+        let parsed_birthday = match data.birthday.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
             None => None,
             Some(raw) => match raw.parse::<civil::Date>() {
                 Ok(d) => Some(d),
@@ -328,9 +289,7 @@ impl ProfileService {
                     .filter(|s| !s.is_empty())
                     .collect();
                 if items.len() > 10 {
-                    return Err(InvalidInput::new()
-                        .with("interests", "Chọn tối đa 10 sở thích.")
-                        .into());
+                    return Err(InvalidInput::new().with("interests", "Chọn tối đa 10 sở thích.").into());
                 }
                 Some(json!(items))
             }
@@ -438,11 +397,7 @@ impl ProfileService {
         UserPreference::find_or_fail(user_id).await
     }
 
-    pub async fn update_avatar(
-        &self,
-        user_id: Uuid,
-        raw_bytes: &[u8],
-    ) -> laravel::Result<UserProfile> {
+    pub async fn update_avatar(&self, user_id: Uuid, raw_bytes: &[u8]) -> laravel::Result<UserProfile> {
         let previous = self
             .find_profile(user_id)
             .await?
@@ -503,14 +458,7 @@ impl ProfileService {
         UserProfile::find_or_fail(user_id).await
     }
 
-    fn build_public_dto(
-        &self,
-        user: &User,
-        profile: Option<&UserProfile>,
-        online: bool,
-        origin: &str,
-    ) -> PublicProfileDto {
-        let base = origin.trim_end_matches('/');
+    fn build_public_dto(&self, user: &User, profile: Option<&UserProfile>, online: bool) -> PublicProfileDto {
         let interests = profile
             .and_then(|p| p.interests.as_ref())
             .and_then(|v| serde_json::from_value::<Vec<String>>(v.clone()).ok())
@@ -520,17 +468,15 @@ impl ProfileService {
             id: user.id,
             username: user.username.clone(),
             display_name: Self::display_name(profile, &user.username),
-            avatar_url: Self::full_avatar_url(profile, origin),
+            avatar_url: Self::full_avatar_url(profile),
             tagline: Self::tagline(profile),
             about: profile.and_then(|p| p.about.clone()),
             location: profile.and_then(|p| p.location.clone()),
-            birthday: profile
-                .and_then(|p| p.birthday)
-                .map(|d| d.to_string()),
+            birthday: profile.and_then(|p| p.birthday).map(|d| d.to_string()),
             gender: profile.and_then(|p| p.gender.clone()),
             intro_video: profile.and_then(|p| p.intro_video.clone()),
             interests,
-            blog_url: format!("{base}/{}", user.username),
+            blog_url: laravel::url::to(&user.username),
             online,
             header_image_url: Self::header_image_url(profile),
         }
@@ -562,15 +508,28 @@ impl ProfileService {
         let mut old_files: Vec<String> = Vec::new();
         let disk = UserProfile::AVATAR_DISK;
 
-        let mut avatar_path = profile.as_ref().and_then(|p| p.avatar_path.clone()).filter(|s| !s.trim().is_empty());
-        let mut header_path = profile.as_ref().and_then(|p| p.header_image_path.clone()).filter(|s| !s.trim().is_empty());
+        let mut avatar_path = profile
+            .as_ref()
+            .and_then(|p| p.avatar_path.clone())
+            .filter(|s| !s.trim().is_empty());
+        let mut header_path = profile
+            .as_ref()
+            .and_then(|p| p.header_image_path.clone())
+            .filter(|s| !s.trim().is_empty());
         let mut slots = Self::extra_avatar_slots(profile.as_ref());
         let (before_avatar, before_header, before_slots) = (avatar_path.clone(), header_path.clone(), slots.clone());
         let mut stored_now: Vec<String> = Vec::new();
 
         let result: laravel::Result<()> = async {
             if let Some(bytes) = &changes.avatar {
-                let s = images::store_bytes(bytes, &format!("avatars/{user_id}"), images::AVATAR_SIDE, "avatar", disk).await?;
+                let s = images::store_bytes(
+                    bytes,
+                    &format!("avatars/{user_id}"),
+                    images::AVATAR_SIDE,
+                    "avatar",
+                    disk,
+                )
+                .await?;
                 stored_now.push(s.path.clone());
                 old_files.extend(avatar_path.replace(s.path));
             }
@@ -578,14 +537,17 @@ impl ProfileService {
                 old_files.extend(header_path.take());
             }
             if let Some(bytes) = &changes.header {
-                let s = images::store_bytes(bytes, &format!("headers/{user_id}"), images::SIDE, "header_image", disk).await?;
+                let s = images::store_bytes(bytes, &format!("headers/{user_id}"), images::SIDE, "header_image", disk)
+                    .await?;
                 stored_now.push(s.path.clone());
                 old_files.extend(header_path.replace(s.path));
             }
             for i in 0..3 {
                 if let Some(bytes) = &changes.extra[i] {
                     let field = format!("extra_avatars.{i}");
-                    let s = images::store_bytes(bytes, &format!("avatars/{user_id}"), images::AVATAR_SIDE, &field, disk).await?;
+                    let s =
+                        images::store_bytes(bytes, &format!("avatars/{user_id}"), images::AVATAR_SIDE, &field, disk)
+                            .await?;
                     stored_now.push(s.path.clone());
                     let old = std::mem::replace(&mut slots[i], s.path);
                     if !old.is_empty() {
@@ -619,7 +581,10 @@ impl ProfileService {
 
         let now = laravel::now();
         let extra = json!(slots);
-        let exists = db::table("user_profiles").filter(col("user_id").eq(user_id)).exists().await?;
+        let exists = db::table("user_profiles")
+            .filter(col("user_id").eq(user_id))
+            .exists()
+            .await?;
         if exists {
             db::table("user_profiles")
                 .filter(col("user_id").eq(user_id))
@@ -631,7 +596,11 @@ impl ProfileService {
                 .await?;
         }
         // tệp cũ chỉ bị xóa sau khi dữ liệu đã lưu; còn dùng ở chỗ khác (ảnh chính vừa hoán đổi) thì giữ
-        let keep: Vec<&str> = [avatar_path.as_deref(), header_path.as_deref()].into_iter().flatten().chain(slots.iter().map(String::as_str)).collect();
+        let keep: Vec<&str> = [avatar_path.as_deref(), header_path.as_deref()]
+            .into_iter()
+            .flatten()
+            .chain(slots.iter().map(String::as_str))
+            .collect();
         for path in old_files.into_iter().filter(|p| !keep.contains(&p.as_str())) {
             let _ = laravel::storage::disk(disk)?.delete(&path).await;
         }
@@ -646,23 +615,39 @@ impl ProfileService {
         if let Some(email) = email {
             let clean = crate::modules::auth::service::AuthService::validate_email(email)?;
             if clean != user.email {
-                let taken = db::table("users").filter(col("email").eq(&clean) & col("id").ne(user.id)).exists().await?;
+                let taken = db::table("users")
+                    .filter(col("email").eq(&clean) & col("id").ne(user.id))
+                    .exists()
+                    .await?;
                 if taken {
                     return Err(InvalidInput::new().with("email", "Email đã được sử dụng.").into());
                 }
-                db::table("users").filter(col("id").eq(user.id)).update(values! { email: clean.as_str(), updated_at: &now }).await?;
+                db::table("users")
+                    .filter(col("id").eq(user.id))
+                    .update(values! { email: clean.as_str(), updated_at: &now })
+                    .await?;
             }
         }
         if let Some(name) = name {
             let name = name.trim();
             if name.is_empty() {
-                return Err(InvalidInput::new().with("name", "Tên hiển thị không được để trống.").into());
+                return Err(InvalidInput::new()
+                    .with("name", "Tên hiển thị không được để trống.")
+                    .into());
             }
-            let exists = db::table("user_profiles").filter(col("user_id").eq(user.id)).exists().await?;
+            let exists = db::table("user_profiles")
+                .filter(col("user_id").eq(user.id))
+                .exists()
+                .await?;
             if exists {
-                db::table("user_profiles").filter(col("user_id").eq(user.id)).update(values! { display_name: name, updated_at: &now }).await?;
+                db::table("user_profiles")
+                    .filter(col("user_id").eq(user.id))
+                    .update(values! { display_name: name, updated_at: &now })
+                    .await?;
             } else {
-                db::table("user_profiles").insert(values! { user_id: user.id, display_name: name, created_at: &now, updated_at: &now }).await?;
+                db::table("user_profiles")
+                    .insert(values! { user_id: user.id, display_name: name, created_at: &now, updated_at: &now })
+                    .await?;
             }
         }
         Ok(())
@@ -670,6 +655,9 @@ impl ProfileService {
 
     /// Thành viên theo tên đăng nhập (không phân biệt hoa thường).
     pub async fn find_user_by_username(&self, username: &str) -> laravel::Result<Option<User>> {
-        User::query().filter(col("username").eq(username.trim().to_ascii_lowercase())).first().await
+        User::query()
+            .filter(col("username").eq(username.trim().to_ascii_lowercase()))
+            .first()
+            .await
     }
 }

@@ -1,3 +1,4 @@
+import { toast } from './Toast';
 /**
  * Kiểm tra mọi tệp ngay khi chọn, trước khi tải lên; ảnh còn được thu nhỏ để đỡ băng thông và dung lượng.
  * Máy chủ vẫn kiểm tra lại vì không tin phía gửi. Giới hạn phải khớp App\\Support\\Images
@@ -92,7 +93,7 @@ export function bindImageShrink(root: Document = document): void {
             pending.delete(input);
             if (bad.length) {
                 input.value = '';
-                window.alert('Không tải lên được:\n' + bad.map(({ file, reason }) => `${file.name}: ${reason}.`).join('\n'));
+                toast('Không tải lên được:\n' + bad.map(({ file, reason }) => `${file.name}: ${reason}.`).join('\n'), 'error');
                 return;
             }
             const list = new DataTransfer();

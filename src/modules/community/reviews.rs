@@ -50,7 +50,6 @@ pub async fn list_reviews(
     kind: Option<&str>,
     author_username: Option<&str>,
     viewer: Option<&User>,
-    origin: &str,
 ) -> laravel::Result<(Vec<ReviewKindDto>, Vec<ReviewDto>)> {
     let mut query = Review::query();
 
@@ -75,22 +74,15 @@ pub async fn list_reviews(
     }
 
     let hidden: HashSet<Uuid> = match viewer {
-        Some(v) => BlockService::new()
-            .hidden_ids(v.id)
-            .await?
-            .into_iter()
-            .collect(),
+        Some(v) => BlockService::new().hidden_ids(v.id).await?.into_iter().collect(),
         None => HashSet::new(),
     };
 
     let rows = query.order_by(Review::id.desc()).limit(40).get().await?;
-    let visible: Vec<Review> = rows
-        .into_iter()
-        .filter(|r| !hidden.contains(&r.author_id))
-        .collect();
+    let visible: Vec<Review> = rows.into_iter().filter(|r| !hidden.contains(&r.author_id)).collect();
 
     let author_ids: Vec<Uuid> = visible.iter().map(|r| r.author_id).collect();
-    let members = ProfileService::new().members_map(&author_ids, origin).await?;
+    let members = ProfileService::new().members_map(&author_ids).await?;
     let moderates = match viewer {
         Some(v) => can_moderate_community(v).await?,
         None => false,
@@ -123,7 +115,6 @@ pub async fn create_review(
     title: &str,
     rating: i16,
     body: &str,
-    origin: &str,
 ) -> laravel::Result<ReviewDto> {
     let clean_kind = kind.trim().to_ascii_lowercase();
     if !REVIEW_KINDS.iter().any(|(valid, _)| *valid == clean_kind) {
@@ -147,22 +138,20 @@ pub async fn create_review(
     let now = laravel::now();
     let id = laravel::str::uuid7();
     db::table("reviews")
-        .insert(
-            values! {
-            id: id,
-                author_id: author.id,
-                kind: &clean_kind,
-                title: clean_title,
-                rating: rating,
-                body: clean_body,
-                created_at: &now,
-                updated_at: &now,
-            },
-        )
+        .insert(values! {
+        id: id,
+            author_id: author.id,
+            kind: &clean_kind,
+            title: clean_title,
+            rating: rating,
+            body: clean_body,
+            created_at: &now,
+            updated_at: &now,
+        })
         .await?;
 
     let review = Review::find_or_fail(id).await?;
-    let members = ProfileService::new().members_map(&[author.id], origin).await?;
+    let members = ProfileService::new().members_map(&[author.id]).await?;
 
     Ok(ReviewDto {
         id: review.id,
@@ -180,17 +169,12 @@ pub async fn create_review(
 }
 
 pub async fn delete_review(review_id: Uuid, actor: &User) -> laravel::Result<()> {
-    let review = Review::find(review_id)
-        .await?
-        .ok_or_else(|| laravel::abort(404))?;
+    let review = Review::find(review_id).await?.ok_or_else(|| laravel::abort(404))?;
 
     if review.author_id != actor.id && !can_moderate_community(actor).await? {
         return Err(laravel::abort(403));
     }
 
-    db::table("reviews")
-        .filter(col("id").eq(review_id))
-        .delete()
-        .await?;
+    db::table("reviews").filter(col("id").eq(review_id)).delete().await?;
     Ok(())
 }

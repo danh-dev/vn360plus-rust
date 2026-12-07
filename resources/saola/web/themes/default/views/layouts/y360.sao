@@ -1,3 +1,4 @@
+<script setup lang="ts">
 @vars(
     pageTheme: string = 'classic',
     authUser: Record<string, any> = {},
@@ -7,6 +8,7 @@
     searchQuery: string = '',
     searchType: string = 'post'
 )
+</script>
 <template>
     @extends(__layout__ + "base")
     @block('shell')
@@ -35,6 +37,7 @@
                         <span>]</span>
                     </div>
                     <div class="y360-toplinks">
+                        <a #if="count(authUser) > 0" href="/thong-bao">Thông báo<b class="y360-msgcount" data-unread-notices="{{ authUser['unread_notices'] }}" title="Thông báo chưa xem"></b></a>
                         <a #if="count(authUser) > 0" href="/tin-nhan">Tin nhắn<b class="y360-msgcount" data-unread-messages="{{ authUser['unread_messages'] }}" title="Tin nhắn chưa đọc"></b></a>
                         <a #if="count(authUser) === 0" href="/dang-nhap">{{ trans('y360.nav.login') }}</a>
                         <a #if="count(authUser) === 0" href="/dang-ky">{{ trans('y360.nav.register') }}</a>
@@ -121,7 +124,7 @@
 
             <main class="y360-main">
                 <div class="y360-container">
-                    <div #if="flashNotice !== ''" class="y360-alert y360-alert-ok y360-flash platform-shell platform-protected-island" role="status">{{ flashNotice }}</div>
+                    <div #if="flashNotice !== ''" hidden data-flash="{{ flashNotice }}"></div>
                     @useBlock('content')
                 </div>
             </main>
@@ -169,4 +172,4 @@
     @endblock
 </template>
 
-<link rel="stylesheet" href="/static/saola/y360.css?v=20261205a">
+<link rel="stylesheet" href="/static/saola/y360.css?v=20261207b">

@@ -1,5 +1,5 @@
-use laravel::str::Uuid;
 use laravel::model::model;
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
@@ -88,11 +88,10 @@ impl ChatMessage {
         serde_json::from_str::<ChatMessageImageMeta>(&self.body).ok()
     }
 
-    pub fn to_chat_dto(&self, sender_username: &str, recipient_username: &str, origin: &str) -> ChatMessageDto {
-        let base = origin.trim_end_matches('/');
-        let sound = (self.kind == Self::AUDIBLE).then(|| audibles::find(&self.body, base));
+    pub fn to_chat_dto(&self, sender_username: &str, recipient_username: &str) -> ChatMessageDto {
+        let sound = (self.kind == Self::AUDIBLE).then(|| audibles::find(&self.body));
         let image = self.image_meta().map(|meta| ChatImageDto {
-            url: format!("{base}/api/chat/images/{}", self.id),
+            url: laravel::url::to(&format!("/api/chat/images/{}", self.id)),
             width: meta.width,
             height: meta.height,
         });
@@ -118,14 +117,13 @@ impl ChatMessage {
     }
 }
 
-pub fn person_dto(user: &User, profile: Option<&UserProfile>, origin: &str) -> ChatPersonDto {
-    let base = origin.trim_end_matches('/');
+pub fn person_dto(user: &User, profile: Option<&UserProfile>) -> ChatPersonDto {
     let avatar_path = ProfileService::avatar_url(profile);
     ChatPersonDto {
         username: user.username.clone(),
         name: ProfileService::display_name(profile, &user.username),
-        avatar_url: format!("{base}/{}", avatar_path.trim_start_matches('/')),
+        avatar_url: laravel::url::to(&avatar_path),
         status: ProfileService::tagline(profile),
-        blog_url: format!("{base}/{}", user.username),
+        blog_url: laravel::url::to(&user.username),
     }
 }

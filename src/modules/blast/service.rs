@@ -6,11 +6,10 @@ use laravel::validation::InvalidInput;
 
 use crate::models::User;
 use crate::modules::friends::{BlockService, FriendService};
+use crate::modules::notifications::{Kind, Notice, notify};
 use crate::modules::profile::{MemberSummaryDto, ProfileService};
 
-use super::models::{
-    Blast, BlastDetailDto, BlastDto, BlastOptionDto, BlastReplyDto, BlastReplyRecord,
-};
+use super::models::{Blast, BlastDetailDto, BlastDto, BlastOptionDto, BlastReplyDto, BlastReplyRecord};
 
 pub const EMOTICONS: [(&str, &str, &str); 10] = [
     ("smile", "Vui vẻ", "😊"),
@@ -92,11 +91,7 @@ pub fn validate_link(raw: Option<&str>) -> laravel::Result<Option<String>> {
     Ok(Some(trimmed.to_owned()))
 }
 
-fn to_dto(
-    blast: &Blast,
-    reply_count: i64,
-    author: Option<MemberSummaryDto>,
-) -> BlastDto {
+fn to_dto(blast: &Blast, reply_count: i64, author: Option<MemberSummaryDto>) -> BlastDto {
     BlastDto {
         id: blast.id,
         user_id: blast.user_id,
@@ -127,14 +122,14 @@ async fn reply_counts_map(blast_ids: &[Uuid]) -> laravel::Result<HashMap<Uuid, i
     Ok(rows.into_iter().collect())
 }
 
-async fn enrich_blasts(blasts: Vec<Blast>, origin: &str) -> laravel::Result<Vec<BlastDto>> {
+async fn enrich_blasts(blasts: Vec<Blast>) -> laravel::Result<Vec<BlastDto>> {
     if blasts.is_empty() {
         return Ok(Vec::new());
     }
     let blast_ids: Vec<Uuid> = blasts.iter().map(|b| b.id).collect();
     let user_ids: Vec<Uuid> = blasts.iter().map(|b| b.user_id).collect();
     let counts = reply_counts_map(&blast_ids).await?;
-    let members = ProfileService::new().members_map(&user_ids, origin).await?;
+    let members = ProfileService::new().members_map(&user_ids).await?;
 
     Ok(blasts
         .iter()
@@ -151,7 +146,6 @@ pub async fn post_blast(
     icon: Option<&str>,
     mood_type: Option<&str>,
     link: Option<&str>,
-    origin: &str,
 ) -> laravel::Result<BlastDto> {
     let clean_content = content.trim();
     if clean_content.is_empty() || clean_content.chars().count() > 150 {
@@ -180,41 +174,34 @@ pub async fn post_blast(
     let now = laravel::now();
     let id = laravel::str::uuid7();
     db::table("blasts")
-        .insert(
-            values! {
-            id: id,
-                user_id: user.id,
-                content: clean_content,
-                icon: &clean_icon,
-                mood_type: &clean_mood,
-                link: clean_link.as_deref(),
-                created_at: &now,
-                updated_at: &now,
-            },
-        )
+        .insert(values! {
+        id: id,
+            user_id: user.id,
+            content: clean_content,
+            icon: &clean_icon,
+            mood_type: &clean_mood,
+            link: clean_link.as_deref(),
+            created_at: &now,
+            updated_at: &now,
+        })
         .await?;
 
     let blast = Blast::find_or_fail(id).await?;
-    let members = ProfileService::new().members_map(&[user.id], origin).await?;
+    let members = ProfileService::new().members_map(&[user.id]).await?;
     Ok(to_dto(&blast, 0, members.get(&user.id).cloned()))
 }
 
 pub async fn delete_blast(blast_id: Uuid, actor: &User) -> laravel::Result<()> {
-    let blast = Blast::find(blast_id)
-        .await?
-        .ok_or_else(|| laravel::abort(404))?;
+    let blast = Blast::find(blast_id).await?.ok_or_else(|| laravel::abort(404))?;
     if blast.user_id != actor.id {
         return Err(laravel::abort(403));
     }
 
-    db::table("blasts")
-        .filter(col("id").eq(blast_id))
-        .delete()
-        .await?;
+    db::table("blasts").filter(col("id").eq(blast_id)).delete().await?;
     Ok(())
 }
 
-pub async fn feed(viewer: &User, limit: u64, origin: &str) -> laravel::Result<Vec<BlastDto>> {
+pub async fn feed(viewer: &User, limit: u64) -> laravel::Result<Vec<BlastDto>> {
     let mut ids = FriendService::new().friend_ids(viewer.id).await?;
     ids.push(viewer.id);
 
@@ -225,15 +212,10 @@ pub async fn feed(viewer: &User, limit: u64, origin: &str) -> laravel::Result<Ve
         .get()
         .await?;
 
-    enrich_blasts(blasts, origin).await
+    enrich_blasts(blasts).await
 }
 
-pub async fn user_blasts(
-    username: &str,
-    viewer: Option<Uuid>,
-    limit: u64,
-    origin: &str,
-) -> laravel::Result<Vec<BlastDto>> {
+pub async fn user_blasts(username: &str, viewer: Option<Uuid>, limit: u64) -> laravel::Result<Vec<BlastDto>> {
     let normalized = username.trim().to_ascii_lowercase();
     let owner = User::query()
         .filter(User::username.eq(&normalized))
@@ -243,9 +225,7 @@ pub async fn user_blasts(
 
     if let Some(viewer_id) = viewer
         && viewer_id != owner.id
-        && BlockService::new()
-            .is_blocked_between(owner.id, viewer_id)
-            .await?
+        && BlockService::new().is_blocked_between(owner.id, viewer_id).await?
     {
         return Err(laravel::abort(404));
     }
@@ -257,10 +237,10 @@ pub async fn user_blasts(
         .get()
         .await?;
 
-    enrich_blasts(blasts, origin).await
+    enrich_blasts(blasts).await
 }
 
-pub async fn latest_for_user(user_id: Uuid, origin: &str) -> laravel::Result<Option<BlastDto>> {
+pub async fn latest_for_user(user_id: Uuid) -> laravel::Result<Option<BlastDto>> {
     let Some(blast) = Blast::query()
         .filter(Blast::user_id.eq(user_id))
         .order_by(Blast::id.desc())
@@ -270,24 +250,16 @@ pub async fn latest_for_user(user_id: Uuid, origin: &str) -> laravel::Result<Opt
         return Ok(None);
     };
 
-    let mut list = enrich_blasts(vec![blast], origin).await?;
+    let mut list = enrich_blasts(vec![blast]).await?;
     Ok(list.pop())
 }
 
-pub async fn show_blast(
-    blast_id: Uuid,
-    viewer: Option<Uuid>,
-    origin: &str,
-) -> laravel::Result<BlastDetailDto> {
-    let blast = Blast::find(blast_id)
-        .await?
-        .ok_or_else(|| laravel::abort(404))?;
+pub async fn show_blast(blast_id: Uuid, viewer: Option<Uuid>) -> laravel::Result<BlastDetailDto> {
+    let blast = Blast::find(blast_id).await?.ok_or_else(|| laravel::abort(404))?;
 
     if let Some(viewer_id) = viewer
         && viewer_id != blast.user_id
-        && BlockService::new()
-            .is_blocked_between(blast.user_id, viewer_id)
-            .await?
+        && BlockService::new().is_blocked_between(blast.user_id, viewer_id).await?
     {
         return Err(laravel::abort(404));
     }
@@ -299,11 +271,7 @@ pub async fn show_blast(
         .await?;
 
     let hidden: HashSet<Uuid> = match viewer {
-        Some(vid) => BlockService::new()
-            .hidden_ids(vid)
-            .await?
-            .into_iter()
-            .collect(),
+        Some(vid) => BlockService::new().hidden_ids(vid).await?.into_iter().collect(),
         None => HashSet::new(),
     };
 
@@ -314,7 +282,7 @@ pub async fn show_blast(
 
     let mut user_ids: Vec<Uuid> = visible_replies.iter().map(|r| r.author_id).collect();
     user_ids.push(blast.user_id);
-    let members = ProfileService::new().members_map(&user_ids, origin).await?;
+    let members = ProfileService::new().members_map(&user_ids).await?;
 
     let reply_count = visible_replies.len() as i64;
     let blast_dto = to_dto(&blast, reply_count, members.get(&blast.user_id).cloned());
@@ -322,8 +290,7 @@ pub async fn show_blast(
     let replies = visible_replies
         .into_iter()
         .map(|r| {
-            let can_delete =
-                viewer.is_some_and(|vid| vid == r.author_id || vid == blast.user_id);
+            let can_delete = viewer.is_some_and(|vid| vid == r.author_id || vid == blast.user_id);
             BlastReplyDto {
                 id: r.id,
                 blast_id: r.blast_id,
@@ -344,21 +311,10 @@ pub async fn show_blast(
     })
 }
 
-pub async fn add_reply(
-    blast_id: Uuid,
-    author: &User,
-    body: &str,
-    origin: &str,
-) -> laravel::Result<BlastReplyDto> {
-    let blast = Blast::find(blast_id)
-        .await?
-        .ok_or_else(|| laravel::abort(404))?;
+pub async fn add_reply(blast_id: Uuid, author: &User, body: &str) -> laravel::Result<BlastReplyDto> {
+    let blast = Blast::find(blast_id).await?.ok_or_else(|| laravel::abort(404))?;
 
-    if author.id != blast.user_id
-        && BlockService::new()
-            .is_blocked_between(blast.user_id, author.id)
-            .await?
-    {
+    if author.id != blast.user_id && BlockService::new().is_blocked_between(blast.user_id, author.id).await? {
         return Err(laravel::abort(404));
     }
 
@@ -370,16 +326,14 @@ pub async fn add_reply(
     let now = laravel::now();
     let id = laravel::str::uuid7();
     db::table("blast_replies")
-        .insert(
-            values! {
-            id: id,
-                blast_id: blast.id,
-                author_id: author.id,
-                body: clean_body,
-                created_at: &now,
-                updated_at: &now,
-            },
-        )
+        .insert(values! {
+        id: id,
+            blast_id: blast.id,
+            author_id: author.id,
+            body: clean_body,
+            created_at: &now,
+            updated_at: &now,
+        })
         .await?;
 
     let row = db::table("blast_replies")
@@ -388,7 +342,18 @@ pub async fn add_reply(
         .await?
         .ok_or_else(|| laravel::Error::msg("Inserted blast reply could not be loaded"))?;
 
-    let members = ProfileService::new().members_map(&[author.id], origin).await?;
+    let url = format!("/blast/{}", blast.id);
+    notify(Notice {
+        to: blast.user_id,
+        actor: author,
+        kind: Kind::BlastReply,
+        url,
+        subject: "",
+        excerpt: clean_body,
+    })
+    .await;
+
+    let members = ProfileService::new().members_map(&[author.id]).await?;
     Ok(BlastReplyDto {
         id: row.id,
         blast_id: row.blast_id,
@@ -408,9 +373,7 @@ pub async fn delete_reply(reply_id: Uuid, actor: &User) -> laravel::Result<()> {
         .await?
         .ok_or_else(|| laravel::abort(404))?;
 
-    let blast = Blast::find(reply.blast_id)
-        .await?
-        .ok_or_else(|| laravel::abort(404))?;
+    let blast = Blast::find(reply.blast_id).await?.ok_or_else(|| laravel::abort(404))?;
 
     if reply.author_id != actor.id && blast.user_id != actor.id {
         return Err(laravel::abort(403));

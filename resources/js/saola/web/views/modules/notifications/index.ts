@@ -2,8 +2,8 @@ import { View, ViewController, app, Application } from '@saolabs/client';
 import type { ViewConfigThis } from '@saolabs/client';
 
 
-const __VIEW_PATH__ = 'web.modules.community.notices';
-const __VIEW_NAMESPACE__ = 'web.modules.community.';
+const __VIEW_PATH__ = 'web.modules.notifications.index';
+const __VIEW_NAMESPACE__ = 'web.modules.notifications.';
 const __VIEW_TYPE__ = 'view';
 const __VIEW_CONFIG__ = {
     hasSuperView: true,
@@ -157,8 +157,9 @@ class ViewView extends View {
             let parentReactive = null;
             const __sc1 = { classes: [{ type: 'static', value: "y360-box" }], attrs: { "style": { type: 'static', value: "max-width:640px;margin:0 auto;" } } };
             const __sc2 = { classes: [{ type: 'static', value: "y360-box-head" }] };
-            const __sc3 = { classes: [{ type: 'static', value: "y360-box-body" }] };
-            const __sc4 = { classes: [{ type: 'static', value: "y360-badge" }] };
+            const __sc3 = { attrs: { "href": { type: 'static', value: "/cai-dat#thong-bao" }, "style": { type: 'static', value: "margin-left:auto;font-weight:400;" } } };
+            const __sc4 = { classes: [{ type: 'static', value: "y360-box-body" }] };
+            const __sc5 = { classes: [{ type: 'static', value: "y360-badge" }] };
             this.block('block-content', 'content', (parentElement: any) => [
             this.text('        '),
             this.html(`scontent-1`, "section", parentElement,
@@ -171,12 +172,17 @@ class ViewView extends View {
                     (parentElement: any) => [
                     this.html(`scontent-111`, "span", parentElement, {}, (parentElement: any) => [
                         this.text('Thông báo')
-                    ])
+                    ]),
+                    this.html(`scontent-112`, "a", parentElement,
+                        __sc3,
+                        (parentElement: any) => [
+                        this.text('Cài đặt thư thông báo')
+                        ])
                     ]),
                 this.text('\n'),
                 this.text('            '),
                 this.html(`scontent-12`, "div", parentElement,
-                    __sc3,
+                    __sc4,
                     (parentElement: any) => [
                     this.text('\n'),
                     this.text('                '),
@@ -215,7 +221,7 @@ class ViewView extends View {
                                         if (n['new']) {
                                             reactiveContents.push(
                                             this.html(`scontent-12l212r1k11-${n['key']}`, "span", parentElement,
-                                                __sc4,
+                                                __sc5,
                                                 (parentElement: any) => [
                                                 this.text('Mới')
                                                 ]),
@@ -224,11 +230,20 @@ class ViewView extends View {
                                         }
                                         return reactiveContents;
                                     }),
+                                    this.reactive(`scontent-12l212r2-${n['key']}`, "if", parentReactive, parentElement, [], (parentReactive: any, parentElement: any) => {
+                                        const reactiveContents = [];
+                                        if (n['text_html'] !== '') {
+                                            reactiveContents.push(
+                                            this.html(`scontent-12l212r2k11-${n['key']}`, "small", parentElement, {}, (parentElement: any) => [
+                                                this.output(`scontent-12l212r2k11o1-${n['key']}`, parentElement, false, [], (parentElement: any) => n['text_html'])
+                                            ]),
+                                            this.text('\n')
+                                            );
+                                        }
+                                        return reactiveContents;
+                                    }),
                                     this.html(`scontent-12l2122-${n['key']}`, "small", parentElement, {}, (parentElement: any) => [
-                                        this.output(`scontent-12l2122o1-${n['key']}`, parentElement, false, [], (parentElement: any) => n['text_html'])
-                                    ]),
-                                    this.html(`scontent-12l2123-${n['key']}`, "small", parentElement, {}, (parentElement: any) => [
-                                        this.output(`scontent-12l2123o1-${n['key']}`, parentElement, true, [], (parentElement: any) => n['time_label'])
+                                        this.output(`scontent-12l2122o1-${n['key']}`, parentElement, true, [], (parentElement: any) => n['time_label'])
                                     ])
                                 ]),
                                 this.text('\n'),

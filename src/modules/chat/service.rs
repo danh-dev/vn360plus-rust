@@ -12,10 +12,9 @@ use crate::modules::presence::PresenceService;
 use crate::modules::profile::ProfileService;
 use crate::support::images;
 
-use super::events::ChatMessageSent;
-use super::models::{
-    ChatFriendDto, ChatMessage, ChatMessageDto, ChatMessageImageMeta, ChatPersonDto, person_dto,
-};
+use super::events::{ChatMessageSent, ChatMessagesRead};
+use super::models::{ChatFriendDto, ChatMessage, ChatMessageDto, ChatMessageImageMeta, ChatPersonDto, person_dto};
+use crate::modules::notifications::MailUnreadMessages;
 
 #[derive(Debug, Clone, Default)]
 pub struct ChatService {
@@ -30,31 +29,25 @@ impl ChatService {
         Self::default()
     }
 
-    pub async fn person(&self, user: &User, origin: &str) -> laravel::Result<ChatPersonDto> {
+    pub async fn person(&self, user: &User) -> laravel::Result<ChatPersonDto> {
         let profile = self.profiles.find_profile(user.id).await?;
-        Ok(person_dto(user, profile.as_ref(), origin))
+        Ok(person_dto(user, profile.as_ref()))
     }
 
     pub async fn friend(&self, me: &User, username: &str) -> laravel::Result<User> {
         let normalized = username.trim().to_ascii_lowercase();
-        let Some(other) = User::query()
-            .filter(col("username").eq(&normalized))
-            .first()
-            .await?
-        else {
+        let Some(other) = User::query().filter(col("username").eq(&normalized)).first().await? else {
             return Err(laravel::abort(404));
         };
 
-        if self.blocks.is_blocked_between(me.id, other.id).await?
-            || !self.friends.are_friends(me.id, other.id).await?
-        {
+        if self.blocks.is_blocked_between(me.id, other.id).await? || !self.friends.are_friends(me.id, other.id).await? {
             return Err(laravel::abort(404));
         }
 
         Ok(other)
     }
 
-    pub async fn friend_list(&self, me: &User, origin: &str) -> laravel::Result<Vec<ChatFriendDto>> {
+    pub async fn friend_list(&self, me: &User) -> laravel::Result<Vec<ChatFriendDto>> {
         let ids = self.friends.friend_ids(me.id).await?;
         if ids.is_empty() {
             return Ok(Vec::new());
@@ -71,10 +64,7 @@ impl ChatService {
 
         let unread_map: HashMap<Uuid, i64> = unread_rows.into_iter().collect();
 
-        let users = User::query()
-            .filter(col("id").is_in(ids.clone()))
-            .get()
-            .await?;
+        let users = User::query().filter(col("id").is_in(ids.clone())).get().await?;
 
         let profiles = self.profiles.profiles_map(&ids).await?;
         let show_online_prefs = self.profiles.show_online_map(&ids).await?;
@@ -93,7 +83,7 @@ impl ChatService {
                 } else {
                     (&friend.username, &me.username)
                 };
-                m.to_chat_dto(from, to, origin)
+                m.to_chat_dto(from, to)
             });
 
             let unread = unread_map.get(&friend.id).copied().unwrap_or(0);
@@ -101,7 +91,7 @@ impl ChatService {
             let online = self.presence.is_online(friend.id, show_online).await?;
             rows.push(ChatFriendDto {
                 id: friend.id,
-                person: person_dto(&friend, profiles.get(&friend.id), origin),
+                person: person_dto(&friend, profiles.get(&friend.id)),
                 online,
                 unread,
                 last_message: last_dto,
@@ -138,7 +128,6 @@ impl ChatService {
         before: Option<Uuid>,
         after: Option<Uuid>,
         limit: u64,
-        origin: &str,
     ) -> laravel::Result<Vec<ChatMessageDto>> {
         let mut messages = if let Some(after_id) = after {
             self.between_query(me.id, friend.id)
@@ -159,7 +148,7 @@ impl ChatService {
 
         Ok(messages
             .drain(..)
-            .map(|m| self.format_pair_message(&m, me, friend, origin))
+            .map(|m| self.format_pair_message(&m, me, friend))
             .collect())
     }
 
@@ -170,10 +159,9 @@ impl ChatService {
         kind: &str,
         body: &str,
         client_id: Option<&str>,
-        origin: &str,
     ) -> laravel::Result<(ChatMessageDto, bool)> {
         if let Some(existing) = self.find_sent_by_client_id(me.id, client_id).await? {
-            return Ok((self.format_pair_message(&existing, me, friend, origin), false));
+            return Ok((self.format_pair_message(&existing, me, friend), false));
         }
 
         let clean_body = if kind == ChatMessage::BUZZ { "" } else { body };
@@ -191,13 +179,13 @@ impl ChatService {
             Ok(saved) => saved,
             Err(err) if db::is_unique_violation(&err) => {
                 if let Some(existing) = self.find_sent_by_client_id(me.id, client_id).await? {
-                    return Ok((self.format_pair_message(&existing, me, friend, origin), false));
+                    return Ok((self.format_pair_message(&existing, me, friend), false));
                 }
                 return Err(err);
             }
             Err(err) => return Err(err),
         };
-        let dto = self.format_pair_message(&saved, me, friend, origin);
+        let dto = self.format_pair_message(&saved, me, friend);
 
         let event = ChatMessageSent {
             message: dto.clone(),
@@ -206,6 +194,13 @@ impl ChatService {
         };
         if let Err(err) = event.dispatch().await {
             tracing::warn!(error = %err, "Failed to dispatch ChatMessageSent broadcast");
+        }
+        let mail_check = MailUnreadMessages {
+            recipient_id: friend.id,
+            sender_id: me.id,
+        };
+        if let Err(err) = mail_check.dispatch().await {
+            tracing::warn!(error = %err, "Failed to queue unread-message mail check");
         }
 
         Ok((dto, true))
@@ -217,10 +212,9 @@ impl ChatService {
         friend: &User,
         raw_bytes: &[u8],
         client_id: Option<&str>,
-        origin: &str,
     ) -> laravel::Result<ChatMessageDto> {
         if let Some(existing) = self.find_sent_by_client_id(me.id, client_id).await? {
-            return Ok(self.format_pair_message(&existing, me, friend, origin));
+            return Ok(self.format_pair_message(&existing, me, friend));
         }
 
         let key = format!("chat-image:{}", me.id);
@@ -246,10 +240,7 @@ impl ChatService {
             height: stored.height,
         })?;
 
-        match self
-            .send(me, friend, ChatMessage::IMAGE, &meta_json, client_id, origin)
-            .await
-        {
+        match self.send(me, friend, ChatMessage::IMAGE, &meta_json, client_id).await {
             Ok((dto, created)) => {
                 if !created {
                     let _ = laravel::storage::disk(ChatMessage::IMAGE_DISK)?
@@ -284,9 +275,7 @@ impl ChatService {
             return Err(laravel::abort(404));
         };
 
-        if self.blocks.is_blocked_between(me.id, other_id).await?
-            || !self.friends.are_friends(me.id, other_id).await?
-        {
+        if self.blocks.is_blocked_between(me.id, other_id).await? || !self.friends.are_friends(me.id, other_id).await? {
             return Err(laravel::abort(404));
         }
 
@@ -302,19 +291,32 @@ impl ChatService {
 
     pub async fn mark_read(&self, me: &User, friend: &User, up_to: Uuid) -> laravel::Result<u64> {
         let now = laravel::now();
-        db::table("chat_messages")
+        let updated = db::table("chat_messages")
             .filter(col("recipient_id").eq(me.id))
             .filter(col("sender_id").eq(friend.id))
             .filter(col("id").le(up_to))
             .filter(col("read_at").is_null())
             .update(values! { read_at: &now, updated_at: &now })
-            .await
+            .await?;
+        if updated > 0 {
+            let event = ChatMessagesRead {
+                by: me.username.clone(),
+                from: friend.username.clone(),
+                up_to,
+                read_at: now.to_string(),
+                reader_id: me.id,
+                sender_id: friend.id,
+            };
+            if let Err(err) = event.dispatch().await {
+                tracing::warn!(error = %err, "Failed to dispatch ChatMessagesRead broadcast");
+            }
+        }
+        Ok(updated)
     }
 
     fn between_query(&self, a: Uuid, b: Uuid) -> laravel::db::Builder<ChatMessage> {
         ChatMessage::query().filter(
-            (col("sender_id").eq(a) & col("recipient_id").eq(b))
-                | (col("sender_id").eq(b) & col("recipient_id").eq(a)),
+            (col("sender_id").eq(a) & col("recipient_id").eq(b)) | (col("sender_id").eq(b) & col("recipient_id").eq(a)),
         )
     }
 
@@ -333,18 +335,12 @@ impl ChatService {
             .await
     }
 
-    fn format_pair_message(
-        &self,
-        msg: &ChatMessage,
-        me: &User,
-        friend: &User,
-        origin: &str,
-    ) -> ChatMessageDto {
+    fn format_pair_message(&self, msg: &ChatMessage, me: &User, friend: &User) -> ChatMessageDto {
         let (from, to) = if msg.sender_id == me.id {
             (&me.username, &friend.username)
         } else {
             (&friend.username, &me.username)
         };
-        msg.to_chat_dto(from, to, origin)
+        msg.to_chat_dto(from, to)
     }
 }

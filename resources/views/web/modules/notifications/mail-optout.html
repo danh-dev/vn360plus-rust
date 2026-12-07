@@ -1,0 +1,15 @@
+{% set pageTheme = pageTheme | default('classic') %}{% set authUser = authUser | default({}) %}{% set csrfToken = csrfToken | default('') %}{% set flashNotice = flashNotice | default('') %}{% set topicLabel = topicLabel | default('') %}{% set email = email | default('') %}{% set action = action | default('') %}{% set done = done | default(false) %}{% set __P93922aa1 = __VIEW_ID__ %}{% set __VIEW_ID__ = __VIEW_ID__ ~ '-036645' %}{% set pageTheme = pageTheme %}{% set authUser = authUser %}{% set csrfToken = csrfToken %}{% set flashNotice = flashNotice %}{% extends (__layout__ ~ "y360") %}{% block section__html_lang %}{% set __VIEW_ID__ = __P93922aa1 %}{{ 'vi' }}{% endblock %}{% block section__meta_title %}{% set __VIEW_ID__ = __P93922aa1 %}{{ ('Tắt thư thông báo — ' ~ __site['general']['website_name']) }}{% endblock %}{% block content %}{% set __VIEW_ID__ = __P93922aa1 %}<!--s:b:{{ __VIEW_ID__ }}-block-content-s-->        <section class="{{ __VIEW_ID__ }}-scontent-1 y360-box" style="max-width:520px;margin:0 auto;">
+            <div class="{{ __VIEW_ID__ }}-scontent-11 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-111">Thư thông báo</span></div>
+            <div class="{{ __VIEW_ID__ }}-scontent-12 y360-box-body">
+                <!--s:r:{{ __VIEW_ID__ }}-scontent-12r1-s-->{% if truthy(done) %}<div class="{{ __VIEW_ID__ }}-scontent-12r1k11">
+                    <p class="{{ __VIEW_ID__ }}-scontent-12r1k111" role="status">Đã tắt thư «<!--s:o:{{ __VIEW_ID__ }}-scontent-12r1k111o1-s-->{{ '' if (topicLabel) is none else (topicLabel) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-12r1k111o1-e-->» gửi tới <!--s:o:{{ __VIEW_ID__ }}-scontent-12r1k111o2-s-->{{ '' if (email) is none else (email) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-12r1k111o2-e-->.</p>
+                    <p class="{{ __VIEW_ID__ }}-scontent-12r1k112">Bạn vẫn xem được thông báo khi vào trang. Muốn nhận thư lại thì bật trong <a class="{{ __VIEW_ID__ }}-scontent-12r1k1121" href="/cai-dat#thong-bao">Cài đặt tài khoản</a>.</p>
+                </div>
+                {% else %}<form class="{{ __VIEW_ID__ }}-scontent-12r1k21" method="post"{% set __a = action %}{% if __a is not none and __a is not false %} action="{{ __a }}"{% endif %}>
+                    <input class="{{ __VIEW_ID__ }}-scontent-12r1k211" type="hidden" name="_token"{% set __a = csrfToken %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}>
+                    <p class="{{ __VIEW_ID__ }}-scontent-12r1k212">Ngừng gửi thư «<!--s:o:{{ __VIEW_ID__ }}-scontent-12r1k212o1-s-->{{ '' if (topicLabel) is none else (topicLabel) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-12r1k212o1-e-->» tới <!--s:o:{{ __VIEW_ID__ }}-scontent-12r1k212o2-s-->{{ '' if (email) is none else (email) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-12r1k212o2-e-->?</p>
+                    <button class="{{ __VIEW_ID__ }}-scontent-12r1k213 y360-btn" type="submit">Tắt loại thư này</button>
+                </form>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-12r1-e-->            </div>
+        </section>
+    <!--s:b:{{ __VIEW_ID__ }}-block-content-e-->{% endblock %}

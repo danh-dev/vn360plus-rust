@@ -1,11 +1,11 @@
 //! Trang chủ 360° của blog (`/{username}`): view `profile/show` + component `portal-module`, và các thao tác ghi từ form/JS của nó
 //! (bố cục, giao diện, module tự tạo, blog yêu thích, báo cáo). Dựng dữ liệu từ service sẵn có; mỗi module trên trang đọc đúng phần
 //! của nó (`latest`, `calendar`, `recent_comments`…).
-use laravel::str::Uuid;
 use laravel::auth::{Auth, Authenticated};
 use laravel::http::{Query, Redirect};
 use laravel::prelude::*;
 use laravel::routing::Params;
+use laravel::str::Uuid;
 use serde_json::{Map, Value, json};
 
 use crate::http::saola;
@@ -37,7 +37,10 @@ pub struct HomeQuery {
 pub const PRESET_LABELS: [(&str, &str); 5] = [
     ("2col_narrow_wide", "2 cột — Hẹp · Rộng (Yahoo! 360° cổ điển)"),
     ("2col_wide_narrow", "2 cột — Rộng · Hẹp"),
-    ("3col_narrow_wide_narrow", "3 cột — Hẹp · Rộng · Hẹp (Yahoo! 360° Plus phổ biến)"),
+    (
+        "3col_narrow_wide_narrow",
+        "3 cột — Hẹp · Rộng · Hẹp (Yahoo! 360° Plus phổ biến)",
+    ),
     ("3col_narrow_narrow_wide", "3 cột — Hẹp · Hẹp · Rộng"),
     ("3col_wide_narrow_narrow", "3 cột — Rộng · Hẹp · Hẹp"),
 ];
@@ -65,9 +68,10 @@ fn zones(snapshot: &PortalSnapshotDto, moods_nav: &Map<String, Value>, is_owner:
         .map(|m| {
             let mut payload = module_payload(m);
             if m.module_type == "moods"
-                && let Some(map) = payload.as_object_mut() {
-                    map.extend(moods_nav.clone());
-                }
+                && let Some(map) = payload.as_object_mut()
+            {
+                map.extend(moods_nav.clone());
+            }
             (m.module_key.as_str(), payload)
         })
         .collect();
@@ -75,7 +79,11 @@ fn zones(snapshot: &PortalSnapshotDto, moods_nav: &Map<String, Value>, is_owner:
     for zone in layout::ALL_ZONES {
         let list: Vec<Value> = snapshot.layout_schema["zones"][zone]
             .as_array()
-            .map(|keys| keys.iter().filter_map(|k| k.as_str().and_then(|k| by_key.get(k).cloned())).collect())
+            .map(|keys| {
+                keys.iter()
+                    .filter_map(|k| k.as_str().and_then(|k| by_key.get(k).cloned()))
+                    .collect()
+            })
             .unwrap_or_default();
         out.insert(zone.to_owned(), Value::Array(list));
     }
@@ -83,31 +91,54 @@ fn zones(snapshot: &PortalSnapshotDto, moods_nav: &Map<String, Value>, is_owner:
 }
 
 /// Lịch tháng kiểu Chủ nhật đầu tuần: ô trống đầu tháng + mỗi ngày (`has` = có bài).
-async fn calendar(blog: &super::models::Blog, viewer: Option<Uuid>, month_param: Option<&str>) -> laravel::Result<Value> {
+async fn calendar(
+    blog: &super::models::Blog,
+    viewer: Option<Uuid>,
+    month_param: Option<&str>,
+) -> laravel::Result<Value> {
     use laravel::time::Timestamp;
-    let today = laravel::now().in_tz(DISPLAY_TZ).map_err(|e| laravel::Error::msg(e.to_string()))?;
+    let today = laravel::now()
+        .in_tz(DISPLAY_TZ)
+        .map_err(|e| laravel::Error::msg(e.to_string()))?;
     let (year, month) = month_param
         .and_then(|m| m.split_once('-'))
         .and_then(|(y, m)| Some((y.parse::<i16>().ok()?, m.parse::<i8>().ok()?)))
         .filter(|(y, m)| (1970..=9999).contains(y) && (1..=12).contains(m))
         .unwrap_or((today.year(), today.month()));
     let first = laravel::time::civil::date(year, month, 1);
-    let next = first.checked_add(laravel::time::Span::new().months(1)).map_err(|e| laravel::Error::msg(e.to_string()))?;
+    let next = first
+        .checked_add(laravel::time::Span::new().months(1))
+        .map_err(|e| laravel::Error::msg(e.to_string()))?;
     let tz = |d: laravel::time::civil::Date| -> laravel::Result<Timestamp> {
-        d.in_tz(DISPLAY_TZ).map(|z| z.timestamp()).map_err(|e| laravel::Error::msg(e.to_string()))
+        d.in_tz(DISPLAY_TZ)
+            .map(|z| z.timestamp())
+            .map_err(|e| laravel::Error::msg(e.to_string()))
     };
     let stamps = service::published_between(blog, viewer, tz(first)?, tz(next)?).await?;
-    let days: std::collections::HashSet<i8> = stamps.iter().filter_map(|t| t.in_tz(DISPLAY_TZ).ok().map(|z| z.day())).collect();
+    let days: std::collections::HashSet<i8> = stamps
+        .iter()
+        .filter_map(|t| t.in_tz(DISPLAY_TZ).ok().map(|z| z.day()))
+        .collect();
     let lead = first.weekday().to_sunday_zero_offset() as usize;
-    let mut cells: Vec<Value> = (0..lead).map(|i| json!({ "key": format!("pad-{i}"), "day": "", "has": false })).collect();
+    let mut cells: Vec<Value> = (0..lead)
+        .map(|i| json!({ "key": format!("pad-{i}"), "day": "", "has": false }))
+        .collect();
     for day in 1..=first.days_in_month() {
         cells.push(json!({ "key": format!("{year:04}-{month:02}-{day:02}"), "day": day, "has": days.contains(&day) }));
     }
-    Ok(json!({ "month_param": format!("{year:04}-{month:02}"), "month_label": format!("Tháng {month}/{year}"), "cells": cells }))
+    Ok(
+        json!({ "month_param": format!("{year:04}-{month:02}"), "month_label": format!("Tháng {month}/{year}"), "cells": cells }),
+    )
 }
 
 /// Dải tâm trạng + liên kết cũ hơn/mới hơn (`?tam_trang=N`).
-async fn mood_strip(blog: &super::models::Blog, owner: &User, viewer: Option<Uuid>, page: u64, home: &str) -> laravel::Result<(Vec<Value>, Map<String, Value>)> {
+async fn mood_strip(
+    blog: &super::models::Blog,
+    owner: &User,
+    viewer: Option<Uuid>,
+    page: u64,
+    home: &str,
+) -> laravel::Result<(Vec<Value>, Map<String, Value>)> {
     const PER: u64 = 7;
     let page = page.max(1);
     let posts = service::mood_posts(blog, viewer, PER + 1, (page - 1) * PER).await?;
@@ -125,11 +156,24 @@ async fn mood_strip(blog: &super::models::Blog, owner: &User, viewer: Option<Uui
         })
         .collect();
     let mut nav = Map::new();
-    nav.insert("older_url".into(), json!(if has_older { format!("{home}?tam_trang={}", page + 1) } else { String::new() }));
-    nav.insert("newer_url".into(), json!(if page > 1 { format!("{home}?tam_trang={}", page - 1) } else { String::new() }));
+    nav.insert(
+        "older_url".into(),
+        json!(if has_older {
+            format!("{home}?tam_trang={}", page + 1)
+        } else {
+            String::new()
+        }),
+    );
+    nav.insert(
+        "newer_url".into(),
+        json!(if page > 1 {
+            format!("{home}?tam_trang={}", page - 1)
+        } else {
+            String::new()
+        }),
+    );
     Ok((strip, nav))
 }
-
 
 fn gender_label(raw: &str) -> &'static str {
     match raw {
@@ -149,7 +193,10 @@ fn video_id(url: &str) -> String {
         .or_else(|| url.split_once("youtu.be/").map(|(_, rest)| rest))
         .or_else(|| url.split_once("/embed/").map(|(_, rest)| rest))
         .unwrap_or_default();
-    let id: String = id.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_').collect();
+    let id: String = id
+        .chars()
+        .take_while(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
+        .collect();
     if id.len() == 11 { id } else { String::new() }
 }
 
@@ -161,8 +208,7 @@ pub async fn home(
 ) -> laravel::Result<Response> {
     let user = auth.user().await?;
     let viewer = user.as_ref().map(|u| u.id);
-    let origin = request.origin();
-    let snapshot = portal_service::public_portal(&username, viewer, &origin).await?;
+    let snapshot = portal_service::public_portal(&username, viewer).await?;
     let blog = &snapshot.blog;
     let owner = User::find_or_fail(blog.user_id).await?;
     let is_owner = viewer == Some(owner.id);
@@ -177,7 +223,14 @@ pub async fn home(
     // bài mới (số bài theo cấu hình blog), kèm thẻ/số bình luận/thư mục
     let page = service::index(blog, &owner, viewer, &service::PostFilter::default()).await?;
     let page_json = json!(page);
-    let ids: Vec<Uuid> = page_json["data"].as_array().map(|rows| rows.iter().filter_map(|r| r["id"].as_str().and_then(|s| s.parse().ok())).collect()).unwrap_or_default();
+    let ids: Vec<Uuid> = page_json["data"]
+        .as_array()
+        .map(|rows| {
+            rows.iter()
+                .filter_map(|r| r["id"].as_str().and_then(|s| s.parse().ok()))
+                .collect()
+        })
+        .unwrap_or_default();
     let folders = service::folder_counts(blog, viewer).await?;
     let tags_by_post = service::tags_for_posts(&ids).await?;
     let counts = service::comment_counts(&ids).await?;
@@ -187,15 +240,27 @@ pub async fn home(
         post["comment_count"] = json!(id.and_then(|id| counts.get(&id).copied()).unwrap_or(0));
     }
 
-    let latest = blast::service::latest_for_user(blog.user_id, &origin).await?;
+    let latest = blast::service::latest_for_user(blog.user_id).await?;
     let friend_ids = FriendService::new().friend_ids(blog.user_id).await?;
-    let members = ProfileService::new().members_map(&friend_ids.iter().copied().take(12).collect::<Vec<_>>(), &origin).await?;
-    let friends: Vec<Value> = friend_ids.iter().filter_map(|id| members.get(id)).map(|m| json!(m)).collect();
-    let visitors = if is_owner { VisitorService::new().recent_for(blog.user_id, &origin).await? } else { Vec::new() };
+    let members = ProfileService::new()
+        .members_map(&friend_ids.iter().copied().take(12).collect::<Vec<_>>())
+        .await?;
+    let friends: Vec<Value> = friend_ids
+        .iter()
+        .filter_map(|id| members.get(id))
+        .map(|m| json!(m))
+        .collect();
+    let visitors = if is_owner {
+        VisitorService::new().recent_for(blog.user_id).await?
+    } else {
+        Vec::new()
+    };
     let lists = ListService::new().public_lists(blog.user_id).await?;
     let blog_tags = service::blog_tags(blog, viewer).await?;
     let recent = service::recent_comments(blog, viewer, 5).await?;
-    let authors = ProfileService::new().members_map(&recent.iter().map(|c| c.author_id).collect::<Vec<_>>(), &origin).await?;
+    let authors = ProfileService::new()
+        .members_map(&recent.iter().map(|c| c.author_id).collect::<Vec<_>>())
+        .await?;
     let recent_comments: Vec<Value> = recent
         .iter()
         .map(|c| {
@@ -207,8 +272,11 @@ pub async fn home(
             })
         })
         .collect();
-    let guestbook = super::guestbook::list_entries(&username, viewer, &origin).await?;
-    let guestbook_rows: Vec<Value> = web_vm::guestbook_rows(&guestbook, user.as_ref(), blog.user_id).into_iter().take(5).collect();
+    let guestbook = super::guestbook::list_entries(&username, viewer).await?;
+    let guestbook_rows: Vec<Value> = web_vm::guestbook_rows(&guestbook, user.as_ref(), blog.user_id)
+        .into_iter()
+        .take(5)
+        .collect();
     let (mood_strip, mood_nav) = mood_strip(blog, &owner, viewer, query.tam_trang.unwrap_or(1), &home_url).await?;
 
     // ảnh trong các album người xem được thấy
@@ -218,7 +286,7 @@ pub async fn home(
             if photos.len() >= 9 {
                 break;
             }
-            if let Ok((_, assets)) = album_service::show_public_album(&username, &album.slug, viewer, &origin).await {
+            if let Ok((_, assets)) = album_service::show_public_album(&username, &album.slug, viewer).await {
                 for asset in assets.into_iter().take(9 - photos.len()) {
                     photos.push(json!({
                         "id": asset.id, "url": asset.url, "caption": asset.caption.clone().unwrap_or_default(),
@@ -233,16 +301,17 @@ pub async fn home(
     let relationship = FriendService::new().relationship_status(viewer, blog.user_id).await?;
     let is_favorite = match user.as_ref().filter(|u| u.id != owner.id) {
         Some(v) => {
-            let mine = portal_service::list_favorites(super::write_service::ensure_blog_for_user(v).await?.id, Some(v.id)).await?;
+            let mine =
+                portal_service::list_favorites(super::write_service::ensure_blog_for_user(v).await?.id, Some(v.id))
+                    .await?;
             mine.iter().any(|f| f.target_blog_id == blog.id)
         }
         None => false,
     };
     let can_undo = is_owner && portal_service::can_undo_layout(blog.id).await?;
-    let profile = ProfileService::new().public_profile(&owner, &origin).await?;
+    let profile = ProfileService::new().public_profile(&owner).await?;
 
     let owner_json = owner_details(&snapshot, &profile);
-
 
     if let Some(blog_json) = data.get_mut("blog").and_then(Value::as_object_mut) {
         blog_json.insert("pageview_count".into(), json!(blog.pageview_count));
@@ -261,13 +330,19 @@ pub async fn home(
             ]),
         );
     }
-    let presets: Vec<Value> = PRESET_LABELS.iter().map(|(key, label)| json!({ "key": key, "label": label })).collect();
+    let presets: Vec<Value> = PRESET_LABELS
+        .iter()
+        .map(|(key, label)| json!({ "key": key, "label": label }))
+        .collect();
     data.insert("layoutSchema".into(), snapshot.layout_schema.clone());
     data.insert("zones".into(), zones(&snapshot, &mood_nav, is_owner));
     data.insert("layoutPresets".into(), json!(presets));
     data.insert("canUndoLayout".into(), json!(can_undo));
     data.insert("owner".into(), owner_json);
-    data.insert("latestBlast".into(), web_vm::latest_blast(latest.map(|b| json!(b)).as_ref()));
+    data.insert(
+        "latestBlast".into(),
+        web_vm::latest_blast(latest.map(|b| json!(b)).as_ref()),
+    );
     data.insert("posts".into(), json!(posts));
     data.insert("friends".into(), json!(friends));
     let visitor_rows: Vec<Value> = visitors
@@ -280,7 +355,15 @@ pub async fn home(
         .collect();
     data.insert("visitors".into(), json!(visitor_rows));
     data.insert("lists".into(), json!(lists));
-    data.insert("tags".into(), json!(blog_tags.iter().map(|t| json!({ "slug": t.slug, "name": t.name })).collect::<Vec<_>>()));
+    data.insert(
+        "tags".into(),
+        json!(
+            blog_tags
+                .iter()
+                .map(|t| json!({ "slug": t.slug, "name": t.name }))
+                .collect::<Vec<_>>()
+        ),
+    );
     data.insert("folders".into(), json!(web_vm::folder_rows(&folders, &entries_url)));
     data.insert("calendar".into(), calendar(blog, viewer, query.m.as_deref()).await?);
     data.insert("recentComments".into(), json!(recent_comments));
@@ -288,17 +371,37 @@ pub async fn home(
     data.insert("photos".into(), json!(photos));
     data.insert("moodStrip".into(), json!(mood_strip));
     data.insert("favoriteBlogs".into(), json!(favorites));
-    data.insert("relationship".into(), json!({ "status": relationship.status, "friendship_id": relationship.friendship_id }));
+    data.insert(
+        "relationship".into(),
+        json!({ "status": relationship.status, "friendship_id": relationship.friendship_id }),
+    );
     data.insert("ownerOnline".into(), json!(profile.online));
     data.insert("isFavorite".into(), json!(is_favorite));
     data.insert("preview".into(), json!({}));
-    if let Some(preview) = super::gallery::previewing(query.mode.as_deref(), query.theme.as_deref(), request.session().ok()) {
+    if let Some(preview) =
+        super::gallery::previewing(query.mode.as_deref(), query.theme.as_deref(), request.session().ok())
+    {
         super::gallery::apply_to_page(&mut data, &preview, blog);
     }
-    data.insert("themeEditor".into(), if is_owner { theme_editor(&snapshot.theme) } else { json!({}) });
+    data.insert(
+        "themeEditor".into(),
+        if is_owner {
+            theme_editor(&snapshot.theme)
+        } else {
+            json!({})
+        },
+    );
     let _ = s;
 
-    saola::render_hybrid_page(&request, "web", "web.modules.profile.show", &blog.title, Value::Object(data), user.as_ref()).await
+    saola::render_hybrid_page(
+        &request,
+        "web",
+        "web.modules.profile.show",
+        &blog.title,
+        Value::Object(data),
+        user.as_ref(),
+    )
+    .await
 }
 
 // ---------------------------------------------------------------------------
@@ -328,7 +431,14 @@ pub async fn module_create(
     Valid(input): Valid<WebModuleInput>,
 ) -> laravel::Result<Response> {
     let body = text_html(input.content_text.as_deref().unwrap_or_default()).replace('\n', "<br>");
-    portal_service::create_custom_module(&user, &input.title, &format!("<p>{body}</p>"), false, input.zone.as_deref()).await?;
+    portal_service::create_custom_module(
+        &user,
+        &input.title,
+        &format!("<p>{body}</p>"),
+        false,
+        input.zone.as_deref(),
+    )
+    .await?;
     done(&session, "Đã thêm module.", &format!("/{}", user.username))
 }
 
@@ -414,17 +524,20 @@ pub async fn profile_page(
 ) -> laravel::Result<Response> {
     let user = auth.user().await?;
     let viewer = user.as_ref().map(|u| u.id);
-    let origin = request.origin();
-    let snapshot = portal_service::public_portal_with(&username, viewer, &origin, false).await?;
+    let snapshot = portal_service::public_portal_with(&username, viewer, false).await?;
     let blog = &snapshot.blog;
     let owner = User::find_or_fail(blog.user_id).await?;
     let is_owner = viewer == Some(owner.id);
-    let profile = ProfileService::new().public_profile(&owner, &origin).await?;
+    let profile = ProfileService::new().public_profile(&owner).await?;
     let lists = ListService::new().public_lists(owner.id).await?;
 
     // chủ blog thấy cả lời chưa duyệt (để duyệt/xóa); người khác chỉ thấy lời đã duyệt, tác giả được xóa lời của mình
     let service_t = crate::modules::profile::testimonials::TestimonialService::new();
-    let items = if is_owner { service_t.for_owner(owner.id, &origin).await? } else { service_t.public_for(owner.id, &origin).await? };
+    let items = if is_owner {
+        service_t.for_owner(owner.id).await?
+    } else {
+        service_t.public_for(owner.id).await?
+    };
     let testimonials: Vec<Value> = items
         .iter()
         .map(|t| {
@@ -436,7 +549,8 @@ pub async fn profile_page(
         })
         .collect();
 
-    let (_, review_rows) = crate::modules::community::reviews::list_reviews(None, Some(&owner.username), user.as_ref(), &origin).await?;
+    let (_, review_rows) =
+        crate::modules::community::reviews::list_reviews(None, Some(&owner.username), user.as_ref()).await?;
     let reviews: Vec<Value> = review_rows
         .iter()
         .take(5)
@@ -452,7 +566,15 @@ pub async fn profile_page(
     data.insert("reviews".into(), json!(reviews));
     data.insert("reviewsUrl".into(), json!(format!("/danh-gia?cua={}", owner.username)));
     let title = format!("{} — Hồ sơ", snapshot.owner.display_name);
-    saola::render_hybrid_page(&request, "web", "web.modules.blog.profile", &title, Value::Object(data), user.as_ref()).await
+    saola::render_hybrid_page(
+        &request,
+        "web",
+        "web.modules.blog.profile",
+        &title,
+        Value::Object(data),
+        user.as_ref(),
+    )
+    .await
 }
 
 #[laravel::input]
@@ -471,8 +593,14 @@ pub async fn testimonial_create(
     Valid(input): Valid<WebTestimonialInput>,
 ) -> laravel::Result<Response> {
     let (blog, _) = service::resolve_blog(&slug).await?;
-    crate::modules::profile::testimonials::TestimonialService::new().write(user.id, blog.user_id, &input.content).await?;
-    done(&session, "Đã gửi lời giới thiệu, chờ chủ blog duyệt.", &format!("/{slug}/profile"))
+    crate::modules::profile::testimonials::TestimonialService::new()
+        .write(user.id, blog.user_id, &input.content)
+        .await?;
+    done(
+        &session,
+        "Đã gửi lời giới thiệu, chờ chủ blog duyệt.",
+        &format!("/{slug}/profile"),
+    )
 }
 
 pub async fn testimonial_approve(
@@ -480,7 +608,9 @@ pub async fn testimonial_approve(
     Params(id): Params<Uuid>,
     session: Session,
 ) -> laravel::Result<Response> {
-    crate::modules::profile::testimonials::TestimonialService::new().approve(user.id, id).await?;
+    crate::modules::profile::testimonials::TestimonialService::new()
+        .approve(user.id, id)
+        .await?;
     session.flash("status", "Đã duyệt lời giới thiệu.");
     Ok(Redirect::back().into_response())
 }
@@ -490,7 +620,9 @@ pub async fn testimonial_delete(
     Params(id): Params<Uuid>,
     session: Session,
 ) -> laravel::Result<Response> {
-    crate::modules::profile::testimonials::TestimonialService::new().delete(user.id, id).await?;
+    crate::modules::profile::testimonials::TestimonialService::new()
+        .delete(user.id, id)
+        .await?;
     session.flash("status", "Đã xóa lời giới thiệu.");
     Ok(Redirect::back().into_response())
 }
@@ -503,7 +635,12 @@ fn is_hex(v: &str) -> bool {
 /// Ô chọn màu chỉ nhận `#rrggbb`: màu kiểu khác không đưa ra để khỏi bị ghi đè thành đen.
 fn theme_editor(theme: &super::models::BlogThemeDto) -> Value {
     let pick = |tokens: &serde_json::Map<String, Value>, key: &str, fallback: &str| -> String {
-        tokens.get(key).and_then(Value::as_str).filter(|v| is_hex(v)).unwrap_or(fallback).to_owned()
+        tokens
+            .get(key)
+            .and_then(Value::as_str)
+            .filter(|v| is_hex(v))
+            .unwrap_or(fallback)
+            .to_owned()
     };
     let themes: Vec<Value> = portal_service::built_in_presets()
         .iter()

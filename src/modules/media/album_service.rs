@@ -38,10 +38,7 @@ fn clean_opt(raw: Option<&str>, max_chars: usize, field: &str) -> laravel::Resul
     }
 }
 
-pub async fn allowed_visibilities(
-    owner_id: Uuid,
-    viewer: Option<Uuid>,
-) -> laravel::Result<Option<Vec<&'static str>>> {
+pub async fn allowed_visibilities(owner_id: Uuid, viewer: Option<Uuid>) -> laravel::Result<Option<Vec<&'static str>>> {
     if viewer == Some(owner_id) {
         return Ok(None);
     }
@@ -65,18 +62,12 @@ pub async fn allowed_visibilities(
     Ok(Some(audience))
 }
 
-pub async fn can_view_visibility(
-    owner_id: Uuid,
-    visibility: &str,
-    viewer: Option<Uuid>,
-) -> laravel::Result<bool> {
+pub async fn can_view_visibility(owner_id: Uuid, visibility: &str, viewer: Option<Uuid>) -> laravel::Result<bool> {
     if viewer == Some(owner_id) {
         return Ok(true);
     }
     if let Some(viewer_id) = viewer
-        && BlockService::new()
-            .is_blocked_between(owner_id, viewer_id)
-            .await?
+        && BlockService::new().is_blocked_between(owner_id, viewer_id).await?
     {
         return Ok(false);
     }
@@ -168,20 +159,18 @@ pub async fn create_album(
     let now = laravel::now();
     let id = laravel::str::uuid7();
     db::table("media_albums")
-        .insert(
-            values! {
-            id: id,
-                blog_id: blog.id,
-                name: clean_name,
-                slug: &slug,
-                category: clean_category.as_deref(),
-                description: clean_description.as_deref(),
-                visibility: &vis,
-                sort_order: sort_order.unwrap_or(0),
-                created_at: &now,
-                updated_at: &now,
-            },
-        )
+        .insert(values! {
+        id: id,
+            blog_id: blog.id,
+            name: clean_name,
+            slug: &slug,
+            category: clean_category.as_deref(),
+            description: clean_description.as_deref(),
+            visibility: &vis,
+            sort_order: sort_order.unwrap_or(0),
+            created_at: &now,
+            updated_at: &now,
+        })
         .await?;
 
     let album = MediaAlbum::find_or_fail(id).await?;
@@ -224,11 +213,7 @@ pub async fn update_album(
     let slug = html::slugify(clean_name, 96, "album");
 
     let clash = MediaAlbum::query()
-        .filter(
-            MediaAlbum::blog_id.eq(blog.id)
-                & MediaAlbum::slug.eq(&slug)
-                & MediaAlbum::id.ne(existing.id),
-        )
+        .filter(MediaAlbum::blog_id.eq(blog.id) & MediaAlbum::slug.eq(&slug) & MediaAlbum::id.ne(existing.id))
         .exists()
         .await?;
     if clash {
@@ -316,14 +301,12 @@ pub async fn show_public_album(
     slug_or_username: &str,
     album_slug: &str,
     viewer: Option<Uuid>,
-    origin: &str,
 ) -> laravel::Result<(MediaAlbumDto, Vec<MediaAssetDto>)> {
     let (blog, _owner) = blog_service::resolve_blog(slug_or_username).await?;
     let allowed = allowed_visibilities(blog.user_id, viewer).await?;
     let clean_slug = album_slug.trim().to_ascii_lowercase();
 
-    let mut query = MediaAlbum::query()
-        .filter(MediaAlbum::blog_id.eq(blog.id) & MediaAlbum::slug.eq(&clean_slug));
+    let mut query = MediaAlbum::query().filter(MediaAlbum::blog_id.eq(blog.id) & MediaAlbum::slug.eq(&clean_slug));
     if let Some(vis_list) = allowed {
         query = query.filter(MediaAlbum::visibility.is_in(vis_list));
     }
@@ -335,7 +318,7 @@ pub async fn show_public_album(
         .get()
         .await?;
 
-    let asset_dtos: Vec<MediaAssetDto> = assets.iter().map(|asset| asset.to_dto(origin)).collect();
+    let asset_dtos: Vec<MediaAssetDto> = assets.iter().map(|asset| asset.to_dto()).collect();
     let count = asset_dtos.len() as i64;
     Ok((to_dto(album, count), asset_dtos))
 }

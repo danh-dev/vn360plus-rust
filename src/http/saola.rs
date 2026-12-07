@@ -2,15 +2,15 @@ use std::collections::BTreeMap;
 
 use laravel::http::{IntoResponse, Request, Response};
 use laravel::routing::Params;
+use saola_admin::settings::{SettingsRegistry, SettingsStore};
 use saola_kit::context::{ContextRegistry, SharedRouteIndex};
 use saola_kit::envelope::{
-    AppBootConfig, ClientAuthProjection, ClientAuthUser, ClientShare, Envelope, ViewContextState,
-    render, wants_saola_json,
+    AppBootConfig, ClientAuthProjection, ClientAuthUser, ClientShare, Envelope, ViewContextState, render,
+    wants_saola_json,
 };
-use serde::Serialize;
-use saola_admin::settings::{SettingsRegistry, SettingsStore};
-use serde_json::{Map, Value, json};
 use saola_kit::i18n::ClientCatalogs;
+use serde::Serialize;
+use serde_json::{Map, Value, json};
 
 use crate::models::User;
 
@@ -27,15 +27,25 @@ pub struct Page {
 
 impl Page {
     pub const fn new(route: &'static str, view: &'static str) -> Self {
-        Self { route, view, middleware: None }
+        Self {
+            route,
+            view,
+            middleware: None,
+        }
     }
 
     pub const fn auth(self) -> Self {
-        Self { middleware: Some("auth"), ..self }
+        Self {
+            middleware: Some("auth"),
+            ..self
+        }
     }
 
     pub const fn guest(self) -> Self {
-        Self { middleware: Some("guest"), ..self }
+        Self {
+            middleware: Some("guest"),
+            ..self
+        }
     }
 }
 
@@ -56,37 +66,65 @@ pub fn auth_projection(user: Option<&User>) -> ClientAuthProjection {
 /// Chưa lưu gì (hoặc chưa có bảng/cài đặt) thì dùng mặc định của nhóm: website vẫn phải chạy.
 pub async fn site_object() -> Value {
     let mut site = serde_json::Map::new();
-    if let (Ok(registry), Ok(store)) = (laravel::resolve::<SettingsRegistry>().await, laravel::resolve::<SettingsStore>().await) {
+    if let (Ok(registry), Ok(store)) = (
+        laravel::resolve::<SettingsRegistry>().await,
+        laravel::resolve::<SettingsStore>().await,
+    ) {
         for key in ["general", "branding", "seo", "contact", "company", "pwa"] {
             let Ok(group) = registry.get(key) else { continue };
             let values = match store.values(group, None, true).await {
                 Ok(values) => values,
                 // lỗi đọc: lấy mặc định của nhóm
-                Err(_) => group.fields().iter().filter(|(_, f)| f.public).map(|(k, f)| (k.clone(), f.default.clone())).collect(),
+                Err(_) => group
+                    .fields()
+                    .iter()
+                    .filter(|(_, f)| f.public)
+                    .map(|(k, f)| (k.clone(), f.default.clone()))
+                    .collect(),
             };
             site.insert(key.to_owned(), json!(values));
         }
     }
     // chưa đặt tên website: dùng tên ứng dụng
     if let Some(general) = site.get_mut("general").and_then(Value::as_object_mut)
-        && general.get("website_name").and_then(Value::as_str).is_none_or(|n| n.trim().is_empty())
+        && general
+            .get("website_name")
+            .and_then(Value::as_str)
+            .is_none_or(|n| n.trim().is_empty())
     {
         general.insert("website_name".into(), json!(laravel::config().app.name.clone()));
     }
     // chưa đặt địa chỉ website: dùng APP_URL (og:image cần URL tuyệt đối, ghép từ đây)
     if let Some(general) = site.get_mut("general").and_then(Value::as_object_mut)
-        && general.get("website_url").and_then(Value::as_str).is_none_or(|u| u.trim().is_empty())
+        && general
+            .get("website_url")
+            .and_then(Value::as_str)
+            .is_none_or(|u| u.trim().is_empty())
     {
-        general.insert("website_url".into(), json!(laravel::config().app.url.trim_end_matches('/')));
+        general.insert(
+            "website_url".into(),
+            json!(laravel::config().app.url.trim_end_matches('/')),
+        );
     }
     Value::Object(site)
 }
 
 /// Mã nhúng của website (`embed-code`: head/top/bottom) — chỉ cho template SSR, không gửi xuống client trong `__site`.
 async fn embed_codes() -> Value {
-    let (Ok(registry), Ok(store)) = (laravel::resolve::<SettingsRegistry>().await, laravel::resolve::<SettingsStore>().await) else { return json!({}) };
-    let Ok(group) = registry.get("embed-code") else { return json!({}) };
-    store.values(group, None, false).await.map(|values| json!(values)).unwrap_or_else(|_| json!({}))
+    let (Ok(registry), Ok(store)) = (
+        laravel::resolve::<SettingsRegistry>().await,
+        laravel::resolve::<SettingsStore>().await,
+    ) else {
+        return json!({});
+    };
+    let Ok(group) = registry.get("embed-code") else {
+        return json!({});
+    };
+    store
+        .values(group, None, false)
+        .await
+        .map(|values| json!(values))
+        .unwrap_or_else(|_| json!({}))
 }
 
 /// Tên website (`general.website_name`), mặc định là tên ứng dụng.
@@ -100,16 +138,26 @@ pub async fn site_name() -> String {
 }
 
 /// Bản tóm tắt người đang đăng nhập cho view (như `User::toSummaryArray()` của PHP): tên hiển thị, ảnh, giới thiệu, giao diện, tin nhắn chưa đọc.
-async fn auth_summary(user: Option<&User>, origin: &str, theme: &str) -> Value {
+async fn auth_summary(user: Option<&User>, theme: &str) -> Value {
     let Some(u) = user else { return json!({}) };
-    let member = crate::modules::profile::ProfileService::new().members_map(&[u.id], origin).await.ok().and_then(|mut m| m.remove(&u.id));
-    let unread = crate::modules::chat::ChatService::new().unread_count(u).await.unwrap_or(0);
+    let member = crate::modules::profile::ProfileService::new()
+        .members_map(&[u.id])
+        .await
+        .ok()
+        .and_then(|mut m| m.remove(&u.id));
+    let unread = crate::modules::chat::ChatService::new()
+        .unread_count(u)
+        .await
+        .unwrap_or(0);
+    let notices = crate::modules::notifications::service::unread_count(u.id)
+        .await
+        .unwrap_or(0);
     json!({
         "id": u.id, "username": u.username, "email": u.email,
         "display_name": member.as_ref().map(|m| m.display_name.clone()).unwrap_or_else(|| u.username.clone()),
         "avatar_url": member.as_ref().map(|m| m.avatar_url.clone()).unwrap_or_default(),
         "tagline": member.as_ref().map(|m| m.tagline.clone()).unwrap_or_default(),
-        "theme": theme, "profile_url": format!("/{}", u.username), "unread_messages": unread,
+        "theme": theme, "profile_url": format!("/{}", u.username), "unread_messages": unread, "unread_notices": notices,
     })
 }
 
@@ -122,7 +170,13 @@ async fn account_theme_for(user: Option<&User>) -> String {
 
 /// Dữ liệu dùng chung của mọi trang (view-share của bản PHP): `authUser` (rỗng với khách), `csrfToken`, `flashNotice`, `pageTheme`.
 /// Dữ liệu riêng của trang thắng khi trùng khoá. Cả HTML lẫn phong bì JSON đều mang các khoá này, vì client dựng view từ cùng dữ liệu.
-fn with_shared<T: Serialize>(request: &Request, data: T, user: Option<&User>, page_theme: &str, summary: Value) -> Value {
+fn with_shared<T: Serialize>(
+    request: &Request,
+    data: T,
+    user: Option<&User>,
+    page_theme: &str,
+    summary: Value,
+) -> Value {
     let mut map = match serde_json::to_value(&data) {
         Ok(Value::Object(map)) => map,
         Ok(other) => return other,
@@ -139,7 +193,12 @@ fn with_shared<T: Serialize>(request: &Request, data: T, user: Option<&User>, pa
             let mut out = Vec::new();
             for fields in forms.as_object()?.values() {
                 for messages in fields.as_object()?.values() {
-                    out.extend(messages.as_array()?.iter().filter_map(|m| m.as_str().map(str::to_owned)));
+                    out.extend(
+                        messages
+                            .as_array()?
+                            .iter()
+                            .filter_map(|m| m.as_str().map(str::to_owned)),
+                    );
                 }
             }
             Some(out)
@@ -149,11 +208,21 @@ fn with_shared<T: Serialize>(request: &Request, data: T, user: Option<&User>, pa
     let shared = [
         ("formErrors", json!(form_errors)),
         ("oldLogin", old("login")),
-        ("oldName", Value::String(session.and_then(|s| s.old::<String>("name").or_else(|| s.old::<String>("display_name"))).unwrap_or_default())),
+        (
+            "oldName",
+            Value::String(
+                session
+                    .and_then(|s| s.old::<String>("name").or_else(|| s.old::<String>("display_name")))
+                    .unwrap_or_default(),
+            ),
+        ),
         ("oldUsername", old("username")),
         ("oldEmail", old("email")),
         ("authUser", auth_user),
-        ("csrfToken", Value::String(session.map(|s| s.token()).unwrap_or_default())),
+        (
+            "csrfToken",
+            Value::String(session.map(|s| s.token()).unwrap_or_default()),
+        ),
         ("flashNotice", Value::String(notice)),
         ("pageTheme", Value::String(page_theme.to_owned())),
     ];
@@ -200,7 +269,12 @@ pub async fn build_boot_config(request: &Request, context: &str, ssr: Option<(&s
 
     // Bản dịch cho client (phạm vi "web": y360 + vài khoá site): chỉ phần client thật sự gọi, không gửi cả từ điển.
     if let Ok(catalogs) = laravel::resolve::<ClientCatalogs>().await
-        && let Ok(config) = catalogs.client_config(if context == "admin" { "admin" } else { "web" }, Some(ui_locale(request, context).as_str()), None, None)
+        && let Ok(config) = catalogs.client_config(
+            if context == "admin" { "admin" } else { "web" },
+            Some(ui_locale(request, context).as_str()),
+            None,
+            None,
+        )
     {
         boot.i18n = serde_json::to_value(config).ok();
     }
@@ -223,10 +297,7 @@ pub async fn build_boot_config(request: &Request, context: &str, ssr: Option<(&s
     boot
 }
 
-pub async fn context_state(
-    Params(context): Params<String>,
-    request: Request,
-) -> laravel::Result<Response> {
+pub async fn context_state(Params(context): Params<String>, request: Request) -> laravel::Result<Response> {
     let registry = laravel::resolve::<ContextRegistry>().await?;
     let Some(spec) = registry.contexts().iter().find(|spec| spec.slug == context) else {
         return Err(laravel::abort(404));
@@ -274,7 +345,10 @@ fn system_prefixes(context: &str) -> [(&'static str, String); 7] {
 /// Ngôn ngữ giao diện của yêu cầu: khu quản trị nhớ lựa chọn trong phiên (đặt khi người dùng đổi ngôn ngữ), còn lại là `vi`.
 fn ui_locale(request: &Request, context: &str) -> String {
     if context == "admin"
-        && let Some(chosen) = request.session().ok().and_then(|s| s.get::<String>(crate::modules::admin::language::UI_LOCALE_KEY))
+        && let Some(chosen) = request
+            .session()
+            .ok()
+            .and_then(|s| s.get::<String>(crate::modules::admin::language::UI_LOCALE_KEY))
         && ["vi", "en"].contains(&chosen.as_str())
     {
         return chosen;
@@ -294,7 +368,9 @@ fn client_messages(admin: bool) -> Value {
     let store = crate::modules::admin::language::store();
     let mut out = serde_json::Map::new();
     for locale in ["vi", "en"] {
-        let Ok(tree) = serde_json::to_value(store.snapshot(locale).messages) else { continue };
+        let Ok(tree) = serde_json::to_value(store.snapshot(locale).messages) else {
+            continue;
+        };
         let mut groups = serde_json::Map::new();
         if admin {
             if let Some(a) = tree.get("admin") {
@@ -316,22 +392,34 @@ fn client_messages(admin: bool) -> Value {
 /// Không có bảng này, client chỉ còn cách quét marker `s:v:` và lấy nhầm id của layout ngoài cùng cho mọi layout.
 fn ssr_data(view_key: &str, data: &Value) -> Value {
     use std::sync::LazyLock;
-    static SUFFIX: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(r"__VIEW_ID__ ~ '-([a-z0-9]+)'").expect("regex"));
-    static EXTENDS: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(r#"\{% extends \(__layout__ ~ "([^"]+)"\) %\}"#).expect("regex"));
+    static SUFFIX: LazyLock<regex::Regex> =
+        LazyLock::new(|| regex::Regex::new(r"__VIEW_ID__ ~ '-([a-z0-9]+)'").expect("regex"));
+    static EXTENDS: LazyLock<regex::Regex> =
+        LazyLock::new(|| regex::Regex::new(r#"\{% extends \(__layout__ ~ "([^"]+)"\) %\}"#).expect("regex"));
 
     let context = view_key.split('.').next().unwrap_or("web");
     let page_id = saola_kit::envelope::ssr::root_view_id(view_key);
     let mut out = serde_json::Map::new();
-    out.insert(view_key.to_owned(), json!({ "instances": { page_id.clone(): { "viewId": page_id, "data": data } } }));
+    out.insert(
+        view_key.to_owned(),
+        json!({ "instances": { page_id.clone(): { "viewId": page_id, "data": data } } }),
+    );
 
     let (mut name, mut id) = (view_key.to_owned(), page_id);
     for _ in 0..4 {
         let path = format!("resources/views/{}.html", name.replace('.', "/"));
-        let Ok(source) = std::fs::read_to_string(&path) else { break };
-        let (Some(suffix), Some(layout)) = (SUFFIX.captures(&source), EXTENDS.captures(&source)) else { break };
+        let Ok(source) = std::fs::read_to_string(&path) else {
+            break;
+        };
+        let (Some(suffix), Some(layout)) = (SUFFIX.captures(&source), EXTENDS.captures(&source)) else {
+            break;
+        };
         let parent_name = format!("{context}.layouts.{}", &layout[1]);
         let parent_id = format!("{id}-{}", &suffix[1]);
-        out.insert(parent_name.clone(), json!({ "instances": { parent_id.clone(): { "viewId": parent_id, "parent": { "id": id } } } }));
+        out.insert(
+            parent_name.clone(),
+            json!({ "instances": { parent_id.clone(): { "viewId": parent_id, "parent": { "id": id } } } }),
+        );
         (name, id) = (parent_name, parent_id);
     }
     Value::Object(out)
@@ -347,7 +435,7 @@ async fn render_page_with<T: Serialize>(
     user: Option<&User>,
 ) -> laravel::Result<Response> {
     let theme = account_theme_for(user).await;
-    let summary = auth_summary(user, &request.origin(), &theme).await;
+    let summary = auth_summary(user, &theme).await;
     let payload = with_shared(request, data, user, &theme, summary);
     let mut page = render(view_key, payload.clone())
         .auth(auth_projection(user))
@@ -402,7 +490,7 @@ pub async fn render_hybrid_page<T: Serialize>(
     }
 
     let theme = account_theme_for(user).await;
-    let summary = auth_summary(user, &request.origin(), &theme).await;
+    let summary = auth_summary(user, &theme).await;
     Ok(Envelope::new(with_shared(request, data, user, &theme, summary))
         .view(view_key)
         .auth(auth_projection(user))
@@ -432,10 +520,10 @@ async fn resolve_context_routing(
 
     if let Ok(registry) = laravel::resolve::<ContextRegistry>().await
         && let Some(spec) = registry.contexts().iter().find(|spec| spec.slug == context)
-            && !spec.prefix.trim().is_empty()
-        {
-            base = spec.prefix.clone();
-        }
+        && !spec.prefix.trim().is_empty()
+    {
+        base = spec.prefix.clone();
+    }
 
     // Bảng route của router client: các route có tên của context này mà có trang (view) tương ứng.
     // `ContextRegistry` lấy qua container là bản chụp lúc đăng ký (chưa có route nào); chỉ `SharedRouteIndex` thấy route đã đăng ký,
@@ -449,7 +537,13 @@ async fn resolve_context_routing(
                 continue;
             }
             // route không phải trang (ghi, JSON…) thì không vào bảng
-            let Some(page) = crate::modules::PAGES.iter().flat_map(|pages| pages.iter()).find(|p| p.route == name) else { continue };
+            let Some(page) = crate::modules::PAGES
+                .iter()
+                .flat_map(|pages| pages.iter())
+                .find(|p| p.route == name)
+            else {
+                continue;
+            };
             let mut route = json!({ "name": name, "path": link.uri, "component": page.view });
             if let Some(alias) = page.middleware {
                 route["meta"] = json!({ "middleware": [alias] });

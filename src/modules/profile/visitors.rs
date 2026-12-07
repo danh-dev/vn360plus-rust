@@ -45,7 +45,7 @@ impl VisitorService {
     }
 
     /// Most recent visitors, hiding anyone blocked either way with the owner.
-    pub async fn recent_for(&self, owner_id: Uuid, origin: &str) -> laravel::Result<Vec<VisitorDto>> {
+    pub async fn recent_for(&self, owner_id: Uuid) -> laravel::Result<Vec<VisitorDto>> {
         let hidden: HashSet<Uuid> = self.blocks.hidden_ids(owner_id).await?.into_iter().collect();
 
         let visits = db::table("profile_visits")
@@ -63,7 +63,7 @@ impl VisitorService {
             .collect();
 
         let ids: Vec<Uuid> = visible.iter().map(|v| v.visitor_id).collect();
-        let members = self.profiles.members_map(&ids, origin).await?;
+        let members = self.profiles.members_map(&ids).await?;
 
         Ok(visible
             .into_iter()

@@ -6,6 +6,7 @@ use laravel::validation::InvalidInput;
 
 use crate::models::User;
 use crate::modules::friends::BlockService;
+use crate::modules::notifications::{Kind, Notice, notify};
 use crate::modules::profile::ProfileService;
 
 use super::asset_service;
@@ -15,11 +16,7 @@ fn fail(field: &str, message: impl Into<String>) -> laravel::Error {
     InvalidInput::new().with(field, message).into()
 }
 
-pub async fn list_comments(
-    asset_id: Uuid,
-    viewer: Option<Uuid>,
-    origin: &str,
-) -> laravel::Result<Vec<MediaCommentDto>> {
+pub async fn list_comments(asset_id: Uuid, viewer: Option<Uuid>) -> laravel::Result<Vec<MediaCommentDto>> {
     let (_asset, _is_public) = asset_service::visible_asset(asset_id, viewer).await?;
 
     let rows = db::table("media_comments")
@@ -29,11 +26,7 @@ pub async fn list_comments(
         .await?;
 
     let hidden: HashSet<Uuid> = match viewer {
-        Some(viewer_id) => BlockService::new()
-            .hidden_ids(viewer_id)
-            .await?
-            .into_iter()
-            .collect(),
+        Some(viewer_id) => BlockService::new().hidden_ids(viewer_id).await?.into_iter().collect(),
         None => HashSet::new(),
     };
 
@@ -43,7 +36,7 @@ pub async fn list_comments(
         .collect();
 
     let author_ids: Vec<Uuid> = visible.iter().map(|c| c.author_id).collect();
-    let members = ProfileService::new().members_map(&author_ids, origin).await?;
+    let members = ProfileService::new().members_map(&author_ids).await?;
 
     Ok(visible
         .into_iter()
@@ -59,13 +52,8 @@ pub async fn list_comments(
         .collect())
 }
 
-pub async fn add_comment(
-    asset_id: Uuid,
-    author: &User,
-    body: &str,
-    origin: &str,
-) -> laravel::Result<MediaCommentDto> {
-    let (_asset, _is_public) = asset_service::visible_asset(asset_id, Some(author.id)).await?;
+pub async fn add_comment(asset_id: Uuid, author: &User, body: &str) -> laravel::Result<MediaCommentDto> {
+    let (asset, _is_public) = asset_service::visible_asset(asset_id, Some(author.id)).await?;
 
     let clean_body = body.trim();
     if clean_body.is_empty() || clean_body.chars().count() > 2000 {
@@ -75,16 +63,14 @@ pub async fn add_comment(
     let now = laravel::now();
     let id = laravel::str::uuid7();
     db::table("media_comments")
-        .insert(
-            values! {
-            id: id,
-                media_asset_id: asset_id,
-                author_id: author.id,
-                body: clean_body,
-                created_at: &now,
-                updated_at: &now,
-            },
-        )
+        .insert(values! {
+        id: id,
+            media_asset_id: asset_id,
+            author_id: author.id,
+            body: clean_body,
+            created_at: &now,
+            updated_at: &now,
+        })
         .await?;
 
     let row = db::table("media_comments")
@@ -93,7 +79,20 @@ pub async fn add_comment(
         .await?
         .ok_or_else(|| laravel::Error::msg("Inserted media comment could not be loaded"))?;
 
-    let members = ProfileService::new().members_map(&[author.id], origin).await?;
+    if let Some(owner) = User::find(asset.user_id).await? {
+        let url = format!("/{}/album/{}", owner.username, asset.id);
+        notify(Notice {
+            to: owner.id,
+            actor: author,
+            kind: Kind::PhotoComment,
+            url,
+            subject: "",
+            excerpt: clean_body,
+        })
+        .await;
+    }
+
+    let members = ProfileService::new().members_map(&[author.id]).await?;
     Ok(MediaCommentDto {
         id: row.id,
         media_asset_id: row.media_asset_id,

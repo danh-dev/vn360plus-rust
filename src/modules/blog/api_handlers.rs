@@ -1,8 +1,8 @@
-use laravel::str::Uuid;
 use laravel::auth::{Authenticated, RequestGuard};
 use laravel::http::{Created, Json};
 use laravel::prelude::*;
 use laravel::routing::Params;
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use laravel::validation::Valid;
 use saola_kit::tokens::{SanctumGuard, current_access_token, token_can};
@@ -168,13 +168,8 @@ pub async fn create_folder(
 ) -> laravel::Result<Created<Value>> {
     ensure_api_actor()?;
     let blog = write_service::ensure_blog_for_user(&user).await?;
-    let folder = write_service::create_folder(
-        blog.id,
-        &input.name,
-        input.description.as_deref(),
-        input.sort_order,
-    )
-    .await?;
+    let folder =
+        write_service::create_folder(blog.id, &input.name, input.description.as_deref(), input.sort_order).await?;
     Ok(Created(json!({ "data": folder })))
 }
 
@@ -185,14 +180,8 @@ pub async fn update_folder(
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     let blog = write_service::ensure_blog_for_user(&user).await?;
-    let folder = write_service::update_folder(
-        blog.id,
-        id,
-        &input.name,
-        input.description.as_deref(),
-        input.sort_order,
-    )
-    .await?;
+    let folder =
+        write_service::update_folder(blog.id, id, &input.name, input.description.as_deref(), input.sort_order).await?;
     Ok(Json(json!({ "data": folder })))
 }
 
@@ -330,12 +319,9 @@ pub async fn delete_post(
 // Comments
 // ---------------------------------------------------------------------------
 
-pub async fn list_comments(
-    Params(post_id): Params<Uuid>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn list_comments(Params(post_id): Params<Uuid>, request: Request) -> laravel::Result<Json<Value>> {
     let viewer = optional_viewer(&request).await?;
-    let list = comments::list_comments(post_id, viewer, &request.origin()).await?;
+    let list = comments::list_comments(post_id, viewer).await?;
     Ok(Json(json!({ "data": list })))
 }
 
@@ -345,16 +331,8 @@ pub async fn add_comment(
     request: Request,
 ) -> laravel::Result<Created<Value>> {
     ensure_api_actor()?;
-    let origin = request.origin();
     let input = request.validate::<AddCommentInput>().await?;
-    let item = comments::add_comment(
-        post_id,
-        &user,
-        &input.body,
-        input.parent_id,
-        &origin,
-    )
-    .await?;
+    let item = comments::add_comment(post_id, &user, &input.body, input.parent_id).await?;
     Ok(Created(json!({ "data": item })))
 }
 
@@ -371,12 +349,9 @@ pub async fn delete_comment(
 // Guestbook
 // ---------------------------------------------------------------------------
 
-pub async fn list_guestbook(
-    Params(username): Params<String>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn list_guestbook(Params(username): Params<String>, request: Request) -> laravel::Result<Json<Value>> {
     let viewer = optional_viewer(&request).await?;
-    let entries = guestbook::list_entries(&username, viewer, &request.origin()).await?;
+    let entries = guestbook::list_entries(&username, viewer).await?;
     Ok(Json(json!({ "data": entries })))
 }
 
@@ -386,16 +361,8 @@ pub async fn add_guestbook(
     request: Request,
 ) -> laravel::Result<Created<Value>> {
     ensure_api_actor()?;
-    let origin = request.origin();
     let input = request.validate::<AddGuestbookInput>().await?;
-    let entry = guestbook::add_entry(
-        &username,
-        &user,
-        &input.body,
-        input.is_private,
-        &origin,
-    )
-    .await?;
+    let entry = guestbook::add_entry(&username, &user, &input.body, input.is_private).await?;
     Ok(Created(json!({ "data": entry })))
 }
 

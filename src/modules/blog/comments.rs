@@ -6,6 +6,7 @@ use laravel::validation::InvalidInput;
 
 use crate::models::User;
 use crate::modules::friends::BlockService;
+use crate::modules::notifications::{Kind, Notice, notify};
 use crate::modules::profile::ProfileService;
 
 use super::models::{Blog, CommentDto, CommentRecord};
@@ -15,11 +16,7 @@ fn fail(field: &str, message: impl Into<String>) -> laravel::Error {
     InvalidInput::new().with(field, message).into()
 }
 
-pub async fn list_comments(
-    post_id: Uuid,
-    viewer: Option<Uuid>,
-    origin: &str,
-) -> laravel::Result<Vec<CommentDto>> {
+pub async fn list_comments(post_id: Uuid, viewer: Option<Uuid>) -> laravel::Result<Vec<CommentDto>> {
     let (_blog, _post) = service::visible_post_by_id(post_id, viewer).await?;
 
     let rows = db::table("comments")
@@ -30,11 +27,7 @@ pub async fn list_comments(
         .await?;
 
     let hidden: HashSet<Uuid> = match viewer {
-        Some(viewer_id) => BlockService::new()
-            .hidden_ids(viewer_id)
-            .await?
-            .into_iter()
-            .collect(),
+        Some(viewer_id) => BlockService::new().hidden_ids(viewer_id).await?.into_iter().collect(),
         None => HashSet::new(),
     };
 
@@ -44,7 +37,7 @@ pub async fn list_comments(
         .collect();
 
     let author_ids: Vec<Uuid> = visible.iter().map(|c| c.author_id).collect();
-    let members = ProfileService::new().members_map(&author_ids, origin).await?;
+    let members = ProfileService::new().members_map(&author_ids).await?;
 
     Ok(visible
         .into_iter()
@@ -66,7 +59,6 @@ pub async fn add_comment(
     author: &User,
     body: &str,
     parent_id: Option<Uuid>,
-    origin: &str,
 ) -> laravel::Result<CommentDto> {
     let (blog, post) = service::visible_post_by_id(post_id, Some(author.id)).await?;
 
@@ -81,6 +73,7 @@ pub async fn add_comment(
 
     // One-level threading: replying to a reply attaches under its root parent.
     let mut effective_parent_id = None;
+    let mut replied_to = None;
     if let Some(pid) = parent_id
         && let Some(parent) = db::table("comments")
             .filter(col("id").eq(pid) & col("post_id").eq(post_id) & col("deleted_at").is_null())
@@ -90,23 +83,22 @@ pub async fn add_comment(
         let blocks = BlockService::new();
         if !blocks.is_blocked_between(author.id, parent.author_id).await? {
             effective_parent_id = Some(parent.parent_id.unwrap_or(parent.id));
+            replied_to = Some(parent.author_id);
         }
     }
 
     let now = laravel::now();
     let id = laravel::str::uuid7();
     db::table("comments")
-        .insert(
-            values! {
-            id: id,
-                post_id: post_id,
-                parent_id: effective_parent_id,
-                author_id: author.id,
-                body: clean_body,
-                created_at: &now,
-                updated_at: &now,
-            },
-        )
+        .insert(values! {
+        id: id,
+            post_id: post_id,
+            parent_id: effective_parent_id,
+            author_id: author.id,
+            body: clean_body,
+            created_at: &now,
+            updated_at: &now,
+        })
         .await?;
 
     let row = db::table("comments")
@@ -115,7 +107,9 @@ pub async fn add_comment(
         .await?
         .ok_or_else(|| laravel::Error::msg("Inserted comment could not be loaded"))?;
 
-    let members = ProfileService::new().members_map(&[author.id], origin).await?;
+    notify_comment(&blog, &post, author, replied_to, clean_body).await?;
+
+    let members = ProfileService::new().members_map(&[author.id]).await?;
     Ok(CommentDto {
         id: row.id,
         post_id: row.post_id,
@@ -126,6 +120,35 @@ pub async fn add_comment(
         created_at: row.created_at,
         updated_at: row.updated_at,
     })
+}
+
+/// Người được trả lời nhận «trả lời bình luận», chủ blog nhận «bình luận bài» (một người chỉ nhận một thông báo).
+async fn notify_comment(
+    blog: &Blog,
+    post: &super::models::PostDetail,
+    author: &User,
+    replied_to: Option<Uuid>,
+    body: &str,
+) -> laravel::Result<()> {
+    let Some(owner) = User::find(blog.user_id).await? else {
+        return Ok(());
+    };
+    let url = format!("{}#comments", service::post_url(&owner, &post.slug));
+    let notice = |to, kind| Notice {
+        to,
+        actor: author,
+        kind,
+        url: url.clone(),
+        subject: &post.title,
+        excerpt: body,
+    };
+    if let Some(to) = replied_to {
+        notify(notice(to, Kind::CommentReply)).await;
+    }
+    if replied_to != Some(owner.id) {
+        notify(notice(owner.id, Kind::PostComment)).await;
+    }
+    Ok(())
 }
 
 pub async fn delete_comment(comment_id: Uuid, actor: &User) -> laravel::Result<()> {

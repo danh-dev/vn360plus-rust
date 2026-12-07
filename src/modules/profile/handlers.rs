@@ -1,8 +1,8 @@
-use laravel::str::Uuid;
 use laravel::auth::Authenticated;
 use laravel::http::{Created, Json, UploadedFile};
 use laravel::prelude::*;
 use laravel::routing::Params;
+use laravel::str::Uuid;
 use laravel::validation::{InvalidInput, Valid};
 use saola_kit::tokens::{current_access_token, token_can};
 use serde_json::{Value, json};
@@ -72,7 +72,10 @@ pub struct WriteTestimonialInput {
 }
 
 async fn find_by_username(username: &str) -> laravel::Result<User> {
-    ProfileService::new().find_user_by_username(username).await?.ok_or_else(|| laravel::abort(404))
+    ProfileService::new()
+        .find_user_by_username(username)
+        .await?
+        .ok_or_else(|| laravel::abort(404))
 }
 
 fn ensure_api_actor() -> laravel::Result<()> {
@@ -82,24 +85,15 @@ fn ensure_api_actor() -> laravel::Result<()> {
     Ok(())
 }
 
-pub async fn me(
-    Authenticated(user): Authenticated<User>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn me(Authenticated(user): Authenticated<User>) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     PresenceService::new().touch(user.id).await?;
-    let dto = ProfileService::new()
-        .my_profile(&user, &request.origin())
-        .await?;
+    let dto = ProfileService::new().my_profile(&user).await?;
     Ok(Json(json!({ "data": dto })))
 }
 
-pub async fn update(
-    Authenticated(user): Authenticated<User>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn update(Authenticated(user): Authenticated<User>, request: Request) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
-    let origin = request.origin();
     let input = request.validate::<UpdateProfileInput>().await?;
     let service = ProfileService::new();
     service
@@ -118,37 +112,24 @@ pub async fn update(
         )
         .await?;
 
-    let dto = service.my_profile(&user, &origin).await?;
+    let dto = service.my_profile(&user).await?;
     Ok(Json(json!({ "data": dto })))
 }
 
-pub async fn preferences(
-    Authenticated(user): Authenticated<User>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn preferences(Authenticated(user): Authenticated<User>, request: Request) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
-    let origin = request.origin();
     let input = request.validate::<UpdatePreferencesInput>().await?;
     let service = ProfileService::new();
     service
-        .update_preferences(
-            user.id,
-            input.show_online,
-            input.locale.as_deref(),
-            input.settings,
-        )
+        .update_preferences(user.id, input.show_online, input.locale.as_deref(), input.settings)
         .await?;
 
-    let dto = service.my_profile(&user, &origin).await?;
+    let dto = service.my_profile(&user).await?;
     Ok(Json(json!({ "data": dto })))
 }
 
-pub async fn avatar(
-    Authenticated(user): Authenticated<User>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn avatar(Authenticated(user): Authenticated<User>, request: Request) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
-    let origin = request.origin();
     let input = request.validate::<UploadAvatarInput>().await?;
     let Some(file) = input.avatar else {
         return Err(InvalidInput::new()
@@ -159,15 +140,13 @@ pub async fn avatar(
     let raw_bytes = tokio::fs::read(file.path()).await?;
     let service = ProfileService::new();
     service.update_avatar(user.id, &raw_bytes).await?;
-    let dto = service.my_profile(&user, &origin).await?;
+    let dto = service.my_profile(&user).await?;
     Ok(Json(json!({ "data": dto })))
 }
 
-pub async fn show(Params(username): Params<String>, request: Request) -> laravel::Result<Json<Value>> {
+pub async fn show(Params(username): Params<String>) -> laravel::Result<Json<Value>> {
     let user = find_by_username(&username).await?;
-    let dto = ProfileService::new()
-        .public_profile(&user, &request.origin())
-        .await?;
+    let dto = ProfileService::new().public_profile(&user).await?;
     Ok(Json(json!({ "data": dto })))
 }
 
@@ -205,25 +184,15 @@ pub async fn lists(Params(username): Params<String>) -> laravel::Result<Json<Val
 // Testimonials
 // ---------------------------------------------------------------------------
 
-pub async fn my_testimonials(
-    Authenticated(user): Authenticated<User>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn my_testimonials(Authenticated(user): Authenticated<User>) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
-    let items = TestimonialService::new()
-        .for_owner(user.id, &request.origin())
-        .await?;
+    let items = TestimonialService::new().for_owner(user.id).await?;
     Ok(Json(json!({ "data": items })))
 }
 
-pub async fn testimonials(
-    Params(username): Params<String>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn testimonials(Params(username): Params<String>) -> laravel::Result<Json<Value>> {
     let user = find_by_username(&username).await?;
-    let items = TestimonialService::new()
-        .public_for(user.id, &request.origin())
-        .await?;
+    let items = TestimonialService::new().public_for(user.id).await?;
     Ok(Json(json!({ "data": items })))
 }
 
@@ -273,14 +242,9 @@ pub async fn delete_testimonial(
 // Visitors
 // ---------------------------------------------------------------------------
 
-pub async fn my_visitors(
-    Authenticated(user): Authenticated<User>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn my_visitors(Authenticated(user): Authenticated<User>) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
-    let items = VisitorService::new()
-        .recent_for(user.id, &request.origin())
-        .await?;
+    let items = VisitorService::new().recent_for(user.id).await?;
     Ok(Json(json!({ "data": items })))
 }
 

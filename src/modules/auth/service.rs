@@ -1,9 +1,9 @@
-use laravel::str::Uuid;
 use laravel::db::{self, col, values};
 use laravel::hash;
 use laravel::model::create;
 use laravel::prelude::Dates;
 use laravel::rate_limit::{self, Limit};
+use laravel::str::Uuid;
 use laravel::time::ToSpan;
 use laravel::validation::InvalidInput;
 use saola_kit::tokens::{NewAccessToken, TokenStore};
@@ -133,7 +133,10 @@ impl AuthService {
             ));
         }
         if RESERVED_USERNAMES.contains(&clean.as_str()) {
-            return Err(fail("username", "Tên đăng nhập này thuộc hệ thống, vui lòng chọn tên khác."));
+            return Err(fail(
+                "username",
+                "Tên đăng nhập này thuộc hệ thống, vui lòng chọn tên khác.",
+            ));
         }
         Ok(clean)
     }
@@ -143,16 +146,14 @@ impl AuthService {
         let valid = !clean.is_empty()
             && clean.len() <= 255
             && !clean.chars().any(char::is_whitespace)
-            && clean
-                .split_once('@')
-                .is_some_and(|(local, domain)| {
-                    !local.is_empty()
-                        && !domain.is_empty()
-                        && !domain.contains('@')
-                        && domain.contains('.')
-                        && !domain.starts_with('.')
-                        && !domain.ends_with('.')
-                });
+            && clean.split_once('@').is_some_and(|(local, domain)| {
+                !local.is_empty()
+                    && !domain.is_empty()
+                    && !domain.contains('@')
+                    && domain.contains('.')
+                    && !domain.starts_with('.')
+                    && !domain.ends_with('.')
+            });
 
         if !valid {
             return Err(fail("email", "Địa chỉ email không hợp lệ."));
@@ -183,11 +184,7 @@ impl AuthService {
             return Err(fail("username", "Tên đăng nhập đã tồn tại."));
         }
 
-        if User::query()
-            .filter(col("email").eq(&clean_email))
-            .exists()
-            .await?
-        {
+        if User::query().filter(col("email").eq(&clean_email)).exists().await? {
             return Err(fail("email", "Email đã được sử dụng."));
         }
 
@@ -244,51 +241,33 @@ impl AuthService {
         password: &str,
         display_name: Option<&str>,
         device: &str,
-        origin: &str,
     ) -> laravel::Result<(NewAccessToken, Value)> {
         let user = self
             .create_account(username, email, password, display_name, None)
             .await?;
 
         let expires_at = laravel::now().plus(90.days()).timestamp();
-        let issued =
-            TokenStore::create_token(TOKENABLE_TYPE, user.id, device, &["*"], Some(expires_at))
-                .await?;
+        let issued = TokenStore::create_token(TOKENABLE_TYPE, user.id, device, &["*"], Some(expires_at)).await?;
 
         self.presence.touch(user.id).await?;
-        let me = self.me_payload(&user, origin).await?;
+        let me = self.me_payload(&user).await?;
 
         Ok((issued, me))
     }
 
-    pub async fn verify_credentials(
-        &self,
-        login: &str,
-        password: &str,
-        ip: &str,
-    ) -> laravel::Result<User> {
+    pub async fn verify_credentials(&self, login: &str, password: &str, ip: &str) -> laravel::Result<User> {
         let normalized = login.trim().to_ascii_lowercase();
         let throttle_hash = hex::encode(Sha256::digest(format!("{normalized}|{ip}").as_bytes()));
         let key = format!("auth-login:{throttle_hash}");
         let limit = Limit::per_minute(5);
 
         if rate_limit::check(&key, limit).await?.is_err() {
-            return Err(fail(
-                "login",
-                "Bạn thử đăng nhập quá nhiều lần, vui lòng thử lại sau.",
-            ));
+            return Err(fail("login", "Bạn thử đăng nhập quá nhiều lần, vui lòng thử lại sau."));
         }
 
-        let lookup_col = if normalized.contains('@') {
-            "email"
-        } else {
-            "username"
-        };
+        let lookup_col = if normalized.contains('@') { "email" } else { "username" };
 
-        let user = User::query()
-            .filter(col(lookup_col).eq(&normalized))
-            .first()
-            .await?;
+        let user = User::query().filter(col(lookup_col).eq(&normalized)).first().await?;
 
         let valid_pw = match &user {
             Some(u) => hash::check(password, &u.password).await,
@@ -310,19 +289,16 @@ impl AuthService {
         password: &str,
         device: &str,
         ip: &str,
-        origin: &str,
     ) -> laravel::Result<(NewAccessToken, Value)> {
         let user = self.verify_credentials(login, password, ip).await?;
 
         TokenStore::revoke_by_name(TOKENABLE_TYPE, user.id, device).await?;
 
         let expires_at = laravel::now().plus(90.days()).timestamp();
-        let issued =
-            TokenStore::create_token(TOKENABLE_TYPE, user.id, device, &["*"], Some(expires_at))
-                .await?;
+        let issued = TokenStore::create_token(TOKENABLE_TYPE, user.id, device, &["*"], Some(expires_at)).await?;
 
         self.presence.touch(user.id).await?;
-        let me = self.me_payload(&user, origin).await?;
+        let me = self.me_payload(&user).await?;
 
         Ok((issued, me))
     }
@@ -365,11 +341,7 @@ impl AuthService {
         candidate
     }
 
-    pub async fn find_user_by_identity(
-        &self,
-        provider: &str,
-        provider_id: &str,
-    ) -> laravel::Result<Option<User>> {
+    pub async fn find_user_by_identity(&self, provider: &str, provider_id: &str) -> laravel::Result<Option<User>> {
         let user_id: Option<Uuid> = db::table("user_identities")
             .filter(col("provider").eq(provider) & col("provider_id").eq(provider_id))
             .value("user_id")
@@ -455,11 +427,7 @@ impl AuthService {
             return Err(fail("username", "Tên đăng nhập đã tồn tại."));
         }
 
-        if User::query()
-            .filter(col("email").eq(&clean_email))
-            .exists()
-            .await?
-        {
+        if User::query().filter(col("email").eq(&clean_email)).exists().await? {
             return Err(fail("email", "Email đã được sử dụng."));
         }
 
@@ -549,6 +517,16 @@ impl AuthService {
         Ok(())
     }
 
+    /// Quản trị viên đặt mật khẩu mới cho thành viên; mọi token cũ bị thu hồi.
+    pub async fn set_password(&self, user_id: Uuid, password: &str) -> laravel::Result<()> {
+        let hashed = hash::make(password).await?;
+        db::table("users")
+            .filter(col("id").eq(user_id))
+            .update(values! { password: hashed.as_str(), updated_at: laravel::now() })
+            .await?;
+        self.revoke_tokens(user_id).await
+    }
+
     /// Mở được thư đặt lại mật khẩu là đã chứng minh sở hữu email; nhờ đó Google cùng email được tự liên kết.
     pub async fn mark_email_verified(&self, user_id: Uuid) -> laravel::Result<()> {
         db::table("users")
@@ -592,8 +570,7 @@ impl AuthService {
         Ok(())
     }
 
-    pub async fn me_payload(&self, user: &User, origin: &str) -> laravel::Result<Value> {
-        let base = origin.trim_end_matches('/');
+    pub async fn me_payload(&self, user: &User) -> laravel::Result<Value> {
         let profile = self.profiles.find_profile(user.id).await?;
         let prefs = self.profiles.find_preferences(user.id).await?;
 
@@ -605,15 +582,10 @@ impl AuthService {
             .unwrap_or("vi");
         let online = self.presence.is_online(user.id, show_online).await?;
 
-        let avatar_url = ProfileService::full_avatar_url(profile.as_ref(), origin);
+        let avatar_url = ProfileService::full_avatar_url(profile.as_ref());
 
         let mgr = laravel::resolve::<PermissionManager>().await?;
-        let roles: Vec<String> = mgr
-            .subject_roles(user)
-            .await?
-            .into_iter()
-            .map(|r| r.name)
-            .collect();
+        let roles: Vec<String> = mgr.subject_roles(user).await?.into_iter().map(|r| r.name).collect();
         let permissions: Vec<String> = mgr.granted_scopes(user).await?.into_iter().collect();
         let providers = self.linked_providers(user.id).await?;
 
@@ -625,7 +597,7 @@ impl AuthService {
             "display_name": ProfileService::display_name(profile.as_ref(), &user.username),
             "avatar_url": avatar_url,
             "tagline": ProfileService::tagline(profile.as_ref()),
-            "blog_url": format!("{base}/{}", user.username),
+            "blog_url": laravel::url::to(&user.username),
             "online": online,
             "preferences": {
                 "show_online": show_online,
@@ -645,6 +617,19 @@ impl AuthService {
     /// Thành viên theo email (dùng khi liên kết đăng nhập Google).
     pub async fn find_user_by_email(&self, email: &str) -> laravel::Result<Option<User>> {
         User::query().filter(col("email").eq(email)).first().await
+    }
+
+    /// Tên đăng nhập theo thứ tự chữ cái (ô chọn thành viên của khu quản trị).
+    pub async fn usernames(&self, limit: u64) -> laravel::Result<Vec<String>> {
+        Ok(db::table("users")
+            .select(("username",))
+            .order_by("username")
+            .limit(limit)
+            .get::<(String,)>()
+            .await?
+            .into_iter()
+            .map(|(u,)| u)
+            .collect())
     }
 
     /// Thành viên theo tên đăng nhập hoặc email (có `@` thì tra email), đã chuẩn hoá chữ thường.

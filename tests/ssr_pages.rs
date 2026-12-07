@@ -17,26 +17,58 @@ async fn register_token(app: &Application, username: &str, email: &str) -> Strin
 async fn moi_trang_web_duoc_server_render(app: Application) -> laravel::Result<()> {
     let token = register_token(&app, "thao_vy", "thaovy@example.com").await;
     let auth = format!("Bearer {token}");
-    app.post("/api/community/groups").header("authorization", &auth)
-        .json(json!({ "name": "Hội Nhiếp Ảnh", "description": "Chụp ảnh phim" })).await.assert_created();
-    app.post("/api/community/groups/hoi-nhiep-anh/topics").header("authorization", &auth)
-        .json(json!({ "title": "Ống kính 50mm", "body": "Thảo luận tiêu cự vàng" })).await.assert_created();
-    app.post("/api/community/reviews").header("authorization", &auth)
-        .json(json!({ "kind": "book", "title": "Đất Rừng Phương Nam", "rating": 5, "body": "Tuyệt vời" })).await.assert_created();
-    app.post("/api/blog/posts").header("authorization", &auth)
-        .json(json!({ "title": "Chiều Sài Gòn", "content_html": "<p>Nắng vàng</p>", "visibility": "public" })).await.assert_created();
-    app.post("/api/media/albums").header("authorization", &auth)
-        .json(json!({ "name": "Đà Nẵng", "visibility": "public" })).await.assert_created();
-    app.post("/api/blog/thao_vy/guestbook").header("authorization", &auth)
-        .json(json!({ "body": "Chào mừng ghé thăm nhà Thảo Vy!" })).await.assert_created();
+    app.post("/api/community/groups")
+        .header("authorization", &auth)
+        .json(json!({ "name": "Hội Nhiếp Ảnh", "description": "Chụp ảnh phim" }))
+        .await
+        .assert_created();
+    app.post("/api/community/groups/hoi-nhiep-anh/topics")
+        .header("authorization", &auth)
+        .json(json!({ "title": "Ống kính 50mm", "body": "Thảo luận tiêu cự vàng" }))
+        .await
+        .assert_created();
+    app.post("/api/community/reviews")
+        .header("authorization", &auth)
+        .json(json!({ "kind": "book", "title": "Đất Rừng Phương Nam", "rating": 5, "body": "Tuyệt vời" }))
+        .await
+        .assert_created();
+    app.post("/api/blog/posts")
+        .header("authorization", &auth)
+        .json(json!({ "title": "Chiều Sài Gòn", "content_html": "<p>Nắng vàng</p>", "visibility": "public" }))
+        .await
+        .assert_created();
+    app.post("/api/media/albums")
+        .header("authorization", &auth)
+        .json(json!({ "name": "Đà Nẵng", "visibility": "public" }))
+        .await
+        .assert_created();
+    app.post("/api/blog/thao_vy/guestbook")
+        .header("authorization", &auth)
+        .json(json!({ "body": "Chào mừng ghé thăm nhà Thảo Vy!" }))
+        .await
+        .assert_created();
 
-    let topic_id = app.get("/nhom/hoi-nhiep-anh").header("x-saola-client", "2").await.json()["data"]["topics"][0]["id"].as_str().unwrap().to_owned();
-    let post_url = app.get("/thao_vy/blog").header("x-saola-client", "2").await.json()["data"]["posts"][0]["url"].as_str().unwrap().to_owned();
+    let topic_id = app
+        .get("/nhom/hoi-nhiep-anh")
+        .header("x-saola-client", "2")
+        .await
+        .json()["data"]["topics"][0]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let post_url = app.get("/thao_vy/blog").header("x-saola-client", "2").await.json()["data"]["posts"][0]["url"]
+        .as_str()
+        .unwrap()
+        .to_owned();
 
     // trang không cần đăng nhập: (đường dẫn, view, chữ phải có trong HTML server render)
     let public = [
         ("/cong-dong", "web.modules.community.index", "y360-shell"),
-        ("/cong-dong?q=S%C3%A0i+G%C3%B2n&type=post", "web.modules.community.index", "y360-shell"),
+        (
+            "/cong-dong?q=S%C3%A0i+G%C3%B2n&type=post",
+            "web.modules.community.index",
+            "y360-shell",
+        ),
         ("/nhom", "web.modules.community.groups", "y360-shell"),
         ("/nhom/hoi-nhiep-anh", "web.modules.community.group", "y360-shell"),
         ("/danh-gia?loai=book", "web.modules.community.reviews", "y360-shell"),
@@ -76,17 +108,23 @@ async fn moi_trang_web_duoc_server_render(app: Application) -> laravel::Result<(
             .assert_see("data-server-rendered=\"true\"");
     }
 
-    // TODO(view gốc): nội dung từng trang chưa khớp @vars của view gốc (handler còn trả dữ liệu theo dạng cũ); test này mới kiểm khung:
-    // chuỗi layout y360 → base → _system.app render đủ, có marker hydrate, boot, y360.css trong <head>.
     // CSS riêng của chủ blog vào <head> qua @section('meta:stylesheet') → block của view hệ thống (lượt render đầu, không chớp)
-    app.get("/thao_vy").header("accept", "text/html").await
+    app.get("/thao_vy")
+        .header("accept", "text/html")
+        .await
         .assert_see("<link id=\"y360-blog-theme-link\" rel=\"stylesheet\" href=\"")
         .assert_see("/thao_vy/theme.css")
         .assert_see("<title>");
 
     // trang của thành viên (phiên web)
-    let reg = app.post("/dang-ky")
-        .form([("username", "hoang_nam"), ("email", "hoang_nam@example.com"), ("password", "secret123"), ("display_name", "Hoàng Nam")])
+    let reg = app
+        .post("/dang-ky")
+        .form([
+            ("username", "hoang_nam"),
+            ("email", "hoang_nam@example.com"),
+            ("password", "secret123"),
+            ("display_name", "Hoàng Nam"),
+        ])
         .await;
     reg.assert_redirect_to("/hoang_nam");
     for (path, view, text) in [
@@ -95,17 +133,26 @@ async fn moi_trang_web_duoc_server_render(app: Application) -> laravel::Result<(
         ("/cai-dat-blog", "web.modules.profile.blog-settings", "y360-shell"),
         ("/ban-be", "web.modules.friends.index", "y360-shell"),
         ("/hoang_nam", "web.modules.profile.show", "y360-shell"),
-        ("/thong-bao", "web.modules.community.notices", "y360-shell"),
+        ("/thong-bao", "web.modules.notifications.index", "y360-shell"),
         ("/tin-nhan", "web.modules.chat.index", "y360-shell"),
         ("/users/profile", "web.modules.profile.account", "y360-shell"),
-        ("/cai-dat-blog/quan-ly-album", "web.modules.media.album-manage", "y360-shell"),
+        (
+            "/cai-dat-blog/quan-ly-album",
+            "web.modules.media.album-manage",
+            "y360-shell",
+        ),
     ] {
-        let res = app.get(path).with_cookies_from(&reg).header("accept", "text/html").await;
+        let res = app
+            .get(path)
+            .with_cookies_from(&reg)
+            .header("accept", "text/html")
+            .await;
         assert_eq!(res.status(), 200, "{path}");
         res.assert_ok()
             .assert_see("<!--s:v:")
             .assert_see(&format!("\"view\":\"{view}\""))
             .assert_see(text)
+            .assert_see("data-server-rendered=\"true\"") // đủ @vars: không rơi về CSR
             .assert_see("Xin chào, <strong") // header đã đăng nhập của layout y360 (authUser từ dữ liệu dùng chung)
             .assert_dont_see(">Đăng nhập</a>");
     }

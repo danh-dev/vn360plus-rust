@@ -20,15 +20,16 @@ fn wants_json(request: &Request) -> bool {
 }
 
 fn done(request: &Request, session: &Session, message: &str) -> Response {
+    // cả đường JSON (form tự gửi rồi tải lại trang) cũng flash, để trang sau hiện toast
+    session.flash("status", message);
     if wants_json(request) {
         return Json(json!({ "message": message })).into_response();
     }
-    session.flash("status", message);
     Redirect::to(PAGE).into_response()
 }
 
 pub async fn show(Authenticated(user): Authenticated<User>, request: Request) -> laravel::Result<Response> {
-    let member = ProfileService::new().members_map(&[user.id], &request.origin()).await?.remove(&user.id);
+    let member = ProfileService::new().members_map(&[user.id]).await?.remove(&user.id);
     let session = request.session().ok();
     let old = |key: &str| session.and_then(|s| s.old::<String>(key));
     let data = json!({
@@ -42,7 +43,15 @@ pub async fn show(Authenticated(user): Authenticated<User>, request: Request) ->
         "csrf": session.map(|s| s.token()).unwrap_or_default(),
         "notice": session.and_then(|s| s.get::<String>("status")).unwrap_or_default(),
     });
-    saola::render_hybrid_page(&request, "web", "web.modules.profile.account", "Tài khoản", data, Some(&user)).await
+    saola::render_hybrid_page(
+        &request,
+        "web",
+        "web.modules.profile.account",
+        "Tài khoản",
+        data,
+        Some(&user),
+    )
+    .await
 }
 
 #[laravel::input]
@@ -56,13 +65,19 @@ pub struct AccountInput {
     pub email: Option<String>,
 }
 
-pub async fn update(Authenticated(user): Authenticated<User>, session: Session, request: Request) -> laravel::Result<Response> {
+pub async fn update(
+    Authenticated(user): Authenticated<User>,
+    session: Session,
+    request: Request,
+) -> laravel::Result<Response> {
     let input = request.validate::<AccountInput>().await?;
     // chuỗi rỗng được framework đổi thành None: không có trường nào có giá trị thì báo thiếu thay vì lặng lẽ không làm gì
     if input.name.is_none() && input.email.is_none() {
         return Err(InvalidInput::new().with("name", "Vui lòng nhập tên hoặc email.").into());
     }
-    ProfileService::new().update_account(&user, input.name.as_deref(), input.email.as_deref()).await?;
+    ProfileService::new()
+        .update_account(&user, input.name.as_deref(), input.email.as_deref())
+        .await?;
     Ok(done(&request, &session, "Đã cập nhật tài khoản."))
 }
 
@@ -78,18 +93,30 @@ pub struct PasswordInput {
     pub password_confirmation: String,
 }
 
-pub async fn update_password(Authenticated(user): Authenticated<User>, session: Session, request: Request) -> laravel::Result<Response> {
+pub async fn update_password(
+    Authenticated(user): Authenticated<User>,
+    session: Session,
+    request: Request,
+) -> laravel::Result<Response> {
     let input = request.validate::<PasswordInput>().await?;
     if input.password.chars().count() < 12 {
-        return Err(InvalidInput::new().with("password", "Mật khẩu mới phải có ít nhất 12 ký tự.").into());
+        return Err(InvalidInput::new()
+            .with("password", "Mật khẩu mới phải có ít nhất 12 ký tự.")
+            .into());
     }
     if input.password != input.password_confirmation {
-        return Err(InvalidInput::new().with("password", "Nhập lại mật khẩu mới không khớp.").into());
+        return Err(InvalidInput::new()
+            .with("password", "Nhập lại mật khẩu mới không khớp.")
+            .into());
     }
     if input.password == input.current_password {
-        return Err(InvalidInput::new().with("password", "Mật khẩu mới phải khác mật khẩu hiện tại.").into());
+        return Err(InvalidInput::new()
+            .with("password", "Mật khẩu mới phải khác mật khẩu hiện tại.")
+            .into());
     }
-    AuthService::new().change_password(&user, &input.current_password, &input.password, None).await?;
+    AuthService::new()
+        .change_password(&user, &input.current_password, &input.password, None)
+        .await?;
     session.regenerate()?;
     Ok(done(&request, &session, "Đã đổi mật khẩu."))
 }

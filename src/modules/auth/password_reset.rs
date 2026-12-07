@@ -26,7 +26,10 @@ pub struct ResetYourPassword {
 }
 
 fn esc(raw: &str) -> String {
-    raw.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
+    raw.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
 }
 
 impl Mailable for ResetYourPassword {
@@ -41,7 +44,10 @@ impl Mailable for ResetYourPassword {
             "Chào {},\n\nBạn vừa yêu cầu đặt lại mật khẩu ở VN 360plus. Mở liên kết sau để đặt mật khẩu mới (dùng một lần, trong {LIFETIME_MINUTES} phút):\n{}\n\nNếu không phải bạn yêu cầu, cứ bỏ qua thư này.",
             self.name, self.url
         );
-        Ok(Message::new().subject("Đặt lại mật khẩu VN 360plus").html(html).text(text))
+        Ok(Message::new()
+            .subject("Đặt lại mật khẩu VN 360plus")
+            .html(html)
+            .text(text))
     }
 }
 
@@ -53,7 +59,15 @@ pub async fn show_forgot(auth: Auth<User>, request: Request) -> laravel::Result<
     if let Some(redirect) = guest_only(&auth).await? {
         return Ok(redirect);
     }
-    saola::render_hybrid_page(&request, "web", "web.modules.auth.forgot", "Quên mật khẩu", json!({}), None).await
+    saola::render_hybrid_page(
+        &request,
+        "web",
+        "web.modules.auth.forgot",
+        "Quên mật khẩu",
+        json!({}),
+        None,
+    )
+    .await
 }
 
 #[laravel::input]
@@ -67,7 +81,6 @@ pub struct ForgotInput {
 
 /// Luôn trả cùng một câu, dù email có tài khoản hay không.
 pub async fn send_link(passwords: Passwords<User>, request: Request) -> laravel::Result<Response> {
-    let origin = request.origin();
     let input = request.validate::<ForgotInput>().await?;
     let email = input.email.trim().to_lowercase();
     if !email.contains('@') {
@@ -75,15 +88,28 @@ pub async fn send_link(passwords: Passwords<User>, request: Request) -> laravel:
     }
     passwords
         .send_reset_link_with(&email, async |user: User, token: String| {
-            let url = format!("{}/dat-lai-mat-khau?token={token}&email={}", origin.trim_end_matches('/'), encode(&email));
-            mail::to(&user).queue(ResetYourPassword { name: user.username.clone(), url }).await
+            let url = laravel::url::to(&format!("/dat-lai-mat-khau?token={token}&email={}", encode(&email)));
+            mail::to(&user)
+                .queue(ResetYourPassword {
+                    name: user.username.clone(),
+                    url,
+                })
+                .await
         })
         .await?;
     Ok(Redirect::to("/quen-mat-khau").with("status", SENT).into_response())
 }
 
 fn encode(raw: &str) -> String {
-    raw.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect()
+    raw.bytes()
+        .map(|b| {
+            if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) {
+                (b as char).to_string()
+            } else {
+                format!("%{b:02X}")
+            }
+        })
+        .collect()
 }
 
 #[laravel::query]
@@ -93,12 +119,24 @@ pub struct ResetLink {
     pub email: Option<String>,
 }
 
-pub async fn show_reset(auth: Auth<User>, Query(link): Query<ResetLink>, request: Request) -> laravel::Result<Response> {
+pub async fn show_reset(
+    auth: Auth<User>,
+    Query(link): Query<ResetLink>,
+    request: Request,
+) -> laravel::Result<Response> {
     if let Some(redirect) = guest_only(&auth).await? {
         return Ok(redirect);
     }
     let data = json!({ "token": link.token.unwrap_or_default(), "email": link.email.unwrap_or_default() });
-    saola::render_hybrid_page(&request, "web", "web.modules.auth.reset", "Đặt mật khẩu mới", data, None).await
+    saola::render_hybrid_page(
+        &request,
+        "web",
+        "web.modules.auth.reset",
+        "Đặt mật khẩu mới",
+        data,
+        None,
+    )
+    .await
 }
 
 #[laravel::input]
@@ -115,7 +153,10 @@ pub struct ResetInput {
 pub async fn reset(passwords: Passwords<User>, Valid(input): Valid<ResetInput>) -> laravel::Result<Response> {
     let email = input.email.trim().to_lowercase();
     if input.token.is_empty() || !email.contains('@') {
-        return Err(fail("email", "Liên kết đặt lại mật khẩu không đúng hoặc đã hết hạn. Hãy yêu cầu thư mới."));
+        return Err(fail(
+            "email",
+            "Liên kết đặt lại mật khẩu không đúng hoặc đã hết hạn. Hãy yêu cầu thư mới.",
+        ));
     }
     let len = input.password.chars().count();
     if !(8..=72).contains(&len) {
@@ -125,7 +166,10 @@ pub async fn reset(passwords: Passwords<User>, Valid(input): Valid<ResetInput>) 
         return Err(fail("password_confirmation", "Nhập lại mật khẩu mới không khớp."));
     }
     if passwords.validate(&email, &input.token).await?.is_none() {
-        return Err(fail("email", "Liên kết đặt lại mật khẩu không đúng hoặc đã hết hạn. Hãy yêu cầu thư mới."));
+        return Err(fail(
+            "email",
+            "Liên kết đặt lại mật khẩu không đúng hoặc đã hết hạn. Hãy yêu cầu thư mới.",
+        ));
     }
     let password = laravel::hash::Password::from(input.password.as_str());
     let user = passwords.reset(&email, &input.token, &password).await?;
@@ -133,5 +177,7 @@ pub async fn reset(passwords: Passwords<User>, Valid(input): Valid<ResetInput>) 
     let auth = AuthService::new();
     auth.revoke_tokens(user.id).await?;
     auth.mark_email_verified(user.id).await?;
-    Ok(Redirect::to("/dang-nhap").with("status", "Đã đặt mật khẩu mới. Mời bạn đăng nhập.").into_response())
+    Ok(Redirect::to("/dang-nhap")
+        .with("status", "Đã đặt mật khẩu mới. Mời bạn đăng nhập.")
+        .into_response())
 }

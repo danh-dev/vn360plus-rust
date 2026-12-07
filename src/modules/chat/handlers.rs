@@ -1,4 +1,4 @@
-use laravel::str::Uuid;
+use crate::modules::auth::AuthService;
 use laravel::auth::Authenticated;
 use laravel::config::broadcasting::ConnectionConfig;
 use laravel::hash::{self, Password};
@@ -6,12 +6,12 @@ use laravel::http::{Created, IntoResponse, Json, Response, StatusCode, UploadedF
 use laravel::prelude::*;
 use laravel::rate_limit::{self, Limit};
 use laravel::routing::Params;
+use laravel::str::Uuid;
 use laravel::time::ToSpan;
 use laravel::validation::{InvalidInput, Valid};
 use saola_kit::tokens::{TokenStore, current_access_token, token_can};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use crate::modules::auth::AuthService;
 
 use crate::models::User;
 use crate::modules::presence::PresenceService;
@@ -72,39 +72,28 @@ fn fail_input(field: &str, message: impl Into<String>) -> laravel::Error {
     InvalidInput::new().with(field, message).into()
 }
 
-fn parse_reverb_socket(endpoint: &str, key: &str, origin: &str) -> Value {
-    let (scheme, rest) = endpoint
-        .split_once("://")
-        .unwrap_or(("http", endpoint));
-    let host_port = rest.split('/').next().unwrap_or("localhost");
-
-    let (host, port) = if host_port.starts_with('[') {
-        if let Some((h, after_bracket)) = host_port.split_once(']') {
-            let p = after_bracket
-                .strip_prefix(':')
-                .and_then(|s| s.parse::<u16>().ok())
-                .unwrap_or(if scheme == "https" { 443 } else { 80 });
-            (format!("{h}]"), p)
-        } else {
-            (host_port.to_owned(), if scheme == "https" { 443 } else { 80 })
-        }
-    } else if let Some((h, p_str)) = host_port.rsplit_once(':') {
-        let p = p_str
-            .parse::<u16>()
-            .unwrap_or(if scheme == "https" { 443 } else { 80 });
-        (h.to_owned(), p)
-    } else {
-        (host_port.to_owned(), if scheme == "https" { 443 } else { 80 })
+/// Địa chỉ Reverb cho trình duyệt và app (khoá công khai, không có secret); `None` khi không phát qua Reverb.
+/// Web nhận qua dữ liệu dùng chung `realtime`, Buzz! qua `/api/chat/me`.
+pub fn socket_config() -> Option<Value> {
+    let broadcasting = &laravel::config().broadcasting;
+    if broadcasting.default != "reverb" {
+        return None;
+    }
+    let Some(ConnectionConfig::Reverb(reverb)) = broadcasting.connections.get("reverb") else {
+        return None;
     };
-
-    let base = origin.trim_end_matches('/');
-    json!({
-        "key": key,
-        "host": host,
-        "port": port,
-        "scheme": scheme,
-        "auth_endpoint": format!("{base}/broadcasting/auth"),
-    })
+    let (scheme, rest) = reverb
+        .endpoint
+        .split_once("://")
+        .unwrap_or(("http", reverb.endpoint.as_str()));
+    let host_port = rest.split('/').next().unwrap_or("localhost");
+    let default_port = if scheme == "https" { 443 } else { 80 };
+    // `[::1]:8080` giữ nguyên ngoặc vuông của IPv6
+    let (host, port) = match host_port.rsplit_once(':') {
+        Some((h, p)) if !p.ends_with(']') => (h, p.parse::<u16>().unwrap_or(default_port)),
+        _ => (host_port, default_port),
+    };
+    Some(json!({ "key": reverb.key, "host": host, "port": port, "scheme": scheme }))
 }
 
 fn content_type_for_path(path: &str) -> &'static str {
@@ -118,7 +107,6 @@ fn content_type_for_path(path: &str) -> &'static str {
 }
 
 pub async fn login(request: Request) -> laravel::Result<Created<Value>> {
-    let origin = request.origin();
     let ip = request.ip();
     let input = request.validate::<ChatLoginInput>().await?;
 
@@ -161,7 +149,7 @@ pub async fn login(request: Request) -> laravel::Result<Created<Value>> {
     .await?;
 
     PresenceService::new().touch(user.id).await?;
-    let mut me_json = serde_json::to_value(ChatService::new().person(&user, &origin).await?)?;
+    let mut me_json = serde_json::to_value(ChatService::new().person(&user).await?)?;
     if let Value::Object(map) = &mut me_json {
         map.insert("id".to_owned(), json!(user.id));
     }
@@ -183,27 +171,16 @@ pub async fn logout(Authenticated(user): Authenticated<User>) -> laravel::Result
     Ok(Json(json!({ "data": true })))
 }
 
-pub async fn me(
-    Authenticated(user): Authenticated<User>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn me(Authenticated(user): Authenticated<User>) -> laravel::Result<Json<Value>> {
     ensure_chat_actor()?;
     PresenceService::new().touch(user.id).await?;
 
-    let broadcasting = &laravel::config().broadcasting;
-    let origin = request.origin();
-    let socket = if broadcasting.default == "reverb" {
-        match broadcasting.connections.get("reverb") {
-            Some(ConnectionConfig::Reverb(reverb)) => {
-                Some(parse_reverb_socket(&reverb.endpoint, &reverb.key, &origin))
-            }
-            _ => None,
-        }
-    } else {
-        None
-    };
+    let socket = socket_config().map(|mut socket| {
+        socket["auth_endpoint"] = json!(laravel::url::to("/broadcasting/auth"));
+        socket
+    });
 
-    let mut me_json = serde_json::to_value(ChatService::new().person(&user, &origin).await?)?;
+    let mut me_json = serde_json::to_value(ChatService::new().person(&user).await?)?;
     if let Value::Object(map) = &mut me_json {
         map.insert("id".to_owned(), json!(user.id));
         map.insert("channel".to_owned(), json!(format!("private-chat.{}", user.id)));
@@ -213,34 +190,31 @@ pub async fn me(
     Ok(Json(json!({ "data": me_json })))
 }
 
-pub async fn friends(
-    Authenticated(user): Authenticated<User>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn friends(Authenticated(user): Authenticated<User>) -> laravel::Result<Json<Value>> {
     ensure_chat_actor()?;
     PresenceService::new().touch(user.id).await?;
-    let rows = ChatService::new().friend_list(&user, &request.origin()).await?;
+    let rows = ChatService::new().friend_list(&user).await?;
     Ok(Json(json!({ "data": rows })))
 }
 
+/// Số chưa đọc cho badge; tab đang mở gọi định kỳ nên cũng là nhịp «còn trực tuyến» (thư báo tin nhắn chỉ gửi khi vắng mặt).
 pub async fn unread(Authenticated(user): Authenticated<User>) -> laravel::Result<Json<Value>> {
     ensure_chat_actor()?;
+    PresenceService::new().touch(user.id).await?;
     let count = ChatService::new().unread_count(&user).await?;
-    Ok(Json(json!({ "data": { "unread": count } })))
+    let notices = crate::modules::notifications::service::unread_count(user.id).await?;
+    Ok(Json(json!({ "data": { "unread": count, "notices": notices } })))
 }
 
 pub async fn messages(
     Authenticated(user): Authenticated<User>,
     Params(username): Params<String>,
     Query(query): Query<HistoryQuery>,
-    request: Request,
 ) -> laravel::Result<Json<Value>> {
     ensure_chat_actor()?;
     let service = ChatService::new();
     let friend = service.friend(&user, &username).await?;
-    let rows = service
-        .history(&user, &friend, query.before, query.after, 50, &request.origin())
-        .await?;
+    let rows = service.history(&user, &friend, query.before, query.after, 50).await?;
     Ok(Json(json!({ "data": rows })))
 }
 
@@ -251,13 +225,9 @@ pub async fn send(
 ) -> laravel::Result<Created<Value>> {
     ensure_chat_actor()?;
     PresenceService::new().touch(user.id).await?;
-    let origin = request.origin();
     let input = request.validate::<SendMessageInput>().await?;
 
-    let msg_type = input
-        .kind
-        .as_deref()
-        .unwrap_or(ChatMessage::TEXT);
+    let msg_type = input.kind.as_deref().unwrap_or(ChatMessage::TEXT);
 
     if !matches!(
         msg_type,
@@ -289,29 +259,19 @@ pub async fn send(
     let dto = if msg_type == ChatMessage::IMAGE {
         let file = input.image.expect("checked image upload exists above");
         let raw_bytes = tokio::fs::read(file.path()).await?;
-        service
-            .send_image(&user, &friend, &raw_bytes, client_id, &origin)
-            .await?
+        service.send_image(&user, &friend, &raw_bytes, client_id).await?
     } else {
         let body = input.body.as_deref().unwrap_or("");
-        service
-            .send(&user, &friend, msg_type, body, client_id, &origin)
-            .await?
-            .0
+        service.send(&user, &friend, msg_type, body, client_id).await?.0
     };
 
     Ok(Created(json!({ "data": dto })))
 }
 
-pub async fn image(
-    Authenticated(user): Authenticated<User>,
-    Params(id): Params<Uuid>,
-) -> laravel::Result<Response> {
+pub async fn image(Authenticated(user): Authenticated<User>, Params(id): Params<Uuid>) -> laravel::Result<Response> {
     ensure_chat_actor()?;
     let path = ChatService::new().image_path(&user, id).await?;
-    let bytes = laravel::storage::disk(ChatMessage::IMAGE_DISK)?
-        .get(&path)
-        .await?;
+    let bytes = laravel::storage::disk(ChatMessage::IMAGE_DISK)?.get(&path).await?;
 
     Ok((StatusCode::OK, bytes.to_vec())
         .into_response()

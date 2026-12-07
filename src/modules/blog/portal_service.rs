@@ -16,16 +16,15 @@ use crate::support::html;
 
 use super::layout::{self, DEFAULT_MODULES};
 use super::models::{
-    Blog, BlogModuleRecord, BlogReportDto, BlogStatsDto, BlogTheme, BlogThemeDto, FavoriteBlogDto,
-    LayoutRevision, PortalSnapshotDto,
+    Blog, BlogModuleRecord, BlogReportDto, BlogStatsDto, BlogTheme, BlogThemeDto, FavoriteBlogDto, LayoutRevision,
+    PortalSnapshotDto,
 };
 use super::{service as blog_service, write_service as blog_write};
 
 const MAX_LAYOUT_REVISIONS: usize = 20;
 const MAX_CUSTOM_MODULES: usize = 10;
 
-static HEX_COLOR_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?i)^#[0-9a-f]{3,8}$").expect("regex"));
+static HEX_COLOR_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^#[0-9a-f]{3,8}$").expect("regex"));
 static RGB_COLOR_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0?\.\d+|1(?:\.0+)?|0))?\s*\)$")
         .expect("regex")
@@ -140,9 +139,7 @@ pub fn default_tokens_for_theme(preset_id: &str) -> Map<String, Value> {
         ],
     };
 
-    base.into_iter()
-        .map(|(k, v)| (k.to_owned(), json!(v)))
-        .collect()
+    base.into_iter().map(|(k, v)| (k.to_owned(), json!(v))).collect()
 }
 
 pub fn normalize_preset_id(raw: Option<&str>) -> &'static str {
@@ -206,9 +203,7 @@ fn font_family_for(key: &str) -> &'static str {
 }
 
 pub fn build_theme_css(blog: &Blog, theme: Option<&BlogTheme>) -> String {
-    let base_id = theme
-        .map(|t| t.base_preset_id.as_str())
-        .unwrap_or("classic");
+    let base_id = theme.map(|t| t.base_preset_id.as_str()).unwrap_or("classic");
     let mut merged = default_tokens_for_theme(base_id);
     if let Some(Value::Object(custom_tokens)) = theme.and_then(|t| t.design_tokens.as_ref()) {
         for (k, v) in custom_tokens {
@@ -239,10 +234,7 @@ pub fn build_theme_css(blog: &Blog, theme: Option<&BlogTheme>) -> String {
         _ => "0px",
     };
 
-    let mut surface_bg = sanitize_css_color(
-        str_tok("module_surface_bg"),
-        "rgba(255, 255, 255, 0.96)",
-    );
+    let mut surface_bg = sanitize_css_color(str_tok("module_surface_bg"), "rgba(255, 255, 255, 0.96)");
     if let Some(opacity) = merged.get("module_opacity").and_then(Value::as_f64)
         && surface_bg.starts_with('#')
         && surface_bg.len() == 7
@@ -325,9 +317,7 @@ fn theme_to_dto(blog: &Blog, theme: &BlogTheme) -> BlogThemeDto {
     }
 }
 
-pub async fn ensure_portal_for_blog(
-    blog: &Blog,
-) -> laravel::Result<(Blog, BlogTheme, Vec<BlogModuleRecord>)> {
+pub async fn ensure_portal_for_blog(blog: &Blog) -> laravel::Result<(Blog, BlogTheme, Vec<BlogModuleRecord>)> {
     let now = laravel::now();
 
     // 1. Ensure active blog_themes row exists
@@ -433,27 +423,23 @@ async fn ensure_default_theme(blog_id: Uuid) -> laravel::Result<BlogTheme> {
     let empty_hash = CssAstSanitizer::for_app().sanitize("", blog_id).hash;
     let id = laravel::str::uuid7();
     db::table("blog_themes")
-        .insert(
-            values! {
-            id: id,
-                blog_id: blog_id,
-                base_preset_id: "classic",
-                design_tokens: Some(&tokens),
-                raw_custom_css: Some(""),
-                sanitized_css: Some(""),
-                css_hash: Some(empty_hash.as_str()),
-                created_at: &now,
-                updated_at: &now,
-            },
-        )
+        .insert(values! {
+        id: id,
+            blog_id: blog_id,
+            base_preset_id: "classic",
+            design_tokens: Some(&tokens),
+            raw_custom_css: Some(""),
+            sanitized_css: Some(""),
+            css_hash: Some(empty_hash.as_str()),
+            created_at: &now,
+            updated_at: &now,
+        })
         .await?;
 
     BlogTheme::find_or_fail(id).await
 }
 
-pub async fn ensure_portal_for_user(
-    user: &User,
-) -> laravel::Result<(Blog, BlogTheme, Vec<BlogModuleRecord>)> {
+pub async fn ensure_portal_for_user(user: &User) -> laravel::Result<(Blog, BlogTheme, Vec<BlogModuleRecord>)> {
     let blog = blog_write::ensure_blog_for_user(user).await?;
     ensure_portal_for_blog(&blog).await
 }
@@ -465,9 +451,7 @@ pub async fn update_theme(
     raw_custom_css: Option<&str>,
 ) -> laravel::Result<(BlogThemeDto, SanitizedCss)> {
     let (blog, existing_theme, _modules) = ensure_portal_for_user(user).await?;
-    let preset = normalize_preset_id(
-        base_preset_id.or(Some(existing_theme.base_preset_id.as_str())),
-    );
+    let preset = normalize_preset_id(base_preset_id.or(Some(existing_theme.base_preset_id.as_str())));
 
     let mut next_tokens = default_tokens_for_theme(preset);
     // đổi mẫu thì bộ màu của mẫu cũ không được đè lên mẫu mới (nếu không đổi theme trông như không có tác dụng)
@@ -490,8 +474,7 @@ pub async fn update_theme(
     }
     let merged_tokens = Value::Object(next_tokens);
 
-    let raw_css = raw_custom_css
-        .unwrap_or_else(|| existing_theme.raw_custom_css.as_deref().unwrap_or(""));
+    let raw_css = raw_custom_css.unwrap_or_else(|| existing_theme.raw_custom_css.as_deref().unwrap_or(""));
     let sanitized = CssAstSanitizer::for_app().sanitize(raw_css, blog.id);
     let now = laravel::now();
 
@@ -602,11 +585,7 @@ async fn prune_old_revisions(blog_id: Uuid) -> laravel::Result<()> {
         .await?;
 
     if revisions.len() > MAX_LAYOUT_REVISIONS {
-        let stale_ids: Vec<Uuid> = revisions
-            .into_iter()
-            .skip(MAX_LAYOUT_REVISIONS)
-            .map(|r| r.id)
-            .collect();
+        let stale_ids: Vec<Uuid> = revisions.into_iter().skip(MAX_LAYOUT_REVISIONS).map(|r| r.id).collect();
         db::table("layout_revisions")
             .filter(col("id").is_in(stale_ids))
             .delete()
@@ -661,10 +640,7 @@ pub async fn create_custom_module(
 ) -> laravel::Result<(BlogModuleRecord, Value)> {
     let (blog, _theme, modules) = ensure_portal_for_user(user).await?;
 
-    let custom_count = modules
-        .iter()
-        .filter(|m| m.module_type == "custom_rich")
-        .count();
+    let custom_count = modules.iter().filter(|m| m.module_type == "custom_rich").count();
     if custom_count >= MAX_CUSTOM_MODULES {
         return Err(fail(
             "title",
@@ -701,20 +677,18 @@ pub async fn create_custom_module(
     let now = laravel::now();
     let id = laravel::str::uuid7();
     db::table("blog_modules")
-        .insert(
-            values! {
-            id: id,
-                blog_id: blog.id,
-                module_key: module_key.as_str(),
-                module_type: "custom_rich",
-                title: clean_title,
-                hide_title: hide_title,
-                config: Some(&config),
-                is_visible: true,
-                created_at: &now,
-                updated_at: &now,
-            },
-        )
+        .insert(values! {
+        id: id,
+            blog_id: blog.id,
+            module_key: module_key.as_str(),
+            module_type: "custom_rich",
+            title: clean_title,
+            hide_title: hide_title,
+            config: Some(&config),
+            is_visible: true,
+            created_at: &now,
+            updated_at: &now,
+        })
         .await?;
 
     let record = db::table("blog_modules")
@@ -846,10 +820,7 @@ pub async fn delete_custom_module(user: &User, module_key: &str) -> laravel::Res
     Ok(normalized)
 }
 
-pub async fn list_favorites(
-    blog_id: Uuid,
-    viewer: Option<Uuid>,
-) -> laravel::Result<Vec<FavoriteBlogDto>> {
+pub async fn list_favorites(blog_id: Uuid, viewer: Option<Uuid>) -> laravel::Result<Vec<FavoriteBlogDto>> {
     let rows = db::query!(
         "SELECT f.id,
                 f.blog_id,
@@ -871,11 +842,7 @@ pub async fn list_favorites(
     .await?;
 
     let hidden: HashSet<Uuid> = match viewer {
-        Some(vid) => BlockService::new()
-            .hidden_ids(vid)
-            .await?
-            .into_iter()
-            .collect(),
+        Some(vid) => BlockService::new().hidden_ids(vid).await?.into_iter().collect(),
         None => HashSet::new(),
     };
 
@@ -921,10 +888,7 @@ pub async fn add_favorite(
     if target_blog.id == my_blog.id {
         return Err(fail("target", "Không thể tự thêm blog của chính mình."));
     }
-    if BlockService::new()
-        .is_blocked_between(user.id, target_owner.id)
-        .await?
-    {
+    if BlockService::new().is_blocked_between(user.id, target_owner.id).await? {
         return Err(laravel::abort(404));
     }
 
@@ -1009,19 +973,15 @@ pub async fn blog_stats(blog: &Blog, viewer: Option<Uuid>) -> laravel::Result<Bl
         yesterday_views: 0,
     });
 
-    let posts_count = blog_service::visible_posts(blog, viewer)
-        .await?
-        .count()
-        .await? as i64;
+    let posts_count = blog_service::visible_posts(blog, viewer).await?.count().await? as i64;
 
     let photos_count = match album_service::allowed_visibilities(blog.user_id, viewer).await? {
-        None => db::table("media_assets")
-            .filter(
-                col("blog_id").eq(blog.id)
-                    & col("kind").is_in(["photo", "image"]),
-            )
-            .count()
-            .await? as i64,
+        None => {
+            db::table("media_assets")
+                .filter(col("blog_id").eq(blog.id) & col("kind").is_in(["photo", "image"]))
+                .count()
+                .await? as i64
+        }
         Some(allowed) => {
             let visible_albums = db::table("media_albums")
                 .select(["id"])
@@ -1043,28 +1003,21 @@ pub async fn blog_stats(blog: &Blog, viewer: Option<Uuid>) -> laravel::Result<Bl
     })
 }
 
-pub async fn public_portal(
-    slug_or_username: &str,
-    viewer: Option<Uuid>,
-    origin: &str,
-) -> laravel::Result<PortalSnapshotDto> {
-    public_portal_with(slug_or_username, viewer, origin, true).await
+pub async fn public_portal(slug_or_username: &str, viewer: Option<Uuid>) -> laravel::Result<PortalSnapshotDto> {
+    public_portal_with(slug_or_username, viewer, true).await
 }
 
 /// Như [`public_portal`]; `count_view = false` cho các trang con của blog (bài viết, lưu bút…) không tính thêm lượt xem trang chủ.
 pub async fn public_portal_with(
     slug_or_username: &str,
     viewer: Option<Uuid>,
-    origin: &str,
     count_view: bool,
 ) -> laravel::Result<PortalSnapshotDto> {
     let (resolved_blog, owner) = blog_service::resolve_blog(slug_or_username).await?;
 
     if let Some(viewer_id) = viewer
         && viewer_id != owner.id
-        && BlockService::new()
-            .is_blocked_between(owner.id, viewer_id)
-            .await?
+        && BlockService::new().is_blocked_between(owner.id, viewer_id).await?
     {
         return Err(laravel::abort(404));
     }
@@ -1082,7 +1035,7 @@ pub async fn public_portal_with(
     let stats = blog_stats(&blog, viewer).await?;
     let favorites = list_favorites(blog.id, viewer).await?;
     let profile = ProfileService::new().find_profile(owner.id).await?;
-    let owner_summary = ProfileService::member_summary(&owner, profile.as_ref(), origin);
+    let owner_summary = ProfileService::member_summary(&owner, profile.as_ref());
 
     Ok(PortalSnapshotDto {
         blog,
@@ -1096,7 +1049,7 @@ pub async fn public_portal_with(
     })
 }
 
-pub async fn my_portal(user: &User, origin: &str) -> laravel::Result<PortalSnapshotDto> {
+pub async fn my_portal(user: &User) -> laravel::Result<PortalSnapshotDto> {
     let (blog, theme, modules) = ensure_portal_for_user(user).await?;
     let layout_schema = blog
         .layout_schema
@@ -1106,7 +1059,7 @@ pub async fn my_portal(user: &User, origin: &str) -> laravel::Result<PortalSnaps
     let stats = blog_stats(&blog, Some(user.id)).await?;
     let favorites = list_favorites(blog.id, Some(user.id)).await?;
     let profile = ProfileService::new().find_profile(user.id).await?;
-    let owner_summary = ProfileService::member_summary(user, profile.as_ref(), origin);
+    let owner_summary = ProfileService::member_summary(user, profile.as_ref());
 
     Ok(PortalSnapshotDto {
         blog,
@@ -1149,18 +1102,16 @@ pub async fn submit_report(
     let now = laravel::now();
     let id = laravel::str::uuid7();
     db::table("blog_reports")
-        .insert(
-            values! {
-            id: id,
-                blog_id: blog.id,
-                reporter_id: Some(reporter.id),
-                reason: clean_reason,
-                details: clean_details.as_deref(),
-                status: "open",
-                created_at: &now,
-                updated_at: &now,
-            },
-        )
+        .insert(values! {
+        id: id,
+            blog_id: blog.id,
+            reporter_id: Some(reporter.id),
+            reason: clean_reason,
+            details: clean_details.as_deref(),
+            status: "open",
+            created_at: &now,
+            updated_at: &now,
+        })
         .await?;
 
     find_report_dto(id)
@@ -1219,10 +1170,7 @@ pub async fn list_reports(status_filter: Option<&str>) -> laravel::Result<Vec<Bl
     }
 }
 
-pub async fn update_report_status(
-    report_id: Uuid,
-    status: &str,
-) -> laravel::Result<BlogReportDto> {
+pub async fn update_report_status(report_id: Uuid, status: &str) -> laravel::Result<BlogReportDto> {
     let clean = status.trim().to_ascii_lowercase();
     if !matches!(clean.as_str(), "open" | "resolved" | "dismissed") {
         return Err(fail(
@@ -1248,9 +1196,7 @@ pub async fn update_report_status(
         })
         .await?;
 
-    find_report_dto(report_id)
-        .await?
-        .ok_or_else(|| laravel::abort(404))
+    find_report_dto(report_id).await?.ok_or_else(|| laravel::abort(404))
 }
 
 async fn find_report_dto(report_id: Uuid) -> laravel::Result<Option<BlogReportDto>> {
@@ -1301,5 +1247,9 @@ pub fn built_in_presets() -> Vec<Value> {
 
 /// Có thể hoàn tác bố cục: ngoài bản đang dùng còn ít nhất một bản cũ.
 pub async fn can_undo_layout(blog_id: Uuid) -> laravel::Result<bool> {
-    Ok(db::table("layout_revisions").filter(col("blog_id").eq(blog_id)).count().await? > 1)
+    Ok(db::table("layout_revisions")
+        .filter(col("blog_id").eq(blog_id))
+        .count()
+        .await?
+        > 1)
 }

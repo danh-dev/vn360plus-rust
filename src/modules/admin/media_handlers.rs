@@ -17,15 +17,26 @@ pub async fn index(Authenticated(user): Authenticated<User>, Query(q): Query<Med
     pkg::index(&VnAdmin, &user, &q).await
 }
 
-pub async fn upload(Authenticated(user): Authenticated<User>, Valid(input): Valid<UploadInput>) -> laravel::Result<Response> {
+pub async fn upload(
+    Authenticated(user): Authenticated<User>,
+    Valid(input): Valid<UploadInput>,
+) -> laravel::Result<Response> {
     pkg::upload(&VnAdmin, &user, input).await
 }
 
-pub async fn item(Authenticated(user): Authenticated<User>, Params(id): Params<String>, request: Request) -> laravel::Result<Response> {
+pub async fn item(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<String>,
+    request: Request,
+) -> laravel::Result<Response> {
     pkg::item(&VnAdmin, &user, &id, &request).await
 }
 
-pub async fn state(Authenticated(user): Authenticated<User>, Params((id, operation)): Params<(String, String)>, request: Request) -> laravel::Result<Response> {
+pub async fn state(
+    Authenticated(user): Authenticated<User>,
+    Params((id, operation)): Params<(String, String)>,
+    request: Request,
+) -> laravel::Result<Response> {
     pkg::state(&VnAdmin, &user, &id, &operation, &request).await
 }
 

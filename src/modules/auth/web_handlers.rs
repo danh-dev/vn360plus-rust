@@ -81,11 +81,7 @@ pub struct GoogleCallbackQuery {
 }
 
 #[laravel::auth::page(login)]
-pub async fn show_login(
-    auth: Auth<User>,
-    session: Session,
-    request: Request,
-) -> laravel::Result<Response> {
+pub async fn show_login(auth: Auth<User>, session: Session, request: Request) -> laravel::Result<Response> {
     if auth.user().await?.is_some() {
         return Ok(Redirect::to("/").into_response());
     }
@@ -107,7 +103,6 @@ pub async fn show_login(
 }
 
 pub async fn login(auth: Auth<User>, request: Request) -> laravel::Result<Response> {
-    let origin = request.origin();
     let ip = request.ip().to_string();
     let wants_json = wants_saola_json(&request);
     let input = request.validate::<WebLoginInput>().await?;
@@ -121,7 +116,7 @@ pub async fn login(auth: Auth<User>, request: Request) -> laravel::Result<Respon
     PresenceService::new().touch(user.id).await?;
 
     if wants_json {
-        let me = service.me_payload(&user, &origin).await?;
+        let me = service.me_payload(&user).await?;
         return Ok(Envelope::ok(json!({
             "user": me,
             "redirect": "/",
@@ -133,10 +128,7 @@ pub async fn login(auth: Auth<User>, request: Request) -> laravel::Result<Respon
     Ok(Redirect::to("/").into_response())
 }
 
-pub async fn show_register(
-    auth: Auth<User>,
-    request: Request,
-) -> laravel::Result<Response> {
+pub async fn show_register(auth: Auth<User>, request: Request) -> laravel::Result<Response> {
     if auth.user().await?.is_some() {
         return Ok(Redirect::to("/").into_response());
     }
@@ -155,13 +147,14 @@ pub async fn show_register(
 }
 
 pub async fn register(auth: Auth<User>, request: Request) -> laravel::Result<Response> {
-    let origin = request.origin();
     let wants_json = wants_saola_json(&request);
     let input = request.validate::<WebRegisterInput>().await?;
     if let Some(confirm) = &input.password_confirmation
         && confirm.as_str() != input.password.as_str()
     {
-        return Err(laravel::validation::InvalidInput::new().with("password", "Mật khẩu nhập lại không khớp.").into());
+        return Err(laravel::validation::InvalidInput::new()
+            .with("password", "Mật khẩu nhập lại không khớp.")
+            .into());
     }
     let display_name = input.name.clone().or(input.display_name.clone());
 
@@ -181,7 +174,7 @@ pub async fn register(auth: Auth<User>, request: Request) -> laravel::Result<Res
 
     let redirect_to = format!("/{}", user.username);
     if wants_json {
-        let me = service.me_payload(&user, &origin).await?;
+        let me = service.me_payload(&user).await?;
         return Ok(Envelope::created(json!({
             "user": me,
             "redirect": redirect_to,
@@ -222,16 +215,13 @@ pub async fn change_password(
     if let Some(confirm) = &input.password_confirmation
         && confirm.as_str() != input.password.as_str()
     {
-        return Err(laravel::validation::InvalidInput::new().with("password_confirmation", "Nhập lại mật khẩu mới không khớp.").into());
+        return Err(laravel::validation::InvalidInput::new()
+            .with("password_confirmation", "Nhập lại mật khẩu mới không khớp.")
+            .into());
     }
 
     AuthService::new()
-        .change_password(
-            &user,
-            input.current_password.as_str(),
-            input.password.as_str(),
-            None,
-        )
+        .change_password(&user, input.current_password.as_str(), input.password.as_str(), None)
         .await?;
     session.regenerate()?;
 
@@ -263,16 +253,8 @@ pub async fn google_callback(
     }
 
     let viewer = auth.user().await?;
-    let fail_target = if viewer.is_some() {
-        "/cai-dat"
-    } else {
-        "/dang-nhap"
-    };
-    let fail = |message: &str| -> Response {
-        Redirect::to(fail_target)
-            .with("google_error", message)
-            .into_response()
-    };
+    let fail_target = if viewer.is_some() { "/cai-dat" } else { "/dang-nhap" };
+    let fail = |message: &str| -> Response { Redirect::to(fail_target).with("google_error", message).into_response() };
 
     if query.error.as_deref().is_some_and(|e| !e.trim().is_empty()) {
         return Ok(fail("Đăng nhập Google đã bị huỷ. Mời bạn thử lại."));
@@ -294,23 +276,14 @@ pub async fn google_callback(
     };
 
     let service = AuthService::new();
-    let linked = service
-        .find_user_by_identity(PROVIDER_GOOGLE, &profile.sub)
-        .await?;
+    let linked = service.find_user_by_identity(PROVIDER_GOOGLE, &profile.sub).await?;
 
     if let Some(viewer) = viewer {
         if linked.as_ref().is_some_and(|u| u.id != viewer.id) {
-            return Ok(fail(
-                "Tài khoản Google này đã liên kết với một tài khoản khác.",
-            ));
+            return Ok(fail("Tài khoản Google này đã liên kết với một tài khoản khác."));
         }
         service
-            .link_identity(
-                viewer.id,
-                PROVIDER_GOOGLE,
-                &profile.sub,
-                Some(&profile.email),
-            )
+            .link_identity(viewer.id, PROVIDER_GOOGLE, &profile.sub, Some(&profile.email))
             .await?;
 
         return Ok(Redirect::to("/cai-dat")
@@ -321,8 +294,7 @@ pub async fn google_callback(
     let user = match linked {
         Some(user) => user,
         None => {
-            if let Some(existing) = service.find_user_by_email(&profile.email).await?
-            {
+            if let Some(existing) = service.find_user_by_email(&profile.email).await? {
                 // Security invariant: never auto-link to an unverified account or one that already has a Google identity.
                 if existing.email_verified_at.is_none() {
                     return Ok(fail(
@@ -335,12 +307,7 @@ pub async fn google_callback(
                     ));
                 }
                 service
-                    .link_identity(
-                        existing.id,
-                        PROVIDER_GOOGLE,
-                        &profile.sub,
-                        Some(&profile.email),
-                    )
+                    .link_identity(existing.id, PROVIDER_GOOGLE, &profile.sub, Some(&profile.email))
                     .await?;
                 existing
             } else {
@@ -361,11 +328,7 @@ pub async fn google_callback(
     Ok(Redirect::to("/").into_response())
 }
 
-pub async fn show_google_signup(
-    auth: Auth<User>,
-    session: Session,
-    request: Request,
-) -> laravel::Result<Response> {
+pub async fn show_google_signup(auth: Auth<User>, session: Session, request: Request) -> laravel::Result<Response> {
     if auth.user().await?.is_some() {
         return Ok(Redirect::to("/").into_response());
     }
@@ -390,12 +353,7 @@ pub async fn show_google_signup(
     .await
 }
 
-pub async fn google_signup(
-    auth: Auth<User>,
-    session: Session,
-    request: Request,
-) -> laravel::Result<Response> {
-    let origin = request.origin();
+pub async fn google_signup(auth: Auth<User>, session: Session, request: Request) -> laravel::Result<Response> {
     let wants_json = wants_saola_json(&request);
 
     if auth.user().await?.is_some() {
@@ -420,7 +378,9 @@ pub async fn google_signup(
     if let Some(confirm) = &input.password_confirmation
         && confirm.as_str() != input.password.as_str()
     {
-        return Err(laravel::validation::InvalidInput::new().with("password", "Mật khẩu nhập lại không khớp.").into());
+        return Err(laravel::validation::InvalidInput::new()
+            .with("password", "Mật khẩu nhập lại không khớp.")
+            .into());
     }
     let display_name = input.name.clone().or(input.display_name.clone());
     let service = AuthService::new();
@@ -439,7 +399,7 @@ pub async fn google_signup(
 
     let redirect_to = format!("/{}", user.username);
     if wants_json {
-        let me = service.me_payload(&user, &origin).await?;
+        let me = service.me_payload(&user).await?;
         return Ok(Envelope::created(json!({
             "user": me,
             "redirect": redirect_to,

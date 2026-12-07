@@ -1,3 +1,4 @@
+import { toast } from './Toast';
 export interface ContentBlock {
     type: 'paragraph' | 'heading' | 'quote' | 'list' | 'image' | 'divider';
     data: Record<string, unknown>;
@@ -105,7 +106,7 @@ export class BlockEditorManager {
                     this.renderBlocks(listEl, blocksInput);
                 } else {
                     const reason = (await res.json().catch(() => null)) as { errors?: Record<string, string[]> } | null;
-                    window.alert(Object.values(reason?.errors ?? {})[0]?.[0] ?? 'Không tải được ảnh, thử lại nhé.');
+                    toast(Object.values(reason?.errors ?? {})[0]?.[0] ?? 'Không tải được ảnh, thử lại nhé.', 'error');
                 }
             } finally {
                 imgUploadInput.value = '';

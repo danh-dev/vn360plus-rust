@@ -136,3 +136,33 @@ Từ thư mục chạy ứng dụng trên staging, gửi một thư đến hộp
 Thay `qa@example.test` bằng địa chỉ kiểm thử của môi trường. Lệnh trả mã lỗi
 nếu mailer mặc định chưa là SMTP hoặc relay từ chối. Khi relay chấp nhận, kiểm
 tra thư thực tế trong hộp thư để xác nhận bàn giao đầu cuối.
+
+## 11. Rà soát 07/12/2026 và hướng tiếp
+
+**Hiện trạng:** route web/API phủ đủ chức năng của bản PHP (đối chiếu từng URI), 44 nhóm test xanh, mọi trang công khai và của thành viên được server render đủ (`ssr_pages` nay kiểm `data-server-rendered="true"` cho cả trang thành viên). Từ đây việc chính không còn là port mà là sửa những chỗ bản Rust vẫn chép cách làm của PHP.
+
+**Đã làm: chat web thời gian thực.** Trước đây trang `/tin-nhan` hỏi tin mỗi 3 giây và badge chưa đọc hỏi mỗi 30 giây, dù server đã phát `message.sent` qua Reverb cho Buzz!.
+- Server: sự kiện `messages.read` (`chat/events.rs`) phát cho cả người gửi lẫn người xem khi có tin vừa được đánh dấu đã xem. `socket_config()` dùng chung cho `/api/chat/me` và dữ liệu dùng chung `realtime` (khoá công khai, không có secret; vắng khi không phát qua Reverb). Phiên web ký kênh ở `POST /tin-nhan/du-lieu/socket`, vì `/broadcasting/auth` chỉ nhận token Buzz!.
+- Client: `services/Realtime.ts` mở một kết nối Echo (`laravel-echo` + `pusher-js`, nạp động nên khách không phải tải) cho mỗi tab đã đăng nhập, theo `App.Auth`. `ChatPage` nhận tin, BUZZ và «Đã xem» tức thì; quay lại tab thì đánh dấu đã xem. Badge cập nhật theo sự kiện. Socket đứt thì hỏi định kỳ như cũ, nối lại thì lấy bù phần đã lỡ.
+- Đã kiểm bằng trình duyệt với Reverb thật: tin đến không phát sinh lượt hỏi định kỳ, «Đã xem» hiện ngay, tin gửi từ thiết bị khác đồng bộ về tab, tắt Reverb rồi bật lại thì badge được lấy bù.
+- Production không cần đổi gì: nginx đã chuyển `/app` sang Reverb (:8361) và `REVERB_HOST/PORT/SCHEME` là địa chỉ công khai.
+
+**Đã làm: thông báo và thư thông báo** (module `notifications`, migration `2026_12_07_000001`).
+- Bảng `notifications` ghi lúc sự việc xảy ra: lời mời/đồng ý kết bạn, bình luận bài, trả lời bình luận, bình luận ảnh, lưu bút, trả lời blast, lời giới thiệu chờ duyệt (liên kết `/{chủ}/profile#loi-gioi-thieu`), trả lời chủ đề nhóm (báo tác giả chủ đề). Module nguồn chỉ gọi `notifications::notify(Notice{..})`; lỗi ở đây chỉ ghi log, không làm hỏng việc chính. Không tự báo cho chính mình.
+- Số chưa xem đẩy qua kênh `chat.{id}` (sự kiện `notifications.changed`), badge «Thông báo» ở thanh trên cập nhật tức thì; mở `/thong-bao` thì đánh dấu đã xem.
+- Thư: ba nhóm `friends` / `comments` / `messages` trong `user_preferences.settings.notify_mail`, thiếu khoá = bật. Bật/tắt ở `/cai-dat#thong-bao`; mỗi thư có liên kết tắt nhóm có chữ ký (GET chỉ hỏi xác nhận để máy quét liên kết của hộp thư không tự tắt, POST mới tắt). Một chỗ dồn dập (nhiều bình luận vào cùng bài) chỉ gửi một thư mỗi 15 phút.
+- Tin nhắn chưa đọc: mỗi tin dispatch job `MailUnreadMessages` debounce 3 phút theo cặp người gửi/người nhận (tối đa chờ 10 phút). Người nhận còn trực tuyến thì hẹn kiểm lại 3 phút; mỗi đợt chưa đọc chỉ một thư (`chat_messages.mailed_at`), đọc xong thì đợt sau được báo lại. Presence nay được giữ bằng nhịp 2 phút của badge (tab đang hiện), vì trang chat không còn hỏi định kỳ.
+- Triển khai: chạy `migrate`; cần queue worker (thư đi qua hàng đợi `database`). Debounce dựa vào cache dùng chung (`CACHE_STORE=database` là đủ). Thông báo cũ trước ngày triển khai không được dựng lại.
+- Lưu ý dev: cấu hình SMTP trong DB dev có mật khẩu không giải mã được bằng `APP_KEY` hiện tại, `SettingsStore` lặng lẽ thay bằng rỗng nên mọi thư báo «Set MAIL_USERNAME and MAIL_PASSWORD together». Nhập lại mật khẩu ở Admin → Hệ thống → Email.
+
+**Đã làm: service không còn nhận `origin`.** 62 hàm (service, DTO, `audibles::find`, `full_avatar_url`…) bỏ tham số `origin: &str` và dựng URL bằng `laravel::url::to(path)`: trong request là scheme/host của request (qua proxy tin cậy), ngoài request (job, lệnh) là `APP_URL`. 17 handler hết cần `Request`. Chỉ robots/sitemap/RSS — handler — còn đọc `request.origin()`.
+
+**Đã làm: view `.sao` theo bố cục script-first.** 41 view chuyển cơ học: `@await` (chỉ thị cấp view) ở trên, rồi `<script setup>` gồm `import` → khai báo (`@vars`/`@props`/`@states`) → hàm, rồi `<template>`, `<style>`. Đầu ra JS và Jinja của compiler so với trước chỉ khác dòng khoảng trắng (compiler giữ chỗ khai báo bằng khoảng trắng). Còn `layouts/base.sao`, `partials/head.sao` chỉ có template nên không cần script. View mới viết theo bố cục này.
+
+**Đã làm: khu quản trị không còn ngoại lệ ở cổng kiến trúc.** `resource.rs` ghi qua service sẵn có (`ProfileService::update_account` thay đoạn đổi email/tên viết lại lần hai; `AuthService::set_password`, `AuthService::usernames`, `community::home::find_pick` — cũng dùng cho `create_pick`/`update_pick`). Các hàm bọc HTTP tách sang `resource_handlers.rs`, `language_handlers.rs`, `media_handlers.rs`; `ADMIN_DATA_LAYER` bị gỡ khỏi `tests/architecture.rs` (đã thử đột biến: thêm `db::table` vào một tệp handler admin thì cổng đỏ).
+
+Mọi hướng tiếp đề ra trong lượt rà soát này đã xong.
+
+Thông báo giao diện dùng toast (`app/services/Toast.ts`, cùng cách lamson): flash của server (`session.flash("status", …)` → `flashNotice`) đi qua phần tử ẩn `[data-flash]` trong `layouts/y360.sao`; nút sao chép, lỗi ảnh/trình soạn cũng gọi `toast()`. Tải trang có `#neo` (vd. `/cai-dat#thong-bao` sau khi lưu) nhảy thẳng tới neo: `:root { scroll-behavior: smooth }` của Bootstrap làm Router cuộn chậm từ đầu trang, trông như không cuộn.
+
+`/cong-dong` có khối «Chào thành viên mới» ở đầu cột phải: 8 người đăng ký gần nhất (`community::home::new_members`), kèm ngày tham gia; trang chính chưa có.

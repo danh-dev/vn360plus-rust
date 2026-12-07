@@ -1,13 +1,15 @@
-use laravel::str::Uuid;
 use laravel::auth::Authenticate;
 use laravel::http::middleware::{LimitBody, Throttle};
 use laravel::http::{Middleware, Next, Request, Response};
-pub mod language;
-pub mod mail;
-pub mod media;
+use laravel::str::Uuid;
 pub mod host;
+pub mod language;
+pub mod language_handlers;
+pub mod mail;
+pub mod media_handlers;
 pub mod panel;
 pub mod resource;
+pub mod resource_handlers;
 pub mod web;
 
 use saola_admin::settings::http as settings_http;
@@ -17,14 +19,13 @@ use saola_kit::module::SaolaModule;
 use saola_kit::tokens::SanctumGuard;
 use saola_permission::http as perm_http;
 use saola_permission::{
-    Operation, PermissionManager, PermissionRequirement, RequirePermission,
-    RoutePermissionRegistry, SubjectResolver,
+    Operation, PermissionManager, PermissionRequirement, RequirePermission, RoutePermissionRegistry, SubjectResolver,
 };
 
+use crate::http::saola::Page;
 use crate::models::User;
 use crate::modules::blog::portal_handlers;
 use crate::modules::community::handlers as community_handlers;
-use crate::http::saola::Page;
 
 /// Trang của module cho router client (xem [`Page`]).
 pub const PAGES: &[Page] = &[
@@ -55,11 +56,7 @@ pub fn permission_registry() -> RoutePermissionRegistry {
             m.route("api.admin.settings.show", &["GET"], &[Operation::Read]);
             m.route("api.admin.settings.update", &["PUT"], &[Operation::Update]);
             m.module("system-display", &[], |g| {
-                g.route(
-                    "api.admin.settings.system-display.show",
-                    &["GET"],
-                    &[Operation::Read],
-                );
+                g.route("api.admin.settings.system-display.show", &["GET"], &[Operation::Read]);
                 g.route(
                     "api.admin.settings.system-display.update",
                     &["PUT"],
@@ -67,16 +64,8 @@ pub fn permission_registry() -> RoutePermissionRegistry {
                 );
             });
             m.module("embed-code", &[], |g| {
-                g.route(
-                    "api.admin.settings.embed-code.show",
-                    &["GET"],
-                    &[Operation::Read],
-                );
-                g.route(
-                    "api.admin.settings.embed-code.update",
-                    &["PUT"],
-                    &[Operation::Update],
-                );
+                g.route("api.admin.settings.embed-code.show", &["GET"], &[Operation::Read]);
+                g.route("api.admin.settings.embed-code.update", &["PUT"], &[Operation::Update]);
             });
         });
 
@@ -86,40 +75,16 @@ pub fn permission_registry() -> RoutePermissionRegistry {
             m.route("api.admin.roles.show", &["GET"], &[Operation::Read]);
             m.route("api.admin.roles.update", &["PUT"], &[Operation::Update]);
             m.route("api.admin.roles.delete", &["DELETE"], &[Operation::Delete]);
-            m.route(
-                "api.admin.roles.permissions.sync",
-                &["PUT"],
-                &[Operation::Update],
-            );
-            m.route(
-                "api.admin.subjects.roles.show",
-                &["GET"],
-                &[Operation::Read],
-            );
-            m.route(
-                "api.admin.subjects.roles.sync",
-                &["PUT"],
-                &[Operation::Update],
-            );
+            m.route("api.admin.roles.permissions.sync", &["PUT"], &[Operation::Update]);
+            m.route("api.admin.subjects.roles.show", &["GET"], &[Operation::Read]);
+            m.route("api.admin.subjects.roles.sync", &["PUT"], &[Operation::Update]);
         });
 
         ctx.module("permissions", &[], |m| {
             m.route("api.admin.permissions.index", &["GET"], &[Operation::Read]);
-            m.route(
-                "api.admin.permissions.create",
-                &["POST"],
-                &[Operation::Create],
-            );
-            m.route(
-                "api.admin.permissions.sync",
-                &["POST"],
-                &[Operation::Create],
-            );
-            m.route(
-                "api.admin.permissions.delete",
-                &["DELETE"],
-                &[Operation::Delete],
-            );
+            m.route("api.admin.permissions.create", &["POST"], &[Operation::Create]);
+            m.route("api.admin.permissions.sync", &["POST"], &[Operation::Create]);
+            m.route("api.admin.permissions.delete", &["DELETE"], &[Operation::Delete]);
         });
         ctx.module("reports", &[], |m| {
             m.route("api.admin.reports.index", &["GET"], &[Operation::Read]);
@@ -131,16 +96,8 @@ pub fn permission_registry() -> RoutePermissionRegistry {
         });
         ctx.module("community", &[], |m| {
             m.route("api.admin.community.index", &["GET"], &[Operation::Read]);
-            m.route(
-                "api.admin.community.create",
-                &["POST"],
-                &[Operation::Create],
-            );
-            m.route(
-                "api.admin.community.delete",
-                &["DELETE"],
-                &[Operation::Delete],
-            );
+            m.route("api.admin.community.create", &["POST"], &[Operation::Create]);
+            m.route("api.admin.community.delete", &["DELETE"], &[Operation::Delete]);
         });
     });
     registry
@@ -162,11 +119,7 @@ pub fn settings_authorizer() -> SettingsAuthorizer<User> {
     )
 }
 
-async fn check_settings_permission(
-    user: &User,
-    group: &str,
-    op: Operation,
-) -> laravel::Result<bool> {
+async fn check_settings_permission(user: &User, group: &str, op: Operation) -> laravel::Result<bool> {
     let mgr = laravel::resolve::<PermissionManager>().await?;
     let group_req = PermissionRequirement::new("admin", ["settings", group], op)?;
     if mgr.allows(Some(user), &group_req).await? {
@@ -207,7 +160,7 @@ impl SaolaModule for AdminModule {
         if ctx.is("web") {
             // tệp thư viện media (công khai): `/saola/media/{id}`
             ctx.module("saola-media", "/saola/media", |m| {
-                m.get("/{id}", media::content).name("content");
+                m.get("/{id}", media_handlers::content).name("content");
             });
             return;
         }
@@ -215,8 +168,8 @@ impl SaolaModule for AdminModule {
             return;
         }
 
-        let admin_access = RequirePermission::<User>::of("admin", &[], &[Operation::Access])
-            .expect("valid admin access requirement");
+        let admin_access =
+            RequirePermission::<User>::of("admin", &[], &[Operation::Access]).expect("valid admin access requirement");
 
         let roles_read = RequirePermission::<User>::of("admin", &["roles"], &[Operation::Read])
             .expect("valid admin roles read requirement");
@@ -227,32 +180,24 @@ impl SaolaModule for AdminModule {
         let roles_delete = RequirePermission::<User>::of("admin", &["roles"], &[Operation::Delete])
             .expect("valid admin roles delete requirement");
 
-        let perms_read =
-            RequirePermission::<User>::of("admin", &["permissions"], &[Operation::Read])
-                .expect("valid admin permissions read requirement");
-        let perms_create =
-            RequirePermission::<User>::of("admin", &["permissions"], &[Operation::Create])
-                .expect("valid admin permissions create requirement");
-        let perms_delete =
-            RequirePermission::<User>::of("admin", &["permissions"], &[Operation::Delete])
-                .expect("valid admin permissions delete requirement");
+        let perms_read = RequirePermission::<User>::of("admin", &["permissions"], &[Operation::Read])
+            .expect("valid admin permissions read requirement");
+        let perms_create = RequirePermission::<User>::of("admin", &["permissions"], &[Operation::Create])
+            .expect("valid admin permissions create requirement");
+        let perms_delete = RequirePermission::<User>::of("admin", &["permissions"], &[Operation::Delete])
+            .expect("valid admin permissions delete requirement");
 
-        let reports_read =
-            RequirePermission::<User>::of("admin", &["reports"], &[Operation::Read])
-                .expect("valid admin reports read requirement");
-        let reports_update =
-            RequirePermission::<User>::of("admin", &["reports"], &[Operation::Update])
-                .expect("valid admin reports update requirement");
+        let reports_read = RequirePermission::<User>::of("admin", &["reports"], &[Operation::Read])
+            .expect("valid admin reports read requirement");
+        let reports_update = RequirePermission::<User>::of("admin", &["reports"], &[Operation::Update])
+            .expect("valid admin reports update requirement");
 
-        let community_read =
-            RequirePermission::<User>::of("admin", &["community"], &[Operation::Read])
-                .expect("valid admin community read requirement");
-        let community_create =
-            RequirePermission::<User>::of("admin", &["community"], &[Operation::Create])
-                .expect("valid admin community create requirement");
-        let community_delete =
-            RequirePermission::<User>::of("admin", &["community"], &[Operation::Delete])
-                .expect("valid admin community delete requirement");
+        let community_read = RequirePermission::<User>::of("admin", &["community"], &[Operation::Read])
+            .expect("valid admin community read requirement");
+        let community_create = RequirePermission::<User>::of("admin", &["community"], &[Operation::Create])
+            .expect("valid admin community create requirement");
+        let community_delete = RequirePermission::<User>::of("admin", &["community"], &[Operation::Delete])
+            .expect("valid admin community delete requirement");
 
         ctx.module("admin", "/admin", |admin| {
             admin.group(Authenticate::via::<SanctumGuard<User>>(), |auth| {
@@ -399,30 +344,47 @@ fn register_admin_pages(ctx: &mut ContextRoutes<'_>) {
     ctx.module("admin", "/", |m| {
         m.group(Authenticate, |a| {
             a.get("/", web::home).name("home");
-            a.post("/settings/mail/test", mail::test).middleware(Throttle::per_minute(5).bucket("admin-mail-test")).name("settings.mail.test");
+            a.post("/settings/mail/test", mail::test)
+                .middleware(Throttle::per_minute(5).bucket("admin-mail-test"))
+                .name("settings.mail.test");
             a.get("/settings/{group}", web::settings_show).name("settings.show");
-            a.get("/settings/{group}/_api", settings_http::show::<User>).name("settings.api.show");
-            a.put("/settings/{group}/_api", settings_http::update::<User>).middleware(LimitBody::bytes(MAX_BODY_BYTES)).name("settings.api.update");
-            a.get("/media", media::page).name("media.editor");
-            a.get("/_api/media", media::index).name("media.api");
-            a.post("/_api/media", media::upload).name("media.upload");
-            a.get("/_api/media/{id}", media::item).name("media.item");
-            a.put("/_api/media/{id}", media::item).name("media.update");
-            a.post("/_api/media/{id}/{operation}", media::state).name("media.state");
-            a.get("/languages", language::page).name("languages.editor");
-            a.get("/_api/languages", language::index).name("languages.api");
-            a.put("/_api/languages", language::index).name("languages.update");
-            a.get("/_api/languages/batches/{batch}", language::batch).name("languages.batch.show");
-            a.post("/_api/languages/batches/{batch}", language::batch).name("languages.batch.apply");
-            a.post("/_api/languages/{locale}/{operation}", language::exchange).name("languages.exchange");
-            a.get("/_dictionary/{locale}", language::dictionary).name("languages.dictionary");
-            a.get("/{key}", resource::list_page).name("resource.index");
-            a.get("/{key}/create", resource::create_page).name("resource.create");
-            a.get("/{key}/{id}/edit", resource::edit_page).name("resource.edit");
-            a.post("/{key}/_api", resource::api_create).name("resource.api.create");
-            a.post("/{key}/_api/bulk", resource::api_bulk).name("resource.api.bulk");
-            a.put("/{key}/_api/{id}", resource::api_update).name("resource.api.update");
-            a.post("/{key}/_api/{id}/{operation}", resource::api_state).name("resource.api.state");
+            a.get("/settings/{group}/_api", settings_http::show::<User>)
+                .name("settings.api.show");
+            a.put("/settings/{group}/_api", settings_http::update::<User>)
+                .middleware(LimitBody::bytes(MAX_BODY_BYTES))
+                .name("settings.api.update");
+            a.get("/media", media_handlers::page).name("media.editor");
+            a.get("/_api/media", media_handlers::index).name("media.api");
+            a.post("/_api/media", media_handlers::upload).name("media.upload");
+            a.get("/_api/media/{id}", media_handlers::item).name("media.item");
+            a.put("/_api/media/{id}", media_handlers::item).name("media.update");
+            a.post("/_api/media/{id}/{operation}", media_handlers::state)
+                .name("media.state");
+            a.get("/languages", language_handlers::page).name("languages.editor");
+            a.get("/_api/languages", language_handlers::index).name("languages.api");
+            a.put("/_api/languages", language_handlers::index)
+                .name("languages.update");
+            a.get("/_api/languages/batches/{batch}", language_handlers::batch)
+                .name("languages.batch.show");
+            a.post("/_api/languages/batches/{batch}", language_handlers::batch)
+                .name("languages.batch.apply");
+            a.post("/_api/languages/{locale}/{operation}", language_handlers::exchange)
+                .name("languages.exchange");
+            a.get("/_dictionary/{locale}", language_handlers::dictionary)
+                .name("languages.dictionary");
+            a.get("/{key}", resource_handlers::list_page).name("resource.index");
+            a.get("/{key}/create", resource_handlers::create_page)
+                .name("resource.create");
+            a.get("/{key}/{id}/edit", resource_handlers::edit_page)
+                .name("resource.edit");
+            a.post("/{key}/_api", resource_handlers::api_create)
+                .name("resource.api.create");
+            a.post("/{key}/_api/bulk", resource_handlers::api_bulk)
+                .name("resource.api.bulk");
+            a.put("/{key}/_api/{id}", resource_handlers::api_update)
+                .name("resource.api.update");
+            a.post("/{key}/_api/{id}/{operation}", resource_handlers::api_state)
+                .name("resource.api.state");
         });
     });
 }

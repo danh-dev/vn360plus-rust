@@ -1,8 +1,8 @@
-use laravel::str::Uuid;
 use laravel::auth::{Authenticated, RequestGuard};
 use laravel::http::{Created, Json, Query};
 use laravel::prelude::*;
 use laravel::routing::Params;
+use laravel::str::Uuid;
 use laravel::validation::Valid;
 use saola_kit::tokens::{SanctumGuard, current_access_token, token_can};
 use serde_json::{Value, json};
@@ -123,19 +123,15 @@ async fn optional_user(request: &Request) -> laravel::Result<Option<User>> {
 // Community Home & Search
 // ---------------------------------------------------------------------------
 
-pub async fn community_home(request: Request) -> laravel::Result<Json<Value>> {
-    let data = home::community_home(&request.origin()).await?;
+pub async fn community_home() -> laravel::Result<Json<Value>> {
+    let data = home::community_home().await?;
     Ok(Json(json!({ "data": data })))
 }
 
-pub async fn search(
-    Query(query): Query<SearchQuery>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn search(Query(query): Query<SearchQuery>) -> laravel::Result<Json<Value>> {
     let rows = home::search(
         query.q.as_deref().unwrap_or(""),
         query.search_type.as_deref().unwrap_or("post"),
-        &request.origin(),
     )
     .await?;
     Ok(Json(json!({ "data": rows })))
@@ -145,10 +141,7 @@ pub async fn search(
 // Interest Groups
 // ---------------------------------------------------------------------------
 
-pub async fn list_groups(
-    Query(query): Query<GroupListQuery>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn list_groups(Query(query): Query<GroupListQuery>, request: Request) -> laravel::Result<Json<Value>> {
     let viewer = optional_user(&request).await?;
     let (all, mine) = groups::list_groups(query.q.as_deref(), viewer.map(|u| u.id)).await?;
     Ok(Json(json!({
@@ -168,12 +161,9 @@ pub async fn create_group(
     Ok(Created(json!({ "data": card })))
 }
 
-pub async fn show_group(
-    Params(slug): Params<String>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn show_group(Params(slug): Params<String>, request: Request) -> laravel::Result<Json<Value>> {
     let viewer = optional_user(&request).await?;
-    let detail = groups::show_group(&slug, viewer.as_ref(), &request.origin()).await?;
+    let detail = groups::show_group(&slug, viewer.as_ref()).await?;
     Ok(Json(json!({ "data": detail })))
 }
 
@@ -210,18 +200,14 @@ pub async fn create_topic(
     request: Request,
 ) -> laravel::Result<Created<Value>> {
     ensure_api_actor()?;
-    let origin = request.origin();
     let input = request.validate::<CreateTopicInput>().await?;
-    let topic = groups::create_topic(&slug, &user, &input.title, &input.body, &origin).await?;
+    let topic = groups::create_topic(&slug, &user, &input.title, &input.body).await?;
     Ok(Created(json!({ "data": topic })))
 }
 
-pub async fn show_topic(
-    Params((slug, id)): Params<(String, Uuid)>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn show_topic(Params((slug, id)): Params<(String, Uuid)>, request: Request) -> laravel::Result<Json<Value>> {
     let viewer = optional_user(&request).await?;
-    let detail = groups::show_topic(&slug, id, viewer.as_ref(), &request.origin()).await?;
+    let detail = groups::show_topic(&slug, id, viewer.as_ref()).await?;
     Ok(Json(json!({ "data": detail })))
 }
 
@@ -231,9 +217,8 @@ pub async fn reply_topic(
     request: Request,
 ) -> laravel::Result<Created<Value>> {
     ensure_api_actor()?;
-    let origin = request.origin();
     let input = request.validate::<GroupReplyInput>().await?;
-    let reply = groups::reply_topic(&slug, id, &user, &input.body, &origin).await?;
+    let reply = groups::reply_topic(&slug, id, &user, &input.body).await?;
     Ok(Created(json!({ "data": reply })))
 }
 
@@ -259,18 +244,9 @@ pub async fn delete_reply(
 // Reviews
 // ---------------------------------------------------------------------------
 
-pub async fn list_reviews(
-    Query(query): Query<ReviewListQuery>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn list_reviews(Query(query): Query<ReviewListQuery>, request: Request) -> laravel::Result<Json<Value>> {
     let viewer = optional_user(&request).await?;
-    let (kinds, rows) = reviews::list_reviews(
-        query.kind.as_deref(),
-        query.author.as_deref(),
-        viewer.as_ref(),
-        &request.origin(),
-    )
-    .await?;
+    let (kinds, rows) = reviews::list_reviews(query.kind.as_deref(), query.author.as_deref(), viewer.as_ref()).await?;
     Ok(Json(json!({
         "data": {
             "kinds": kinds,
@@ -284,11 +260,8 @@ pub async fn create_review(
     request: Request,
 ) -> laravel::Result<Created<Value>> {
     ensure_api_actor()?;
-    let origin = request.origin();
     let input = request.validate::<CreateReviewInput>().await?;
-    let dto =
-        reviews::create_review(&user, &input.kind, &input.title, input.rating, &input.body, &origin)
-            .await?;
+    let dto = reviews::create_review(&user, &input.kind, &input.title, input.rating, &input.body).await?;
     Ok(Created(json!({ "data": dto })))
 }
 
@@ -310,9 +283,7 @@ pub async fn admin_list_picks(Query(query): Query<PickFilterQuery>) -> laravel::
     Ok(Json(json!({ "data": rows })))
 }
 
-pub async fn admin_create_pick(
-    Valid(input): Valid<CreatePickInput>,
-) -> laravel::Result<Created<Value>> {
+pub async fn admin_create_pick(Valid(input): Valid<CreatePickInput>) -> laravel::Result<Created<Value>> {
     let pick = home::create_pick(
         &input.kind,
         input.username.as_deref(),

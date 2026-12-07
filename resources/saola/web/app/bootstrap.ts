@@ -10,6 +10,8 @@ import { bindWidgets } from './services/Widgets';
 import { loginRedirect } from './services/LoginRedirect';
 import { mountChatPage } from './services/ChatPage';
 import { watchUnread } from './services/UnreadBadge';
+import { startRealtime } from './services/Realtime';
+import { showFlash } from './services/Toast';
 
 type Language = { prefix: string; label: string; og: string };
 const DEFAULT_LOCALES: Record<string, Language> = {
@@ -73,11 +75,17 @@ export default defineBundle({
         bindEmoticons();
         bindImageShrink();
         bindWidgets();
+        startRealtime(app.Auth);
         watchUnread();
         app.Http.addInterceptor(loginRedirect(() => app.Router.getFullUrl()));
 
+        // Tải trang có #neo (vd. form gửi xong chuyển về `/cai-dat#thong-bao`): nhảy thẳng tới neo. `:root { scroll-behavior: smooth }`
+        // của Bootstrap làm trình duyệt trôi chậm từ đầu trang sau khi dựng xong, trông như không cuộn. Bấm neo trong trang vẫn mượt.
+        let landingAnchor = location.hash.slice(1);
+
         app.Router.beforeEach((_to, _from, path) => {
             activePathname = new URL(path, location.href).pathname;
+            if (activePathname !== location.pathname) landingAnchor = ''; // route ban đầu cũng qua đây
             return true;
         });
 
@@ -106,6 +114,16 @@ export default defineBundle({
                     link.setAttribute('aria-current', 'page');
                 } else {
                     link.removeAttribute('aria-current');
+                }
+            }
+            showFlash();
+            if (landingAnchor) {
+                let id = landingAnchor;
+                try { id = decodeURIComponent(id); } catch { /* neo hỏng: dùng nguyên văn */ }
+                const target = document.getElementById(id);
+                if (target) {
+                    landingAnchor = '';
+                    target.scrollIntoView({ behavior: 'instant', block: 'start' });
                 }
             }
             syncBlogThemeStylesheet();

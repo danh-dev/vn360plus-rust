@@ -1,8 +1,8 @@
-use laravel::str::Uuid;
 use laravel::auth::{Authenticated, RequestGuard};
 use laravel::http::{Created, IntoResponse, Json, Query, Response, StatusCode};
 use laravel::prelude::*;
 use laravel::routing::Params;
+use laravel::str::Uuid;
 use laravel::validation::Valid;
 use saola_kit::tokens::{SanctumGuard, current_access_token, token_can};
 use serde_json::{Value, json};
@@ -133,8 +133,13 @@ pub async fn theme_css(
     request: Request,
 ) -> laravel::Result<Response> {
     let (resolved_blog, _owner) = blog_service::resolve_blog(&username).await?;
-    if let Some(preview) = super::gallery::previewing(query.mode.as_deref(), query.theme.as_deref(), request.session().ok()) {
-        return Ok((StatusCode::OK, super::gallery::preview_theme_css(&preview, &resolved_blog))
+    if let Some(preview) =
+        super::gallery::previewing(query.mode.as_deref(), query.theme.as_deref(), request.session().ok())
+    {
+        return Ok((
+            StatusCode::OK,
+            super::gallery::preview_theme_css(&preview, &resolved_blog),
+        )
             .into_response()
             .with_header("content-type", "text/css; charset=utf-8")
             .with_header("cache-control", "private, no-store")
@@ -157,12 +162,9 @@ pub async fn theme_css(
         .with_header("x-content-type-options", "nosniff"))
 }
 
-pub async fn public_portal(
-    Params(username): Params<String>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn public_portal(Params(username): Params<String>, request: Request) -> laravel::Result<Json<Value>> {
     let viewer = optional_viewer(&request).await?;
-    let snapshot = portal_service::public_portal(&username, viewer, &request.origin()).await?;
+    let snapshot = portal_service::public_portal(&username, viewer).await?;
     Ok(Json(json!({ "data": snapshot })))
 }
 
@@ -170,12 +172,9 @@ pub async fn public_portal(
 // Authenticated Portal Management
 // ---------------------------------------------------------------------------
 
-pub async fn my_portal(
-    Authenticated(user): Authenticated<User>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn my_portal(Authenticated(user): Authenticated<User>) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
-    let snapshot = portal_service::my_portal(&user, &request.origin()).await?;
+    let snapshot = portal_service::my_portal(&user).await?;
     Ok(Json(json!({
         "data": {
             "portal": snapshot,
@@ -211,13 +210,8 @@ pub async fn save_layout(
     Valid(input): Valid<SaveLayoutInput>,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
-    let (blog, layout_schema, modules) = portal_service::save_layout(
-        &user,
-        input.layout_preset.as_deref(),
-        input.zones,
-        input.modules,
-    )
-    .await?;
+    let (blog, layout_schema, modules) =
+        portal_service::save_layout(&user, input.layout_preset.as_deref(), input.zones, input.modules).await?;
 
     Ok(Json(json!({
         "data": {
@@ -298,9 +292,7 @@ pub async fn delete_module(
 // Favorite Blogs
 // ---------------------------------------------------------------------------
 
-pub async fn list_my_favorites(
-    Authenticated(user): Authenticated<User>,
-) -> laravel::Result<Json<Value>> {
+pub async fn list_my_favorites(Authenticated(user): Authenticated<User>) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     let (blog, _, _) = portal_service::ensure_portal_for_user(&user).await?;
     let list = portal_service::list_favorites(blog.id, Some(user.id)).await?;
@@ -312,8 +304,7 @@ pub async fn add_favorite(
     Valid(input): Valid<AddFavoriteInput>,
 ) -> laravel::Result<Created<Value>> {
     ensure_api_actor()?;
-    let item =
-        portal_service::add_favorite(&user, &input.target, input.note.as_deref()).await?;
+    let item = portal_service::add_favorite(&user, &input.target, input.note.as_deref()).await?;
     Ok(Created(json!({ "data": item })))
 }
 
@@ -336,15 +327,11 @@ pub async fn submit_report(
     Valid(input): Valid<SubmitReportInput>,
 ) -> laravel::Result<Created<Value>> {
     ensure_api_actor()?;
-    let report =
-        portal_service::submit_report(&user, &username, &input.reason, input.details.as_deref())
-            .await?;
+    let report = portal_service::submit_report(&user, &username, &input.reason, input.details.as_deref()).await?;
     Ok(Created(json!({ "data": report })))
 }
 
-pub async fn admin_list_reports(
-    Query(query): Query<ReportFilterQuery>,
-) -> laravel::Result<Json<Value>> {
+pub async fn admin_list_reports(Query(query): Query<ReportFilterQuery>) -> laravel::Result<Json<Value>> {
     let rows = portal_service::list_reports(query.status.as_deref()).await?;
     Ok(Json(json!({ "data": rows })))
 }

@@ -63,6 +63,13 @@ async fn khach_thay_trang_chao_va_cong_dong_tim_kiem(app: Application) -> larave
     assert!(plain(&kq).contains("Kết quả cho"));
     // đường tìm kiếm cũ chuyển về /cong-dong
     app.get("/tim-kiem?q=a").await.assert_redirect();
+
+    // người vừa đăng ký đứng đầu «Chào thành viên mới», kèm ngày tham gia
+    register(&app, "cd_moi").await;
+    let members = app.get("/cong-dong").header("x-saola-client", "2").await.json()["data"]["newMembers"].as_array().unwrap().clone();
+    assert_eq!((members[0]["url"].as_str(), members[1]["url"].as_str()), (Some("/cd_moi"), Some("/cd_chu")));
+    assert_eq!(members[0]["joined"].as_str().map(str::len), Some(10));
+    assert!(plain(&html(&app, "/cong-dong").await).contains("Chào thành viên mới"));
     Ok(())
 }
 

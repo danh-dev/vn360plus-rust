@@ -1,4 +1,6 @@
+<script setup lang="ts">
 @vars(showLogin: boolean = false)
+</script>
 <template>
     <!-- Cột phụ của đăng nhập/đăng ký: cùng ô chào với trang chủ. -->
     <section class="y360-box">

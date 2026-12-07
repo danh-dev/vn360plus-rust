@@ -1,3 +1,4 @@
+<script setup lang="ts">
 @vars(
     mod: Record<string, any> = {},
     blog: Record<string, any> = {},
@@ -23,6 +24,7 @@
     isOwner: boolean = false,
     csrfToken: string = ''
 )
+</script>
 <template>
     <section
         #if="mod['is_visible'] || isOwner"

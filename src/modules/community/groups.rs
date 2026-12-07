@@ -7,12 +7,13 @@ use saola_permission::{Operation, PermissionManager, PermissionRequirement};
 
 use crate::models::User;
 use crate::modules::friends::BlockService;
+use crate::modules::notifications::{Kind, Notice, notify};
 use crate::modules::profile::ProfileService;
 use crate::support::html;
 
 use super::models::{
-    GroupCardDto, GroupDetailDto, GroupReplyDto, GroupReplyRecord, GroupTopic, GroupTopicDetailDto,
-    GroupTopicDto, InterestGroup,
+    GroupCardDto, GroupDetailDto, GroupReplyDto, GroupReplyRecord, GroupTopic, GroupTopicDetailDto, GroupTopicDto,
+    InterestGroup,
 };
 
 fn fail(field: &str, message: impl Into<String>) -> laravel::Error {
@@ -26,9 +27,7 @@ pub async fn can_moderate_community(user: &User) -> laravel::Result<bool> {
 }
 
 fn escape_like(raw: &str) -> String {
-    raw.replace('\\', "\\\\")
-        .replace('%', "\\%")
-        .replace('_', "\\_")
+    raw.replace('\\', "\\\\").replace('%', "\\%").replace('_', "\\_")
 }
 
 #[derive(Debug, Clone, db::FromRow)]
@@ -95,13 +94,10 @@ pub async fn list_groups(
     query: Option<&str>,
     viewer: Option<Uuid>,
 ) -> laravel::Result<(Vec<GroupCardDto>, Vec<GroupCardDto>)> {
-    let search = query
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(|s| {
-            let truncated: String = s.chars().take(80).collect();
-            format!("%{}%", escape_like(&truncated))
-        });
+    let search = query.map(str::trim).filter(|s| !s.is_empty()).map(|s| {
+        let truncated: String = s.chars().take(80).collect();
+        format!("%{}%", escape_like(&truncated))
+    });
 
     let all_rows = match search.as_deref() {
         Some(pattern) => {
@@ -142,9 +138,8 @@ pub async fn list_groups(
     };
 
     let my_groups = match viewer {
-        Some(uid) => {
-            db::query!(
-                "SELECT g.id,
+        Some(uid) => db::query!(
+            "SELECT g.id,
                         g.owner_id,
                         g.slug,
                         g.name,
@@ -155,27 +150,19 @@ pub async fn list_groups(
                  FROM interest_groups g
                  JOIN group_members gm ON gm.group_id = g.id AND gm.user_id = {uid}
                  ORDER BY g.name ASC"
-            )
-            .select_as::<GroupRow>()
-            .await?
-            .into_iter()
-            .map(GroupRow::into_card)
-            .collect()
-        }
+        )
+        .select_as::<GroupRow>()
+        .await?
+        .into_iter()
+        .map(GroupRow::into_card)
+        .collect(),
         None => Vec::new(),
     };
 
-    Ok((
-        all_rows.into_iter().map(GroupRow::into_card).collect(),
-        my_groups,
-    ))
+    Ok((all_rows.into_iter().map(GroupRow::into_card).collect(), my_groups))
 }
 
-pub async fn create_group(
-    owner: &User,
-    name: &str,
-    description: Option<&str>,
-) -> laravel::Result<GroupCardDto> {
+pub async fn create_group(owner: &User, name: &str, description: Option<&str>) -> laravel::Result<GroupCardDto> {
     let clean_name = name.trim();
     let name_len = clean_name.chars().count();
     if !(3..=80).contains(&name_len) {
@@ -202,17 +189,15 @@ pub async fn create_group(
     let now = laravel::now();
     let group_id = laravel::str::uuid7();
     db::table("interest_groups")
-        .insert(
-            values! {
-            id: group_id,
-                owner_id: owner.id,
-                slug: &slug,
-                name: clean_name,
-                description: clean_desc,
-                created_at: &now,
-                updated_at: &now,
-            },
-        )
+        .insert(values! {
+        id: group_id,
+            owner_id: owner.id,
+            slug: &slug,
+            name: clean_name,
+            description: clean_desc,
+            created_at: &now,
+            updated_at: &now,
+        })
         .await?;
 
     db::table("group_members")
@@ -228,20 +213,12 @@ pub async fn create_group(
     Ok(card)
 }
 
-pub async fn show_group(
-    slug: &str,
-    viewer: Option<&User>,
-    origin: &str,
-) -> laravel::Result<GroupDetailDto> {
+pub async fn show_group(slug: &str, viewer: Option<&User>) -> laravel::Result<GroupDetailDto> {
     let (group, card) = load_group_card(slug).await?;
     let viewer_id = viewer.map(|u| u.id);
 
     let hidden: HashSet<Uuid> = match viewer_id {
-        Some(vid) => BlockService::new()
-            .hidden_ids(vid)
-            .await?
-            .into_iter()
-            .collect(),
+        Some(vid) => BlockService::new().hidden_ids(vid).await?.into_iter().collect(),
         None => HashSet::new(),
     };
 
@@ -274,7 +251,7 @@ pub async fn show_group(
 
     let mut user_ids: Vec<Uuid> = visible_topics.iter().map(|t| t.author_id).collect();
     user_ids.push(group.owner_id);
-    let members_map = ProfileService::new().members_map(&user_ids, origin).await?;
+    let members_map = ProfileService::new().members_map(&user_ids).await?;
 
     let topics = visible_topics
         .into_iter()
@@ -295,10 +272,12 @@ pub async fn show_group(
         .collect();
 
     let is_member = match viewer_id {
-        Some(uid) => db::table("group_members")
-            .filter(col("group_id").eq(group.id) & col("user_id").eq(uid))
-            .exists()
-            .await?,
+        Some(uid) => {
+            db::table("group_members")
+                .filter(col("group_id").eq(group.id) & col("user_id").eq(uid))
+                .exists()
+                .await?
+        }
         None => false,
     };
 
@@ -320,11 +299,7 @@ pub async fn show_group(
 
 pub async fn join_group(slug: &str, user: &User) -> laravel::Result<()> {
     let (group, _card) = load_group_card(slug).await?;
-    if user.id != group.owner_id
-        && BlockService::new()
-            .is_blocked_between(group.owner_id, user.id)
-            .await?
-    {
+    if user.id != group.owner_id && BlockService::new().is_blocked_between(group.owner_id, user.id).await? {
         return Err(laravel::abort(403));
     }
 
@@ -345,10 +320,7 @@ pub async fn join_group(slug: &str, user: &User) -> laravel::Result<()> {
 pub async fn leave_group(slug: &str, user: &User) -> laravel::Result<()> {
     let (group, _card) = load_group_card(slug).await?;
     if group.owner_id == user.id {
-        return Err(fail(
-            "group",
-            "Chủ nhóm không rời nhóm được; hãy giải tán nhóm.",
-        ));
+        return Err(fail("group", "Chủ nhóm không rời nhóm được; hãy giải tán nhóm."));
     }
 
     db::table("group_members")
@@ -372,13 +344,7 @@ pub async fn delete_group(slug: &str, actor: &User) -> laravel::Result<()> {
     Ok(())
 }
 
-pub async fn create_topic(
-    slug: &str,
-    author: &User,
-    title: &str,
-    body: &str,
-    origin: &str,
-) -> laravel::Result<GroupTopicDto> {
+pub async fn create_topic(slug: &str, author: &User, title: &str, body: &str) -> laravel::Result<GroupTopicDto> {
     let (group, _card) = load_group_card(slug).await?;
     if author.id != group.owner_id
         && BlockService::new()
@@ -408,22 +374,20 @@ pub async fn create_topic(
     let now = laravel::now();
     let topic_id = laravel::str::uuid7();
     db::table("group_topics")
-        .insert(
-            values! {
-            id: topic_id,
-                group_id: group.id,
-                author_id: author.id,
-                title: clean_title,
-                body: clean_body,
-                last_activity_at: &now,
-                created_at: &now,
-                updated_at: &now,
-            },
-        )
+        .insert(values! {
+        id: topic_id,
+            group_id: group.id,
+            author_id: author.id,
+            title: clean_title,
+            body: clean_body,
+            last_activity_at: &now,
+            created_at: &now,
+            updated_at: &now,
+        })
         .await?;
 
     let topic = GroupTopic::find_or_fail(topic_id).await?;
-    let members = ProfileService::new().members_map(&[author.id], origin).await?;
+    let members = ProfileService::new().members_map(&[author.id]).await?;
 
     Ok(GroupTopicDto {
         id: topic.id,
@@ -438,12 +402,7 @@ pub async fn create_topic(
     })
 }
 
-pub async fn show_topic(
-    slug: &str,
-    topic_id: Uuid,
-    viewer: Option<&User>,
-    origin: &str,
-) -> laravel::Result<GroupTopicDetailDto> {
+pub async fn show_topic(slug: &str, topic_id: Uuid, viewer: Option<&User>) -> laravel::Result<GroupTopicDetailDto> {
     let (group, card) = load_group_card(slug).await?;
     let topic = GroupTopic::query()
         .filter(GroupTopic::id.eq(topic_id) & GroupTopic::group_id.eq(group.id))
@@ -453,11 +412,7 @@ pub async fn show_topic(
 
     let viewer_id = viewer.map(|u| u.id);
     let hidden: HashSet<Uuid> = match viewer_id {
-        Some(vid) => BlockService::new()
-            .hidden_ids(vid)
-            .await?
-            .into_iter()
-            .collect(),
+        Some(vid) => BlockService::new().hidden_ids(vid).await?.into_iter().collect(),
         None => HashSet::new(),
     };
 
@@ -478,17 +433,19 @@ pub async fn show_topic(
 
     let mut user_ids: Vec<Uuid> = visible_replies.iter().map(|r| r.author_id).collect();
     user_ids.push(topic.author_id);
-    let members = ProfileService::new().members_map(&user_ids, origin).await?;
+    let members = ProfileService::new().members_map(&user_ids).await?;
 
     let moderates = match viewer {
         Some(u) => u.id == group.owner_id || can_moderate_community(u).await?,
         None => false,
     };
     let is_member = match viewer_id {
-        Some(uid) => db::table("group_members")
-            .filter(col("group_id").eq(group.id) & col("user_id").eq(uid))
-            .exists()
-            .await?,
+        Some(uid) => {
+            db::table("group_members")
+                .filter(col("group_id").eq(group.id) & col("user_id").eq(uid))
+                .exists()
+                .await?
+        }
         None => false,
     };
 
@@ -529,13 +486,7 @@ pub async fn show_topic(
     })
 }
 
-pub async fn reply_topic(
-    slug: &str,
-    topic_id: Uuid,
-    author: &User,
-    body: &str,
-    origin: &str,
-) -> laravel::Result<GroupReplyDto> {
+pub async fn reply_topic(slug: &str, topic_id: Uuid, author: &User, body: &str) -> laravel::Result<GroupReplyDto> {
     let (group, _card) = load_group_card(slug).await?;
     let topic = GroupTopic::query()
         .filter(GroupTopic::id.eq(topic_id) & GroupTopic::group_id.eq(group.id))
@@ -545,8 +496,7 @@ pub async fn reply_topic(
 
     let blocks = BlockService::new();
     if (author.id != group.owner_id && blocks.is_blocked_between(group.owner_id, author.id).await?)
-        || (author.id != topic.author_id
-            && blocks.is_blocked_between(topic.author_id, author.id).await?)
+        || (author.id != topic.author_id && blocks.is_blocked_between(topic.author_id, author.id).await?)
     {
         return Err(laravel::abort(403));
     }
@@ -567,16 +517,14 @@ pub async fn reply_topic(
     let now = laravel::now();
     let reply_id = laravel::str::uuid7();
     db::table("group_replies")
-        .insert(
-            values! {
-            id: reply_id,
-                topic_id: topic.id,
-                author_id: author.id,
-                body: clean_body,
-                created_at: &now,
-                updated_at: &now,
-            },
-        )
+        .insert(values! {
+        id: reply_id,
+            topic_id: topic.id,
+            author_id: author.id,
+            body: clean_body,
+            created_at: &now,
+            updated_at: &now,
+        })
         .await?;
 
     db::table("group_topics")
@@ -593,7 +541,17 @@ pub async fn reply_topic(
         .await?
         .ok_or_else(|| laravel::Error::msg("Inserted group reply could not be loaded"))?;
 
-    let members = ProfileService::new().members_map(&[author.id], origin).await?;
+    notify(Notice {
+        to: topic.author_id,
+        actor: author,
+        kind: Kind::TopicReply,
+        url: format!("/nhom/{}/chu-de/{}", group.slug, topic.id),
+        subject: &topic.title,
+        excerpt: clean_body,
+    })
+    .await;
+
+    let members = ProfileService::new().members_map(&[author.id]).await?;
     Ok(GroupReplyDto {
         id: row.id,
         topic_id: row.topic_id,
@@ -606,17 +564,12 @@ pub async fn reply_topic(
 }
 
 pub async fn delete_topic(topic_id: Uuid, actor: &User) -> laravel::Result<()> {
-    let topic = GroupTopic::find(topic_id)
-        .await?
-        .ok_or_else(|| laravel::abort(404))?;
+    let topic = GroupTopic::find(topic_id).await?.ok_or_else(|| laravel::abort(404))?;
     let group = InterestGroup::find(topic.group_id)
         .await?
         .ok_or_else(|| laravel::abort(404))?;
 
-    if topic.author_id != actor.id
-        && group.owner_id != actor.id
-        && !can_moderate_community(actor).await?
-    {
+    if topic.author_id != actor.id && group.owner_id != actor.id && !can_moderate_community(actor).await? {
         return Err(laravel::abort(403));
     }
 
@@ -640,10 +593,7 @@ pub async fn delete_reply(reply_id: Uuid, actor: &User) -> laravel::Result<()> {
         .await?
         .ok_or_else(|| laravel::abort(404))?;
 
-    if reply.author_id != actor.id
-        && group.owner_id != actor.id
-        && !can_moderate_community(actor).await?
-    {
+    if reply.author_id != actor.id && group.owner_id != actor.id && !can_moderate_community(actor).await? {
         return Err(laravel::abort(403));
     }
 

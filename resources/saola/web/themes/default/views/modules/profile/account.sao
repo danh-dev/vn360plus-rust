@@ -1,14 +1,24 @@
-@vars(user: {id: string; name: string; email: string} = {id: "", name: '', email: ''}, profileUrl = '', passwordUrl = '', csrf = '', notice = '', formErrors: string[] = [], authUser: Record<string, any> = {})
 @await
-@states({error: '', busy: false})
+<script setup lang="ts">
+    import { submitUserForm } from '@sao/_app/UserForms';
+
+    @vars(user: {id: string; name: string; email: string} = {id: "", name: '', email: ''}, profileUrl = '', passwordUrl = '', csrf = '', notice = '', formErrors: string[] = [], authUser: Record<string, any> = {})
+    @states({error: '', busy: false})
+
+    async function save(event: Event) {
+        if (busy) { event.preventDefault(); return; }
+        setBusy(true); setError('');
+        setError(await submitUserForm(event, profileUrl));
+        setBusy(false);
+    }
+</script>
 <template>
-    @extends(__layout__ + 'y360', { authUser: authUser, csrfToken: csrf })
+    @extends(__layout__ + 'y360', { authUser: authUser, csrfToken: csrf, flashNotice: notice })
     @section('meta:title', trans('site.profile.title'))
     @block('content')
         <section class="y360-box y360-box-body user-panel">
             <p #foreach="formErrors as formError" role="alert">{{ formError }}</p>
             <h1>{{ trans('site.profile.heading') }}</h1>
-            <p #if="notice !== ''" role="status">{{ notice }}</p>
             <p #if="error !== ''" role="alert">{{ error }}</p>
 
             <form method="post" action="{{ profileUrl }}" @submit(save(event))>
@@ -30,16 +40,6 @@
         </section>
     @endblock
 </template>
-
-<script setup lang="ts">
-    import { submitUserForm } from '@sao/_app/UserForms';
-    async function save(event: Event) {
-        if (busy) { event.preventDefault(); return; }
-        setBusy(true); setError('');
-        setError(await submitUserForm(event, profileUrl));
-        setBusy(false);
-    }
-</script>
 
 <style scoped>
     .user-panel { max-width: 560px; margin: 0 auto; }

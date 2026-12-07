@@ -4,8 +4,8 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, model};
 use saola_admin::settings::SettingsStore;
 use saola_kit::SaolaServiceProvider;
-use saola_kit::i18n::ScopeDefinition;
 use saola_kit::context::{ContextSpec, ContextTarget};
+use saola_kit::i18n::ScopeDefinition;
 use saola_kit::tokens::SanctumGuard;
 use saola_permission::PermissionServiceProvider;
 
@@ -41,6 +41,8 @@ pub fn configure() -> ApplicationBuilder {
             .with_share("app.name", |_| {
                 Ok(Some(serde_json::json!(laravel::config().app.name.clone())))
             })
+            // Địa chỉ Reverb (khoá công khai) cho Echo của trình duyệt; null khi không phát qua Reverb → client hỏi định kỳ
+            .with_share("realtime", |_| Ok(modules::chat::handlers::socket_config()))
             // Bản dịch: lang/<locale>.json (scripts/build-lang.sh gộp từ lang PHP của bản gốc); client chỉ nhận phạm vi "web"
             .with_language_store(modules::admin::language::store())
             .with_language_scope("web", ScopeDefinition::new(["y360", "site.profile"]))

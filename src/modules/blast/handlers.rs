@@ -1,8 +1,8 @@
-use laravel::str::Uuid;
 use laravel::auth::{Authenticated, RequestGuard};
 use laravel::http::{Created, Json, Query};
 use laravel::prelude::*;
 use laravel::routing::Params;
+use laravel::str::Uuid;
 use saola_kit::tokens::{SanctumGuard, current_access_token, token_can};
 use serde_json::{Value, json};
 
@@ -72,10 +72,9 @@ pub async fn options() -> Json<Value> {
 pub async fn feed(
     Authenticated(user): Authenticated<User>,
     Query(query): Query<FeedQuery>,
-    request: Request,
 ) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
-    let rows = service::feed(&user, query.limit.unwrap_or(30), &request.origin()).await?;
+    let rows = service::feed(&user, query.limit.unwrap_or(30)).await?;
     Ok(Json(json!({ "data": rows })))
 }
 
@@ -85,17 +84,12 @@ pub async fn user_blasts(
     request: Request,
 ) -> laravel::Result<Json<Value>> {
     let viewer = optional_viewer(&request).await?;
-    let rows = service::user_blasts(&username, viewer, query.limit.unwrap_or(20), &request.origin())
-        .await?;
+    let rows = service::user_blasts(&username, viewer, query.limit.unwrap_or(20)).await?;
     Ok(Json(json!({ "data": rows })))
 }
 
-pub async fn store(
-    Authenticated(user): Authenticated<User>,
-    request: Request,
-) -> laravel::Result<Created<Value>> {
+pub async fn store(Authenticated(user): Authenticated<User>, request: Request) -> laravel::Result<Created<Value>> {
     ensure_api_actor()?;
-    let origin = request.origin();
     let input = request.validate::<CreateBlastInput>().await?;
     let dto = service::post_blast(
         &user,
@@ -103,18 +97,14 @@ pub async fn store(
         input.icon.as_deref(),
         input.mood_type.as_deref(),
         input.link.as_deref(),
-        &origin,
     )
     .await?;
     Ok(Created(json!({ "data": dto })))
 }
 
-pub async fn show(
-    Params(id): Params<Uuid>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn show(Params(id): Params<Uuid>, request: Request) -> laravel::Result<Json<Value>> {
     let viewer = optional_viewer(&request).await?;
-    let detail = service::show_blast(id, viewer, &request.origin()).await?;
+    let detail = service::show_blast(id, viewer).await?;
     Ok(Json(json!({ "data": detail })))
 }
 
@@ -133,9 +123,8 @@ pub async fn reply(
     request: Request,
 ) -> laravel::Result<Created<Value>> {
     ensure_api_actor()?;
-    let origin = request.origin();
     let input = request.validate::<ReplyBlastInput>().await?;
-    let dto = service::add_reply(id, &user, &input.body, &origin).await?;
+    let dto = service::add_reply(id, &user, &input.body).await?;
     Ok(Created(json!({ "data": dto })))
 }
 

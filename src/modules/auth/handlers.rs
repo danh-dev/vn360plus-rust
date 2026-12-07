@@ -54,7 +54,6 @@ fn ensure_api_actor() -> laravel::Result<()> {
 }
 
 pub async fn register(request: Request) -> laravel::Result<Created<Value>> {
-    let origin = request.origin();
     let input = request.validate::<RegisterInput>().await?;
     let device = input
         .device
@@ -70,7 +69,6 @@ pub async fn register(request: Request) -> laravel::Result<Created<Value>> {
             input.password.as_str(),
             input.display_name.as_deref(),
             device,
-            &origin,
         )
         .await?;
 
@@ -84,7 +82,6 @@ pub async fn register(request: Request) -> laravel::Result<Created<Value>> {
 }
 
 pub async fn login(request: Request) -> laravel::Result<Created<Value>> {
-    let origin = request.origin();
     let ip = request.ip();
     let input = request.validate::<LoginInput>().await?;
     let device = input
@@ -95,13 +92,7 @@ pub async fn login(request: Request) -> laravel::Result<Created<Value>> {
         .unwrap_or("web");
 
     let (issued, user) = AuthService::new()
-        .login(
-            &input.login,
-            input.password.as_str(),
-            device,
-            &ip.to_string(),
-            &origin,
-        )
+        .login(&input.login, input.password.as_str(), device, &ip.to_string())
         .await?;
 
     Ok(Created(json!({
@@ -113,13 +104,10 @@ pub async fn login(request: Request) -> laravel::Result<Created<Value>> {
     })))
 }
 
-pub async fn me(
-    Authenticated(user): Authenticated<User>,
-    request: Request,
-) -> laravel::Result<Json<Value>> {
+pub async fn me(Authenticated(user): Authenticated<User>) -> laravel::Result<Json<Value>> {
     ensure_api_actor()?;
     PresenceService::new().touch(user.id).await?;
-    let payload = AuthService::new().me_payload(&user, &request.origin()).await?;
+    let payload = AuthService::new().me_payload(&user).await?;
     Ok(Json(json!({ "data": payload })))
 }
 
