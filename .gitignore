@@ -32,3 +32,6 @@
 /public/static/saola/
 
 .DS_Store
+
+# Local account credentials
+/accounts.txt
