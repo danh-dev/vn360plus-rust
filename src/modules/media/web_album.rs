@@ -119,15 +119,22 @@ pub async fn album_page(
     .await
 }
 
-/// `/{username}/album/{id}`: trang một ảnh (như bản PHP; album lọc bằng `?album=`).
+/// `/{username}/album/{key}`: trang một ảnh (theo UUID) hoặc chuyển sang trang album lọc theo slug.
 pub async fn album_or_photo(
     Params((username, key)): Params<(String, String)>,
     auth: Auth<User>,
     request: Request,
 ) -> laravel::Result<Response> {
     let user = auth.user().await?;
-    let photo_id: Uuid = key.parse().map_err(|_| laravel::abort(404))?;
     let viewer = user.as_ref().map(|u| u.id);
+    let Ok(photo_id) = key.parse::<Uuid>() else {
+        let (_blog, owner, albums) = album_service::list_public_albums(&username, viewer).await?;
+        let album = albums
+            .into_iter()
+            .find(|a| a.slug == key)
+            .ok_or_else(|| laravel::abort(404))?;
+        return Ok(Redirect::to(format!("/{}/album?album={}", owner.username, album.slug)).into_response());
+    };
     let snapshot = portal_service::public_portal_with(&username, viewer, false).await?;
     // ảnh phải thuộc blog này và người xem được phép thấy (kể cả quyền album)
     let (asset, _public) = asset_service::visible_asset(photo_id, viewer).await?;

@@ -90,6 +90,24 @@ async fn page_data() -> laravel::Result<Map<String, Value>> {
         "latestPosts".into(),
         json!(h.latest_posts.iter().map(post_card).collect::<Vec<_>>()),
     );
+    out.insert(
+        "newMembers".into(),
+        json!(
+            home::new_members(8)
+                .await?
+                .iter()
+                .map(|p| {
+                    json!({
+                        "key": p.key,
+                        "title": p.title,
+                        "image": p.image,
+                        "url": p.url,
+                        "joined": when(p.joined_at).chars().take(10).collect::<String>(),
+                    })
+                })
+                .collect::<Vec<_>>()
+        ),
+    );
     Ok(out)
 }
 
@@ -221,10 +239,6 @@ pub async fn community(
         ),
     );
     data.insert("results".into(), json!(results));
-    data.insert(
-        "newMembers".into(),
-        json!(home::new_members(8).await?.iter().map(|p| json!({ "key": p.key, "title": p.title, "image": p.image, "url": p.url, "joined": when(p.joined_at).chars().take(10).collect::<String>() })).collect::<Vec<_>>()),
-    );
     let title = format!("Cộng đồng — {name}");
     meta(&mut data, &title, DESCRIPTION);
     saola::render_hybrid_page(

@@ -44,14 +44,16 @@ async fn khach_thay_trang_chao_va_cong_dong_tim_kiem(app: Application) -> larave
     write_post(&app, &chu, "Chiều Sài Gòn", "public").await;
     write_post(&app, &chu, "Bài riêng tư", "private").await;
 
-    // khách ở "/": trang chào, có bài công khai, không có bảng tin
+    // khách ở "/": trang chào, có bài công khai, có chào thành viên mới, không có bảng tin
     let khach = html(&app, "/").await;
     khach.assert_ok();
     let p = plain(&khach);
     assert!(p.contains("Hãy cùng blog thật vui!") && p.contains("Chiều Sài Gòn"), "{}", p.chars().take(2000).collect::<String>());
+    assert!(p.contains("Chào thành viên mới"));
     assert!(!p.contains("Bài riêng tư"));
     let env = app.get("/").header("x-saola-client", "2").await;
     env.assert_json_path("view", "web.modules.community.index").assert_json_path("data.showWelcome", true).assert_json_path("data.showDashboard", false);
+    assert!(!env.json()["data"]["newMembers"].as_array().unwrap().is_empty());
 
     // /cong-dong không có trang chào; tìm kiếm trả đúng loại, ra bài công khai, không ra bài riêng tư
     let cd = app.get("/cong-dong?q=S%C3%A0i&type=post").header("x-saola-client", "2").await;
@@ -64,8 +66,10 @@ async fn khach_thay_trang_chao_va_cong_dong_tim_kiem(app: Application) -> larave
     // đường tìm kiếm cũ chuyển về /cong-dong
     app.get("/tim-kiem?q=a").await.assert_redirect();
 
-    // người vừa đăng ký đứng đầu «Chào thành viên mới», kèm ngày tham gia
+    // người vừa đăng ký đứng đầu «Chào thành viên mới», kèm ngày tham gia (cả ở / và /cong-dong)
     register(&app, "cd_moi").await;
+    let home_members = app.get("/").header("x-saola-client", "2").await.json()["data"]["newMembers"].as_array().unwrap().clone();
+    assert_eq!((home_members[0]["url"].as_str(), home_members[1]["url"].as_str()), (Some("/cd_moi"), Some("/cd_chu")));
     let members = app.get("/cong-dong").header("x-saola-client", "2").await.json()["data"]["newMembers"].as_array().unwrap().clone();
     assert_eq!((members[0]["url"].as_str(), members[1]["url"].as_str()), (Some("/cd_moi"), Some("/cd_chu")));
     assert_eq!(members[0]["joined"].as_str().map(str::len), Some(10));
@@ -98,11 +102,13 @@ async fn thanh_vien_thay_bang_tin_va_dang_blast(app: Application) -> laravel::Re
     let p = plain(&trang);
     assert!(p.contains("Bài của tôi"), "{}", p.chars().take(3000).collect::<String>());
     assert!(p.contains("Chào buổi sáng"));
+    assert!(p.contains("Chào thành viên mới"));
     assert!(!p.contains("<b>cả nhà</b>"), "nội dung Blast phải được thoát HTML");
     assert!(p.contains("Bài của bạn"), "bài 'bạn bè' của bạn bè phải vào bảng tin");
     // bài của người lạ không vào dòng tin (chỉ ở "Mới từ cộng đồng"), dữ liệu bảng tin có đủ
     let env = app.get("/").with_cookies_from(&toi).header("x-saola-client", "2").await;
     env.assert_json_path("data.showDashboard", true).assert_json_path("data.myUrl", "/bt_toi");
+    assert!(!env.json()["data"]["newMembers"].as_array().unwrap().is_empty());
     let feed = env.json()["data"]["feedItems"].as_array().unwrap().clone();
     assert!(feed.iter().any(|i| i["type"] == "blast"));
     assert!(!feed.iter().any(|i| i["title"] == "Bài người lạ"));

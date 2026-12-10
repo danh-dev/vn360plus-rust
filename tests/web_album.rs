@@ -53,6 +53,7 @@ async fn tai_anh_xem_album_binh_luan_va_quyen_xem(app: Application) -> laravel::
     up.assert_redirect();
     let to = up.header("location").unwrap().to_owned();
     assert!(to.starts_with("/anh_chu/album?album="), "{to}");
+    let album_slug = to.split("album=").nth(1).unwrap().to_owned();
 
     // người lạ thấy ảnh ở trang album do server render
     let trang = html(&app, "/anh_chu/album").await;
@@ -62,6 +63,13 @@ async fn tai_anh_xem_album_binh_luan_va_quyen_xem(app: Application) -> laravel::
     envelope.assert_json_path("view", "web.modules.media.album").assert_json_count_at("data.photos", 1);
     let photo_url = envelope.json()["data"]["photos"][0]["page_url"].as_str().unwrap().to_owned();
     let photo_id = envelope.json()["data"]["photos"][0]["id"].as_str().unwrap().to_owned();
+
+    // trang blog cá nhân trỏ ảnh về /{username}/album/{photo_id}, còn /{username}/album/{slug} chuyển sang ?album={slug}
+    let portal = app.get("/anh_chu").header("x-saola-client", "2").await;
+    let portal_photo_url = portal.json()["data"]["photos"][0]["page_url"].as_str().unwrap().to_owned();
+    assert_eq!(portal_photo_url, format!("/anh_chu/album/{photo_id}"));
+    app.get(format!("/anh_chu/album/{album_slug}")).await.assert_redirect_to(&to);
+    html(&app, "/anh_chu/album/khong-ton-tai").await.assert_not_found();
 
     // trang ảnh + bình luận của khách
     html(&app, &photo_url).await.assert_ok();
@@ -87,8 +95,10 @@ async fn tai_anh_xem_album_binh_luan_va_quyen_xem(app: Application) -> laravel::
     let an = app.get("/anh_chu/album").header("x-saola-client", "2").await;
     an.assert_json_count_at("data.photos", 0);
     app.get(&photo_url).header("accept", "text/html").await.assert_not_found();
+    html(&app, &format!("/anh_chu/album/{album_slug}")).await.assert_not_found();
     // chủ vẫn thấy
     app.get("/anh_chu/album").with_cookies_from(&chu).header("x-saola-client", "2").await.assert_json_count_at("data.photos", 1);
+    app.get(format!("/anh_chu/album/{album_slug}")).with_cookies_from(&chu).await.assert_redirect_to(&to);
 
     // người lạ không được tải ảnh lên / quản lý album
     app.get("/cai-dat-blog/quan-ly-album").header("accept", "application/json").await.assert_unauthorized();

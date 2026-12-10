@@ -226,6 +226,15 @@
                     </div>
                 </section>
 
+                <section #if="count(newMembers) > 0" class="y360-box">
+                    <div class="y360-box-head"><span>Chào thành viên mới</span></div>
+                    <div class="y360-box-body">
+                        <a #foreach="newMembers as m" #key="m['key']" class="y360-activity" href="{{ m['url'] }}">
+                            <img src="{{ m['image'] }}" alt="" loading="lazy">
+                            <span><strong>{{ m['title'] }}</strong><small>Tham gia {{ m['joined'] }}</small></span>
+                        </a>
+                    </div>
+                </section>
 
                 <section #if="count(notices) > 0" class="y360-box">
                     <div class="y360-box-head"><span>Biên tập viên</span></div>

@@ -184,32 +184,41 @@
 {% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-r1k11322l2-e-->                    </div>
                 </section>
 
-
-                <!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r2-s-->{% if (count(notices) > 0) %}<section class="{{ __VIEW_ID__ }}-scontent-r1k113r2k11 y360-box">
-                    <div class="{{ __VIEW_ID__ }}-scontent-r1k113r2k111 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-r1k113r2k1111">Biên tập viên</span></div>
+                <!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r2-s-->{% if (count(newMembers) > 0) %}<section class="{{ __VIEW_ID__ }}-scontent-r1k113r2k11 y360-box">
+                    <div class="{{ __VIEW_ID__ }}-scontent-r1k113r2k111 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-r1k113r2k1111">Chào thành viên mới</span></div>
                     <div class="{{ __VIEW_ID__ }}-scontent-r1k113r2k112 y360-box-body">
-                        <!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l1-s-->{% for n in notices %}{% set __l1 = n['id'] %}<article class="{{ __VIEW_ID__ }}-scontent-r1k113r2k112l11-{{ __l1 }} y360-notice">
-                            <!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l11r1-{{ __l1 }}-s-->{% if (n['url'] == '') %}<strong class="{{ __VIEW_ID__ }}-scontent-r1k113r2k112l11r1k11-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l11r1k11o1-{{ __l1 }}-s-->{{ '' if (n['title']) is none else (n['title']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l11r1k11o1-{{ __l1 }}-e--></strong>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l11r1-{{ __l1 }}-e-->                            <!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l11r2-{{ __l1 }}-s-->{% if (n['url'] != '') %}<strong class="{{ __VIEW_ID__ }}-scontent-r1k113r2k112l11r2k11-{{ __l1 }}"><a class="{{ __VIEW_ID__ }}-scontent-r1k113r2k112l11r2k111-{{ __l1 }}"{% set __a = n['url'] %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %}><!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l11r2k111o1-{{ __l1 }}-s-->{{ '' if (n['title']) is none else (n['title']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l11r2k111o1-{{ __l1 }}-e--></a></strong>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l11r2-{{ __l1 }}-e-->                            <!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l11r3-{{ __l1 }}-s-->{% if (n['body'] != '') %}<p class="{{ __VIEW_ID__ }}-scontent-r1k113r2k112l11r3k11-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l11r3k11o1-{{ __l1 }}-s-->{{ '' if (n['body']) is none else (n['body']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l11r3k11o1-{{ __l1 }}-e--></p>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l11r3-{{ __l1 }}-e-->                            <small class="{{ __VIEW_ID__ }}-scontent-r1k113r2k112l111-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l111o1-{{ __l1 }}-s-->{{ '' if (n['date']) is none else (n['date']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l111o1-{{ __l1 }}-e--></small>
-                        </article>
+                        <!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l1-s-->{% for m in newMembers %}{% set __l1 = m['key'] %}<a class="{{ __VIEW_ID__ }}-scontent-r1k113r2k112l11-{{ __l1 }} y360-activity"{% set __a = m['url'] %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %}>
+                            <img class="{{ __VIEW_ID__ }}-scontent-r1k113r2k112l111-{{ __l1 }}"{% set __a = m['image'] %}{% if __a is not none and __a is not false %} src="{{ __a }}"{% endif %} alt="" loading="lazy">
+                            <span class="{{ __VIEW_ID__ }}-scontent-r1k113r2k112l112-{{ __l1 }}"><strong class="{{ __VIEW_ID__ }}-scontent-r1k113r2k112l1121-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l1121o1-{{ __l1 }}-s-->{{ '' if (m['title']) is none else (m['title']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l1121o1-{{ __l1 }}-e--></strong><small class="{{ __VIEW_ID__ }}-scontent-r1k113r2k112l1122-{{ __l1 }}">Tham gia <!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l1122o1-{{ __l1 }}-s-->{{ '' if (m['joined']) is none else (m['joined']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l1122o1-{{ __l1 }}-e--></small></span>
+                        </a>
 {% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r2k112l1-e-->                    </div>
                 </section>
 {% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r2-e-->
-                <!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113l3-s-->{% for topic in hotTopics %}{% set __l1 = topic['slug'] %}<section class="{{ __VIEW_ID__ }}-scontent-r1k113l31-{{ __l1 }} y360-box">
-                    <div class="{{ __VIEW_ID__ }}-scontent-r1k113l311-{{ __l1 }} y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-r1k113l3111-{{ __l1 }}">Chủ đề nóng: #<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113l3111o1-{{ __l1 }}-s-->{{ '' if (topic['name']) is none else (topic['name']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113l3111o1-{{ __l1 }}-e--></span></div>
-                    <div class="{{ __VIEW_ID__ }}-scontent-r1k113l312-{{ __l1 }} y360-box-body">
-                        <small class="{{ __VIEW_ID__ }}-scontent-r1k113l3121-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113l3121o1-{{ __l1 }}-s-->{{ '' if (topic['count']) is none else (topic['count']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113l3121o1-{{ __l1 }}-e--> bài trong 60 ngày qua</small>
-                        <div class="{{ __VIEW_ID__ }}-scontent-r1k113l3122-{{ __l1 }} y360-topic">
-                            {% for tp in topic['posts'] %}{% set __l2 = tp['id'] %}<a class="{{ __VIEW_ID__ }}-scontent-r1k113l3122l11-{{ __l1 }}-{{ __l2 }}"{% set __a = tp['url'] %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %}{% set __a = tp['title'] %}{% if __a is not none and __a is not false %} title="{{ __a }}"{% endif %}>
-                                <img class="{{ __VIEW_ID__ }}-scontent-r1k113l3122l111-{{ __l1 }}-{{ __l2 }}"{% set __a = tp['avatar'] %}{% if __a is not none and __a is not false %} src="{{ __a }}"{% endif %} alt="" loading="lazy">
-                                <span class="{{ __VIEW_ID__ }}-scontent-r1k113l3122l112-{{ __l1 }}-{{ __l2 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113l3122l112o1-{{ __l1 }}-{{ __l2 }}-s-->{{ '' if (tp['author_name']) is none else (tp['author_name']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113l3122l112o1-{{ __l1 }}-{{ __l2 }}-e--></span>
+                <!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r3-s-->{% if (count(notices) > 0) %}<section class="{{ __VIEW_ID__ }}-scontent-r1k113r3k11 y360-box">
+                    <div class="{{ __VIEW_ID__ }}-scontent-r1k113r3k111 y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-r1k113r3k1111">Biên tập viên</span></div>
+                    <div class="{{ __VIEW_ID__ }}-scontent-r1k113r3k112 y360-box-body">
+                        <!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r3k112l1-s-->{% for n in notices %}{% set __l1 = n['id'] %}<article class="{{ __VIEW_ID__ }}-scontent-r1k113r3k112l11-{{ __l1 }} y360-notice">
+                            <!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r3k112l11r1-{{ __l1 }}-s-->{% if (n['url'] == '') %}<strong class="{{ __VIEW_ID__ }}-scontent-r1k113r3k112l11r1k11-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r3k112l11r1k11o1-{{ __l1 }}-s-->{{ '' if (n['title']) is none else (n['title']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r3k112l11r1k11o1-{{ __l1 }}-e--></strong>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r3k112l11r1-{{ __l1 }}-e-->                            <!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r3k112l11r2-{{ __l1 }}-s-->{% if (n['url'] != '') %}<strong class="{{ __VIEW_ID__ }}-scontent-r1k113r3k112l11r2k11-{{ __l1 }}"><a class="{{ __VIEW_ID__ }}-scontent-r1k113r3k112l11r2k111-{{ __l1 }}"{% set __a = n['url'] %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %}><!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r3k112l11r2k111o1-{{ __l1 }}-s-->{{ '' if (n['title']) is none else (n['title']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r3k112l11r2k111o1-{{ __l1 }}-e--></a></strong>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r3k112l11r2-{{ __l1 }}-e-->                            <!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r3k112l11r3-{{ __l1 }}-s-->{% if (n['body'] != '') %}<p class="{{ __VIEW_ID__ }}-scontent-r1k113r3k112l11r3k11-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r3k112l11r3k11o1-{{ __l1 }}-s-->{{ '' if (n['body']) is none else (n['body']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r3k112l11r3k11o1-{{ __l1 }}-e--></p>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r3k112l11r3-{{ __l1 }}-e-->                            <small class="{{ __VIEW_ID__ }}-scontent-r1k113r3k112l111-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r3k112l111o1-{{ __l1 }}-s-->{{ '' if (n['date']) is none else (n['date']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113r3k112l111o1-{{ __l1 }}-e--></small>
+                        </article>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r3k112l1-e-->                    </div>
+                </section>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113r3-e-->
+                <!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113l4-s-->{% for topic in hotTopics %}{% set __l1 = topic['slug'] %}<section class="{{ __VIEW_ID__ }}-scontent-r1k113l41-{{ __l1 }} y360-box">
+                    <div class="{{ __VIEW_ID__ }}-scontent-r1k113l411-{{ __l1 }} y360-box-head"><span class="{{ __VIEW_ID__ }}-scontent-r1k113l4111-{{ __l1 }}">Chủ đề nóng: #<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113l4111o1-{{ __l1 }}-s-->{{ '' if (topic['name']) is none else (topic['name']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113l4111o1-{{ __l1 }}-e--></span></div>
+                    <div class="{{ __VIEW_ID__ }}-scontent-r1k113l412-{{ __l1 }} y360-box-body">
+                        <small class="{{ __VIEW_ID__ }}-scontent-r1k113l4121-{{ __l1 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113l4121o1-{{ __l1 }}-s-->{{ '' if (topic['count']) is none else (topic['count']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113l4121o1-{{ __l1 }}-e--> bài trong 60 ngày qua</small>
+                        <div class="{{ __VIEW_ID__ }}-scontent-r1k113l4122-{{ __l1 }} y360-topic">
+                            {% for tp in topic['posts'] %}{% set __l2 = tp['id'] %}<a class="{{ __VIEW_ID__ }}-scontent-r1k113l4122l11-{{ __l1 }}-{{ __l2 }}"{% set __a = tp['url'] %}{% if __a is not none and __a is not false %} href="{{ __a }}"{% endif %}{% set __a = tp['title'] %}{% if __a is not none and __a is not false %} title="{{ __a }}"{% endif %}>
+                                <img class="{{ __VIEW_ID__ }}-scontent-r1k113l4122l111-{{ __l1 }}-{{ __l2 }}"{% set __a = tp['avatar'] %}{% if __a is not none and __a is not false %} src="{{ __a }}"{% endif %} alt="" loading="lazy">
+                                <span class="{{ __VIEW_ID__ }}-scontent-r1k113l4122l112-{{ __l1 }}-{{ __l2 }}"><!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113l4122l112o1-{{ __l1 }}-{{ __l2 }}-s-->{{ '' if (tp['author_name']) is none else (tp['author_name']) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-r1k113l4122l112o1-{{ __l1 }}-{{ __l2 }}-e--></span>
                             </a>
 {% endfor %}                        </div>
                     </div>
                 </section>
-{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113l3-e-->            </aside>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-scontent-r1k113l4-e-->            </aside>
         </div>
 {% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-r1-e-->
         <!--s:r:{{ __VIEW_ID__ }}-scontent-r2-s-->{% if (not truthy(showDashboard)) %}<div class="{{ __VIEW_ID__ }}-scontent-r2k11 {{ '' if (('y360-welcome' if truthy(showWelcome) else '')) is none else (('y360-welcome' if truthy(showWelcome) else '')) }}">

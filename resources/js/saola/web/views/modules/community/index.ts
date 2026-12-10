@@ -1413,11 +1413,10 @@ class ViewView extends View {
                                 ]),
                             this.text('\n'),
                             this.text('\n'),
-                            this.text('\n'),
                             this.text('                '),
-                            this.reactive(`scontent-r1k113r2`, "if", parentReactive, parentElement, ["notices"], (parentReactive: any, parentElement: any) => {
+                            this.reactive(`scontent-r1k113r2`, "if", parentReactive, parentElement, ["newMembers"], (parentReactive: any, parentElement: any) => {
                                 const reactiveContents = [];
-                                if (App.Helper.count(notices) > 0) {
+                                if (App.Helper.count(newMembers) > 0) {
                                     reactiveContents.push(
                                     this.html(`scontent-r1k113r2k11`, "section", parentElement,
                                         __sc2,
@@ -1428,7 +1427,7 @@ class ViewView extends View {
                                             __sc3,
                                             (parentElement: any) => [
                                             this.html(`scontent-r1k113r2k1111`, "span", parentElement, {}, (parentElement: any) => [
-                                                this.text('Biên tập viên')
+                                                this.text('Chào thành viên mới')
                                             ])
                                             ]),
                                         this.text('\n'),
@@ -1438,64 +1437,30 @@ class ViewView extends View {
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                        '),
-                                            this.reactive(`scontent-r1k113r2k112l1`, "foreach", parentReactive, parentElement, ["notices"], (parentReactive: any, parentElement: any) => {
-                                                return this.__foreach(notices, (n: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                                    this.html(`scontent-r1k113r2k112l11-${n['id']}`, "article", parentElement,
-                                                        __sc32,
+                                            this.reactive(`scontent-r1k113r2k112l1`, "foreach", parentReactive, parentElement, ["newMembers"], (parentReactive: any, parentElement: any) => {
+                                                return this.__foreach(newMembers, (m: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                                    this.html(`scontent-r1k113r2k112l11-${m['key']}`, "a", parentElement,
+                                                        { classes: [{ type: 'static', value: "y360-activity" }], attrs: { "href": { type: 'binding', value: m['url'], factory: () => m['url'], stateKeys: [] } } },
                                                         (parentElement: any) => [
                                                         this.text('\n'),
                                                         this.text('                            '),
-                                                        this.reactive(`scontent-r1k113r2k112l11r1-${n['id']}`, "if", parentReactive, parentElement, [], (parentReactive: any, parentElement: any) => {
-                                                            const reactiveContents = [];
-                                                            if (n['url'] === '') {
-                                                                reactiveContents.push(
-                                                                this.html(`scontent-r1k113r2k112l11r1k11-${n['id']}`, "strong", parentElement, {}, (parentElement: any) => [
-                                                                    this.output(`scontent-r1k113r2k112l11r1k11o1-${n['id']}`, parentElement, true, [], (parentElement: any) => n['title'])
-                                                                ]),
-                                                                this.text('\n')
-                                                                );
-                                                            }
-                                                            return reactiveContents;
-                                                        }),
+                                                        this.html(`scontent-r1k113r2k112l111-${m['key']}`, "img", parentElement, { attrs: { "alt": { type: 'static', value: "" }, "loading": { type: 'static', value: "lazy" }, "src": { type: 'binding', value: m['image'], factory: () => m['image'], stateKeys: [] } } }),
+                                                        this.text('\n'),
                                                         this.text('                            '),
-                                                        this.reactive(`scontent-r1k113r2k112l11r2-${n['id']}`, "if", parentReactive, parentElement, [], (parentReactive: any, parentElement: any) => {
-                                                            const reactiveContents = [];
-                                                            if (n['url'] !== '') {
-                                                                reactiveContents.push(
-                                                                this.html(`scontent-r1k113r2k112l11r2k11-${n['id']}`, "strong", parentElement, {}, (parentElement: any) => [
-                                                                    this.html(`scontent-r1k113r2k112l11r2k111-${n['id']}`, "a", parentElement,
-                                                                        { attrs: { "href": { type: 'binding', value: n['url'], factory: () => n['url'], stateKeys: [] } } },
-                                                                        (parentElement: any) => [
-                                                                        this.output(`scontent-r1k113r2k112l11r2k111o1-${n['id']}`, parentElement, true, [], (parentElement: any) => n['title'])
-                                                                        ])
-                                                                ]),
-                                                                this.text('\n')
-                                                                );
-                                                            }
-                                                            return reactiveContents;
-                                                        }),
-                                                        this.text('                            '),
-                                                        this.reactive(`scontent-r1k113r2k112l11r3-${n['id']}`, "if", parentReactive, parentElement, [], (parentReactive: any, parentElement: any) => {
-                                                            const reactiveContents = [];
-                                                            if (n['body'] !== '') {
-                                                                reactiveContents.push(
-                                                                this.html(`scontent-r1k113r2k112l11r3k11-${n['id']}`, "p", parentElement, {}, (parentElement: any) => [
-                                                                    this.output(`scontent-r1k113r2k112l11r3k11o1-${n['id']}`, parentElement, true, [], (parentElement: any) => n['body'])
-                                                                ]),
-                                                                this.text('\n')
-                                                                );
-                                                            }
-                                                            return reactiveContents;
-                                                        }),
-                                                        this.text('                            '),
-                                                        this.html(`scontent-r1k113r2k112l111-${n['id']}`, "small", parentElement, {}, (parentElement: any) => [
-                                                            this.output(`scontent-r1k113r2k112l111o1-${n['id']}`, parentElement, true, [], (parentElement: any) => n['date'])
+                                                        this.html(`scontent-r1k113r2k112l112-${m['key']}`, "span", parentElement, {}, (parentElement: any) => [
+                                                            this.html(`scontent-r1k113r2k112l1121-${m['key']}`, "strong", parentElement, {}, (parentElement: any) => [
+                                                                this.output(`scontent-r1k113r2k112l1121o1-${m['key']}`, parentElement, true, [], (parentElement: any) => m['title'])
+                                                            ]),
+                                                            this.html(`scontent-r1k113r2k112l1122-${m['key']}`, "small", parentElement, {}, (parentElement: any) => [
+                                                                this.text('Tham gia '),
+                                                                this.output(`scontent-r1k113r2k112l1122o1-${m['key']}`, parentElement, true, [], (parentElement: any) => m['joined'])
+                                                            ])
                                                         ]),
                                                         this.text('\n'),
                                                         this.text('                        ')
                                                         ]),
                                                     this.text('\n')
-                                                ], (n: any) => n['id'], true, "block-content-rc-if-1-case_1-div-1-aside-3-rc-if-2-case_1-section-1-div-2-foreach-1", 1, [])
+                                                ], (m: any) => m['key'], true, "block-content-rc-if-1-case_1-div-1-aside-3-rc-if-2-case_1-section-1-div-2-foreach-1", 1, [])
                                             }),
                                             this.text('                    ')
                                             ]),
@@ -1509,56 +1474,150 @@ class ViewView extends View {
                             }),
                             this.text('\n'),
                             this.text('                '),
-                            this.reactive(`scontent-r1k113l3`, "foreach", parentReactive, parentElement, ["hotTopics"], (parentReactive: any, parentElement: any) => {
-                                return this.__foreach(hotTopics, (topic: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                    this.html(`scontent-r1k113l31-${topic['slug']}`, "section", parentElement,
+                            this.reactive(`scontent-r1k113r3`, "if", parentReactive, parentElement, ["notices"], (parentReactive: any, parentElement: any) => {
+                                const reactiveContents = [];
+                                if (App.Helper.count(notices) > 0) {
+                                    reactiveContents.push(
+                                    this.html(`scontent-r1k113r3k11`, "section", parentElement,
                                         __sc2,
                                         (parentElement: any) => [
                                         this.text('\n'),
                                         this.text('                    '),
-                                        this.html(`scontent-r1k113l311-${topic['slug']}`, "div", parentElement,
+                                        this.html(`scontent-r1k113r3k111`, "div", parentElement,
                                             __sc3,
                                             (parentElement: any) => [
-                                            this.html(`scontent-r1k113l3111-${topic['slug']}`, "span", parentElement, {}, (parentElement: any) => [
-                                                this.text('Chủ đề nóng: #'),
-                                                this.output(`scontent-r1k113l3111o1-${topic['slug']}`, parentElement, true, [], (parentElement: any) => topic['name'])
+                                            this.html(`scontent-r1k113r3k1111`, "span", parentElement, {}, (parentElement: any) => [
+                                                this.text('Biên tập viên')
                                             ])
                                             ]),
                                         this.text('\n'),
                                         this.text('                    '),
-                                        this.html(`scontent-r1k113l312-${topic['slug']}`, "div", parentElement,
+                                        this.html(`scontent-r1k113r3k112`, "div", parentElement,
                                             __sc4,
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                        '),
-                                            this.html(`scontent-r1k113l3121-${topic['slug']}`, "small", parentElement, {}, (parentElement: any) => [
-                                                this.output(`scontent-r1k113l3121o1-${topic['slug']}`, parentElement, true, [], (parentElement: any) => topic['count']),
+                                            this.reactive(`scontent-r1k113r3k112l1`, "foreach", parentReactive, parentElement, ["notices"], (parentReactive: any, parentElement: any) => {
+                                                return this.__foreach(notices, (n: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                                    this.html(`scontent-r1k113r3k112l11-${n['id']}`, "article", parentElement,
+                                                        __sc32,
+                                                        (parentElement: any) => [
+                                                        this.text('\n'),
+                                                        this.text('                            '),
+                                                        this.reactive(`scontent-r1k113r3k112l11r1-${n['id']}`, "if", parentReactive, parentElement, [], (parentReactive: any, parentElement: any) => {
+                                                            const reactiveContents = [];
+                                                            if (n['url'] === '') {
+                                                                reactiveContents.push(
+                                                                this.html(`scontent-r1k113r3k112l11r1k11-${n['id']}`, "strong", parentElement, {}, (parentElement: any) => [
+                                                                    this.output(`scontent-r1k113r3k112l11r1k11o1-${n['id']}`, parentElement, true, [], (parentElement: any) => n['title'])
+                                                                ]),
+                                                                this.text('\n')
+                                                                );
+                                                            }
+                                                            return reactiveContents;
+                                                        }),
+                                                        this.text('                            '),
+                                                        this.reactive(`scontent-r1k113r3k112l11r2-${n['id']}`, "if", parentReactive, parentElement, [], (parentReactive: any, parentElement: any) => {
+                                                            const reactiveContents = [];
+                                                            if (n['url'] !== '') {
+                                                                reactiveContents.push(
+                                                                this.html(`scontent-r1k113r3k112l11r2k11-${n['id']}`, "strong", parentElement, {}, (parentElement: any) => [
+                                                                    this.html(`scontent-r1k113r3k112l11r2k111-${n['id']}`, "a", parentElement,
+                                                                        { attrs: { "href": { type: 'binding', value: n['url'], factory: () => n['url'], stateKeys: [] } } },
+                                                                        (parentElement: any) => [
+                                                                        this.output(`scontent-r1k113r3k112l11r2k111o1-${n['id']}`, parentElement, true, [], (parentElement: any) => n['title'])
+                                                                        ])
+                                                                ]),
+                                                                this.text('\n')
+                                                                );
+                                                            }
+                                                            return reactiveContents;
+                                                        }),
+                                                        this.text('                            '),
+                                                        this.reactive(`scontent-r1k113r3k112l11r3-${n['id']}`, "if", parentReactive, parentElement, [], (parentReactive: any, parentElement: any) => {
+                                                            const reactiveContents = [];
+                                                            if (n['body'] !== '') {
+                                                                reactiveContents.push(
+                                                                this.html(`scontent-r1k113r3k112l11r3k11-${n['id']}`, "p", parentElement, {}, (parentElement: any) => [
+                                                                    this.output(`scontent-r1k113r3k112l11r3k11o1-${n['id']}`, parentElement, true, [], (parentElement: any) => n['body'])
+                                                                ]),
+                                                                this.text('\n')
+                                                                );
+                                                            }
+                                                            return reactiveContents;
+                                                        }),
+                                                        this.text('                            '),
+                                                        this.html(`scontent-r1k113r3k112l111-${n['id']}`, "small", parentElement, {}, (parentElement: any) => [
+                                                            this.output(`scontent-r1k113r3k112l111o1-${n['id']}`, parentElement, true, [], (parentElement: any) => n['date'])
+                                                        ]),
+                                                        this.text('\n'),
+                                                        this.text('                        ')
+                                                        ]),
+                                                    this.text('\n')
+                                                ], (n: any) => n['id'], true, "block-content-rc-if-1-case_1-div-1-aside-3-rc-if-3-case_1-section-1-div-2-foreach-1", 1, [])
+                                            }),
+                                            this.text('                    ')
+                                            ]),
+                                        this.text('\n'),
+                                        this.text('                ')
+                                        ]),
+                                    this.text('\n')
+                                    );
+                                }
+                                return reactiveContents;
+                            }),
+                            this.text('\n'),
+                            this.text('                '),
+                            this.reactive(`scontent-r1k113l4`, "foreach", parentReactive, parentElement, ["hotTopics"], (parentReactive: any, parentElement: any) => {
+                                return this.__foreach(hotTopics, (topic: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                    this.html(`scontent-r1k113l41-${topic['slug']}`, "section", parentElement,
+                                        __sc2,
+                                        (parentElement: any) => [
+                                        this.text('\n'),
+                                        this.text('                    '),
+                                        this.html(`scontent-r1k113l411-${topic['slug']}`, "div", parentElement,
+                                            __sc3,
+                                            (parentElement: any) => [
+                                            this.html(`scontent-r1k113l4111-${topic['slug']}`, "span", parentElement, {}, (parentElement: any) => [
+                                                this.text('Chủ đề nóng: #'),
+                                                this.output(`scontent-r1k113l4111o1-${topic['slug']}`, parentElement, true, [], (parentElement: any) => topic['name'])
+                                            ])
+                                            ]),
+                                        this.text('\n'),
+                                        this.text('                    '),
+                                        this.html(`scontent-r1k113l412-${topic['slug']}`, "div", parentElement,
+                                            __sc4,
+                                            (parentElement: any) => [
+                                            this.text('\n'),
+                                            this.text('                        '),
+                                            this.html(`scontent-r1k113l4121-${topic['slug']}`, "small", parentElement, {}, (parentElement: any) => [
+                                                this.output(`scontent-r1k113l4121o1-${topic['slug']}`, parentElement, true, [], (parentElement: any) => topic['count']),
                                                 this.text(' bài trong 60 ngày qua')
                                             ]),
                                             this.text('\n'),
                                             this.text('                        '),
-                                            this.html(`scontent-r1k113l3122-${topic['slug']}`, "div", parentElement,
+                                            this.html(`scontent-r1k113l4122-${topic['slug']}`, "div", parentElement,
                                                 __sc33,
                                                 (parentElement: any) => [
                                                 this.text('\n'),
                                                 this.text('                            '),
                                                 ...this.__foreach(topic['posts'], (tp: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                                        this.html(`scontent-r1k113l3122l11-${topic['slug']}-${tp['id']}`, "a", parentElement,
+                                                        this.html(`scontent-r1k113l4122l11-${topic['slug']}-${tp['id']}`, "a", parentElement,
                                                             { attrs: { "href": { type: 'binding', value: tp['url'], factory: () => tp['url'], stateKeys: [] }, "title": { type: 'binding', value: tp['title'], factory: () => tp['title'], stateKeys: [] } } },
                                                             (parentElement: any) => [
                                                             this.text('\n'),
                                                             this.text('                                '),
-                                                            this.html(`scontent-r1k113l3122l111-${topic['slug']}-${tp['id']}`, "img", parentElement, { attrs: { "alt": { type: 'static', value: "" }, "loading": { type: 'static', value: "lazy" }, "src": { type: 'binding', value: tp['avatar'], factory: () => tp['avatar'], stateKeys: [] } } }),
+                                                            this.html(`scontent-r1k113l4122l111-${topic['slug']}-${tp['id']}`, "img", parentElement, { attrs: { "alt": { type: 'static', value: "" }, "loading": { type: 'static', value: "lazy" }, "src": { type: 'binding', value: tp['avatar'], factory: () => tp['avatar'], stateKeys: [] } } }),
                                                             this.text('\n'),
                                                             this.text('                                '),
-                                                            this.html(`scontent-r1k113l3122l112-${topic['slug']}-${tp['id']}`, "span", parentElement, {}, (parentElement: any) => [
-                                                                this.output(`scontent-r1k113l3122l112o1-${topic['slug']}-${tp['id']}`, parentElement, true, [], (parentElement: any) => tp['author_name'])
+                                                            this.html(`scontent-r1k113l4122l112-${topic['slug']}-${tp['id']}`, "span", parentElement, {}, (parentElement: any) => [
+                                                                this.output(`scontent-r1k113l4122l112o1-${topic['slug']}-${tp['id']}`, parentElement, true, [], (parentElement: any) => tp['author_name'])
                                                             ]),
                                                             this.text('\n'),
                                                             this.text('                            ')
                                                             ]),
                                                         this.text('\n')
-                                                ], (tp: any) => tp['id'], true, "block-content-rc-if-1-case_1-div-1-aside-3-foreach-3-section-1-div-2-div-2-foreach-1", 0),
+                                                ], (tp: any) => tp['id'], true, "block-content-rc-if-1-case_1-div-1-aside-3-foreach-4-section-1-div-2-div-2-foreach-1", 0),
                                                 this.text('                        ')
                                                 ]),
                                             this.text('\n'),
@@ -1568,7 +1627,7 @@ class ViewView extends View {
                                         this.text('                ')
                                         ]),
                                     this.text('\n')
-                                ], (topic: any) => topic['slug'], true, "block-content-rc-if-1-case_1-div-1-aside-3-foreach-3", 1, [])
+                                ], (topic: any) => topic['slug'], true, "block-content-rc-if-1-case_1-div-1-aside-3-foreach-4", 1, [])
                             }),
                             this.text('            ')
                         ]),

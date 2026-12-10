@@ -290,7 +290,7 @@ pub async fn home(
                 for asset in assets.into_iter().take(9 - photos.len()) {
                     photos.push(json!({
                         "id": asset.id, "url": asset.url, "caption": asset.caption.clone().unwrap_or_default(),
-                        "album": album.name, "page_url": format!("{home_url}/album/{}", album.slug),
+                        "album": album.name, "page_url": format!("{home_url}/album/{}", asset.id),
                     }));
                 }
             }
